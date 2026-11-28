@@ -67,7 +67,7 @@ export async function build(){
       if(!target?.toc.some(t=>t.id===section))throw Error(`${article.path}: unknown heading fragment ${match[1]} / ${section}`);
     }
   }
-  const data={manifest,workedExamples:[await read('content/data/cmsecc-2018-02.json')],primality:await read('content/primality.json'),algorithms:await read('content/algorithms.json'),competitions:await read('content/competitions.json'),sources:await read('content/sources.json'),articles,code:files};
+  const data={manifest,problemLibrary:await read('content/problem-library.json'),workedExamples:[await read('content/data/cmsecc-2018-02.json')],primality:await read('content/primality.json'),algorithms:await read('content/algorithms.json'),competitions:await read('content/competitions.json'),sources:await read('content/sources.json'),articles,code:files};
   await fs.rm(out,{recursive:true,force:true});
   await fs.mkdir(out,{recursive:true});
   for(const name of await fs.readdir(path.join(root,'web'))){
@@ -77,6 +77,8 @@ export async function build(){
   await fs.copyFile(path.join(root,'web/index.html'),path.join(out,'index.html'));
   await fs.writeFile(path.join(out,'data.json'),JSON.stringify(data));
   for(const f of files){await fs.mkdir(path.dirname(path.join(out,'code',f)),{recursive:true});await fs.copyFile(path.join(root,f),path.join(out,'code',f));}
+  await fs.mkdir(path.join(out,'resources/content'),{recursive:true});
+  await fs.copyFile(path.join(root,'content/problem-library.json'),path.join(out,'resources/content/problem-library.json'));
   for(const f of await fs.readdir(path.join(root,'content/data'))){
     if(!/\.(csv|json)$/.test(f))continue;
     await fs.mkdir(path.join(out,'resources/content/data'),{recursive:true});

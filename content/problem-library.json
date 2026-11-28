@@ -1,0 +1,3572 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-11-28",
+  "currentEvents": [
+    {
+      "id": "enigma-breaking-rsa",
+      "title": "Enigma / Breaking RSA",
+      "competitionIds": [
+        "enigma-breaking-rsa"
+      ],
+      "state": "active",
+      "summary": "官方仓库标为Live；公开目录中的1024-bit关卡仍未完成。需提交可验证的分解程序，并非只对一个固定整数报答案。",
+      "checkedAt": "2026-11-28",
+      "observedAt": "2026-11-28T11:48:01.973777+00:00",
+      "submissionVerified": false,
+      "submissionNote": "官方README标Live；公开API列1024-bit关卡Incomplete且开始日期已到。未测试登录后的具体提交受理，1024-bit configuration为null。",
+      "startAt": null,
+      "endAt": null,
+      "timezone": null,
+      "sources": [
+        {
+          "url": "https://www.qbittensorlabs.com/enigma/challenges/breaking-rsa",
+          "label": "主办平台挑战页"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/qbittensor-labs/enigma/main/workbench/challenges/breaking_rsa/README.md",
+          "label": "主办方官方仓库的Live状态及程序输入输出契约"
+        },
+        {
+          "url": "https://challenges.qbittensorlabs.com/v1/challenges/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+          "label": "官网公开挑战API"
+        },
+        {
+          "url": "https://www.qbittensorlabs.com/enigma/rules",
+          "label": "主办方官方竞赛规则"
+        }
+      ],
+      "schedule": "核查时1024-bit关卡已到开始时间且未完成；API未公布关闭时刻，详细配置未齐。"
+    },
+    {
+      "id": "enigma-600-scheduled",
+      "title": "Breaking RSA · 600-bit计划关卡",
+      "competitionIds": [
+        "enigma-breaking-rsa"
+      ],
+      "state": "upcoming",
+      "summary": "官方目录已列出，但核查时尚未到计划开始时刻。Incomplete标签本身不表示已经开放。",
+      "checkedAt": "2026-11-28",
+      "observedAt": "2026-11-28T11:48:01.973777+00:00",
+      "submissionVerified": false,
+      "submissionNote": "本次没有登录、提交程序或验证平台受理。",
+      "startAt": "2026-11-28T17:00:00.000Z",
+      "endAt": null,
+      "timezone": "UTC",
+      "schedule": "计划开始：北京时间2026-11-29 01:00（UTC 11月28日17:00）；请以届时官方页面为准。",
+      "sources": [
+        {
+          "url": "https://www.qbittensorlabs.com/enigma/challenges/breaking-rsa",
+          "label": "主办平台挑战页"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/qbittensor-labs/enigma/main/workbench/challenges/breaking_rsa/README.md",
+          "label": "主办方官方仓库的Live状态及程序输入输出契约"
+        },
+        {
+          "url": "https://challenges.qbittensorlabs.com/v1/challenges/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+          "label": "官网公开挑战API"
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2026",
+      "title": "第十一届（2026年）全国高校密码数学挑战赛",
+      "competitionIds": [
+        "china-2026-01",
+        "china-2026-02",
+        "china-2026-03"
+      ],
+      "state": "ended",
+      "summary": "本届报名／作品提交及总决赛已结束。2026公开题名涉及短整数解、APN S盒和矩阵问题，不能默认当作普通整数分解题。",
+      "checkedAt": "2026-11-28",
+      "observedAt": "2026-11-28T11:53:06.633204+00:00",
+      "submissionVerified": false,
+      "submissionNote": "中国密码学会及南开大学官方报道证实8月17日至19日总决赛已经举行并颁奖。",
+      "startAt": null,
+      "endAt": null,
+      "timezone": null,
+      "sources": [
+        {
+          "url": "https://www.cacrnet.org.cn/site/content/1791.html",
+          "label": "主办学会总决赛与获奖报道"
+        },
+        {
+          "url": "https://news.nankai.edu.cn/ywsd/system/2026/08/21/030073994.shtml",
+          "label": "承办方官方总决赛报道"
+        },
+        {
+          "url": "https://www.sohu.com/a/1039397232_290304",
+          "label": "联合主办方天融信官方账号的截止提醒"
+        },
+        {
+          "url": "https://www.cmathc.org.cn/mcm/st/434.html",
+          "label": "赛事发布内容转载，仅补题名与日程"
+        }
+      ],
+      "schedule": "公开截止日期为2026-06-30；具体时刻／时区未核到。官方确认总决赛于8月17–19日举行。"
+    },
+    {
+      "id": "cmsecc-2027",
+      "title": "第十二届（2027年）全国高校密码数学挑战赛",
+      "competitionIds": [],
+      "state": "unverified",
+      "summary": "官方已确认下一届承办与赛季启动；本次未核到已发布赛题、报名截止或开放提交的证据。",
+      "checkedAt": "2026-11-28",
+      "observedAt": "2026-11-28T11:53:06.633204+00:00",
+      "submissionVerified": false,
+      "submissionNote": "尚无本次核查可证的2027赛题发布、提交窗口或认证后受理。",
+      "startAt": null,
+      "endAt": null,
+      "timezone": null,
+      "sources": [
+        {
+          "url": "https://news.nankai.edu.cn/ywsd/system/2026/08/21/030073994.shtml",
+          "label": "2027赛季启动与承办方官方记载"
+        },
+        {
+          "url": "https://www.cacrnet.org.cn/site/content/1791.html",
+          "label": "主办学会赛旗交接记载"
+        }
+      ],
+      "schedule": "未取得2027报名/作品提交截止或明确时区。"
+    },
+    {
+      "id": "nsucrypto-2026",
+      "title": "NSUCRYPTO 2026",
+      "competitionIds": [
+        "nsucrypto-series",
+        "nsucrypto-2026-cryptanalysis-of-rsa"
+      ],
+      "state": "ended",
+      "summary": "官方年度页两轮均为Round end，正常比赛提交已结束。第二轮含RSA分析题；原题目标还有解密与解码。",
+      "checkedAt": "2026-11-28",
+      "observedAt": "2026-11-28T11:53:06.633204+00:00",
+      "submissionVerified": false,
+      "submissionNote": "官方年度页两轮均标Round end。规则记载个人账户提交文件；没有认证后试投或核实赛后特例投稿。",
+      "startAt": null,
+      "endAt": "2026-10-19T09:00:00Z",
+      "timezone": "NOVT (UTC+7)",
+      "sources": [
+        {
+          "url": "https://nsucrypto.nsu.ru/olymp/2026/",
+          "label": "官方显式年度页，状态及精确轮次边界"
+        },
+        {
+          "url": "https://nsucrypto.nsu.ru/outline/",
+          "label": "官方参与与提交说明"
+        },
+        {
+          "url": "https://nsucrypto.nsu.ru/register/",
+          "label": "官方账户注册入口"
+        },
+        {
+          "url": "https://nsucrypto.nsu.ru/archive/2026/round/2/task/1/",
+          "label": "官方2026题目档案"
+        },
+        {
+          "url": "https://nsucrypto.nsu.ru/media/Olympiads/2026/Round_2/Tasks/2026-nsucrypto-2.pdf",
+          "label": "官方整套题面，第2页RSA题"
+        },
+        {
+          "url": "https://nsucrypto.nsu.ru/unsolved-problems/",
+          "label": "官方未解问题目录，不能当2026仍可提交的证据"
+        }
+      ],
+      "schedule": "第二轮截止：2026-10-19 16:00 NOVT（UTC+7），即北京时间17:00；赛后总结果日程为12月10日。"
+    },
+    {
+      "id": "rsa-challenge",
+      "title": "经典RSA Factoring Challenge（RSA Laboratories）",
+      "competitionIds": [
+        "rsa-challenge"
+      ],
+      "state": "ended",
+      "summary": "RSA Laboratories原竞赛于2007年结束，旧奖金不再有效；公开历史数字仍可作离线算法对照。",
+      "checkedAt": "2026-11-28",
+      "observedAt": "2026-11-28T11:53:06.633204+00:00",
+      "submissionVerified": false,
+      "submissionNote": "原始奖金不再作为有效悬赏。固定RSA整数仍可研究，但那不表示向原竞赛提交仍有效。",
+      "startAt": null,
+      "endAt": null,
+      "timezone": null,
+      "sources": [
+        {
+          "url": "https://mysterytwister.org/media/challenges/pdf/mtc3-rsa-38-en.pdf",
+          "label": "RSA Inc署名、授权平台托管的题面，第2页说明原竞赛2007年停止"
+        }
+      ],
+      "schedule": "原竞赛2007年结束；MysteryTwister等平台是另一类常设题库。"
+    },
+    {
+      "id": "mysterytwister-rsa",
+      "title": "MysteryTwister RSA Factoring Challenge题库",
+      "competitionIds": [
+        "mysterytwister-rsa"
+      ],
+      "state": "standing",
+      "summary": "常设RSA题库的页面可见提交入口。平台解出人数不是学术未解状态的证明，原RSA悬赏已经结束。",
+      "checkedAt": "2026-11-28",
+      "observedAt": "2026-11-28T11:53:06.633204+00:00",
+      "submissionVerified": false,
+      "submissionNote": "RSA-2048页面可见Submit solution；题面要求提交两个素因子之一的十进制形式。未进行实际提交。",
+      "startAt": null,
+      "endAt": null,
+      "timezone": null,
+      "sources": [
+        {
+          "url": "https://mysterytwister.org/challenges/level-3/rsa-factoring-challenge-rsa-2048",
+          "label": "当前平台题页与提交控件"
+        },
+        {
+          "url": "https://mysterytwister.org/media/challenges/pdf/mtc3-rsa-38-en.pdf",
+          "label": "RSA Inc署名题面与提交输出要求"
+        },
+        {
+          "url": "https://mysterytwister.org/login",
+          "label": "公开登录注册入口"
+        }
+      ],
+      "schedule": "当前RSA-2048题页未列关闭日期。"
+    },
+    {
+      "id": "cryptohack-rsa",
+      "title": "CryptoHack RSA长期练习",
+      "competitionIds": [
+        "cryptohack-rsa"
+      ],
+      "state": "standing",
+      "summary": "官方RSA长期练习页仍可读，说明登录后提交答案；仅部分题目是普通整数分解。",
+      "checkedAt": "2026-11-28",
+      "observedAt": "2026-11-28T11:53:06.633204+00:00",
+      "submissionVerified": false,
+      "submissionNote": "官方RSA页明确登录后提交flag；没有实际登录或提交。",
+      "startAt": null,
+      "endAt": null,
+      "timezone": null,
+      "sources": [
+        {
+          "url": "https://cryptohack.org/challenges/rsa/",
+          "label": "官方题面、150-bit输入要求及登录后提交说明"
+        },
+        {
+          "url": "https://cryptohack.org/register/",
+          "label": "官方注册表单"
+        }
+      ],
+      "schedule": "当前RSA练习页未列统一截止。"
+    },
+    {
+      "id": "cunningham-project",
+      "title": "The Cunningham Project",
+      "competitionIds": [
+        "cunningham-project"
+      ],
+      "state": "research",
+      "summary": "持续维护的幂形式整数及合数余因子分解项目，属于科研协作；选目标前应核对最新余数与认领清单。",
+      "checkedAt": "2026-11-28",
+      "observedAt": "2026-11-28T11:53:06.633204+00:00",
+      "submissionVerified": false,
+      "submissionNote": "官方主页列维护者联系渠道，who.txt列当前认领任务并邀请报告变化；没有发送邮件或验证接收。",
+      "startAt": null,
+      "endAt": null,
+      "timezone": null,
+      "sources": [
+        {
+          "url": "https://homes.cerias.purdue.edu/~ssw/cun/index.html",
+          "label": "维护者主页与更新日期"
+        },
+        {
+          "url": "https://homes.cerias.purdue.edu/~ssw/cun/want149.txt",
+          "label": "主页链接的Wanted清单"
+        },
+        {
+          "url": "https://homes.cerias.purdue.edu/~ssw/cun/who.txt",
+          "label": "维护者任务认领与结果报告提示"
+        },
+        {
+          "url": "https://homes.cerias.purdue.edu/~ssw/cun/appc.txt",
+          "label": "官方待分解数字表"
+        }
+      ],
+      "schedule": "维护者页面没有竞争性提交截止。"
+    },
+    {
+      "id": "ecmnet",
+      "title": "ECMNET / ECM因子搜寻协作",
+      "competitionIds": [],
+      "state": "research",
+      "summary": "持续协作的ECM因子搜寻项目，维护者页面列有2026结果与候选入口；它不是限时报名比赛。",
+      "checkedAt": "2026-11-28",
+      "observedAt": "2026-11-28T11:53:06.633204+00:00",
+      "submissionVerified": false,
+      "submissionNote": "维护者主站列当年结果和联系地址；候选页指向各类数字的维护清单，以免重复工作。没有发送结果。",
+      "startAt": null,
+      "endAt": null,
+      "timezone": null,
+      "sources": [
+        {
+          "url": "https://members.loria.fr/PZimmermann/records/ecmnet.html",
+          "label": "维护者ECMNET主页、2026结果与联系渠道"
+        },
+        {
+          "url": "https://members.loria.fr/PZimmermann/records/ecm/intro.html",
+          "label": "官方项目目的"
+        },
+        {
+          "url": "https://members.loria.fr/PZimmermann/records/ecm/candidates.html",
+          "label": "维护者候选清单与避免重复工作的说明"
+        }
+      ],
+      "schedule": "维护者页面没有统一竞赛截止。"
+    },
+    {
+      "id": "spoj-factorization",
+      "title": "SPOJ FACT0 / FACT1 / FACT2",
+      "competitionIds": [
+        "spoj-fact0",
+        "spoj-fact1",
+        "spoj-fact2"
+      ],
+      "state": "standing",
+      "summary": "常设分解评测题库，公开题目覆盖15／20／29位输入。部分页面本次只能读取旧缓存或官方索引，未确认今日受理。",
+      "checkedAt": "2026-11-28",
+      "observedAt": "2026-11-28T11:53:06.633204+00:00",
+      "submissionVerified": false,
+      "submissionNote": "FACT0可读页面含旧2024站内时钟；官方近期索引仍列题目。FACT1/FACT2直接打开403，不能由搜索缓存证明2026实际接受提交。",
+      "startAt": null,
+      "endAt": null,
+      "timezone": null,
+      "sources": [
+        {
+          "url": "https://www.spoj.com/SPOJ/problems/FACT0/",
+          "label": "官方题面及Submit入口"
+        },
+        {
+          "url": "https://www.spoj.com/SPOJ/problems/FACT1/",
+          "label": "官方20位题目"
+        },
+        {
+          "url": "https://www.spoj.com/SPOJ/problems/FACT2/",
+          "label": "官方29位题面"
+        },
+        {
+          "url": "https://www.spoj.com/SPOJ/problems/classical/sort%3D0%2Clang%3DPYTH%203.2.3%20n%2Cstart%3D1050",
+          "label": "官方题目目录列15／20／29位规模"
+        }
+      ],
+      "schedule": "永久题库页未列本次限时赛截止。"
+    }
+  ],
+  "coverage": [
+    {
+      "series": "全国高校密码数学挑战赛",
+      "year": 2016,
+      "indexedProblems": 3,
+      "verifiedProblems": 1,
+      "expectedProblems": null,
+      "summary": "仅题三PDF与RSA数据镜像本次全文／数值核对；题一、题二仍缺完整原题。",
+      "sources": [
+        {
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/%E8%B5%9B%E9%A2%98%E4%B8%89.pdf",
+          "label": "已核原题"
+        }
+      ]
+    },
+    {
+      "series": "全国高校密码数学挑战赛",
+      "year": 2017,
+      "indexedProblems": 4,
+      "verifiedProblems": 4,
+      "expectedProblems": null,
+      "summary": "主赛题PDF逐字提取并核对；其他附件的目录可见不等于已执行或验证。",
+      "sources": [
+        {
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-01/%E8%B5%9B%E9%A2%98%E4%B8%80.pdf",
+          "label": "已核原题"
+        }
+      ]
+    },
+    {
+      "series": "全国高校密码数学挑战赛",
+      "year": 2018,
+      "indexedProblems": 4,
+      "verifiedProblems": 4,
+      "expectedProblems": null,
+      "summary": "主赛题PDF逐字提取并核对；其他附件的目录可见不等于已执行或验证。",
+      "sources": [
+        {
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2018/problem-01/%E8%B5%9B%E9%A2%98%E4%B8%80%EF%BC%88%E5%BA%8F%E5%88%97%EF%BC%89.pdf",
+          "label": "已核原题"
+        }
+      ]
+    },
+    {
+      "series": "全国高校密码数学挑战赛",
+      "year": 2019,
+      "indexedProblems": 3,
+      "verifiedProblems": 3,
+      "expectedProblems": null,
+      "summary": "主赛题PDF逐字提取并核对；其他附件的目录可见不等于已执行或验证。",
+      "sources": [
+        {
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2019/problem-01/%E7%AC%AC%E5%9B%9B%E5%B1%8A%EF%BC%882019%EF%BC%89%E5%85%A8%E5%9B%BD%E9%AB%98%E6%A0%A1%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%E8%B5%9B%E9%A2%98%E4%B8%80-ECDLP.pdf",
+          "label": "已核原题"
+        }
+      ]
+    },
+    {
+      "series": "全国高校密码数学挑战赛",
+      "year": 2020,
+      "indexedProblems": 3,
+      "verifiedProblems": 3,
+      "expectedProblems": null,
+      "summary": "主赛题PDF逐字提取并核对；其他附件的目录可见不等于已执行或验证。",
+      "sources": [
+        {
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2020/problem-01/%E7%AC%AC%E4%BA%94%E5%B1%8A%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%E8%B5%9B%E9%A2%98%E4%B8%80.pdf",
+          "label": "已核原题"
+        }
+      ]
+    },
+    {
+      "series": "全国高校密码数学挑战赛",
+      "year": 2021,
+      "indexedProblems": 3,
+      "verifiedProblems": 3,
+      "expectedProblems": null,
+      "summary": "主赛题PDF逐字提取并核对；其他附件的目录可见不等于已执行或验证。",
+      "sources": [
+        {
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-01/%E7%AC%AC%E5%85%AD%E5%B1%8A%E5%85%A8%E5%9B%BD%E9%AB%98%E6%A0%A1%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%E8%B5%9B%E9%A2%98%E4%B8%80.pdf",
+          "label": "已核原题"
+        }
+      ]
+    },
+    {
+      "series": "全国高校密码数学挑战赛",
+      "year": 2022,
+      "indexedProblems": 3,
+      "verifiedProblems": 3,
+      "expectedProblems": null,
+      "summary": "主赛题PDF逐字提取并核对；其他附件的目录可见不等于已执行或验证。",
+      "sources": [
+        {
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2022/problem-01/%E8%B5%9B%E9%A2%98%E4%B8%80%E5%88%86%E7%BB%84%E5%AF%86%E7%A0%81%E5%AF%86%E9%92%A5%E6%81%A2%E5%A4%8D%E9%97%AE%E9%A2%98.pdf",
+          "label": "已核原题"
+        }
+      ]
+    },
+    {
+      "series": "全国高校密码数学挑战赛",
+      "year": 2023,
+      "indexedProblems": 3,
+      "verifiedProblems": 3,
+      "expectedProblems": null,
+      "summary": "主赛题PDF逐字提取并核对；其他附件的目录可见不等于已执行或验证。",
+      "sources": [
+        {
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-01/%E7%AC%AC%E5%85%AB%E5%B1%8A%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%EF%BC%8D%E8%B5%9B%E9%A2%98%E4%B8%80.pdf",
+          "label": "已核原题"
+        }
+      ]
+    },
+    {
+      "series": "全国高校密码数学挑战赛",
+      "year": 2024,
+      "indexedProblems": 3,
+      "verifiedProblems": 0,
+      "expectedProblems": null,
+      "summary": "保留题名与来源登记；完整原题或必要附件仍有缺口，不制造可运行输入。",
+      "sources": [
+        {
+          "url": "https://cipherzone.cn/archives/di-jiu-jie-2024nian-quan-guo-gao-xiao-mi-ma-shu-xue-tiao-zhan-sai-sai-ti-zheng-shi-fa-bu",
+          "label": "已知来源"
+        }
+      ]
+    },
+    {
+      "series": "全国高校密码数学挑战赛",
+      "year": 2025,
+      "indexedProblems": 4,
+      "verifiedProblems": 0,
+      "expectedProblems": null,
+      "summary": "保留题名与来源登记；完整原题或必要附件仍有缺口，不制造可运行输入。",
+      "sources": [
+        {
+          "url": "https://www.sohu.com/a/880742817_290304",
+          "label": "已知来源"
+        }
+      ]
+    },
+    {
+      "series": "全国高校密码数学挑战赛",
+      "year": 2026,
+      "indexedProblems": 3,
+      "verifiedProblems": 0,
+      "expectedProblems": null,
+      "summary": "保留题名与来源登记；完整原题或必要附件仍有缺口，不制造可运行输入。",
+      "sources": [
+        {
+          "url": "https://www.cmathc.org.cn/mcm/st/434.html",
+          "label": "已知来源"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "nsucrypto-2016-nsucoin-factor",
+      "competitionId": "nsucrypto-2016-nsucoin",
+      "title": "NSUCRYPTO 2016 — Nsucoin的RSA分解步骤",
+      "n": "9101050456842973679",
+      "decimalDigits": 19,
+      "bitLength": 63,
+      "inputSha256": "5d3846793628c28311020319b2f149a6569e318ee80e8ff8e14a81dadb2ab69b",
+      "source": {
+        "url": "https://nsucrypto.nsu.ru/media/Olympiads/2016/Archive/Solutions/NSUCRYPTO-2016-PDM.pdf",
+        "kind": "official",
+        "documentSha256": "f4516037172fb4a844a9be079778d38db88b7bbb889e7fd4d6e40c195a81c583",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "general",
+      "structure": "公开63bit RSA模数；可只比较寻找素因子的过程。",
+      "labScope": "只验证原题中的RSA分解步骤，不完成交易历史与Alice目标",
+      "labMethod": "rho",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "referenceFactors": [
+        "2250339337",
+        "4044301367"
+      ],
+      "notes": [
+        "官方解答第4.13节给出参考分解，等式在PDF物理第20页；只核对参考乘积，没有新跑分解基准。"
+      ]
+    },
+    {
+      "id": "cryptohack-factoring",
+      "competitionId": "cryptohack-rsa",
+      "title": "CryptoHack — Factoring",
+      "n": "510143758735509025530880200653196460532653147",
+      "decimalDigits": 45,
+      "bitLength": 149,
+      "inputSha256": "afaa0e974d91b8e9ed1333697267f96de8285cd14349d9fc1782651389fc2290",
+      "source": {
+        "url": "https://cryptohack.org/challenges/rsa/",
+        "kind": "official",
+        "documentSha256": "d6bf5bc2c77073d59fa27c2b9966e134cc7edd46770cf55ce82db331c525da2a",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "find-factor",
+      "taskModel": "general",
+      "structure": "公开单个整数；要求返回较小素因子。",
+      "labScope": "数值分解环节；未向外部平台提交答案",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "官网题面称150-bit；本次按给定完整n独立计算得到bit_length=149，页面显示实测位数。"
+      ]
+    },
+    {
+      "id": "rsa-100-historical",
+      "competitionId": "rsa-challenge",
+      "title": "RSA-100 · 已解历史对照",
+      "n": "1522605027922533360535618378132637429718068114961380688657908494580122963258952897654000350692006139",
+      "decimalDigits": 100,
+      "bitLength": 330,
+      "inputSha256": "5b4fd88f6a2c352a35b695d37f3ea9a347faa68d148cb8e679d9d76f67195e94",
+      "source": {
+        "url": "https://www.ontko.com/pub/rayo/primes/hr_rsa.txt",
+        "kind": "organizer-mail-mirror-derived-product",
+        "documentSha256": null,
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "general",
+      "structure": "公开的两个素数之积；没有额外oracle、密钥泄露或多实例条件。",
+      "labScope": "载入公开历史模数作通用分解对照；本项目仅复核公布分解，没有重新搜索完成。",
+      "labMethod": "flint",
+      "algorithms": [
+        "flint",
+        "rho",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "RSA原挑战于2007年停止，历史奖金失效。",
+        "管理员原邮件公布1991-04-01结果；本轮由该邮件公布的两个因子精确构造n，并严格复核因子素性。",
+        "参考因子只用于结果核对，不传给搜索程序；未承诺重跑耗时。"
+      ],
+      "referenceFactors": [
+        "37975227936943673922808872755445627854565536638199",
+        "40094690950920881030683735292761468389214899724061"
+      ]
+    },
+    {
+      "id": "rsa-129-predecessor",
+      "competitionId": "rsa-challenge",
+      "title": "RSA-129 · 1977前身，非正式RSA挑战条目",
+      "n": "114381625757888867669235779976146612010218296721242362562561842935706935245733897830597123563958705058989075147599290026879543541",
+      "decimalDigits": 129,
+      "bitLength": 426,
+      "inputSha256": "c2a78f4162489bbf6f6fd2cde5a5ffa0a7a94331d6305ca591fb1d68e1169b7d",
+      "source": {
+        "url": "https://www.ontko.com/pub/rayo/primes/hr_rsa.txt",
+        "kind": "organizer-mail-mirror",
+        "documentSha256": null,
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "general",
+      "structure": "1977公开历史RSA模数，两个素数之积；与1991挑战的关联是历史前身。",
+      "labScope": "通用分解历史对照；不等同于重放原加密消息挑战。",
+      "labMethod": "flint",
+      "algorithms": [
+        "flint",
+        "rho",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "原RSA管理员明确说明：RSA-129不是1991 RSA Factoring Challenge正式题目，只作相关历史资料收录。",
+        "历史结果为1994年；原RSA挑战于2007年停止，没有当前有效奖金。",
+        "本轮只核对公布n、乘积与素性；没有执行分解搜索或给出预计完成时间。"
+      ],
+      "referenceFactors": [
+        "3490529510847650949147849619903898133417764638493387843990820577",
+        "32769132993266709549961988190834461413177642967992942539798288533"
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-0-4",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame0/Frame4的RSA模数",
+      "n": "90058705186558569935261948496132914380077312570281980020033760044382510933070450931241348678652103772768114420567119848142360867111065753301402088676701668212035175754850951897103338079978959810673297215370534716084813732883918187890434411552463739669878295417744080700424913250020348487161014643951785502867",
+      "decimalDigits": 308,
+      "bitLength": 1024,
+      "inputSha256": "39eb98beab0ad36525d3bc1d02ab754bc844251cf5b6b7182561836a8b790b58",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame0",
+        "kind": "third-party-mirror",
+        "documentSha256": "fc4174601b810054da7c98c30c1bde12a639a83c34cd3dfaff824ee79a2d4ad5",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 0,
+          "e": "46786465362686334917265996843779843233606992585424976481745055335468678697948774988450305612127967926533923268260412557000125153569622340353246096040604284883505587337829322949633637609180797447754513992039018904786537115087888005528547900640339270052628915440787357271345416818313808448127098885767015748889",
+          "c": "48641173720475702278690317652676924796340996697567087705119344461991930773386153198223372579328462635803653561516674380209276666328375805315553713680858906705068657158073776194628700821011001144559278784795978097710145192236347629751116534400207288736776545247409895672030976932673010818369814246455196991083",
+          "sourceSha256": "fc4174601b810054da7c98c30c1bde12a639a83c34cd3dfaff824ee79a2d4ad5",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        },
+        {
+          "frame": 4,
+          "e": "152206992575706893484835984472544529509325440944131662631741403414037956695665533186650071476146389737020554215956181827422540843366433981607643940546405002217220286072880967331118344806315756304650248634546597784597963886656422706197757265316981889118026978865295597135470735576032282694348773714479076093197",
+          "c": "19560634556305755550927540610989537766715902244072312818350844104485773927537226443429404190213856361759564153804627450805880512600339869169513348929194643809859468549718922965997647689203029517135396008631050292544022651948009392475583045438153697076529266662217519588521116539517972522591294232192817502376",
+          "sourceSha256": "c489228872d499ff3cb346ba482e4a6d56741dea15011e55ddc1a13b6ab92da9",
+          "frameSanity": {
+            "eLessThanN": false,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-1",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame1的RSA模数",
+      "n": "92921790800705826977497755832938592891062287903332844896046168726101016067456726822505517352409138948392871113192427210529297191908638888388136391240683157994654207338463678065440899870434887094216772312358731142317774259942199808535233769089985063860828267808621928898445383706310204223006136919334252875849",
+      "decimalDigits": 308,
+      "bitLength": 1024,
+      "inputSha256": "f5b4d479cbe80baaa5e7db799d519f32a54b6e0b187f24fb1377df9ae32e1a81",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame1",
+        "kind": "third-party-mirror",
+        "documentSha256": "f17ce7b5ca30100d310fd092495e8f5a96e8da4303ff82e693b341fde7481a4e",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 1,
+          "e": "65537",
+          "c": "1626661141529320283833484152716550848856697186049377493478368799832043379420727509223318694347625977694500761460048670101820769656612419734057871562023463159698522348510157125720014700549254630959391701883372400982386084212421115166791728704867253734354874934210987301137512341070190760227227749365878233484",
+          "sourceSha256": "f17ce7b5ca30100d310fd092495e8f5a96e8da4303ff82e693b341fde7481a4e",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-10",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame10的RSA模数",
+      "n": "93836514358344173762895084384953633159699750987954044414830106276642828025218933012478990865656107605541657809389659063108620208004740646099662700112782252200834393363574089818787717951026690934986964275526538236750596344542450864284576226592039259070002692883820960186403938410354082341916474419847211138467",
+      "decimalDigits": 308,
+      "bitLength": 1024,
+      "inputSha256": "4067740ad3a91fc39a3c45e982ad83cf08d23036ac8bc2b4c94856d9e23a98e0",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame10",
+        "kind": "third-party-mirror",
+        "documentSha256": "66e83297e8dbb042cc056350bd906d4d3efbbfd8db0bb33f2b46cfb20ae94d11",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 10,
+          "e": "65537",
+          "c": "78852785408127338210375705302361611580033298047358566712385067002412358292419274287993295604646693755514055710305938805847184012173449160624823261013152092151242661538772012880714981492275731658527465442787266554947828301571586721387286510359738598116104180351027973922256460236377354127082438812404967605644",
+          "sourceSha256": "66e83297e8dbb042cc056350bd906d4d3efbbfd8db0bb33f2b46cfb20ae94d11",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-11",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame11的RSA模数",
+      "n": "112306066601652819062206435724795595603085908011001671184332227488970057128128821831260649058569739569103298091727188365019228385820143813415009397359257831092635374404034997011441653286642458431865026213129412677064308342580757248577955071384972714557250468686599901682728173096745710849318629959223270431039",
+      "decimalDigits": 309,
+      "bitLength": 1024,
+      "inputSha256": "04e3965596ab7b672ec86b528268b643a991a37082a6267b0b4c9872f8a92f37",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame11",
+        "kind": "third-party-mirror",
+        "documentSha256": "09c4503d2381778d4f10bf64eaa367abcd6b7bfb29e4eb2295517292411c7baf",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 11,
+          "e": "3",
+          "c": "108387832390337770947361518376552702503741092284778824448943971792044922720461955035726863109418657218498659460663504872870862538725835055240750735576735249122665348803252691221869146679004017916359067454693701495389784159620341860394035373599823801288442604273046729873467936004227013186659110262247417571857",
+          "sourceSha256": "09c4503d2381778d4f10bf64eaa367abcd6b7bfb29e4eb2295517292411c7baf",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-12",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame12的RSA模数",
+      "n": "90267480939368160749458049207367083180407266027531212674879245323647502822038591438536367206422215464489854541063867946215243190345476874546091188408120551902573113507876754578290674792643018845798263156849027209440979746485414654160320058352559498237296080490768064578067282805498131582552189186085941328701",
+      "decimalDigits": 308,
+      "bitLength": 1024,
+      "inputSha256": "cdd1cc99b4b8dd92957e4a90b5452f234286bdcb949743891f10db99a2e24e2d",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame12",
+        "kind": "third-party-mirror",
+        "documentSha256": "7b12f9d09cb6e666c30f276d5121be271ab7d8f793cf92d8102fabef9f1cc520",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 12,
+          "e": "5",
+          "c": "44374979291120575503988741531987454898919254880086464254904878064332010355432423956182135846738023874326776872139229379943321321362822522900479438294291206287205647145759972233097276253408812699557305314344220807356024994977399840843758750494467535572805794732065369887057841293267499209427585419962565568495",
+          "sourceSha256": "7b12f9d09cb6e666c30f276d5121be271ab7d8f793cf92d8102fabef9f1cc520",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-13",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame13的RSA模数",
+      "n": "94390533992358895550704225180484604016029781604622607833044135524814562613596803297695605669157378162035217814540004231075201420796787547733762265959320018107419058832819010681344133011777479722382525797938558181629835768471461434560813554411133962651212455645589624432040989600687436833459731886703583047283",
+      "decimalDigits": 308,
+      "bitLength": 1024,
+      "inputSha256": "199e5958b1deec79f220b5dfe2e6f7c23d08b2022ca6de07626a0ae8a8ce088b",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame13",
+        "kind": "third-party-mirror",
+        "documentSha256": "b0fd4a825fa8729bf9e5d953fff4b9130b5264d1472fee518bd2d739e05d7fe2",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 13,
+          "e": "65537",
+          "c": "41663689952657185984513733558388033289292857758748468070934326941659317694408873831451567385012905508903797893149006067280788298408959017459890579859784072677410890657854942639040056924596925599973762214900728648657052474974405878868755028761443878403349272421153452240103741921751653022646614028009138548572",
+          "sourceSha256": "b0fd4a825fa8729bf9e5d953fff4b9130b5264d1472fee518bd2d739e05d7fe2",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-14",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame14的RSA模数",
+      "n": "120008876536855131221255979370745233738591934188224528487535120483456214085493237482915446419599357910343450285858995374277365393767669569942204888383426461862651659865189178784473131914234181752055950431093341514138390898892413182538823693941124637301582389014479754627419560568004831093116617428970538503551",
+      "decimalDigits": 309,
+      "bitLength": 1024,
+      "inputSha256": "cd74d5ea25ba2cca69014a28774908a91a632920c4c4222e4aa5e221994cb313",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame14",
+        "kind": "third-party-mirror",
+        "documentSha256": "df0d335357317defaf9e158d879923c66542da41dfa366d6a7c89adc6ee4ed2c",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 14,
+          "e": "65537",
+          "c": "35133765260146855599194761500993159592311136378033858818728078464540389548474611501950689942825550399101504201020687961256642455745888410410524955937773951578993882275525944145131794970001708655718844507774877602125183877782393564092461821246419013099835940432551540513624090850765797735157630551978900512155",
+          "sourceSha256": "df0d335357317defaf9e158d879923c66542da41dfa366d6a7c89adc6ee4ed2c",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-15",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame15的RSA模数",
+      "n": "147733349387696521015664992396355145811249793103958464053225389476050097503928022819269482555955365534137156079172704297584033078453033637103720972881068435459202133846880715879894340131656691631756162323422868846616160423755883726450486845175227682329583615739797782025647376042249605775433971714513081755709",
+      "decimalDigits": 309,
+      "bitLength": 1024,
+      "inputSha256": "5b910f9b5546eb0d7ea1ddab4e9ecbcceb6d0d1c34e1053f7cd2cd94b1652fbb",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame15",
+        "kind": "third-party-mirror",
+        "documentSha256": "fa87f1f84444a29eea2b6b2036646df7e4a4d7a8ec63ffaee373d4c7c349d09a",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 15,
+          "e": "3",
+          "c": "52253817590056116368273294519761274350847193477090280916373828903718796358618956145225746496960677477661151583828604021049936963779103440560630451125137344639503705880024677345063113240530798352727432768980751992926293801206779839157443722614687126711272753610923903360818026083573711899014859313677159790039",
+          "sourceSha256": "fa87f1f84444a29eea2b6b2036646df7e4a4d7a8ec63ffaee373d4c7c349d09a",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-16",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame16的RSA模数",
+      "n": "90673177193017332602781813187879442725562909473411994052511479411887936365983777106776080722300002656952655125041151156684340743907349108729774157616323863062525593382279143395837261053976652138764279456528493914961780300269591722101449703932139132398288208673556967030162666354552157189525415838326249712949",
+      "decimalDigits": 308,
+      "bitLength": 1024,
+      "inputSha256": "b3282aab2236c97ecb2401ca93c76fac7d19df1f163d231cea803e764459d5a5",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame16",
+        "kind": "third-party-mirror",
+        "documentSha256": "b3ebf07d99cfd69d4544a8c407dd116854aba8575bb5884c808fda677ba5aca8",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 16,
+          "e": "5",
+          "c": "24086371701602948122317790211004032014326487279907486724991846810668564197542368948703436295770758262739732290677177527297040556666434577730354732397784651220918412407485171180732327730242552955646750279842251200227937257322414662213662054605527282812231172173474061845763736546747711105935349033514358348526",
+          "sourceSha256": "b3ebf07d99cfd69d4544a8c407dd116854aba8575bb5884c808fda677ba5aca8",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-17",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame17的RSA模数",
+      "n": "111178307033150739104608647474199786251516913698936331430121060587893564405482896814045419370401816305592149685291034839621072343496556225594365571727260237484885924615887468053644519779081871778996851601207571981072261232384577126377714005550318990486619636734701266032569413421915520143377137845245405768733",
+      "decimalDigits": 309,
+      "bitLength": 1024,
+      "inputSha256": "3f5a3c0b33455a14838961cf9d4e316a9ff2dc4a52f12de6c20bb498d34df247",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame17",
+        "kind": "third-party-mirror",
+        "documentSha256": "3aa11685a1f747a990f6419f9427ca2f6ee9f1f319372603932bc5112bfff58b",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 17,
+          "e": "65537",
+          "c": "1395222187334055833498435136007269572138525113145744882969531037442244086277594803865217301719947066153176244638660864035949705664670633245110847416168796640199238733478540080417312141011028469385167826450855601412915611725028631975605932279023918771764204031806414734015476034106891049334159757621016327648",
+          "sourceSha256": "3aa11685a1f747a990f6419f9427ca2f6ee9f1f319372603932bc5112bfff58b",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-18",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame18的RSA模数",
+      "n": "93394639108667212482180458616036741615058981058942739509025631675767304945732437421192075466824789572910657586684470553691049259504106442090140927782673066834126848556317079995332229262871079799089771973100731889841015960713908117908583988637159206246729697336281050046919985463146705713899703248595045701819",
+      "decimalDigits": 308,
+      "bitLength": 1024,
+      "inputSha256": "a270f67522e8052746f90202f807c8f48f6575100066ebd93432e2e62e56951d",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame18",
+        "kind": "third-party-mirror",
+        "documentSha256": "a6d72b29ea6d4e45450cdae5aca1a00b59bf3c848a6f676e6c62a9e7e9e5a6f2",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 18,
+          "e": "65537",
+          "c": "49047978458885807127192385282227726754593888749388775377492411121925201201621099927332087316607446894372751446254341808051569111053293066232980434901592875347200122022210780536817524813076908750647137301610117592355818408280291766068780616226847056325075159440352473034526412778650516438709293396458312728764",
+          "sourceSha256": "a6d72b29ea6d4e45450cdae5aca1a00b59bf3c848a6f676e6c62a9e7e9e5a6f2",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-19",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame19的RSA模数",
+      "n": "94154993593274109828418786834159728190797445711539243887409583756844882924221269576486611543668906670821879426307992404721925623741478677756083992902711765865503466687919799394258306574702184666207180530598057989884729154273423032471322027993848437082723045300784582836897839491321003685598931080456249945287",
+      "decimalDigits": 308,
+      "bitLength": 1024,
+      "inputSha256": "633229c5027365fe4257732d1b2e470411618781508a5ba9f8b7bbaac031cc4a",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame19",
+        "kind": "third-party-mirror",
+        "documentSha256": "c498054ff5b6b2d80013d10bbca3e941bb30384099e95367af8d9c86e21c76b8",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 19,
+          "e": "65537",
+          "c": "52958695992371180409414011678115981405835026800648278393085136639708219930134280877954018305615378579281651249142230848262822421713895227069561145945972448893229231020632492517869034217943260664130647322694583182800800838539691542175229797652856708373533581250607375664993806654537737027000328299623032632769",
+          "sourceSha256": "c498054ff5b6b2d80013d10bbca3e941bb30384099e95367af8d9c86e21c76b8",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-2",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame2的RSA模数",
+      "n": "90252653600964453524559669296618135272911289775949194922543520872164147768650421038176330053599968601135821750672685664360786595430028684419411893316074286312793730822963564220564616708573764764386830123818197183233443472506106828919670406785228124876225200632055727680225997407097843708009916059133498338129",
+      "decimalDigits": 308,
+      "bitLength": 1024,
+      "inputSha256": "1eb2e1f8140cb8d8cb2271276be3db889b0d6cb8b43650cbd7a9524e8b49ecbd",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame2",
+        "kind": "third-party-mirror",
+        "documentSha256": "42d51f7fbf9d0fabcdbb2ff26827e94cde74ba0d00e885cd0fb38f5a5232611b",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 2,
+          "e": "65537",
+          "c": "39632263504870478574861695051251850807454294787974709214866410237055871793939895562441267574482198916367858789237648434983815369123479208726344716594227785308836601932181727610859898951190206345056426253251079929822424252271957269630987623886812686545521745791771387808772030614435314730783528512800343192265",
+          "sourceSha256": "42d51f7fbf9d0fabcdbb2ff26827e94cde74ba0d00e885cd0fb38f5a5232611b",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-20",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame20的RSA模数",
+      "n": "90916739755838083837461026375700330885001446224187511395518230504776419813625940046511904838818660297497622072999229706061698225191645268591198600955240116302461331913178712722096591257619538927050886521512453691902946234986556913039431677697816965623861908091178749411071673467596883926097177996147858865293",
+      "decimalDigits": 308,
+      "bitLength": 1024,
+      "inputSha256": "e9353dd4ce280d836719d3107efa725e395dcf0bd47b16af152490a30781f02e",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame20",
+        "kind": "third-party-mirror",
+        "documentSha256": "520431d0250b5084355e81aa3d313e0aa4798642faf3384d300f41143d206e71",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 20,
+          "e": "5",
+          "c": "23204039098754030513954332212496652705175644349879686639449689791620605370809827884267260830136516742466455588549253481016504796674014871020503543639681251834114159250986728840380777774144853925216884802529230212783759821262799845229436535491711201551797166082529740271577684082458494926929260818927584104158",
+          "sourceSha256": "520431d0250b5084355e81aa3d313e0aa4798642faf3384d300f41143d206e71",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-3",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame3的RSA模数",
+      "n": "92270627783020341903769877272635163757611737252302329401876135487358785338853904185572496782685853218459404423868889360808646192858060332110830962463986164014331540336037718684606223893506327126112739408023014900003600028654929488487584130630596342720833061628867179840913592694993869009133576053124769728363",
+      "decimalDigits": 308,
+      "bitLength": 1024,
+      "inputSha256": "efdd69f6bc41be71758919ac915f9fbfa528d956273e71ad44e938d89300101f",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame3",
+        "kind": "third-party-mirror",
+        "documentSha256": "4a8af0e93218b9c6ad0a416cc1e09cc3c9c74fa6ea3562de8ab363231e0ea547",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 3,
+          "e": "5",
+          "c": "83421434286602546493364204139182949897795123160498680670964040331447569764445309937195566103281638928183742488663157138572020817924561990979723444797045375101801354862472761507421896454904818874439231990567738173059815647539737800523632262742398190575822391771655932895657208471832891505814792263361394479317",
+          "sourceSha256": "4a8af0e93218b9c6ad0a416cc1e09cc3c9c74fa6ea3562de8ab363231e0ea547",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-5",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame5的RSA模数",
+      "n": "99193711547257063160816850544214924340574358752670644615293764532335872088470223740970673347993652626497557387222167784182876395436088845281840169701654629849214222297784511349059698963212947299142320497759258889425182705042123217476724761095690092179821753840224757786599021225709340258545979566824267620959",
+      "decimalDigits": 308,
+      "bitLength": 1024,
+      "inputSha256": "60f9690cd45092f706080e14f3a38b2ba453426f3a5404e7a76297e51d4916ab",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame5",
+        "kind": "third-party-mirror",
+        "documentSha256": "7d8fb8a8b52b9f16b7eab7812b0bb6b369cd850f3adb1b164189760023ca233d",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 5,
+          "e": "65537",
+          "c": "26054677793581772924866273737009673285775062802734786532404396138990264566536537921648515854012553861999940229349708989519156563830916553754762208466745321226835312974971739761769324569315525872096987367001543758380071859429619580182411498650200401467760546057912183435480924905200466941116258838789328064564",
+          "sourceSha256": "7d8fb8a8b52b9f16b7eab7812b0bb6b369cd850f3adb1b164189760023ca233d",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-6",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame6的RSA模数",
+      "n": "146839643970016464813197409569004275595828791825722617066607993001682901023784267554815946189374651530288894322286859792246413142980277245909181062525398546369553995023529451396820549308690493928593324007689135648753323161394735120908960458860801743476353228970081369439513197105039143930008573928693059198131",
+      "decimalDigits": 309,
+      "bitLength": 1024,
+      "inputSha256": "da93f9e8da841f99588884dbad1ff2e93324907beb98b596d399ef5d034c3fef",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame6",
+        "kind": "third-party-mirror",
+        "documentSha256": "8731b6518a7542e547f256b9ca52dfc993c01df5aca9688e11cd433d51870ed1",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 6,
+          "e": "65537",
+          "c": "47190775807472506173587993082023759909601357229808667044044468676457696140445235738005020994278091230440755033222450219378047807646817722376918364211727971804312327204294555178996480944188624972632371674822397258127227029990196956900925820980263353418653201918881814896866168764140848945600419602253279143149",
+          "sourceSha256": "8731b6518a7542e547f256b9ca52dfc993c01df5aca9688e11cd433d51870ed1",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-7",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame7的RSA模数",
+      "n": "155266493936043103849855199987896813716831986416707080645036022909153373110367007140301635144950634879983289720164117794783088845393686109145443728632527874768524615377182297125716276153800765906014206797548230661764274997562670900115383324605843933035314110752560290540848152237316752573471110899212429555149",
+      "decimalDigits": 309,
+      "bitLength": 1024,
+      "inputSha256": "60747bcef16f6c2f0df9f259ddf0dd6c34bb5d9ffddc060d35b17b6640f476bd",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame7",
+        "kind": "third-party-mirror",
+        "documentSha256": "98094db989fd72568623da29f3a4342362a3b0fe78c8b02eca9606cf6276cdd3",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 7,
+          "e": "3",
+          "c": "124929943232081828105808318993257526364596580021564021377503915670544445679836588765369503919311404328043203272693851622132258819278328852726005776082575583793735570095307898828254568015886630010269615546857335790791577865565021730890364239443651479580968112031521485174068731577348690810906553798608040451024",
+          "sourceSha256": "98094db989fd72568623da29f3a4342362a3b0fe78c8b02eca9606cf6276cdd3",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-8",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame8的RSA模数",
+      "n": "102900163930497791064402577447949741195464555746599233552338455905339363524435647082637326033518083289523250670463907211548409422234391456982344516192210687545692054217151133151915216123275005464229534891629568864361154658107093228352829098251468904800809585061088484485542019575848774643260318502441084765867",
+      "decimalDigits": 309,
+      "bitLength": 1024,
+      "inputSha256": "b9c020f83470dee8cfcc65f31cc388fee5daa2dc3bfbda7e38ec1cb74cce2139",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame8",
+        "kind": "third-party-mirror",
+        "documentSha256": "b10732b2189ffb8da3e47c1b9dfe970c19c78e0b04e73f39afcaf2e5f35c7c23",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 8,
+          "e": "5",
+          "c": "25585088950095290712328215701309273521406235982885781641137768116285362079062975527364909549362511146004390419156826709543326814581466248280564194951706937822088902607754944405407698735824315900942915322054614437632116732271787823814807624841386886185122143173564380877370643120953803688563589496390425159539",
+          "sourceSha256": "b10732b2189ffb8da3e47c1b9dfe970c19c78e0b04e73f39afcaf2e5f35c7c23",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-frame-9",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：Frame9的RSA模数",
+      "n": "97767951046154372321400443371234495476461828137251939025051233003462769415459435471728054384852461870179980010660162922547425212869925648424741526671585598167502856111641944825179295197098826911226483155821197251989297102189187139234080795582529077092266799813985026581245196104843272305656744384140745492897",
+      "decimalDigits": 308,
+      "bitLength": 1024,
+      "inputSha256": "48b6560041c2ace0392111072646132d5718837e914580396178c38636e2f9ac",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame9",
+        "kind": "third-party-mirror",
+        "documentSha256": "36d71de7befb2ddb73282044f264aa03ce433ffcf461929839d27c59ee28bd10",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "2016多帧RSA题的一个模数；不同帧还带指数、密文等条件。",
+      "labScope": "仅单N分解子实验，不自动使用其他帧或专用RSA攻击",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "原题目标为21帧明文及RSA参数恢复，涉及多模数、指数和填充条件；不是一般单实例整数分解。",
+        "载入N仅进行分解子实验；普通factor入口不会自动利用其他帧、e/c或RSA攻击条件。"
+      ],
+      "extraParameters": [
+        {
+          "frame": 9,
+          "e": "65537",
+          "c": "14375950543873882011796759348848479283522955796749853113492047625299699702886303193822347995567175524401038661237990847185236138967814088030767785916645492142741397786256445305366822277551514353423864240674522264407918605662008550545442780563568811883349771003546081844527788515420708612431091464410712019656",
+          "sourceSha256": "36d71de7befb2ddb73282044f264aa03ce433ffcf461929839d27c59ee28bd10",
+          "frameSanity": {
+            "eLessThanN": true,
+            "cLessThanN": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-worked-example-1",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：加密示范已知答案正控1",
+      "n": "116539319358183143134655074923702745212232609299636726788654719211205491622518127196047757715920766797886998633858500595271955995289785318077229987355438084223353244423954928998974228514582730582032193420763545340433152668418068800131039682145583825643579764174783336302058105027804061912006825154521161018841",
+      "decimalDigits": 309,
+      "bitLength": 1024,
+      "inputSha256": "86c8f91c321cd8309ac67c6203b098118a0196cff5a2b00d78844d0686927106",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/%E9%99%84%E4%BB%B63-1%EF%BC%88%E5%8A%A0%E5%AF%86%E6%A1%88%E4%BE%8B%EF%BC%89/%E8%BF%87%E7%A8%8B%E5%8F%8A%E5%8F%82%E6%95%B0.txt",
+        "kind": "third-party-mirror",
+        "documentSha256": "793f2b4657b0659033070c8b97d3e0a052958d75a6df87b3123f4fa83c04b0d1",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "原附件示范已给出两个乘数；作为已知答案正控，不属于正式21帧的新求解。",
+      "labScope": "忽略公开的p／q，仅把N交给所选算法；乘积核对不是分解搜索",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "附件示范已公开p/q，是已知答案控制，不计正式21帧挑战的求解。",
+        "本次只核精确乘积，不运行新的分解或素性性能试验。",
+        "附件将给定乘数称为素数；本次只核精确乘积，没有另行完成它们的素性证明或分解搜索。"
+      ],
+      "referenceFactors": [
+        "10372632495854628834871709164643569282044383811559484354178818696864650443333348980183340371635981244975106962064371698651968532100612764353170225280751169",
+        "11235269292029531026987183750545213670357323250508536419325422550746252881022178942786654700356796707947925212854008296776634143344123625947289710667899289"
+      ]
+    },
+    {
+      "id": "cmsecc-2016-03-worked-example-2",
+      "competitionId": "china-2016-03",
+      "title": "2016题三：加密示范已知答案正控2",
+      "n": "130888818878923528731404254109204272099862643506299975158009543755257638421142775681073510533571935623290113996997459136576383910171381266895523112025111892257609998392642993878491733509799599541431533979475558272254146390892370736504810964025219940621771476385605988547051477678910065452223407131045091416403",
+      "decimalDigits": 309,
+      "bitLength": 1024,
+      "inputSha256": "64c7d360041ab3dd273809e2e6fbff2d08d1fbe3ebf31c7eecab46b2202b470a",
+      "source": {
+        "url": "https://raw.githubusercontent.com/blank-vax/RSA_breaking/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/%E9%99%84%E4%BB%B63-1%EF%BC%88%E5%8A%A0%E5%AF%86%E6%A1%88%E4%BE%8B%EF%BC%89/%E8%BF%87%E7%A8%8B%E5%8F%8A%E5%8F%82%E6%95%B0.txt",
+        "kind": "third-party-mirror",
+        "documentSha256": "793f2b4657b0659033070c8b97d3e0a052958d75a6df87b3123f4fa83c04b0d1",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "原附件示范已给出两个乘数；作为已知答案正控，不属于正式21帧的新求解。",
+      "labScope": "忽略公开的p／q，仅把N交给所选算法；乘积核对不是分解搜索",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "第三方镜像已核字节和完整数值，尚未与当年官网原包比对；未执行附件。",
+        "附件示范已公开p/q，是已知答案控制，不计正式21帧挑战的求解。",
+        "本次只核精确乘积，不运行新的分解或素性性能试验。",
+        "附件将给定乘数称为素数；本次只核精确乘积，没有另行完成它们的素性证明或分解搜索。"
+      ],
+      "referenceFactors": [
+        "136043217786662893378274713483927749576512334922034657705153415703037996347899825508668619818821042515632307849203036245538041039421146469798372800349428978217670433976670658276690798388695931925425140110300110963925116835538367276229102171809737775513790280037466512744146000337333419878303067741",
+        "962112047983"
+      ]
+    },
+    {
+      "id": "cmsecc-2018-02-remainder327",
+      "competitionId": "china-2018-02",
+      "title": "2018题二 · 已去七因子的327位余数",
+      "n": "252833319625948070719863769826948834186048301804162717998576735124149975909316512549784889029061331846830143984754164313343005494100364534328464509084094464193681742034308361602107128798022946709843588082950516475082499497616934464177692722885827416818929430991616386422962088297557012776579260013299657434780825704332797381423",
+      "decimalDigits": 327,
+      "bitLength": 1085,
+      "inputSha256": "89f8dd186a442744d60328edceb67372e26236fe6249c75c0896dd2b47a78346",
+      "source": {
+        "url": "https://int-fac.lookeng.cn/resources/content/data/cmsecc-2018-02.json",
+        "kind": "project-experiment",
+        "documentSha256": "cadc7fda21b9955598b515cecad942ac85e03f29c95df8ff2463c52299bfb791",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "general",
+      "structure": "从原N除去七个已严格证明素因子后得到，余数仍为合数。",
+      "labScope": "预处理后的余数对照；不是新的官方赛题或从头搜索原N",
+      "labMethod": "ecm",
+      "algorithms": [
+        "ecm",
+        "flint",
+        "rho"
+      ],
+      "runStatus": "partial",
+      "exampleId": "cmsecc-2018-02",
+      "notes": [
+        "已有ECM和显式SIQS的受控观察，尚未得到该余数的新分区；历史耗时见案例。"
+      ]
+    },
+    {
+      "id": "cmsecc-2018-02-original",
+      "competitionId": "china-2018-02",
+      "title": "2018题二：原始整数",
+      "n": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "decimalDigits": 432,
+      "bitLength": 1434,
+      "inputSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+      "source": {
+        "url": "https://raw.githubusercontent.com/ismdeep/cmsecc-problems/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2018/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6.txt",
+        "kind": "third-party-mirror",
+        "documentSha256": "3dbefc67822f91a49627ec80a4d84f641d3e8aff37d88548d656ec771682337e",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "general",
+      "structure": "题面给定无平方因子，并按找到的素因子数量评分。",
+      "labScope": "原N的数值分解",
+      "labMethod": "ecm",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "partial",
+      "notes": [
+        "N无平方因子为题面给定条件，本次静态审计未证明此条件。",
+        "题面按找到素因子数量评分；部分分解不等于完整解答。"
+      ],
+      "exampleId": "cmsecc-2018-02"
+    },
+    {
+      "id": "cryptohack-manyprime",
+      "competitionId": "cryptohack-rsa",
+      "title": "CryptoHack — Manyprime",
+      "n": "580642391898843192929563856870897799650883152718761762932292482252152591279871421569162037190419036435041797739880389529593674485555792234900969402019055601781662044515999210032698275981631376651117318677368742867687180140048715627160641771118040372573575479330830092989800730105573700557717146251860588802509310534792310748898504394966263819959963273509119791037525504422606634640173277598774814099540555569257179715908642917355365791447508751401889724095964924513196281345665480688029639999472649549163147599540142367575413885729653166517595719991872223011969856259344396899748662101941230745601719730556631637",
+      "decimalDigits": 612,
+      "bitLength": 2033,
+      "inputSha256": "c638163cd36f14ab3682ba498e48b1bc41dce9dc4a820ad7901596097fbe8890",
+      "source": {
+        "url": "https://cryptohack.org/static/challenges/output_5a478a5d4764257d0bbdfaed340fcbdd.txt",
+        "kind": "official",
+        "documentSha256": "a4926e23082f3b04a8723440f2b743953ced5b1a716a4d4a0138211ee9ead80a",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "官方题面说明使用超过30个素因子；适合观察逐因子输出。",
+      "labScope": "数值分解环节；未向外部平台提交答案",
+      "labMethod": "ecm",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "原题的密文和私钥恢复不由本站自动完成。"
+      ]
+    },
+    {
+      "id": "cryptohack-infinite-descent",
+      "competitionId": "cryptohack-rsa",
+      "title": "CryptoHack — Infinite Descent",
+      "n": "383347712330877040452238619329524841763392526146840572232926924642094891453979246383798913394114305368360426867021623649667024217266529000859703542590316063318592391925062014229671423777796679798747131250552455356061834719512365575593221216339005132464338847195248627639623487124025890693416305788160905762011825079336880567461033322240015771102929696350161937950387427696385850443727777996483584464610046380722736790790188061964311222153985614287276995741553706506834906746892708903948496564047090014307484054609862129530262108669567834726352078060081889712109412073731026030466300060341737504223822014714056413752165841749368159510588178604096191956750941078391415634472219765129561622344109769892244712668402761549412177892054051266761597330660545704317210567759828757156904778495608968785747998059857467440128156068391746919684258227682866083662345263659558066864109212457286114506228470930775092735385388316268663664139056183180238043386636254075940621543717531670995823417070666005930452836389812129462051771646048498397195157405386923446893886593048680984896989809135802276892911038588008701926729269812453226891776546037663583893625479252643042517196958990266376741676514631089466493864064316127648074609662749196545969926051",
+      "decimalDigits": 1233,
+      "bitLength": 4095,
+      "inputSha256": "7966f9fcd33287917608cfed61ff866e0df8d73975b64efdf3d0c55e2622b3e5",
+      "source": {
+        "url": "https://cryptohack.org/static/challenges/output_14f82a67efe7b7edffb810dbb7ab5f27.txt",
+        "kind": "official",
+        "documentSha256": "8abdb4dc54c061b716f368b6798094eaa34e5d873a72133d363cbafe67c424ee",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "官方生成器从同一个随机起点构造p、q，并分别加较短随机增量；可对照Fermat与通用搜索。",
+      "labScope": "数值分解环节；未向外部平台提交答案",
+      "labMethod": "fermat",
+      "algorithms": [
+        "fermat",
+        "flint",
+        "rho",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "仅把n交给通用引擎时，没有使用原题生成器的结构信息。"
+      ]
+    },
+    {
+      "id": "cryptohack-rsa-backdoor",
+      "competitionId": "cryptohack-rsa",
+      "title": "CryptoHack — RSA Backdoor Viability",
+      "n": "709872443186761582125747585668724501268558458558798673014673483766300964836479167241315660053878650421761726639872089885502004902487471946410918420927682586362111137364814638033425428214041019139158018673749256694555341525164012369589067354955298579131735466795918522816127398340465761406719060284098094643289390016311668316687808837563589124091867773655044913003668590954899705366787080923717270827184222673706856184434629431186284270269532605221507485774898673802583974291853116198037970076073697225047098901414637433392658500670740996008799860530032515716031449787089371403485205810795880416920642186451022374989891611943906891139047764042051071647203057520104267427832746020858026150611650447823314079076243582616371718150121483335889885277291312834083234087660399534665835291621232056473843224515909023120834377664505788329527517932160909013410933312572810208043849529655209420055180680775718614088521014772491776654380478948591063486615023605584483338460667397264724871221133652955371027085804223956104532604113969119716485142424996255737376464834315527822566017923598626634438066724763559943441023574575168924010274261376863202598353430010875182947485101076308406061724505065886990350185188453776162319552566614214624361251463",
+      "decimalDigits": 1233,
+      "bitLength": 4096,
+      "inputSha256": "a3971eb2bd7c39a1cdc86b9c33ed76fbbd0840441c97d7964b0e7e4e0ce24a09",
+      "source": {
+        "url": "https://cryptohack.org/static/challenges/output_57c296f30a4d023c3c29f9b311da7c85.txt",
+        "kind": "official",
+        "documentSha256": "cf0b86414d59be6c1ea44407d56816544d4dbe65b5c2dd05f07d12d766cb6a32",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "生成器含专门分解结构；普通模数分解仅作对照。",
+      "labScope": "数值分解环节；未向外部平台提交答案",
+      "labMethod": "flint",
+      "algorithms": [
+        "rho",
+        "flint",
+        "ecm"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "本实验未实现该题的专用结构攻击，载入不等于复现完整解答。"
+      ]
+    },
+    {
+      "id": "cryptohack-square-eyes",
+      "competitionId": "cryptohack-rsa",
+      "title": "CryptoHack — Square Eyes",
+      "n": "535860808044009550029177135708168016201451343147313565371014459027743491739422885443084705720731409713775527993719682583669164873806842043288439828071789970694759080842162253955259590552283047728782812946845160334801782088068154453021936721710269050985805054692096738777321796153384024897615594493453068138341203673749514094546000253631902991617197847584519694152122765406982133526594928685232381934742152195861380221224370858128736975959176861651044370378539093990198336298572944512738570839396588590096813217791191895941380464803377602779240663133834952329316862399581950590588006371221334128215409197603236942597674756728212232134056562716399155080108881105952768189193728827484667349378091100068224404684701674782399200373192433062767622841264055426035349769018117299620554803902490432339600566432246795818167460916180647394169157647245603555692735630862148715428791242764799469896924753470539857080767170052783918273180304835318388177089674231640910337743789750979216202573226794240332797892868276309400253925932223895530714169648116569013581643192341931800785254715083294526325980247219218364118877864892068185905587410977152737936310734712276956663192182487672474651103240004173381041237906849437490609652395748868434296753449",
+      "decimalDigits": 1233,
+      "bitLength": 4096,
+      "inputSha256": "eb7049be19fc6d6fdd1035491e1ac6e49b637fada2017fabbe2247c587a8a88c",
+      "source": {
+        "url": "https://cryptohack.org/static/challenges/output_00dace150c0bc52f7abf03fc3e9529d2.txt",
+        "kind": "official",
+        "documentSha256": "9976f256de751c1a44766e8af5844d3a86bdd0dea81a0e5d04890f4cb8da29b9",
+        "checkedAt": "2026-11-28"
+      },
+      "goal": "factorize",
+      "taskModel": "structured",
+      "structure": "模数重复使用同一个素因子；可比较平方根／平方差路径与通用搜索。",
+      "labScope": "数值分解环节；未向外部平台提交答案",
+      "labMethod": "fermat",
+      "algorithms": [
+        "fermat",
+        "flint",
+        "rho"
+      ],
+      "runStatus": "not-run",
+      "notes": [
+        "原题还要求RSA解密；本实验只处理模数的数值分解。"
+      ]
+    }
+  ],
+  "problemResources": [
+    {
+      "competitionId": "china-2016-01",
+      "summary": "极大布尔多项式方程组可满足性问题；原题或数据缺口保留",
+      "resources": [
+        {
+          "kind": "source",
+          "label": "历史题名或发布简介入口；完整原题待核",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/main/2020/templates/2020saititongzhi.pdf",
+          "checkedAt": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2016-02",
+      "summary": "MDS矩阵的构造；原题或数据缺口保留",
+      "resources": [
+        {
+          "kind": "source",
+          "label": "历史题名或发布简介入口；完整原题待核",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/main/2020/templates/2020saititongzhi.pdf",
+          "checkedAt": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2016-03",
+      "summary": "RSA加密体制破译；RSA分解子实验须保留多帧条件",
+      "resources": [
+        {
+          "kind": "data",
+          "label": "Frame0",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame0",
+          "checkedAt": "2026-11-28",
+          "sha256": "fc4174601b810054da7c98c30c1bde12a639a83c34cd3dfaff824ee79a2d4ad5"
+        },
+        {
+          "kind": "data",
+          "label": "Frame1",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame1",
+          "checkedAt": "2026-11-28",
+          "sha256": "f17ce7b5ca30100d310fd092495e8f5a96e8da4303ff82e693b341fde7481a4e"
+        },
+        {
+          "kind": "data",
+          "label": "Frame10",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame10",
+          "checkedAt": "2026-11-28",
+          "sha256": "66e83297e8dbb042cc056350bd906d4d3efbbfd8db0bb33f2b46cfb20ae94d11"
+        },
+        {
+          "kind": "data",
+          "label": "Frame11",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame11",
+          "checkedAt": "2026-11-28",
+          "sha256": "09c4503d2381778d4f10bf64eaa367abcd6b7bfb29e4eb2295517292411c7baf"
+        },
+        {
+          "kind": "data",
+          "label": "Frame12",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame12",
+          "checkedAt": "2026-11-28",
+          "sha256": "7b12f9d09cb6e666c30f276d5121be271ab7d8f793cf92d8102fabef9f1cc520"
+        },
+        {
+          "kind": "data",
+          "label": "Frame13",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame13",
+          "checkedAt": "2026-11-28",
+          "sha256": "b0fd4a825fa8729bf9e5d953fff4b9130b5264d1472fee518bd2d739e05d7fe2"
+        },
+        {
+          "kind": "data",
+          "label": "Frame14",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame14",
+          "checkedAt": "2026-11-28",
+          "sha256": "df0d335357317defaf9e158d879923c66542da41dfa366d6a7c89adc6ee4ed2c"
+        },
+        {
+          "kind": "data",
+          "label": "Frame15",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame15",
+          "checkedAt": "2026-11-28",
+          "sha256": "fa87f1f84444a29eea2b6b2036646df7e4a4d7a8ec63ffaee373d4c7c349d09a"
+        },
+        {
+          "kind": "data",
+          "label": "Frame16",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame16",
+          "checkedAt": "2026-11-28",
+          "sha256": "b3ebf07d99cfd69d4544a8c407dd116854aba8575bb5884c808fda677ba5aca8"
+        },
+        {
+          "kind": "data",
+          "label": "Frame17",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame17",
+          "checkedAt": "2026-11-28",
+          "sha256": "3aa11685a1f747a990f6419f9427ca2f6ee9f1f319372603932bc5112bfff58b"
+        },
+        {
+          "kind": "data",
+          "label": "Frame18",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame18",
+          "checkedAt": "2026-11-28",
+          "sha256": "a6d72b29ea6d4e45450cdae5aca1a00b59bf3c848a6f676e6c62a9e7e9e5a6f2"
+        },
+        {
+          "kind": "data",
+          "label": "Frame19",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame19",
+          "checkedAt": "2026-11-28",
+          "sha256": "c498054ff5b6b2d80013d10bbca3e941bb30384099e95367af8d9c86e21c76b8"
+        },
+        {
+          "kind": "data",
+          "label": "Frame2",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame2",
+          "checkedAt": "2026-11-28",
+          "sha256": "42d51f7fbf9d0fabcdbb2ff26827e94cde74ba0d00e885cd0fb38f5a5232611b"
+        },
+        {
+          "kind": "data",
+          "label": "Frame20",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame20",
+          "checkedAt": "2026-11-28",
+          "sha256": "520431d0250b5084355e81aa3d313e0aa4798642faf3384d300f41143d206e71"
+        },
+        {
+          "kind": "data",
+          "label": "Frame3",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame3",
+          "checkedAt": "2026-11-28",
+          "sha256": "4a8af0e93218b9c6ad0a416cc1e09cc3c9c74fa6ea3562de8ab363231e0ea547"
+        },
+        {
+          "kind": "data",
+          "label": "Frame4",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame4",
+          "checkedAt": "2026-11-28",
+          "sha256": "c489228872d499ff3cb346ba482e4a6d56741dea15011e55ddc1a13b6ab92da9"
+        },
+        {
+          "kind": "data",
+          "label": "Frame5",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame5",
+          "checkedAt": "2026-11-28",
+          "sha256": "7d8fb8a8b52b9f16b7eab7812b0bb6b369cd850f3adb1b164189760023ca233d"
+        },
+        {
+          "kind": "data",
+          "label": "Frame6",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame6",
+          "checkedAt": "2026-11-28",
+          "sha256": "8731b6518a7542e547f256b9ca52dfc993c01df5aca9688e11cd433d51870ed1"
+        },
+        {
+          "kind": "data",
+          "label": "Frame7",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame7",
+          "checkedAt": "2026-11-28",
+          "sha256": "98094db989fd72568623da29f3a4342362a3b0fe78c8b02eca9606cf6276cdd3"
+        },
+        {
+          "kind": "data",
+          "label": "Frame8",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame8",
+          "checkedAt": "2026-11-28",
+          "sha256": "b10732b2189ffb8da3e47c1b9dfe970c19c78e0b04e73f39afcaf2e5f35c7c23"
+        },
+        {
+          "kind": "data",
+          "label": "Frame9",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/frame_set/Frame9",
+          "checkedAt": "2026-11-28",
+          "sha256": "36d71de7befb2ddb73282044f264aa03ce433ffcf461929839d27c59ee28bd10"
+        },
+        {
+          "kind": "statement",
+          "label": "赛题三.pdf",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/%E8%B5%9B%E9%A2%98%E4%B8%89.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "6a53bb4c061686113471dc347dd7ab9511ba706208c68286bfc5ee6adcc023eb"
+        },
+        {
+          "kind": "data",
+          "label": "Frame0",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/%E9%99%84%E4%BB%B63-1%EF%BC%88%E5%8A%A0%E5%AF%86%E6%A1%88%E4%BE%8B%EF%BC%89/Frame0",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "Frame1",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/%E9%99%84%E4%BB%B63-1%EF%BC%88%E5%8A%A0%E5%AF%86%E6%A1%88%E4%BE%8B%EF%BC%89/Frame1",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "Frame2",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/%E9%99%84%E4%BB%B63-1%EF%BC%88%E5%8A%A0%E5%AF%86%E6%A1%88%E4%BE%8B%EF%BC%89/Frame2",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "Frame3",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/%E9%99%84%E4%BB%B63-1%EF%BC%88%E5%8A%A0%E5%AF%86%E6%A1%88%E4%BE%8B%EF%BC%89/Frame3",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "原始明文.txt",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/%E9%99%84%E4%BB%B63-1%EF%BC%88%E5%8A%A0%E5%AF%86%E6%A1%88%E4%BE%8B%EF%BC%89/%E5%8E%9F%E5%A7%8B%E6%98%8E%E6%96%87.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "过程及参数.txt",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/RSA%E5%A4%A7%E7%A4%BC%E5%8C%85/%E9%99%84%E4%BB%B63-1%EF%BC%88%E5%8A%A0%E5%AF%86%E6%A1%88%E4%BE%8B%EF%BC%89/%E8%BF%87%E7%A8%8B%E5%8F%8A%E5%8F%82%E6%95%B0.txt",
+          "checkedAt": "2026-11-28",
+          "sha256": "793f2b4657b0659033070c8b97d3e0a052958d75a6df87b3123f4fa83c04b0d1"
+        },
+        {
+          "kind": "solution",
+          "label": "第三方部分解题笔记（非官方、未执行或复现）",
+          "url": "https://github.com/blank-vax/RSA_breaking/blob/22b420cf3be99edcfe812e639f50d5c6412915bc/README.md",
+          "sha256": "3d01edcfc131bf49df3cde5811448dd7c4f49086316250ffe9ac58fc5dfcb419",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2017-01",
+      "summary": "布尔函数方程的求解问题；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "data",
+          "label": "1105.jpg",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-01/1105.jpg",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "source",
+          "label": "1208-1.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-01/1208-1.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "statement",
+          "label": "赛题一.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-01/%E8%B5%9B%E9%A2%98%E4%B8%80.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "97125445727ee41a1c5bb38b95bcbd504af83afee2770b2d98820916091821c4"
+        },
+        {
+          "kind": "source",
+          "label": "C.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-01/%E9%99%84%E4%BB%B6%E6%95%B0%E6%8D%AE%EF%BC%8820170517%EF%BC%89/C.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "dd_90.dat",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-01/%E9%99%84%E4%BB%B6%E6%95%B0%E6%8D%AE%EF%BC%8820170517%EF%BC%89/dd_90.dat",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "matrix_90.dat",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-01/%E9%99%84%E4%BB%B6%E6%95%B0%E6%8D%AE%EF%BC%8820170517%EF%BC%89/matrix_90.dat",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "数据说明.docx",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-01/%E9%99%84%E4%BB%B6%E6%95%B0%E6%8D%AE%EF%BC%8820170517%EF%BC%89/%E6%95%B0%E6%8D%AE%E8%AF%B4%E6%98%8E.docx",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2017-02",
+      "summary": "相关攻击中的数学问题；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "data",
+          "label": "data-1.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6/data-1.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "data-10.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6/data-10.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "data-11.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6/data-11.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "data-12.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6/data-12.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "data-2.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6/data-2.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "data-3.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6/data-3.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "data-4.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6/data-4.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "data-5.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6/data-5.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "data-6.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6/data-6.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "data-7.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6/data-7.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "data-8.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6/data-8.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "data-9.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6/data-9.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "数据说明.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6/%E6%95%B0%E6%8D%AE%E8%AF%B4%E6%98%8E.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "statement",
+          "label": "赛题二.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-02/%E8%B5%9B%E9%A2%98%E4%BA%8C.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "60b506a977fb73fa8abcbfa342f1953193a4ec07ed81f03387b62110d66b53da"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2017-03",
+      "summary": "密码算法布尔函数代数次数问题；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "statement",
+          "label": "c480fffc0828302b3ec6d589247d5605.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-03/c480fffc0828302b3ec6d589247d5605.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "e8493a645075b2603a5e841d22b23167f7ff0497ea64388163af39c3ff420813"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2017-04",
+      "summary": "极大布尔多项式方程组可满足问题；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "source",
+          "label": "ISBS_TCS.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-04/%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE/ISBS_TCS.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "source",
+          "label": "carlos_cid.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-04/%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE/carlos_cid.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "source",
+          "label": "cs-jsc.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-04/%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE/cs-jsc.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "source",
+          "label": "cs-maxposso_SAC.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-04/%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE/cs-maxposso_SAC.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "source",
+          "label": "sat.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-04/%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE/sat.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "statement",
+          "label": "赛题四.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-04/%E8%B5%9B%E9%A2%98%E5%9B%9B.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "6872ed643ea5aa82af58bbba0cee9bad17d1d67fab4c447ddbe0720685771ebe"
+        },
+        {
+          "kind": "data",
+          "label": "附件(maxposso).txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2017/problem-04/%E9%99%84%E4%BB%B6%28maxposso%29.txt",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2018-01",
+      "summary": "序列的有理分数表示；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "data",
+          "label": "sequence.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2018/problem-01/sequence.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "statement",
+          "label": "赛题一（序列）.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2018/problem-01/%E8%B5%9B%E9%A2%98%E4%B8%80%EF%BC%88%E5%BA%8F%E5%88%97%EF%BC%89.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "36afcee5f0a0b4dc9f044c887600ce15ec03e25b005a44799f4eef5b32be9d3e"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2018-02",
+      "summary": "整数分解；直接整数分解原题",
+      "resources": [
+        {
+          "kind": "data",
+          "label": "数据文件.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2018/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6.txt",
+          "checkedAt": "2026-11-28",
+          "sha256": "3dbefc67822f91a49627ec80a4d84f641d3e8aff37d88548d656ec771682337e"
+        },
+        {
+          "kind": "statement",
+          "label": "赛题二（整数分解）.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2018/problem-02/%E8%B5%9B%E9%A2%98%E4%BA%8C%EF%BC%88%E6%95%B4%E6%95%B0%E5%88%86%E8%A7%A3%EF%BC%89.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "a775be4e90c46d0c0bfd6917287dce115fe51688d96e3a7aaf0052ec18e9d5e0"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2018-03",
+      "summary": "离散对数求解问题；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "source",
+          "label": "cado-nfs-2.3.0.tar.gz",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2018/problem-03/cado-nfs-2.3.0.tar.gz",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "source",
+          "label": "ntl-10.5.0.tar.gz",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2018/problem-03/ntl-10.5.0.tar.gz",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "statement",
+          "label": "赛题三（离散对数）.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2018/problem-03/%E8%B5%9B%E9%A2%98%E4%B8%89%EF%BC%88%E7%A6%BB%E6%95%A3%E5%AF%B9%E6%95%B0%EF%BC%89.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "2b4828bde6fa0854932fd2bfc25df20b7cfdb7c90bb6465570544bc81411e67a"
+        },
+        {
+          "kind": "data",
+          "label": "附件.docx",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2018/problem-03/%E9%99%84%E4%BB%B6.docx",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2018-04",
+      "summary": "密码算法布尔函数代数次数问题；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "statement",
+          "label": "赛题四（代数次数）.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2018/problem-04/%E8%B5%9B%E9%A2%98%E5%9B%9B%EF%BC%88%E4%BB%A3%E6%95%B0%E6%AC%A1%E6%95%B0%EF%BC%89.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "8edf2d66d98295edbb0631354f385929a1d200ca8d3a5bcd678d90083f1d2820"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2019-01",
+      "summary": "椭圆曲线离散对数问题(ECDLP)；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "statement",
+          "label": "第四届（2019）全国高校密码数学挑战赛赛题一-ECDLP.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2019/problem-01/%E7%AC%AC%E5%9B%9B%E5%B1%8A%EF%BC%882019%EF%BC%89%E5%85%A8%E5%9B%BD%E9%AB%98%E6%A0%A1%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%E8%B5%9B%E9%A2%98%E4%B8%80-ECDLP.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "d2a421dfeb237242f279856b93f05fd95d9a6383e2e0256cdafab774265c8bdd"
+        },
+        {
+          "kind": "data",
+          "label": "附件：ECDLP数据文件.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2019/problem-01/%E9%99%84%E4%BB%B6%EF%BC%9AECDLP%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6.txt",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2019-02",
+      "summary": "小整数解；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "statement",
+          "label": "第四届（2019）全国高校密码数学挑战赛赛题二-小整数解问题.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2019/problem-02/%E7%AC%AC%E5%9B%9B%E5%B1%8A%EF%BC%882019%EF%BC%89%E5%85%A8%E5%9B%BD%E9%AB%98%E6%A0%A1%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%E8%B5%9B%E9%A2%98%E4%BA%8C-%E5%B0%8F%E6%95%B4%E6%95%B0%E8%A7%A3%E9%97%AE%E9%A2%98.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "d366ac2ea902b6649aa5b81e02099196c02f536e9aa2a9aff24034e1a3b22133"
+        },
+        {
+          "kind": "data",
+          "label": "附件：小整数解问题数据文件.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2019/problem-02/%E9%99%84%E4%BB%B6%EF%BC%9A%E5%B0%8F%E6%95%B4%E6%95%B0%E8%A7%A3%E9%97%AE%E9%A2%98%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6.txt",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2019-03",
+      "summary": "加法链问题；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "statement",
+          "label": "第四届（2019）全国高校密码数学挑战赛赛题三-加法链问题.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2019/problem-03/%E7%AC%AC%E5%9B%9B%E5%B1%8A%EF%BC%882019%EF%BC%89%E5%85%A8%E5%9B%BD%E9%AB%98%E6%A0%A1%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%E8%B5%9B%E9%A2%98%E4%B8%89-%E5%8A%A0%E6%B3%95%E9%93%BE%E9%97%AE%E9%A2%98.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "d1579eef999640520e7877744e7784c1945ff76ae8188fa54d74b422244cbf6b"
+        },
+        {
+          "kind": "data",
+          "label": "附件：加法链问题数据文件.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2019/problem-03/%E9%99%84%E4%BB%B6%EF%BC%9A%E5%8A%A0%E6%B3%95%E9%93%BE%E9%97%AE%E9%A2%98%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6.txt",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2020-01",
+      "summary": "序列的k-错线性逼近；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "statement",
+          "label": "第五届密码数学挑战赛赛题一.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2020/problem-01/%E7%AC%AC%E4%BA%94%E5%B1%8A%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%E8%B5%9B%E9%A2%98%E4%B8%80.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "2fa010c73f7e1fd4f2931211769f43f7663dfd2de71a64a7180625225504ba8f"
+        },
+        {
+          "kind": "data",
+          "label": "序列1.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2020/problem-01/%E8%B5%9B%E9%A2%98%E4%B8%80%E9%99%84%E4%BB%B6/%E5%BA%8F%E5%88%971.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "序列2.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2020/problem-01/%E8%B5%9B%E9%A2%98%E4%B8%80%E9%99%84%E4%BB%B6/%E5%BA%8F%E5%88%972.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "序列3.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2020/problem-01/%E8%B5%9B%E9%A2%98%E4%B8%80%E9%99%84%E4%BB%B6/%E5%BA%8F%E5%88%973.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "序列4.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2020/problem-01/%E8%B5%9B%E9%A2%98%E4%B8%80%E9%99%84%E4%BB%B6/%E5%BA%8F%E5%88%974.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "序列5.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2020/problem-01/%E8%B5%9B%E9%A2%98%E4%B8%80%E9%99%84%E4%BB%B6/%E5%BA%8F%E5%88%975.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "序列6.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2020/problem-01/%E8%B5%9B%E9%A2%98%E4%B8%80%E9%99%84%E4%BB%B6/%E5%BA%8F%E5%88%976.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "序列7.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2020/problem-01/%E8%B5%9B%E9%A2%98%E4%B8%80%E9%99%84%E4%BB%B6/%E5%BA%8F%E5%88%977.txt",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2020-02",
+      "summary": "向量布尔函数求逆问题；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "statement",
+          "label": "第五届密码数学挑战赛命题二.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2020/problem-02/%E7%AC%AC%E4%BA%94%E5%B1%8A%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%E5%91%BD%E9%A2%98%E4%BA%8C.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "814604a8800799b142a86c0f559d4980e74060bc5539d77680313e01c816568e"
+        },
+        {
+          "kind": "source",
+          "label": "verify256 验证程序（仅链接，未执行）",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2020/problem-02/%E8%B5%9B%E9%A2%98%E4%BA%8C%E9%99%84%E4%BB%B6/verify256",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "source",
+          "label": "verify256.c",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2020/problem-02/%E8%B5%9B%E9%A2%98%E4%BA%8C%E9%99%84%E4%BB%B6/verify256.c",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "原像验证程序说明文档.docx",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2020/problem-02/%E8%B5%9B%E9%A2%98%E4%BA%8C%E9%99%84%E4%BB%B6/%E5%8E%9F%E5%83%8F%E9%AA%8C%E8%AF%81%E7%A8%8B%E5%BA%8F%E8%AF%B4%E6%98%8E%E6%96%87%E6%A1%A3.docx",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2020-03",
+      "summary": "子集和问题；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "statement",
+          "label": "第五届密码数学挑战赛命题三.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2020/problem-03/%E7%AC%AC%E4%BA%94%E5%B1%8A%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%E5%91%BD%E9%A2%98%E4%B8%89.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "73db8bdc84077fa7a7d75e5ae84df393ebacaa8509fa8d33c41f303c7b3e9eaf"
+        },
+        {
+          "kind": "data",
+          "label": "赛题三附件.doc",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2020/problem-03/%E8%B5%9B%E9%A2%98%E4%B8%89%E9%99%84%E4%BB%B6.doc",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2021-01",
+      "summary": "环上序列的截位还原；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "data",
+          "label": "环上序列的截位还原问题——数据.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-01/%E7%8E%AF%E4%B8%8A%E5%BA%8F%E5%88%97%E7%9A%84%E6%88%AA%E4%BD%8D%E8%BF%98%E5%8E%9F%E9%97%AE%E9%A2%98%E2%80%94%E2%80%94%E6%95%B0%E6%8D%AE.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "statement",
+          "label": "第六届全国高校密码数学挑战赛赛题一.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-01/%E7%AC%AC%E5%85%AD%E5%B1%8A%E5%85%A8%E5%9B%BD%E9%AB%98%E6%A0%A1%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%E8%B5%9B%E9%A2%98%E4%B8%80.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "fca364004c608506eff6350fa521b211bdd27e36747c88cf1e6aba5198ce9adc"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2021-02",
+      "summary": "Z_2^n上非空子集线性不等式完全刻画问题；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "data",
+          "label": "q_1_n=6.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-02/que1-8/q_1_n%3D6.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "q_2_n=8.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-02/que1-8/q_2_n%3D8.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "q_3_n=10.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-02/que1-8/q_3_n%3D10.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "q_4_n=12.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-02/que1-8/q_4_n%3D12.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "q_5_n=14.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-02/que1-8/q_5_n%3D14.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "q_6_n=16.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-02/que1-8/q_6_n%3D16.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "q_7_n=20.txt.xz",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-02/que1-8/q_7_n%3D20.txt.xz",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "q_8_n=24.txt.xz",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-02/que1-8/q_8_n%3D24.txt.xz",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "statement",
+          "label": "第六届全国高校密码数学挑战赛赛题二.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-02/%E7%AC%AC%E5%85%AD%E5%B1%8A%E5%85%A8%E5%9B%BD%E9%AB%98%E6%A0%A1%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%E8%B5%9B%E9%A2%98%E4%BA%8C.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "adde74a90d56b8ee282044f0d2ff8334bf5073720e56f4cbebf06c2a15948601"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2021-03",
+      "summary": "错误学习问题(LWE)；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "data",
+          "label": "lwe80-40-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level1/lwe80-40-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe80-40-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level1/lwe80-40-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe90-45-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level2/lwe90-45-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe90-45-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level2/lwe90-45-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe100-50-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level3/lwe100-50-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe100-50-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level3/lwe100-50-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe120-60-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level4/lwe120-60-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe120-60-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level4/lwe120-60-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe130-65-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level5/lwe130-65-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe130-65-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level5/lwe130-65-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe140-70-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level6/lwe140-70-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe140-70-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level6/lwe140-70-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe150-75-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level7/lwe150-75-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe150-75-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level7/lwe150-75-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe160-80-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level8/lwe160-80-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe160-80-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level8/lwe160-80-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe180-90-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level9/lwe180-90-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe180-90-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/level9/lwe180-90-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "statement",
+          "label": "第六届全国高校密码数学挑战赛赛题三.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03/%E7%AC%AC%E5%85%AD%E5%B1%8A%E5%85%A8%E5%9B%BD%E9%AB%98%E6%A0%A1%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%E8%B5%9B%E9%A2%98%E4%B8%89.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "7e2b0aeeab254ec25b7a4c5f70d0ce51345a84d0199cfabb2853e716f829d766"
+        },
+        {
+          "kind": "data",
+          "label": "lwe80-40-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level1/lwe80-40-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe80-40-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level1/lwe80-40-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe160-40-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level10/lwe160-40-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe160-40-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level10/lwe160-40-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe180-45-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level11/lwe180-45-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe180-45-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level11/lwe180-45-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe200-50-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level12/lwe200-50-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe200-50-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level12/lwe200-50-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe240-60-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level13/lwe240-60-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe240-60-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level13/lwe240-60-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe260-65-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level14/lwe260-65-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe260-65-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level14/lwe260-65-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe280-70-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level15/lwe280-70-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe280-70-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level15/lwe280-70-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe300-75-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level16/lwe300-75-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe300-75-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level16/lwe300-75-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe320-80-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level17/lwe320-80-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe320-80-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level17/lwe320-80-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe360-90-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level18/lwe360-90-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe360-90-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level18/lwe360-90-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe90-45-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level2/lwe90-45-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe90-45-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level2/lwe90-45-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe100-50-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level3/lwe100-50-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe100-50-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level3/lwe100-50-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe120-60-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level4/lwe120-60-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe120-60-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level4/lwe120-60-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe130-65-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level5/lwe130-65-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe130-65-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level5/lwe130-65-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe140-70-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level6/lwe140-70-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe140-70-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level6/lwe140-70-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe150-75-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level7/lwe150-75-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe150-75-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level7/lwe150-75-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe160-80-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level8/lwe160-80-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe160-80-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level8/lwe160-80-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe180-90-A.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level9/lwe180-90-A.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "lwe180-90-b.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/level9/lwe180-90-b.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "statement",
+          "label": "第六届密码数学挑战赛赛题三.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/%E7%AC%AC%E5%85%AD%E5%B1%8A%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%E8%B5%9B%E9%A2%98%E4%B8%89.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "statement",
+          "label": "第六届密码数学挑战赛赛题三（含附加题）.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2021/problem-03-with-extra/%E7%AC%AC%E5%85%AD%E5%B1%8A%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%E8%B5%9B%E9%A2%98%E4%B8%89%EF%BC%88%E5%90%AB%E9%99%84%E5%8A%A0%E9%A2%98%EF%BC%89.pdf",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2022-01",
+      "summary": "分组密码密钥恢复问题；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "source",
+          "label": "算法参考代码和测试向量归档（仅链接，未执行）",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2022/problem-01/%E7%AE%97%E6%B3%95%E5%8F%82%E8%80%83%E4%BB%A3%E7%A0%81%E5%92%8C%E6%B5%8B%E8%AF%95%E5%90%91%E9%87%8F.zip",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "赛题一.pptx",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2022/problem-01/%E8%B5%9B%E9%A2%98%E4%B8%80.pptx",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "statement",
+          "label": "赛题一分组密码密钥恢复问题.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2022/problem-01/%E8%B5%9B%E9%A2%98%E4%B8%80%E5%88%86%E7%BB%84%E5%AF%86%E7%A0%81%E5%AF%86%E9%92%A5%E6%81%A2%E5%A4%8D%E9%97%AE%E9%A2%98.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "b0319bbcaf89559b9eb2fde8e291885d971514c6aa7496b30cc76c05688b7c7b"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2022-02",
+      "summary": "隐藏数问题(Hidden Number Problem)的求解；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "statement",
+          "label": "第七届（2022）全国高校密码数学挑战赛-赛题二pdf.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2022/problem-02/%E7%AC%AC%E4%B8%83%E5%B1%8A%EF%BC%882022%EF%BC%89%E5%85%A8%E5%9B%BD%E9%AB%98%E6%A0%A1%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B-%E8%B5%9B%E9%A2%98%E4%BA%8Cpdf.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "af390cc658200742e2e7c5e433fac377a88690aec7538d8cc6263f85afc5f1c3"
+        },
+        {
+          "kind": "statement",
+          "label": "赛题二.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2022/problem-02/%E8%B5%9B%E9%A2%98%E4%BA%8C.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "赛题二数据.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2022/problem-02/%E8%B5%9B%E9%A2%98%E4%BA%8C%E6%95%B0%E6%8D%AE.pdf",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2022-03",
+      "summary": "椭圆曲线加密体制破译；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "statement",
+          "label": "赛题三.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2022/problem-03/%E8%B5%9B%E9%A2%98%E4%B8%89.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "6d9a2f02a431e67491439e1a73b4ff1ed1020043700a59144eed0d42ffd6290a"
+        },
+        {
+          "kind": "statement",
+          "label": "赛题三PPT.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2022/problem-03/%E8%B5%9B%E9%A2%98%E4%B8%89PPT.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "附件4数据20220416.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2022/problem-03/%E9%99%84%E4%BB%B64%E6%95%B0%E6%8D%AE20220416.txt",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2023-01",
+      "summary": "有限域密码原语CICO问题；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "source",
+          "label": "2019-419.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-01/%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE/2019-419.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "source",
+          "label": "2021-870.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-01/%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE/2021-870.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "statement",
+          "label": "第八届密码数学挑战赛－赛题一.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-01/%E7%AC%AC%E5%85%AB%E5%B1%8A%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%EF%BC%8D%E8%B5%9B%E9%A2%98%E4%B8%80.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "4a1c955be45de97dc9b61edb92df2ef587c34e12534886ab17c7747c6b93a27e"
+        },
+        {
+          "kind": "data",
+          "label": "附件_参数与测试向量.rtf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-01/%E9%99%84%E4%BB%B6_%E5%8F%82%E6%95%B0%E4%B8%8E%E6%B5%8B%E8%AF%95%E5%90%91%E9%87%8F.rtf",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2023-02",
+      "summary": "对称密码算法的量子电路构造；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "statement",
+          "label": "saiti2.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/saiti2.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "5a56af4bacb586bed6a60ef91c54799d374389c43d831c87f894c247befa6659"
+        },
+        {
+          "kind": "source",
+          "label": "Asiacrypt2022.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE/Asiacrypt2022.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "source",
+          "label": "New quantum circuit implementations of SM4 and SM3.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE/New%20quantum%20circuit%20implementations%20of%20SM4%20and%20SM3.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "source",
+          "label": "Quantum Computaiton Book.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE/Quantum%20Computaiton%20Book.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "L_ANF.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/L_ANF.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out1.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out1.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out10.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out10.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out11.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out11.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out12.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out12.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out13.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out13.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out14.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out14.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out15.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out15.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out16.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out16.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out17.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out17.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out18.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out18.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out19.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out19.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out2.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out2.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out20.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out20.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out21.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out21.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out22.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out22.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out23.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out23.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out24.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out24.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out25.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out25.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out26.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out26.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out27.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out27.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out28.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out28.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out29.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out29.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out3.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out3.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out30.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out30.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out31.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out31.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out32.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out32.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out4.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out4.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out5.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out5.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out6.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out6.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out7.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out7.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out8.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out8.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "SM4out9.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF/SM4out9.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "source",
+          "label": "SM4_ANF_Generation.sage",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/SM4_ANF_Generation.sage",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "S_ANF.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/S_ANF.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "circuit_stantard.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-02/%E9%99%84%E4%BB%B6/circuit_stantard.txt",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2023-03",
+      "summary": "布尔函数的求解问题；非直接factor任务，保留题面与附件入口",
+      "resources": [
+        {
+          "kind": "data",
+          "label": "13.1.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/13/13.1.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "13.2.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/13/13.2.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "14.1.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/14/14.1.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "14.2.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/14/14.2.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "15.1.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/15/15.1.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "15.2.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/15/15.2.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "16.1.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/16/16.1.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "16.2.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/16/16.2.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "17.1.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/17/17.1.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "17.2.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/17/17.2.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "18.1.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/18/18.1.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "18.2.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/18/18.2.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "19.1.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/19/19.1.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "19.2.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/19/19.2.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "source",
+          "label": "Cryptographic Boolean Functions and Applications.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE/Cryptographic%20Boolean%20Functions%20and%20Applications.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "source",
+          "label": "Introduction to Applied Mathematics_Gilbert Strang.djvu",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE/Introduction%20to%20Applied%20Mathematics_Gilbert%20Strang.djvu",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "source",
+          "label": "Learning  Boolean Functions via the Fourier Transform.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE/Learning%20%20Boolean%20Functions%20via%20the%20Fourier%20Transform.pdf",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "数据说明.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/%E6%95%B0%E6%8D%AE%E8%AF%B4%E6%98%8E.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "示例.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/%E7%A4%BA%E4%BE%8B.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "statement",
+          "label": "第八届全国高校密码数学挑战赛题三.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/%E7%AC%AC%E5%85%AB%E5%B1%8A%E5%85%A8%E5%9B%BD%E9%AB%98%E6%A0%A1%E5%AF%86%E7%A0%81%E6%95%B0%E5%AD%A6%E6%8C%91%E6%88%98%E8%B5%9B%E9%A2%98%E4%B8%89.pdf",
+          "checkedAt": "2026-11-28",
+          "sha256": "74d07bc5810ea0f2917624a160703da51e6d2c60cdcf9ee690cdf25a585d4b1c"
+        },
+        {
+          "kind": "data",
+          "label": "赛题三数据补充说明.txt",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/%E8%B5%9B%E9%A2%98%E4%B8%89%E6%95%B0%E6%8D%AE%E8%A1%A5%E5%85%85%E8%AF%B4%E6%98%8E.txt",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "statement",
+          "label": "赛题三答疑.pdf",
+          "url": "https://github.com/ismdeep/cmsecc-problems/blob/ae715e77ea16fc6e31dbe48c7b4f6b02109a0d94/2023/problem-03/%E8%B5%9B%E9%A2%98%E4%B8%89%E7%AD%94%E7%96%91.pdf",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2024-01",
+      "summary": "RSA密码系统的特定密钥泄露攻击；原题或数据缺口保留",
+      "resources": [
+        {
+          "kind": "source",
+          "label": "历史题名或发布简介入口；完整原题待核",
+          "url": "https://cipherzone.cn/archives/di-jiu-jie-2024nian-quan-guo-gao-xiao-mi-ma-shu-xue-tiao-zhan-sai-sai-ti-zheng-shi-fa-bu",
+          "checkedAt": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2024-02",
+      "summary": "整数高斯采样算法；原题或数据缺口保留",
+      "resources": [
+        {
+          "kind": "source",
+          "label": "历史题名或发布简介入口；完整原题待核",
+          "url": "https://cipherzone.cn/archives/di-jiu-jie-2024nian-quan-guo-gao-xiao-mi-ma-shu-xue-tiao-zhan-sai-sai-ti-zheng-shi-fa-bu",
+          "checkedAt": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2024-03",
+      "summary": "针对AES密码芯片的能量分析统计测试攻击；原题或数据缺口保留",
+      "resources": [
+        {
+          "kind": "source",
+          "label": "历史题名或发布简介入口；完整原题待核",
+          "url": "https://cipherzone.cn/archives/di-jiu-jie-2024nian-quan-guo-gao-xiao-mi-ma-shu-xue-tiao-zhan-sai-sai-ti-zheng-shi-fa-bu",
+          "checkedAt": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2025-01",
+      "summary": "最短线性编程问题；原题或数据缺口保留",
+      "resources": [
+        {
+          "kind": "source",
+          "label": "历史题名或发布简介入口；完整原题待核",
+          "url": "https://www.sohu.com/a/880742817_290304",
+          "checkedAt": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2025-02",
+      "summary": "RLWE和MLWE问题的求解；原题或数据缺口保留",
+      "resources": [
+        {
+          "kind": "source",
+          "label": "历史题名或发布简介入口；完整原题待核",
+          "url": "https://www.sohu.com/a/880742817_290304",
+          "checkedAt": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2025-03",
+      "summary": "口令分布函数建模；原题或数据缺口保留",
+      "resources": [
+        {
+          "kind": "source",
+          "label": "历史题名或发布简介入口；完整原题待核",
+          "url": "https://www.sohu.com/a/880742817_290304",
+          "checkedAt": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2025-04",
+      "summary": "弱AES算法设计；原题或数据缺口保留",
+      "resources": [
+        {
+          "kind": "source",
+          "label": "历史题名或发布简介入口；完整原题待核",
+          "url": "https://www.sohu.com/a/880742817_290304",
+          "checkedAt": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2026-01",
+      "summary": "无穷范数下的短整数解问题求解；原题或数据缺口保留",
+      "resources": [
+        {
+          "kind": "source",
+          "label": "历史题名或发布简介入口；完整原题待核",
+          "url": "https://www.cmathc.org.cn/mcm/st/434.html",
+          "checkedAt": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2026-02",
+      "summary": "6比特APN S盒的低延时实现；原题或数据缺口保留",
+      "resources": [
+        {
+          "kind": "source",
+          "label": "历史题名或发布简介入口；完整原题待核",
+          "url": "https://www.cmathc.org.cn/mcm/st/434.html",
+          "checkedAt": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "competitionId": "china-2026-03",
+      "summary": "矩阵连乘元素的逼近；原题或数据缺口保留",
+      "resources": [
+        {
+          "kind": "source",
+          "label": "历史题名或发布简介入口；完整原题待核",
+          "url": "https://www.cmathc.org.cn/mcm/st/434.html",
+          "checkedAt": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "competitionId": "cryptohack-rsa",
+      "summary": "官方题目页及数值附件；生成器只读审阅，没有执行。",
+      "resources": [
+        {
+          "kind": "statement",
+          "label": "官方RSA题目目录",
+          "url": "https://cryptohack.org/challenges/rsa/",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "square-eyes.txt",
+          "url": "https://cryptohack.org/static/challenges/output_00dace150c0bc52f7abf03fc3e9529d2.txt",
+          "sha256": "9976f256de751c1a44766e8af5844d3a86bdd0dea81a0e5d04890f4cb8da29b9",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "manyprime.txt",
+          "url": "https://cryptohack.org/static/challenges/output_5a478a5d4764257d0bbdfaed340fcbdd.txt",
+          "sha256": "a4926e23082f3b04a8723440f2b743953ced5b1a716a4d4a0138211ee9ead80a",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "infinite-descent.txt",
+          "url": "https://cryptohack.org/static/challenges/output_14f82a67efe7b7edffb810dbb7ab5f27.txt",
+          "sha256": "8abdb4dc54c061b716f368b6798094eaa34e5d873a72133d363cbafe67c424ee",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "data",
+          "label": "rsa-backdoor.txt",
+          "url": "https://cryptohack.org/static/challenges/output_57c296f30a4d023c3c29f9b311da7c85.txt",
+          "sha256": "cf0b86414d59be6c1ea44407d56816544d4dbe65b5c2dd05f07d12d766cb6a32",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "source",
+          "label": "infinite-descent-source.py",
+          "url": "https://cryptohack.org/static/challenges/descent_240fda375202c97a3cbaf3fdedbb8266.py",
+          "sha256": "bb533cd7da5a3a5bde95fff5c2fca9cae4b0a564e08827b71b0f696e8a71fdc0",
+          "checkedAt": "2026-11-28"
+        },
+        {
+          "kind": "source",
+          "label": "rsa-backdoor-source.py",
+          "url": "https://cryptohack.org/static/challenges/complex_primes_2d261cc3ab7fb63530d172e045861190.py",
+          "sha256": "729bf7697802854c28976b7217d1691a19494727eba0d4df9f9c36a72f4df54b",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "nsucrypto-series",
+      "summary": "2026第二轮官方整套题面，Problem2为RSA分析题；没有将其标成仅求N因子的完整任务。",
+      "resources": [
+        {
+          "kind": "statement",
+          "label": "2026第二轮原题PDF（含Problem2）",
+          "url": "https://nsucrypto.nsu.ru/media/Olympiads/2026/Round_2/Tasks/2026-nsucrypto-2.pdf",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "competitionId": "nsucrypto-2026-cryptanalysis-of-rsa",
+      "summary": "2026第二轮官方整套题面，Problem2为RSA分析题；没有将其标成仅求N因子的完整任务。",
+      "resources": [
+        {
+          "kind": "statement",
+          "label": "2026第二轮原题PDF（含Problem2）",
+          "url": "https://nsucrypto.nsu.ru/media/Olympiads/2026/Round_2/Tasks/2026-nsucrypto-2.pdf",
+          "checkedAt": "2026-11-28"
+        }
+      ]
+    }
+  ],
+  "scope": "国内2016–2026的36条已知主赛题登记，加既有NSUCRYPTO代表选题及其他平台；不是所有密码竞赛的全球全集。",
+  "limitations": [
+    "常设项目不是限时赛；官网显示Live或提交控件不等于本次实际通过受理。",
+    "数值载入只执行所选算法；原题的额外信息和参考答案不会隐式传给引擎。",
+    "官方题面、公开镜像、从参考因子构造的数字和本项目派生余数分别保留来源；不打包第三方原题或程序。"
+  ]
+}
