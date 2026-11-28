@@ -23,7 +23,8 @@ export function bindNative({form,result,title,runButton,stopButton,onEngines}){
  const panel=document.querySelector('#native-panel');
  panel.innerHTML=`<div class="native-status" role="status">Recall原生计算</div><div id="native-login-box" hidden><p>原生长任务使用现有网站账号登录，作业仅本人可见。</p><form id="native-login-form"><label>账号<input name="username" type="text" autocomplete="username" required></label><label>密码<input name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">登录原生计算</button></form></div><div id="native-authorized" hidden><div class="native-controls"><label>计算核数<select id="native-workers"><option value="auto">自动使用可用逻辑核</option></select></label><button class="text-button" type="button" id="native-refresh">刷新任务</button><button class="text-button" type="button" id="native-logout">退出计算账号</button></div><div id="native-ecm-parameters" hidden><label>ECM B1<input id="native-ecm-b1" type="text" inputmode="numeric" value="50000"></label><label>曲线数<input id="native-ecm-curves" type="number" min="0" step="1" value="0"><small>0表示持续尝试不同曲线，直到找到因子或停止。</small></label></div><p class="quiet" id="native-capacity"></p><div id="native-jobs"></div></div><p class="note" id="native-message" hidden></p>`;
  const status=panel.querySelector('.native-status'),loginBox=panel.querySelector('#native-login-box'),authorized=panel.querySelector('#native-authorized'),message=panel.querySelector('#native-message');
- const state={active:false,disposed:false,authenticated:false,csrf:null,currentJob:null,timer:null,cursor:0,events:[],pending:null,status:null,revision:0,submitting:false,logDrained:false,renderKey:null};
+ const state={active:false,disposed:false,authenticated:false,csrf:null,currentJob:null,timer:null,cursor:0,events:[],pending:null,status:null,method:null,revision:0,submitting:false,logDrained:false,renderKey:null};
+ form.addEventListener('input',()=>{state.pending=null;});
  const showMessage=text=>{message.textContent=text;message.hidden=!text;};
  async function request(path,options={}){
   const headers={...(options.body?{'Content-Type':'application/json'}:{}),...(options.method&&options.method!=='GET'&&state.csrf?{'X-CSRF-Token':state.csrf}:{}),...(options.headers||{})};
@@ -89,8 +90,8 @@ export function bindNative({form,result,title,runButton,stopButton,onEngines}){
  }
  return {
   activate(){state.revision++;state.active=true;panel.hidden=false;session();},
-  deactivate(){state.revision++;state.active=false;panel.hidden=true;stopPolling();},
-  methodChanged(method){panel.querySelector('#native-ecm-parameters').hidden=method!=='ecm';},
+  deactivate(){state.revision++;state.pending=null;state.active=false;panel.hidden=true;stopPolling();},
+  methodChanged(method){if(state.method!==method)state.pending=null;state.method=method;panel.querySelector('#native-ecm-parameters').hidden=method!=='ecm';},
   submit,
   async cancel(){if(!state.currentJob)return;const revision=++state.revision;stopPolling();try{const response=await request(`/jobs/${encodeURIComponent(state.currentJob.id)}/cancel`,{method:'POST',body:'{}'});if(!current()||revision!==state.revision)return;renderJob(response.job);await refreshJobs();schedule();}catch(error){if(current()&&revision===state.revision)showMessage(error.message);}finally{if(current()&&revision===state.revision)schedule();}},
   dispose(){state.revision++;state.disposed=true;state.active=false;stopPolling();}
