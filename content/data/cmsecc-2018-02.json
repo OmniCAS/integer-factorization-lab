@@ -9769,5 +9769,2216 @@
         "sha256": "32626e2d3153e46e1e21c412009fdcea7ebef9a5e642c37f412b254cdd4b49d4"
       }
     ]
+  },
+  "process": {
+    "schemaVersion": 1,
+    "scope": "本题432位整数的实际受控实验工作流，不含此前82bit AKS或通用引擎探针",
+    "recordGenerationAt": "2026-11-28T11:39:00.094090+00:00",
+    "clockPolicy": [
+      "数据中的绝对时间均为UTC；网页显示时换算为北京时间（UTC+8）。实际边界须由保存字段和runner语义确认；普通observedAt、报告生成时间或文件时间不能冒充起止。",
+      "步骤按已保存程序顺序、事件时点和必要依赖排列；准备与不同算法路径存在交错，未知起止不能被解释为严格串行。",
+      "配置预算、搜索race、原生C调用、bridge、控制器、父级启动清理wall与CPU分别标注；相含区间不得重复相加。",
+      "记录跨度只是首尾证据快照之间的日历时间，包含开发、核对、间隔、等待与可能并行；不是持续计算耗时。"
+    ],
+    "total": {
+      "elapsedSeconds": null,
+      "recordedStart": "2026-11-28T08:24:24Z",
+      "recordedEnd": "2026-11-28T09:02:35.153580+00:00",
+      "recordedSpanSeconds": 2291.15358,
+      "summary": "本题数值实验没有贯穿全流程的连续计时器，不能精确给出计算总时长。输入核对至综合验证的记录跨度约38分11秒，含间隔与可能并行；后续网页整理、发布、回读取证不在实验计算跨度中，以下独立scope不能简单求和。"
+    },
+    "measuredScopes": [
+      {
+        "id": "rho-group",
+        "label": "两轮探索与冻结实验的已测wall之和（含早期FLINT对照）",
+        "wallSeconds": 111.34694792330265,
+        "includes": [
+          "未冻结探索轮（含自动FLINT对照及独立素性复核）",
+          "冻结版1／4／32进程比较轮（含独立素性复核）"
+        ],
+        "overlapNote": "78.4834504835 + 32.8634974398；两轮间等待不在此和中，FLINT21.5507748853已经包含，不能再加。",
+        "cpuSeconds": null
+      },
+      {
+        "id": "ecm-group",
+        "label": "ECM两控制器与setup的已测wall之和",
+        "wallSeconds": 76.14643326960504,
+        "includes": [
+          "本题ECM控制器的前期启动准备",
+          "原N的六因子搜索与余数观察",
+          "同一个405位余数的两次独立参数比较",
+          "351位余数的后续独立控制器",
+          "上述两控制器的启动和清理"
+        ],
+        "overlapNote": "包含两控制器启动与清理及前期setup；中间准备间隔不计。各race与内部controller wall均已相含，不再累加。",
+        "cpuSeconds": null
+      },
+      {
+        "id": "web-attempt-0",
+        "label": "网页第1次attempt：rho",
+        "wallSeconds": 8.5271021053195,
+        "includes": [
+          "网页实测：4进程ρ，8秒预算"
+        ],
+        "overlapNote": "与此前公开的四进程逐因子ρ数据是同一次运行，不能重复计数；作业监视墙钟与UTC跨度分属不同口径。",
+        "cpuSeconds": 26.455864772
+      },
+      {
+        "id": "web-attempt-1",
+        "label": "网页第2次attempt：flint",
+        "wallSeconds": 3.2608675826340914,
+        "includes": [
+          "保留分区后切换自动FLINT，1.5秒预算"
+        ],
+        "overlapNote": "同一任务切换到FLINT后的第二次运行；仅计本次作业监视墙钟，不含前一ρ阶段，UTC跨度不与作业监视墙钟相加。",
+        "cpuSeconds": null
+      },
+      {
+        "id": "web-attempt-2",
+        "label": "网页第3次attempt：rho",
+        "wallSeconds": 0.9954333864152431,
+        "includes": [
+          "同一分区切回ρ，17次操作预算"
+        ],
+        "overlapNote": "同一任务切回ρ后的第三次运行；仅计本次作业监视墙钟，不含前两阶段，UTC跨度不与作业监视墙钟相加。",
+        "cpuSeconds": 0.22247339299999996
+      },
+      {
+        "id": "qs-abi-99",
+        "label": "99 bit探针：验证真实显式QS调用和输出",
+        "wallSeconds": 0.14285201020538807,
+        "includes": [
+          "99 bit探针：验证真实显式QS调用和输出"
+        ],
+        "overlapNote": "单独已测scope；内层C调用/桥接时间相含。准备时间与224位未保存时间不在本项中。",
+        "cpuSeconds": null
+      },
+      {
+        "id": "qs-case-192",
+        "label": "192 bit阳性对照：完整验证SIQS路径",
+        "wallSeconds": 0.8758818414062262,
+        "includes": [
+          "192 bit阳性对照：完整验证SIQS路径"
+        ],
+        "overlapNote": "单独已测scope；内层C调用/桥接时间相含。准备时间与224位未保存时间不在本项中。",
+        "cpuSeconds": 2.415035
+      },
+      {
+        "id": "qs-case-original-432",
+        "label": "432位输入的显式SIQS 20秒观察",
+        "wallSeconds": 20.015973201021552,
+        "includes": [
+          "432位输入的显式SIQS 20秒观察"
+        ],
+        "overlapNote": "单独已测scope；内层C调用/桥接时间相含。准备时间与224位未保存时间不在本项中。",
+        "cpuSeconds": 76.221174
+      },
+      {
+        "id": "qs-case-r405",
+        "label": "405位输入的显式SIQS 20秒观察",
+        "wallSeconds": 20.009084479883313,
+        "includes": [
+          "405位输入的显式SIQS 20秒观察"
+        ],
+        "overlapNote": "单独已测scope；内层C调用/桥接时间相含。准备时间与224位未保存时间不在本项中。",
+        "cpuSeconds": 19.994087000000004
+      },
+      {
+        "id": "qs-case-r327",
+        "label": "327位输入的显式SIQS 20秒观察",
+        "wallSeconds": 20.005849426612258,
+        "includes": [
+          "327位输入的显式SIQS 20秒观察"
+        ],
+        "overlapNote": "单独已测scope；内层C调用/桥接时间相含。准备时间与224位未保存时间不在本项中。",
+        "cpuSeconds": 19.989315999999995
+      },
+      {
+        "id": "ecm-independent-audit",
+        "label": "独立复核七个素因子、剩余合数与曲线参数",
+        "wallSeconds": 0.06530891545116901,
+        "includes": [
+          "独立复核七个素因子、剩余合数与曲线参数"
+        ],
+        "overlapNote": "搜索之后的独立审计，不属于ECM搜索观察组。",
+        "cpuSeconds": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "input-check",
+        "title": "核对题目数据与完整整数",
+        "algorithm": "SHA-256 / 精确整数",
+        "kind": "input-verification",
+        "startedAt": null,
+        "endedAt": null,
+        "wallSeconds": null,
+        "cpuSeconds": null,
+        "timestampEvidence": "2026-11-28T08:24:24Z为输入核对回执observedAt，未保存下载与解析各自的起止。",
+        "wallScope": "独立操作；没有数据时保留null。",
+        "input": {
+          "summary": "题目镜像中的432位、1434 bit原N",
+          "value": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+          "decimalDigits": 432,
+          "bitLength": 1434,
+          "preprocessing": "无；从完整原N重新开始"
+        },
+        "operations": [
+          "从公开题目镜像取得原始434字节数据，保留来源链接。",
+          "校验原始文件SHA-256，解析完整十进制N，再分别核对432位、1434 bit和十进制字符串SHA-256。",
+          "后续搜索只取得原N或明确标注的余数；没有把事先知道的因子传给搜索算法。"
+        ],
+        "parameters": {
+          "rawFileSha256": "3dbefc67822f91a49627ec80a4d84f641d3e8aff37d88548d656ec771682337e",
+          "decimalSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+          "rawBytes": 434
+        },
+        "result": {
+          "status": "verified",
+          "summary": "输入全文、位数与两种哈希一致。"
+        },
+        "stop": {
+          "reason": "completed",
+          "summary": "数据核对完成。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "只读数据核对，没有留下计算进程。"
+        },
+        "evidence": [
+          {
+            "id": "input",
+            "sha256": "fa3a996e7d454e6fcbf082476218dbd7b32a4f937e140ce6e7a308596f1cecc4"
+          },
+          {
+            "id": "assessment",
+            "sha256": "e62637a4dc188075232604d4bb9dab38b6aab19d0ced3e0fece416357a01208b"
+          }
+        ],
+        "qualifications": [],
+        "recordGenerationAt": "2026-11-28T08:24:24Z",
+        "order": 1
+      },
+      {
+        "id": "rho-exploratory",
+        "title": "先做ρ探索，并观察同N的自动FLINT分解",
+        "algorithm": "Brent ρ / FLINT自动分解 / 严格素性检验",
+        "kind": "controlled-benchmark",
+        "startedAt": "2026-11-28T08:27:16.110283+00:00",
+        "endedAt": "2026-11-28T08:28:34.593717+00:00",
+        "wallSeconds": 78.48345048353076,
+        "cpuSeconds": null,
+        "timestampEvidence": "整轮startedAt与endedAt是runner实际记录；单项case没有绝对UTC起止。",
+        "wallScope": "整轮受控实验，包含各case启动、停止、清理和runner开销。",
+        "input": {
+          "summary": "精确十进制整数",
+          "value": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+          "decimalDigits": 432,
+          "bitLength": 1434,
+          "preprocessing": "无；从完整原N重新开始"
+        },
+        "operations": [
+          "第1项：首因子搜索；1进程/线程设置，seed=0，配置窗口3秒；实测含启动清理wall=0.872946886346秒；实际发现因子439883。",
+          "第2项：首因子搜索；1进程/线程设置，seed=1，配置窗口3秒；实测含启动清理wall=0.801233600825秒；实际发现因子439883。",
+          "第3项：首因子搜索；1进程/线程设置，seed=2，配置窗口3秒；实测含启动清理wall=0.769480166957秒；实际发现因子439883。",
+          "第4项：首因子搜索；4进程/线程设置，seed=0，配置窗口3秒；实测含启动清理wall=0.762094590813秒；实际发现因子439883。",
+          "第5项：首因子搜索；4进程/线程设置，seed=1，配置窗口3秒；实测含启动清理wall=0.751246511936秒；实际发现因子439883。",
+          "第6项：首因子搜索；4进程/线程设置，seed=2，配置窗口3秒；实测含启动清理wall=0.832064986229秒；实际发现因子439883。",
+          "第7项：首因子搜索；32进程/线程设置，seed=0，配置窗口5秒；实测含启动清理wall=0.98715300858秒；实际发现因子439883。",
+          "第8项：首因子搜索；32进程/线程设置，seed=1，配置窗口5秒；实测含启动清理wall=0.922529311851秒；实际发现因子439883。",
+          "第9项：首因子搜索；32进程/线程设置，seed=2，配置窗口5秒；实测含启动清理wall=0.986210981384秒；实际发现因子439883。",
+          "第10项：递归分解；1进程/线程设置，seed=0，配置窗口15秒；实测含启动清理wall=16.0236970801秒；观察窗口到期，保留已核对的分区。",
+          "第11项：递归分解；4进程/线程设置，seed=0，配置窗口15秒；实测含启动清理wall=15.9914718717秒；观察窗口到期，保留已核对的分区。",
+          "第12项：递归分解；32进程/线程设置，seed=0，配置窗口15秒；实测含启动清理wall=16.3788044341秒；观察窗口到期，保留已核对的分区。",
+          "第13项：自动FLINT分解对照；32进程/线程设置，seed=0，配置窗口20秒；实测含启动清理wall=21.5507748853秒；观察窗口到期，保留已核对的分区。",
+          "第14项：独立素性复核；1进程/线程设置，seed=0，配置窗口10秒；实测含启动清理wall=0.832710025832秒；该项结束。"
+        ],
+        "parameters": {
+          "workers": [
+            1,
+            4,
+            32
+          ],
+          "firstFactorBaseSeeds": [
+            "0",
+            "1",
+            "2"
+          ],
+          "recursiveBaseSeed": "0",
+          "sourceFrozen": false,
+          "sourceCommit": null,
+          "sourceSha256": null,
+          "caseCount": 14
+        },
+        "result": {
+          "status": "partial",
+          "summary": "探索发现小因子，自动FLINT在20秒配置窗口内未返回完整分解；本轮不用于冻结版性能结论。"
+        },
+        "stop": {
+          "reason": "per-case-observation-window",
+          "summary": "各项按配置窗口停止或发现目标后结束；这是实验控制，不是应用默认限制。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "每个受控进程组已终止并回收；部分ρ超时项有Python资源跟踪清理提示，未据此虚构完整CPU或逐IPC对象审计。"
+        },
+        "evidence": [
+          {
+            "id": "rho-exploratory",
+            "sha256": "2dea3958777ab4b81d98fccf1af497caf2c1489ab16a99c3fa50d5d445de1546"
+          },
+          {
+            "id": "assessment",
+            "sha256": "e62637a4dc188075232604d4bb9dab38b6aab19d0ced3e0fece416357a01208b"
+          }
+        ],
+        "qualifications": [
+          "探索与冻结是两轮独立实验；探索时工作树未固定，不能把两轮作为同一源码的速度样本。",
+          "CPU的reaped测量与截止时进程组观察不相加；本阶段完整CPU总计未知。"
+        ],
+        "observations": [
+          {
+            "order": 1,
+            "mode": "first",
+            "workers": 1,
+            "baseSeed": "0",
+            "observationWindowSeconds": 3,
+            "wallSecondsIncludingStartupAndCleanup": 0.8729468863457441,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 0.24003899999999997,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.14728987775743008,
+              "winningChildSearchWallSeconds": 0.009535208344459534,
+              "winningChildSearchCpuSeconds": 0.00959393,
+              "winnerSeed": "0",
+              "operations": 3198
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 2,
+            "mode": "first",
+            "workers": 1,
+            "baseSeed": "1",
+            "observationWindowSeconds": 3,
+            "wallSecondsIncludingStartupAndCleanup": 0.8012336008250713,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 0.25709699999999996,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.13670103065669537,
+              "winningChildSearchWallSeconds": 0.00454004667699337,
+              "winningChildSearchCpuSeconds": 0.004564499,
+              "winnerSeed": "1",
+              "operations": 2046
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 3,
+            "mode": "first",
+            "workers": 1,
+            "baseSeed": "2",
+            "observationWindowSeconds": 3,
+            "wallSecondsIncludingStartupAndCleanup": 0.7694801669567823,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 0.19364700000000007,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.09251212142407894,
+              "winningChildSearchWallSeconds": 0.0017765015363693237,
+              "winningChildSearchCpuSeconds": 0.0018102849999999948,
+              "winnerSeed": "2",
+              "operations": 510
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 4,
+            "mode": "first",
+            "workers": 4,
+            "baseSeed": "0",
+            "observationWindowSeconds": 3,
+            "wallSecondsIncludingStartupAndCleanup": 0.7620945908129215,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 0.452676,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.0913887619972229,
+              "winningChildSearchWallSeconds": 0.0021509304642677307,
+              "winningChildSearchCpuSeconds": 0.0021798769999999967,
+              "winnerSeed": "19092408671540379015",
+              "operations": 894
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 5,
+            "mode": "first",
+            "workers": 4,
+            "baseSeed": "1",
+            "observationWindowSeconds": 3,
+            "wallSecondsIncludingStartupAndCleanup": 0.7512465119361877,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 0.46856600000000015,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.09415227733552456,
+              "winningChildSearchWallSeconds": 0.0016055386513471603,
+              "winningChildSearchCpuSeconds": 0.0016368979999999977,
+              "winnerSeed": "12728272447693586011",
+              "operations": 510
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 6,
+            "mode": "first",
+            "workers": 4,
+            "baseSeed": "2",
+            "observationWindowSeconds": 3,
+            "wallSecondsIncludingStartupAndCleanup": 0.8320649862289429,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 0.46815600000000007,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.09410825371742249,
+              "winningChildSearchWallSeconds": 0.0019451715052127838,
+              "winningChildSearchCpuSeconds": 0.001980362999999999,
+              "winnerSeed": "2",
+              "operations": 510
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 7,
+            "mode": "first",
+            "workers": 32,
+            "baseSeed": "0",
+            "observationWindowSeconds": 5,
+            "wallSecondsIncludingStartupAndCleanup": 0.9871530085802078,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 5.000711000000001,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.19392206706106663,
+              "winningChildSearchWallSeconds": 0.00969569943845272,
+              "winningChildSearchCpuSeconds": 0.003417257000000007,
+              "winnerSeed": "108190315805395481085",
+              "operations": 1022
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 8,
+            "mode": "first",
+            "workers": 32,
+            "baseSeed": "1",
+            "observationWindowSeconds": 5,
+            "wallSecondsIncludingStartupAndCleanup": 0.922529311850667,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 4.311521999999998,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.1650756262242794,
+              "winningChildSearchWallSeconds": 0.005195623263716698,
+              "winningChildSearchCpuSeconds": 0.005220168999999997,
+              "winnerSeed": "82733770910008309066",
+              "operations": 1662
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 9,
+            "mode": "first",
+            "workers": 32,
+            "baseSeed": "2",
+            "observationWindowSeconds": 5,
+            "wallSecondsIncludingStartupAndCleanup": 0.9862109813839197,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 4.124847000000002,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.15710273757576942,
+              "winningChildSearchWallSeconds": 0.006588254123926163,
+              "winningChildSearchCpuSeconds": 0.0026705979999999963,
+              "winnerSeed": "2",
+              "operations": 510
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 10,
+            "mode": "recursive",
+            "workers": 1,
+            "baseSeed": "0",
+            "observationWindowSeconds": 15,
+            "wallSecondsIncludingStartupAndCleanup": 16.023697080090642,
+            "timedOut": true,
+            "returnCode": -15,
+            "reapedCpuSeconds": 3.475575,
+            "groupCpuObservedAtDeadlineSeconds": 14.989999999999998,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "observedDivisors": [
+              "439883",
+              "1234567891",
+              "1732792378957"
+            ],
+            "lastVerifiedPartition": {
+              "factors": [],
+              "remaining": [
+                "439883",
+                "1234567891",
+                "1732792378957",
+                "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087"
+              ],
+              "verifiedProduct": true
+            },
+            "resourceTrackerCleanupWarning": true
+          },
+          {
+            "order": 11,
+            "mode": "recursive",
+            "workers": 4,
+            "baseSeed": "0",
+            "observationWindowSeconds": 15,
+            "wallSecondsIncludingStartupAndCleanup": 15.991471871733665,
+            "timedOut": true,
+            "returnCode": -15,
+            "reapedCpuSeconds": 8.753297,
+            "groupCpuObservedAtDeadlineSeconds": 59.980000000000004,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "observedDivisors": [
+              "439883",
+              "1234567891",
+              "1732792378957"
+            ],
+            "lastVerifiedPartition": {
+              "factors": [],
+              "remaining": [
+                "439883",
+                "1234567891",
+                "1732792378957",
+                "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087"
+              ],
+              "verifiedProduct": true
+            },
+            "resourceTrackerCleanupWarning": true
+          },
+          {
+            "order": 12,
+            "mode": "recursive",
+            "workers": 32,
+            "baseSeed": "0",
+            "observationWindowSeconds": 15,
+            "wallSecondsIncludingStartupAndCleanup": 16.378804434090853,
+            "timedOut": true,
+            "returnCode": -15,
+            "reapedCpuSeconds": 89.78507099999999,
+            "groupCpuObservedAtDeadlineSeconds": 410.6300000000001,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "observedDivisors": [
+              "439883",
+              "1234567891",
+              "1732792378957"
+            ],
+            "lastVerifiedPartition": {
+              "factors": [],
+              "remaining": [
+                "439883",
+                "1234567891",
+                "1732792378957",
+                "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087"
+              ],
+              "verifiedProduct": true
+            },
+            "resourceTrackerCleanupWarning": true
+          },
+          {
+            "order": 13,
+            "mode": "flint",
+            "workers": 32,
+            "baseSeed": "0",
+            "observationWindowSeconds": 20,
+            "wallSecondsIncludingStartupAndCleanup": 21.550774885341525,
+            "timedOut": true,
+            "returnCode": -15,
+            "reapedCpuSeconds": 499.32260199999996,
+            "groupCpuObservedAtDeadlineSeconds": 487.93,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "lastVerifiedPartition": {
+              "factors": [],
+              "remaining": [
+                "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027"
+              ],
+              "verifiedProduct": true
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 14,
+            "mode": "prove",
+            "workers": 1,
+            "baseSeed": "0",
+            "observationWindowSeconds": 10,
+            "wallSecondsIncludingStartupAndCleanup": 0.832710025832057,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 0.12878799999998236,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "primalityChecks": [
+              {
+                "value": "439883",
+                "decimalDigits": 6,
+                "bitLength": 19,
+                "prime": true,
+                "proofWallSeconds": 4.3490901589393616e-05,
+                "method": "FLINT fmpz.is_prime (rigorous)"
+              },
+              {
+                "value": "1234567891",
+                "decimalDigits": 10,
+                "bitLength": 31,
+                "prime": true,
+                "proofWallSeconds": 1.0147690773010254e-05,
+                "method": "FLINT fmpz.is_prime (rigorous)"
+              },
+              {
+                "value": "1732792378957",
+                "decimalDigits": 13,
+                "bitLength": 41,
+                "prime": true,
+                "proofWallSeconds": 1.3543292880058289e-05,
+                "method": "FLINT fmpz.is_prime (rigorous)"
+              },
+              {
+                "value": "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087",
+                "decimalDigits": 405,
+                "bitLength": 1344,
+                "prime": false,
+                "proofWallSeconds": 0.0012813955545425415,
+                "method": "FLINT fmpz.is_prime (rigorous)"
+              },
+              {
+                "value": "550167741302968195769819414828859082026511587458002285631287495831856132679007143691206492321988954001297916189554068549927049647558583001220942719635296457354402445313160938157115514162931809800354138071640431997629358309550505318888086712562549900671837754158618336312724819122779660939224394363445649845312288078285113068784296092816480347516881848191082051079173942231460201630149708910589634098858042889761555259",
+                "decimalDigits": 417,
+                "bitLength": 1385,
+                "prime": false,
+                "proofWallSeconds": 0.0011765845119953156,
+                "method": "FLINT fmpz.is_prime (rigorous)"
+              },
+              {
+                "value": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+                "decimalDigits": 426,
+                "bitLength": 1415,
+                "prime": false,
+                "proofWallSeconds": 0.0013098157942295074,
+                "method": "FLINT fmpz.is_prime (rigorous)"
+              }
+            ],
+            "resourceTrackerCleanupWarning": false
+          }
+        ],
+        "order": 2
+      },
+      {
+        "id": "flint-original-20",
+        "title": "同一原N：自动FLINT的20秒对照（已包含在探索轮）",
+        "algorithm": "FLINT fmpz.factor 自动分解",
+        "kind": "included-suboperation",
+        "startedAt": null,
+        "endedAt": null,
+        "wallSeconds": 21.550774885341525,
+        "cpuSeconds": null,
+        "timestampEvidence": "未保存该项的绝对UTC起止；不从报告时间或文件时间反推。",
+        "wallScope": "探索轮第13项的实测wall，已经包含于rho-exploratory，不能再次加到111.3469秒。",
+        "input": {
+          "summary": "精确十进制整数",
+          "value": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+          "decimalDigits": 432,
+          "bitLength": 1434,
+          "preprocessing": "无；从完整原N重新开始"
+        },
+        "operations": [
+          "从完整432位原N开始，实际进入FLINT factor()，设置32个可用原生线程。",
+          "配置20秒观察窗口；API没有内部部分因子回调，窗口结束时没有向外返回分解结果。",
+          "停止整个进程组，回收后保留初始完整N分区；未把自动分解入口称为显式QS。"
+        ],
+        "parameters": {
+          "nativeThreadLimit": 32,
+          "observationWindowSeconds": 20,
+          "baseSeed": "0"
+        },
+        "result": {
+          "status": "observation-ended-without-result",
+          "summary": "没有返回完整分解或外部可核验的新分区；不能断言内部从未发现小因子。"
+        },
+        "stop": {
+          "reason": "observation-window",
+          "observationWindowSeconds": 20,
+          "summary": "20秒是配置观察窗口，含启动清理的实际wall为21.5507748853秒。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "进程组已回收；reaped CPU与截止快照CPU另列且不相加。"
+        },
+        "evidence": [
+          {
+            "id": "rho-exploratory",
+            "sha256": "2dea3958777ab4b81d98fccf1af497caf2c1489ab16a99c3fa50d5d445de1546"
+          }
+        ],
+        "qualifications": [
+          "该项仅在探索报告中出现一次；冻结ρ报告没有再次运行FLINT。",
+          "每项UTC起止缺失，不能拿整轮起止冒充本项。"
+        ],
+        "includedIn": "rho-exploratory",
+        "measurements": {
+          "order": 13,
+          "mode": "flint",
+          "workers": 32,
+          "baseSeed": "0",
+          "observationWindowSeconds": 20,
+          "wallSecondsIncludingStartupAndCleanup": 21.550774885341525,
+          "timedOut": true,
+          "returnCode": -15,
+          "reapedCpuSeconds": 499.32260199999996,
+          "groupCpuObservedAtDeadlineSeconds": 487.93,
+          "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+          "processGroupGone": true,
+          "lastVerifiedPartition": {
+            "factors": [],
+            "remaining": [
+              "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027"
+            ],
+            "verifiedProduct": true
+          },
+          "resourceTrackerCleanupWarning": false
+        },
+        "order": 3
+      },
+      {
+        "id": "rho-frozen",
+        "title": "冻结ρ源码后比较1／4／32进程",
+        "algorithm": "冻结版多进程Brent ρ",
+        "kind": "controlled-benchmark",
+        "startedAt": "2026-11-28T08:29:28.925907+00:00",
+        "endedAt": "2026-11-28T08:30:01.789383+00:00",
+        "wallSeconds": 32.86349743977189,
+        "cpuSeconds": null,
+        "timestampEvidence": "整轮startedAt与endedAt是runner实际记录；单项case没有绝对UTC起止。",
+        "wallScope": "整轮受控实验，包含各case启动、停止、清理和runner开销。",
+        "input": {
+          "summary": "精确十进制整数",
+          "value": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+          "decimalDigits": 432,
+          "bitLength": 1434,
+          "preprocessing": "无；从完整原N重新开始"
+        },
+        "operations": [
+          "固定到e02fc7c源码及SHA，再做独立样本；不把正在修改的工作树用于并行比较。",
+          "第1项：首因子搜索；1进程/线程设置，seed=0，配置窗口3秒；实测含启动清理wall=0.817883688956秒；实际发现因子439883。",
+          "第2项：首因子搜索；1进程/线程设置，seed=1，配置窗口3秒；实测含启动清理wall=0.767483314499秒；实际发现因子439883。",
+          "第3项：首因子搜索；1进程/线程设置，seed=2，配置窗口3秒；实测含启动清理wall=0.912163078785秒；实际发现因子439883。",
+          "第4项：首因子搜索；4进程/线程设置，seed=0，配置窗口3秒；实测含启动清理wall=0.959979860112秒；实际发现因子439883。",
+          "第5项：首因子搜索；4进程/线程设置，seed=1，配置窗口3秒；实测含启动清理wall=0.789865670726秒；实际发现因子439883。",
+          "第6项：首因子搜索；4进程/线程设置，seed=2，配置窗口3秒；实测含启动清理wall=0.802243264392秒；实际发现因子439883。",
+          "第7项：首因子搜索；32进程/线程设置，seed=0，配置窗口3秒；实测含启动清理wall=0.862677887082秒；实际发现因子439883。",
+          "第8项：首因子搜索；32进程/线程设置，seed=1，配置窗口3秒；实测含启动清理wall=0.83685981296秒；实际发现因子439883。",
+          "第9项：首因子搜索；32进程/线程设置，seed=2，配置窗口3秒；实测含启动清理wall=0.936770059168秒；实际发现因子439883。",
+          "第10项：递归分解；1进程/线程设置，seed=0，配置窗口7秒；实测含启动清理wall=7.93747438304秒；观察窗口到期，保留已核对的分区。",
+          "第11项：递归分解；4进程/线程设置，seed=0，配置窗口7秒；实测含启动清理wall=7.96755745262秒；观察窗口到期，保留已核对的分区。",
+          "第12项：递归分解；32进程/线程设置，seed=0，配置窗口7秒；实测含启动清理wall=8.32968783192秒；观察窗口到期，保留已核对的分区。",
+          "第13项：独立素性复核；1进程/线程设置，seed=0，配置窗口3秒；实测含启动清理wall=0.843091098592秒；该项结束。"
+        ],
+        "parameters": {
+          "workers": [
+            1,
+            4,
+            32
+          ],
+          "firstFactorBaseSeeds": [
+            "0",
+            "1",
+            "2"
+          ],
+          "recursiveBaseSeed": "0",
+          "sourceFrozen": true,
+          "sourceCommit": "e02fc7c6830be682b57fb37199e2d08462d8865d",
+          "sourceSha256": "0e849ab4ff2436a7242c16a3a0a98e44a05c27b93f8f2b6da8cbfc445ef6b063",
+          "caseCount": 13
+        },
+        "result": {
+          "status": "partial",
+          "summary": "三种进程配置均观察到前三个因子；严格证明后得到405位合数余数，完整分解未完成。"
+        },
+        "stop": {
+          "reason": "per-case-observation-window",
+          "summary": "各项按配置窗口停止或发现目标后结束；这是实验控制，不是应用默认限制。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "每个受控进程组已终止并回收；部分ρ超时项有Python资源跟踪清理提示，未据此虚构完整CPU或逐IPC对象审计。"
+        },
+        "evidence": [
+          {
+            "id": "rho-frozen",
+            "sha256": "2a5006d236c0024d7936dabb8508e5d93a4f4450dca436162fe2bd37c55ca989"
+          },
+          {
+            "id": "assessment",
+            "sha256": "e62637a4dc188075232604d4bb9dab38b6aab19d0ced3e0fece416357a01208b"
+          }
+        ],
+        "qualifications": [
+          "探索与冻结是两轮独立实验；探索时工作树未固定，不能把两轮作为同一源码的速度样本。",
+          "CPU的reaped测量与截止时进程组观察不相加；本阶段完整CPU总计未知。"
+        ],
+        "observations": [
+          {
+            "order": 1,
+            "mode": "first",
+            "workers": 1,
+            "baseSeed": "0",
+            "observationWindowSeconds": 3,
+            "wallSecondsIncludingStartupAndCleanup": 0.8178836889564991,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 0.19093300000000002,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.10070488788187504,
+              "winningChildSearchWallSeconds": 0.006098005920648575,
+              "winningChildSearchCpuSeconds": 0.006162415000000004,
+              "winnerSeed": "0",
+              "operations": 3198
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 2,
+            "mode": "first",
+            "workers": 1,
+            "baseSeed": "1",
+            "observationWindowSeconds": 3,
+            "wallSecondsIncludingStartupAndCleanup": 0.767483314499259,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 0.18596599999999996,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.09264825470745564,
+              "winningChildSearchWallSeconds": 0.004858182743191719,
+              "winningChildSearchCpuSeconds": 0.004892623999999998,
+              "winnerSeed": "1",
+              "operations": 2046
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 3,
+            "mode": "first",
+            "workers": 1,
+            "baseSeed": "2",
+            "observationWindowSeconds": 3,
+            "wallSecondsIncludingStartupAndCleanup": 0.9121630787849426,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 0.215468,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.14009451679885387,
+              "winningChildSearchWallSeconds": 0.0018186122179031372,
+              "winningChildSearchCpuSeconds": 0.0018629130000000077,
+              "winnerSeed": "2",
+              "operations": 510
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 4,
+            "mode": "first",
+            "workers": 4,
+            "baseSeed": "0",
+            "observationWindowSeconds": 3,
+            "wallSecondsIncludingStartupAndCleanup": 0.959979860112071,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 0.5580829999999999,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.11726950667798519,
+              "winningChildSearchWallSeconds": 0.005168711766600609,
+              "winningChildSearchCpuSeconds": 0.005212803000000002,
+              "winnerSeed": "12728272447693586010",
+              "operations": 1662
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 5,
+            "mode": "first",
+            "workers": 4,
+            "baseSeed": "1",
+            "observationWindowSeconds": 3,
+            "wallSecondsIncludingStartupAndCleanup": 0.7898656707257032,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 0.447808,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.09166480787098408,
+              "winningChildSearchWallSeconds": 0.006461635231971741,
+              "winningChildSearchCpuSeconds": 0.006517971000000011,
+              "winnerSeed": "19092408671540379016",
+              "operations": 3454
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 6,
+            "mode": "first",
+            "workers": 4,
+            "baseSeed": "2",
+            "observationWindowSeconds": 3,
+            "wallSecondsIncludingStartupAndCleanup": 0.8022432643920183,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 0.47123500000000007,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.10731077939271927,
+              "winningChildSearchWallSeconds": 0.0038853753358125687,
+              "winningChildSearchCpuSeconds": 0.0039056940000000012,
+              "winnerSeed": "12728272447693586012",
+              "operations": 894
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 7,
+            "mode": "first",
+            "workers": 32,
+            "baseSeed": "0",
+            "observationWindowSeconds": 3,
+            "wallSecondsIncludingStartupAndCleanup": 0.8626778870820999,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 4.632017000000001,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.15505444817245007,
+              "winningChildSearchWallSeconds": 0.006508147343993187,
+              "winningChildSearchCpuSeconds": 0.0063730099999999845,
+              "winnerSeed": "6364136223846793005",
+              "operations": 1662
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 8,
+            "mode": "first",
+            "workers": 32,
+            "baseSeed": "1",
+            "observationWindowSeconds": 3,
+            "wallSecondsIncludingStartupAndCleanup": 0.8368598129600286,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 4.795948000000001,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.1579717881977558,
+              "winningChildSearchWallSeconds": 0.005060767754912376,
+              "winningChildSearchCpuSeconds": 0.002988723999999998,
+              "winnerSeed": "31820681119233965026",
+              "operations": 894
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 9,
+            "mode": "first",
+            "workers": 32,
+            "baseSeed": "2",
+            "observationWindowSeconds": 3,
+            "wallSecondsIncludingStartupAndCleanup": 0.9367700591683388,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 4.756552,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "firstFactor": {
+              "value": "439883",
+              "cofactor": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+              "verifiedProduct": true,
+              "parentObservedSeconds": 0.15742485970258713,
+              "winningChildSearchWallSeconds": 0.004973631352186203,
+              "winningChildSearchCpuSeconds": 0.002777287999999989,
+              "winnerSeed": "2",
+              "operations": 510
+            },
+            "resourceTrackerCleanupWarning": false
+          },
+          {
+            "order": 10,
+            "mode": "recursive",
+            "workers": 1,
+            "baseSeed": "0",
+            "observationWindowSeconds": 7,
+            "wallSecondsIncludingStartupAndCleanup": 7.937474383041263,
+            "timedOut": true,
+            "returnCode": -15,
+            "reapedCpuSeconds": 3.5626040000000008,
+            "groupCpuObservedAtDeadlineSeconds": 7.15,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "observedDivisors": [
+              "439883",
+              "1234567891",
+              "1732792378957"
+            ],
+            "lastVerifiedPartition": {
+              "factors": [],
+              "remaining": [
+                "439883",
+                "1234567891",
+                "1732792378957",
+                "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087"
+              ],
+              "verifiedProduct": true
+            },
+            "resourceTrackerCleanupWarning": true
+          },
+          {
+            "order": 11,
+            "mode": "recursive",
+            "workers": 4,
+            "baseSeed": "0",
+            "observationWindowSeconds": 7,
+            "wallSecondsIncludingStartupAndCleanup": 7.967557452619076,
+            "timedOut": true,
+            "returnCode": -15,
+            "reapedCpuSeconds": 8.330264000000001,
+            "groupCpuObservedAtDeadlineSeconds": 28.450000000000003,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "observedDivisors": [
+              "439883",
+              "1234567891",
+              "1732792378957"
+            ],
+            "lastVerifiedPartition": {
+              "factors": [],
+              "remaining": [
+                "439883",
+                "1234567891",
+                "1732792378957",
+                "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087"
+              ],
+              "verifiedProduct": true
+            },
+            "resourceTrackerCleanupWarning": true
+          },
+          {
+            "order": 12,
+            "mode": "recursive",
+            "workers": 32,
+            "baseSeed": "0",
+            "observationWindowSeconds": 7,
+            "wallSecondsIncludingStartupAndCleanup": 8.329687831923366,
+            "timedOut": true,
+            "returnCode": -15,
+            "reapedCpuSeconds": 95.618644,
+            "groupCpuObservedAtDeadlineSeconds": 198.20000000000002,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "observedDivisors": [
+              "439883",
+              "1234567891",
+              "1732792378957"
+            ],
+            "lastVerifiedPartition": {
+              "factors": [],
+              "remaining": [
+                "439883",
+                "1234567891",
+                "1732792378957",
+                "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087"
+              ],
+              "verifiedProduct": true
+            },
+            "resourceTrackerCleanupWarning": true
+          },
+          {
+            "order": 13,
+            "mode": "prove",
+            "workers": 1,
+            "baseSeed": "0",
+            "observationWindowSeconds": 3,
+            "wallSecondsIncludingStartupAndCleanup": 0.8430910985916853,
+            "timedOut": false,
+            "returnCode": 0,
+            "reapedCpuSeconds": 0.09183600000000514,
+            "groupCpuObservedAtDeadlineSeconds": null,
+            "cpuQualification": "两个CPU字段是不同测量口径，不能相加；超时项不作为完整CPU总计。",
+            "processGroupGone": true,
+            "primalityChecks": [
+              {
+                "value": "439883",
+                "decimalDigits": 6,
+                "bitLength": 19,
+                "prime": true,
+                "proofWallSeconds": 3.79122793674469e-05,
+                "method": "FLINT fmpz.is_prime (rigorous)"
+              },
+              {
+                "value": "1234567891",
+                "decimalDigits": 10,
+                "bitLength": 31,
+                "prime": true,
+                "proofWallSeconds": 8.81776213645935e-06,
+                "method": "FLINT fmpz.is_prime (rigorous)"
+              },
+              {
+                "value": "1732792378957",
+                "decimalDigits": 13,
+                "bitLength": 41,
+                "prime": true,
+                "proofWallSeconds": 1.3096258044242859e-05,
+                "method": "FLINT fmpz.is_prime (rigorous)"
+              },
+              {
+                "value": "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087",
+                "decimalDigits": 405,
+                "bitLength": 1344,
+                "prime": false,
+                "proofWallSeconds": 0.0011337045580148697,
+                "method": "FLINT fmpz.is_prime (rigorous)"
+              },
+              {
+                "value": "550167741302968195769819414828859082026511587458002285631287495831856132679007143691206492321988954001297916189554068549927049647558583001220942719635296457354402445313160938157115514162931809800354138071640431997629358309550505318888086712562549900671837754158618336312724819122779660939224394363445649845312288078285113068784296092816480347516881848191082051079173942231460201630149708910589634098858042889761555259",
+                "decimalDigits": 417,
+                "bitLength": 1385,
+                "prime": false,
+                "proofWallSeconds": 0.0008882544934749603,
+                "method": "FLINT fmpz.is_prime (rigorous)"
+              },
+              {
+                "value": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+                "decimalDigits": 426,
+                "bitLength": 1415,
+                "prime": false,
+                "proofWallSeconds": 0.0010206066071987152,
+                "method": "FLINT fmpz.is_prime (rigorous)"
+              }
+            ],
+            "resourceTrackerCleanupWarning": false
+          }
+        ],
+        "order": 4
+      },
+      {
+        "id": "web-attempt-0",
+        "title": "网页实测：4进程ρ，8秒预算",
+        "algorithm": "rho",
+        "kind": "website-attempt",
+        "startedAt": "2026-11-28T08:41:30.552847+00:00",
+        "endedAt": "2026-11-28T08:41:39.145498+00:00",
+        "wallSeconds": 8.5271021053195,
+        "cpuSeconds": 26.455864772,
+        "timestampEvidence": "来自后补的只读历史attempt记录，是真实保存的UTC边界；本次回读审计时间不算进原实验跨度。",
+        "wallScope": "原作业监视计时timing.wall_seconds；从作业监视函数_run较晚的计时点开始。UTC startedAt/endedAt包含额外控制开销，两种跨度分别保留，不强制相等。",
+        "input": {
+          "summary": "同一个原N任务的第1次算法配置",
+          "value": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+          "decimalDigits": 432,
+          "bitLength": 1434,
+          "preprocessing": "无预处理；本次从原N开始"
+        },
+        "operations": [
+          "使用4个ρ进程实际发现439883、1234567891、1732792378957；每次先持久化乘积核对通过的unknown分区，再分别严格证明。",
+          "分别保存搜索时长、累计发现时点、证明时长及证明完成时点。",
+          "8秒预算后保留三因子与405位合数余数。"
+        ],
+        "parameters": {
+          "workers": 4,
+          "seed": "0",
+          "limits": {
+            "seconds": 8,
+            "operations": 0
+          },
+          "operationsUsed": 13145562,
+          "operationsSupported": true,
+          "controllerUtcSpanSeconds": 8.592651
+        },
+        "result": {
+          "status": "partial",
+          "summary": "发现前三个严格素因子；剩余405位合数，因时间预算停止。"
+        },
+        "stop": {
+          "reason": "time-budget",
+          "observationWindowSeconds": 8,
+          "summary": "8秒预算是本次运行配置；实际wall含停止处理。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "终态与精确分区已持久化；后续配置复用了同一任务的分区，未留下新的计算。"
+        },
+        "evidence": [
+          {
+            "id": "live",
+            "sha256": "32626e2d3153e46e1e21c412009fdcea7ebef9a5e642c37f412b254cdd4b49d4"
+          },
+          {
+            "id": "web-attempt-clock-audit",
+            "sha256": "1d0518d475e9be7d4afb275b7a46d0c4f88b81be2cd506af1cc02e475f0d589d"
+          }
+        ],
+        "qualifications": [
+          "这里的attempt0与rho.liveFourWorker是同一次运行，不能多记一份。",
+          "历史UTC跨度与作业监视墙钟含不同控制开销，不能替换，也不能相加。"
+        ],
+        "recordedEventAt": "2026-11-28T08:41:35.390604+00:00",
+        "order": 5
+      },
+      {
+        "id": "web-attempt-1",
+        "title": "保留分区后切换自动FLINT，1.5秒预算",
+        "algorithm": "flint",
+        "kind": "website-attempt",
+        "startedAt": "2026-11-28T08:41:40.174387+00:00",
+        "endedAt": "2026-11-28T08:41:43.509304+00:00",
+        "wallSeconds": 3.2608675826340914,
+        "cpuSeconds": null,
+        "timestampEvidence": "来自后补的只读历史attempt记录，是真实保存的UTC边界；本次回读审计时间不算进原实验跨度。",
+        "wallScope": "原作业监视计时timing.wall_seconds；从作业监视函数_run较晚的计时点开始。UTC startedAt/endedAt包含额外控制开销，两种跨度分别保留，不强制相等。",
+        "input": {
+          "summary": "同一个原N任务的第2次算法配置",
+          "value": "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087",
+          "decimalDigits": 405,
+          "bitLength": 1344,
+          "preprocessing": "保留前三个已证明素因子，处理405位余数；任务仍归属原N"
+        },
+        "operations": [
+          "保留已有因子与精确乘积关系，切换到自动FLINT处理余数。",
+          "不声称恢复FLINT内部筛选状态；1.5秒预算结束后仍保留之前的分区。"
+        ],
+        "parameters": {
+          "workers": 4,
+          "seed": "0",
+          "limits": {
+            "seconds": 1.5,
+            "operations": 0
+          },
+          "operationsUsed": null,
+          "operationsSupported": false,
+          "controllerUtcSpanSeconds": 3.334917
+        },
+        "result": {
+          "status": "partial",
+          "summary": "本次未新增因子，已有分区保留。"
+        },
+        "stop": {
+          "reason": "time-budget",
+          "observationWindowSeconds": 1.5,
+          "summary": "1.5秒预算是本次运行配置，实际wall为3.2608675826秒；二者不可混称。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "终态与精确分区已持久化；后续配置复用了同一任务的分区，未留下新的计算。"
+        },
+        "evidence": [
+          {
+            "id": "live",
+            "sha256": "32626e2d3153e46e1e21c412009fdcea7ebef9a5e642c37f412b254cdd4b49d4"
+          },
+          {
+            "id": "web-attempt-clock-audit",
+            "sha256": "1d0518d475e9be7d4afb275b7a46d0c4f88b81be2cd506af1cc02e475f0d589d"
+          }
+        ],
+        "qualifications": [
+          "历史UTC跨度与作业监视墙钟含不同控制开销，不能替换，也不能相加。",
+          "阻塞FLINT的阶段快照未闭合；phase_times中的0.0不代表实际C调用耗时为0，本记录不将其发布成一次完成计时。"
+        ],
+        "recordedEventAt": "2026-11-28T08:41:40.696997+00:00",
+        "order": 6
+      },
+      {
+        "id": "web-attempt-2",
+        "title": "同一分区切回ρ，17次操作预算",
+        "algorithm": "rho",
+        "kind": "website-attempt",
+        "startedAt": "2026-11-28T08:41:44.312003+00:00",
+        "endedAt": "2026-11-28T08:41:45.395790+00:00",
+        "wallSeconds": 0.9954333864152431,
+        "cpuSeconds": 0.22247339299999996,
+        "timestampEvidence": "来自后补的只读历史attempt记录，是真实保存的UTC边界；本次回读审计时间不算进原实验跨度。",
+        "wallScope": "原作业监视计时timing.wall_seconds；从作业监视函数_run较晚的计时点开始。UTC startedAt/endedAt包含额外控制开销，两种跨度分别保留，不强制相等。",
+        "input": {
+          "summary": "同一个原N任务的第3次算法配置",
+          "value": "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087",
+          "decimalDigits": 405,
+          "bitLength": 1344,
+          "preprocessing": "保留前三个已证明素因子，处理405位余数；任务仍归属原N"
+        },
+        "operations": [
+          "继续保留相同分区，改用2进程ρ和seed=7。",
+          "全体worker共用本attempt的17次操作预算；实际计数17后停止，没有新增已验证因子。"
+        ],
+        "parameters": {
+          "workers": 2,
+          "seed": "7",
+          "limits": {
+            "seconds": 0,
+            "operations": 17
+          },
+          "operationsUsed": 17,
+          "operationsSupported": true,
+          "controllerUtcSpanSeconds": 1.083787
+        },
+        "result": {
+          "status": "partial",
+          "summary": "操作预算准确耗尽；本次未新增因子，已有分区保留。"
+        },
+        "stop": {
+          "reason": "operations-budget",
+          "observationWindowSeconds": null,
+          "summary": "按17次操作预算停止；秒数0表示未另设墙钟预算。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "终态与精确分区已持久化；后续配置复用了同一任务的分区，未留下新的计算。"
+        },
+        "evidence": [
+          {
+            "id": "live",
+            "sha256": "32626e2d3153e46e1e21c412009fdcea7ebef9a5e642c37f412b254cdd4b49d4"
+          },
+          {
+            "id": "web-attempt-clock-audit",
+            "sha256": "1d0518d475e9be7d4afb275b7a46d0c4f88b81be2cd506af1cc02e475f0d589d"
+          }
+        ],
+        "qualifications": [
+          "历史UTC跨度与作业监视墙钟含不同控制开销，不能替换，也不能相加。"
+        ],
+        "recordedEventAt": "2026-11-28T08:41:44.959964+00:00",
+        "order": 7
+      },
+      {
+        "id": "ecm-setup",
+        "title": "准备本题ECM控制器与启动尝试",
+        "algorithm": "GMP-ECM",
+        "kind": "preparation",
+        "startedAt": null,
+        "endedAt": null,
+        "wallSeconds": 1.0945816542953253,
+        "cpuSeconds": null,
+        "timestampEvidence": "未保存该项的绝对UTC起止；不从报告时间或文件时间反推。",
+        "wallScope": "最终lifecycle记录的前期setup尝试总wall，已包含在ECM76.1464秒组中。",
+        "input": null,
+        "operations": [
+          "为本题准备独立ECM控制器与受控子进程生命周期。",
+          "最终记录只保留setup尝试累计耗时，没有足够证据细分每次启动的绝对时间或计算阶段。"
+        ],
+        "parameters": {
+          "workers": 4,
+          "nativeThreadsPerCurveProcess": 1
+        },
+        "result": {
+          "status": "ready",
+          "summary": "ECM控制器就绪；不把setup时间当成曲线搜索时间。"
+        },
+        "stop": {
+          "reason": "preparation-completed",
+          "summary": "准备完成后开始正式观察。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "最终ECM生命周期报告确认全部受控进程已回收。"
+        },
+        "evidence": [
+          {
+            "id": "ecm",
+            "sha256": "c4d6e79bd279a50a7f34e9973dc7d8bb0c4b11736c337ecb4e32b415f1ae147c"
+          }
+        ],
+        "qualifications": [],
+        "order": 8
+      },
+      {
+        "id": "ecm-fresh-original",
+        "title": "ECM从原N连续拆出六个素因子",
+        "algorithm": "GMP-ECM 7.0.4",
+        "kind": "factor-search",
+        "startedAt": "2026-11-28T08:53:13.338202+00:00",
+        "endedAt": null,
+        "wallSeconds": null,
+        "cpuSeconds": null,
+        "timestampEvidence": "已保存原N观察开始的UTC；该子观察没有单独保存结束UTC和完整墙钟。各拆分race及首次证明计时保留于详细结果，第一ECM控制器的整组时间另列。",
+        "wallScope": "原报告的25秒字段是截到配置目标的数，不能用作真实完整wall；各race的实测wall、CPU和曲线数在操作明细中。",
+        "input": {
+          "summary": "精确十进制整数",
+          "value": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+          "decimalDigits": 432,
+          "bitLength": 1434,
+          "preprocessing": "无；从完整原N重新开始"
+        },
+        "operations": [
+          "从原N开始，不注入已知因子。每次发现非平凡因子后先核乘积，再分别严格证明因子及余数的状态。",
+          "432位输入，B1=50000，4并发，seed=0：race实测wall=0.603124221787秒，CPU=2.378229秒，曲线启动/完成=4/1。 发现439883，搜索wall=0.59667772986秒；精确乘法核对后严格证明素性，实际proof wall=2.75131314993e-05秒。",
+          "426位输入，B1=50000，4并发，seed=0：race实测wall=0.614021224901秒，CPU=2.423774秒，曲线启动/完成=4/1。 发现1234567891，搜索wall=0.607981678098秒；精确乘法核对后严格证明素性，实际proof wall=2.00159847736e-05秒。",
+          "417位输入，B1=50000，4并发，seed=0：race实测wall=0.865180930123秒，CPU=3.394113秒，曲线启动/完成=4/4。 发现1732792378957，搜索wall=0.864375146106秒；精确乘法核对后严格证明素性，实际proof wall=3.29129397869e-05秒。",
+          "405位输入，B1=50000，4并发，seed=0：race实测wall=0.821409756318秒，CPU=3.121587秒，曲线启动/完成=4/3。 发现832328713672817，搜索wall=0.815590076149秒；精确乘法核对后严格证明素性，实际proof wall=2.53077596426e-05秒。",
+          "390位输入，B1=50000，4并发，seed=0：race实测wall=2.36472412385秒，CPU=9.172943秒，曲线启动/完成=15/12。 发现952921534336737871，搜索wall=2.35905042104秒；精确乘法核对后严格证明素性，实际proof wall=2.1081417799e-05秒。",
+          "372位输入，B1=50000，4并发，seed=0：race实测wall=11.6866931785秒，CPU=44.432583秒，曲线启动/完成=77/75。 发现1309672216786572122317，搜索wall=11.6806239355秒；精确乘法核对后严格证明素性，实际proof wall=3.76719981432e-05秒。",
+          "351位输入，B1=50000，4并发，seed=0：race实测wall=7.91403000429秒，CPU=29.806704秒，曲线启动/完成=58/54。 观察窗口结束，未向外返回新分区。"
+        ],
+        "parameters": {
+          "workers": 4,
+          "seed": "0",
+          "b1": 50000,
+          "actualB2": "12746592",
+          "actualStage2Polynomial": "x^2",
+          "configuredObservationSeconds": 25,
+          "launchedCurves": 166,
+          "completedCurves": 150
+        },
+        "result": {
+          "status": "partial",
+          "summary": "连续找到六个严格素因子，留下351位合数余数；末段观察未再新增因子。",
+          "remaining": "305656728154717456735985401247466632011776773383376679270327188284153388518114372241369893951194756869630429477155196212306926408353255703520283385164742535782519893250553690839712678981647511921523043586102484479324625485953228088788627775180089199257225038798808707679461982936359901908409629291762285770916675907156932973216307502012091880807372573"
+        },
+        "stop": {
+          "reason": "observation-window",
+          "observationWindowSeconds": 25,
+          "summary": "完成目标观察后停止；完整分解未完成。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "各race回收竞争曲线；首轮控制器结束后无存活受控进程。"
+        },
+        "evidence": [
+          {
+            "id": "ecm",
+            "sha256": "c4d6e79bd279a50a7f34e9973dc7d8bb0c4b11736c337ecb4e32b415f1ae147c"
+          }
+        ],
+        "qualifications": [
+          "原N与两次405位独立比较共同位于firstEcmController；真实controller wall29.4129749592秒，含启动清理29.6868192889秒，均非原N25秒字段。"
+        ],
+        "order": 9
+      },
+      {
+        "id": "ecm-r405-b1-50000",
+        "title": "同一405位余数上的ECM独立比较：B1=50000",
+        "algorithm": "GMP-ECM 7.0.4",
+        "kind": "independent-comparison",
+        "startedAt": null,
+        "endedAt": null,
+        "wallSeconds": 0.7609109524637461,
+        "cpuSeconds": 3.0057879999999955,
+        "timestampEvidence": "未保存该项的绝对UTC起止；不从报告时间或文件时间反推。",
+        "wallScope": "单次独立curve race的实际wall，含停止与回收；已包含于firstEcmController及ECM组。",
+        "input": {
+          "summary": "精确十进制整数",
+          "value": "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087",
+          "decimalDigits": 405,
+          "bitLength": 1344,
+          "preprocessing": "仅除去此前ρ找到并严格证明的前三个因子；两项比较都从这个相同405位数开始"
+        },
+        "operations": [
+          "405位输入，B1=50000，4并发，seed=0：race实测wall=0.760910952464秒，CPU=3.005788秒，曲线启动/完成=4/4。 发现832328713672817，搜索wall=0.760711934417秒；精确乘法核对后复用之前的严格素性证明，未重新计证明耗时。"
+        ],
+        "parameters": {
+          "workers": 4,
+          "seed": "0",
+          "b1": 50000,
+          "actualParameters": [
+            {
+              "b1": "50000",
+              "b2": "12746592",
+              "polynomial": "x^2",
+              "sigma": "0:1013904238"
+            }
+          ],
+          "configuredObservationSeconds": 20
+        },
+        "result": {
+          "status": "proper-divisor-found",
+          "summary": "实际找到832328713672817，乘积核对通过；该因子的素性证明复用此前原N观察中的已证结果。"
+        },
+        "stop": {
+          "reason": "factor-found",
+          "observationWindowSeconds": 20,
+          "summary": "发现非平凡因子后停止本次race，没有用完配置窗口。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "竞争曲线已停止与回收。"
+        },
+        "evidence": [
+          {
+            "id": "ecm",
+            "sha256": "c4d6e79bd279a50a7f34e9973dc7d8bb0c4b11736c337ecb4e32b415f1ae147c"
+          }
+        ],
+        "qualifications": [
+          "此项不是承接另一405位比较的余数；不能把两项拼为连续发现链。"
+        ],
+        "order": 10
+      },
+      {
+        "id": "ecm-r405-b1-250000",
+        "title": "同一405位余数上的ECM独立比较：B1=250000",
+        "algorithm": "GMP-ECM 7.0.4",
+        "kind": "independent-comparison",
+        "startedAt": null,
+        "endedAt": null,
+        "wallSeconds": 3.5371922850608826,
+        "cpuSeconds": 14.063206000000008,
+        "timestampEvidence": "未保存该项的绝对UTC起止；不从报告时间或文件时间反推。",
+        "wallScope": "单次独立curve race的实际wall，含停止与回收；已包含于firstEcmController及ECM组。",
+        "input": {
+          "summary": "精确十进制整数",
+          "value": "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087",
+          "decimalDigits": 405,
+          "bitLength": 1344,
+          "preprocessing": "仅除去此前ρ找到并严格证明的前三个因子；两项比较都从这个相同405位数开始"
+        },
+        "operations": [
+          "405位输入，B1=250000，4并发，seed=0：race实测wall=3.53719228506秒，CPU=14.063206秒，曲线启动/完成=4/2。 发现952921534336737871，搜索wall=3.53115954995秒；精确乘法核对后复用之前的严格素性证明，未重新计证明耗时。"
+        ],
+        "parameters": {
+          "workers": 4,
+          "seed": "0",
+          "b1": 250000,
+          "actualParameters": [
+            {
+              "b1": "250000",
+              "b2": "128992510",
+              "polynomial": "Dickson(3)",
+              "sigma": "0:6"
+            }
+          ],
+          "configuredObservationSeconds": 20
+        },
+        "result": {
+          "status": "proper-divisor-found",
+          "summary": "实际找到952921534336737871，乘积核对通过；该因子的素性证明复用此前原N观察中的已证结果。"
+        },
+        "stop": {
+          "reason": "factor-found",
+          "observationWindowSeconds": 20,
+          "summary": "发现非平凡因子后停止本次race，没有用完配置窗口。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "竞争曲线已停止与回收。"
+        },
+        "evidence": [
+          {
+            "id": "ecm",
+            "sha256": "c4d6e79bd279a50a7f34e9973dc7d8bb0c4b11736c337ecb4e32b415f1ae147c"
+          }
+        ],
+        "qualifications": [
+          "此项不是承接另一405位比较的余数；不能把两项拼为连续发现链。"
+        ],
+        "order": 11
+      },
+      {
+        "id": "qs-abi-preparation",
+        "title": "核对显式SIQS的ABI并控制关系文件路径",
+        "algorithm": "FLINT qsieve_factor / ctypes",
+        "kind": "static-preparation",
+        "startedAt": null,
+        "endedAt": null,
+        "wallSeconds": null,
+        "cpuSeconds": null,
+        "timestampEvidence": "准备工作必须早于99bit探针，但未记录UTC起止；08:58:33.077609Z是后补的官方源码与ABI证据回执，不能当作开始。",
+        "wallScope": "独立操作；没有数据时保留null。",
+        "input": null,
+        "operations": [
+          "从固定v3.6.0官方header/source核对qsieve_factor签名、fmpz类型、factor结构、生命周期与线程接口，固定实际libflint的SHA。",
+          "确认Linux关系文件名缓冲区只有20字节，不能写入长路径。",
+          "使用受控预载shim，仅将精确模板缩为./siqsXXXXXX，并要求工作目录等于专用实验目录；不修改系统库或生产服务。",
+          "显式调用qsieve_factor；先输出精确乘积核验后的unknown分区，再逐因子严格证明。"
+        ],
+        "parameters": {
+          "flint": "3.6.0",
+          "pythonFlint": "0.9.0",
+          "bridgeSha256": "1214f7e4004618ded456cfa0058ae2bd33fe6b1684f19dd0ea40803bf03dfe9b",
+          "librarySha256": "871a4132fd1e9f3638391b2208e07088f8e3e72a10e41d45f58b150a60c2a1a9",
+          "linuxFilenameBufferBytes": 20
+        },
+        "result": {
+          "status": "verified-interface",
+          "summary": "得到可复用的显式QS桥接；小因子分支仍可能调用自动余数处理，算法范围已经标注。"
+        },
+        "stop": {
+          "reason": "preparation-completed",
+          "summary": "静态审阅完成后执行短阳性探针。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "未安装新栈、未启动驻留服务；临时关系文件限定在实验目录。"
+        },
+        "evidence": [
+          {
+            "id": "abi-source",
+            "sha256": "064ebd8e1deebfe8908ef47ec0f3911b5fbb1dc5932b24585c558720cc353e8c"
+          },
+          {
+            "id": "abi-probe",
+            "sha256": "22604fe7cacdbf416445ef5cc37ca0abc4a99c5b213de8c47918f6c38866638f"
+          }
+        ],
+        "qualifications": [],
+        "recordGenerationAt": "2026-11-28T08:58:33.077609+00:00",
+        "order": 12
+      },
+      {
+        "id": "qs-abi-99",
+        "title": "99 bit探针：验证真实显式QS调用和输出",
+        "algorithm": "FLINT qsieve_factor",
+        "kind": "positive-control",
+        "startedAt": null,
+        "endedAt": null,
+        "wallSeconds": 0.14285201020538807,
+        "cpuSeconds": null,
+        "timestampEvidence": "08:56:00Z是探针回执observedAt；没有实际UTC startedAt/endedAt。本项与ECM准备工作交错，不能硬排成连续单线程流程。",
+        "wallScope": "父进程外层wall，包含启动、桥接与清理；内层计时相含，不能相加。",
+        "input": {
+          "summary": "用于核验ABI的已知半素数，仅N送入算法",
+          "value": "597973162084461659653851675659",
+          "decimalDigits": 30,
+          "bitLength": 99,
+          "preprocessing": "独立合成99bit半素数；不是432位原N"
+        },
+        "operations": [
+          "只向子进程传入完整99bit半素数，设置1个FLINT线程与5秒观察窗口。",
+          "真实进入qsieve_factor；关系文件redirect计数增加1，证明到达该阶段。",
+          "得到两个因子后核对精确乘积，再分别严格证明为素数；进程正常退出。"
+        ],
+        "parameters": {
+          "threads": 1,
+          "configuredObservationSeconds": 5,
+          "nativeQsieveSeconds": 0.007607467472553253,
+          "bridgeSeconds": 0.008870391175150871,
+          "relationFileRedirectCount": 1
+        },
+        "result": {
+          "status": "complete",
+          "summary": "得到32416190071 × 18446744073709551629；两因子严格为素数且乘积精确。"
+        },
+        "stop": {
+          "reason": "completed",
+          "observationWindowSeconds": 5,
+          "summary": "在窗口内正常完成，没有触发超时。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "子进程已退出；没有剩余实验关系文件。"
+        },
+        "evidence": [
+          {
+            "id": "abi-probe",
+            "sha256": "22604fe7cacdbf416445ef5cc37ca0abc4a99c5b213de8c47918f6c38866638f"
+          }
+        ],
+        "qualifications": [],
+        "recordGenerationAt": "2026-11-28T08:56:00Z",
+        "order": 13
+      },
+      {
+        "id": "ecm-extension351",
+        "title": "从351位余数续做ECM，找到第七个素因子",
+        "algorithm": "GMP-ECM 7.0.4",
+        "kind": "preprocessed-continuation",
+        "startedAt": "2026-11-28T08:56:09.558677+00:00",
+        "endedAt": "2026-11-28T08:56:54.644020+00:00",
+        "wallSeconds": 45.085330775007606,
+        "cpuSeconds": 177.030059,
+        "timestampEvidence": "observed_at在该runner初始化时记录，finished_at在finally停止曲线后记录；二者是该独立控制器边界。",
+        "wallScope": "独立extension控制器内部wall；含启动清理的父级wall45.3650323264秒在ECM组中，二者相含。",
+        "input": {
+          "summary": "精确十进制整数",
+          "value": "305656728154717456735985401247466632011776773383376679270327188284153388518114372241369893951194756869630429477155196212306926408353255703520283385164742535782519893250553690839712678981647511921523043586102484479324625485953228088788627775180089199257225038798808707679461982936359901908409629291762285770916675907156932973216307502012091880807372573",
+          "decimalDigits": 351,
+          "bitLength": 1165,
+          "preprocessing": "已除去ECM原N观察所得六个严格素因子；不是从原N重新开始"
+        },
+        "operations": [
+          "从351位合数余数开始独立控制器，改用seed=20261128；跨阶段继续曲线ordinal并排除重复sigma。",
+          "351位输入，B1=250000，4并发，seed=20261128：race实测wall=7.39020592906秒，CPU=29.002782秒，曲线启动/完成=15/12。 发现1208925819614750508040051，搜索wall=7.38387685455秒；精确乘法核对后严格证明素性，实际proof wall=0.000203879550099秒。",
+          "327位输入，B1=250000，4并发，seed=20261128：race实测wall=12.5512785483秒，CPU=48.496786秒，曲线启动/完成=24/20。 观察窗口结束，未向外返回新分区。",
+          "327位输入，B1=1000000，4并发，seed=20261128：race实测wall=25.0177073684秒，CPU=99.530491秒，曲线启动/完成=12/8。 观察窗口结束，未向外返回新分区。"
+        ],
+        "parameters": {
+          "workers": 4,
+          "seed": "20261128",
+          "tierWindows": [
+            {
+              "b1": 250000,
+              "seconds": 20
+            },
+            {
+              "b1": 1000000,
+              "seconds": 25
+            }
+          ],
+          "actualB2ByB1": {
+            "250000": "128992510",
+            "1000000": "1045563762"
+          }
+        },
+        "result": {
+          "status": "partial",
+          "summary": "新发现1208925819614750508040051并严格证明；最终剩327位、1085 bit合数。之后两段未得到新分区。",
+          "remaining": "252833319625948070719863769826948834186048301804162717998576735124149975909316512549784889029061331846830143984754164313343005494100364534328464509084094464193681742034308361602107128798022946709843588082950516475082499497616934464177692722885827416818929430991616386422962088297557012776579260013299657434780825704332797381423"
+        },
+        "stop": {
+          "reason": "tier-observation-windows",
+          "summary": "B1=250000层20秒总配置窗口后切至B1=1000000层25秒；各层到时停止，完整分解未完成。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "全部曲线进程已终止并回收。"
+        },
+        "evidence": [
+          {
+            "id": "ecm",
+            "sha256": "c4d6e79bd279a50a7f34e9973dc7d8bb0c4b11736c337ecb4e32b415f1ae147c"
+          }
+        ],
+        "qualifications": [
+          "第七因子累计发现与证明完成时间从本extension独立起算，不能拼接到原N发现轴。"
+        ],
+        "order": 14
+      },
+      {
+        "id": "ecm-independent-audit",
+        "title": "独立复核七个素因子、剩余合数与曲线参数",
+        "algorithm": "精确整数乘法 / 严格素性检验",
+        "kind": "independent-audit",
+        "startedAt": null,
+        "endedAt": null,
+        "wallSeconds": 0.06530891545116901,
+        "cpuSeconds": null,
+        "timestampEvidence": "08:57:27.114358Z在审计完成后写入回执，未保存本审计UTC起止。",
+        "wallScope": "搜索结束后的独立审计wall，不包含在ECM搜索观察组中；不是新增搜索时间。",
+        "input": {
+          "summary": "精确十进制整数",
+          "value": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+          "decimalDigits": 432,
+          "bitLength": 1434,
+          "preprocessing": "使用实际发现的七因子及327位余数核验"
+        },
+        "operations": [
+          "重新检查7个因子均严格为素数，327位余数严格为合数。",
+          "用完整整数乘法检查7素因子乘积×余数=N。",
+          "核对曲线日志SHA、实际B1/B2/sigma与打印的因子；225条曲线记录中223条具有完整参数banner，另外两条早停不补造参数。"
+        ],
+        "parameters": {
+          "factorCount": 7,
+          "curveRecords": 225,
+          "curvesWithFullParameterBanner": 223
+        },
+        "result": {
+          "status": "verified-partial",
+          "summary": "严格数学复核与参数审计通过；完整分解仍未完成。"
+        },
+        "stop": {
+          "reason": "audit-completed",
+          "summary": "审计完成，未开启新搜索。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "确认所有ECM受控进程组已回收。"
+        },
+        "evidence": [
+          {
+            "id": "ecm",
+            "sha256": "c4d6e79bd279a50a7f34e9973dc7d8bb0c4b11736c337ecb4e32b415f1ae147c"
+          }
+        ],
+        "qualifications": [],
+        "recordGenerationAt": "2026-11-28T08:57:27.114358+00:00",
+        "order": 15
+      },
+      {
+        "id": "qs-case-192",
+        "title": "192 bit阳性对照：完整验证SIQS路径",
+        "algorithm": "FLINT qsieve_factor",
+        "kind": "positive-control",
+        "startedAt": null,
+        "endedAt": null,
+        "wallSeconds": 0.8758818414062262,
+        "cpuSeconds": 2.415035,
+        "timestampEvidence": "未保存该项的绝对UTC起止；不从报告时间或文件时间反推。",
+        "wallScope": "单case外层实测wall，含启动与清理；native调用与bridge total是其中的子区间。",
+        "input": {
+          "summary": "精确十进制整数",
+          "value": "4763322299478305850470886621617556202934810100952258658959",
+          "decimalDigits": 58,
+          "bitLength": 192,
+          "preprocessing": "独立平衡半素数对照；不属于432位题目的因子"
+        },
+        "operations": [
+          "设置4个可用FLINT线程和8秒观察窗口，运行显式qsieve_factor。",
+          "观察到关系文件阶段，得到两个因子后先核乘积，再严格证明为素数。"
+        ],
+        "parameters": {
+          "threads": 4,
+          "configuredObservationSeconds": 8,
+          "nativeQsieveSeconds": 0.7493710648268461,
+          "bridgeSeconds": 0.7576102316379547,
+          "relationFileRedirectCount": 1,
+          "averageCpuCores": 2.7572611804837366
+        },
+        "result": {
+          "status": "complete",
+          "summary": "192 bit对照完整分解，严格素性及精确乘积均通过。"
+        },
+        "stop": {
+          "reason": "completed",
+          "observationWindowSeconds": 8,
+          "summary": "正常完成，未触发窗口超时。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "进程组已回收，正常流程清理关系文件。"
+        },
+        "evidence": [
+          {
+            "id": "qs",
+            "sha256": "7c33f6be1f99bab1f72bd7f5713643ba4add735e50692d65438371464f246a6c"
+          }
+        ],
+        "qualifications": [],
+        "order": 16
+      },
+      {
+        "id": "qs-case-224",
+        "title": "224 bit对照：初版harness未保存完整计时",
+        "algorithm": "FLINT qsieve_factor",
+        "kind": "incomplete-control",
+        "startedAt": null,
+        "endedAt": null,
+        "wallSeconds": null,
+        "cpuSeconds": null,
+        "timestampEvidence": "未保存该项的绝对UTC起止；不从报告时间或文件时间反推。",
+        "wallScope": "独立操作；没有数据时保留null。",
+        "input": {
+          "summary": "精确十进制整数",
+          "value": "19355722763098896036990770495832787668884028141667866776904114621301",
+          "decimalDigits": 68,
+          "bitLength": 224,
+          "preprocessing": "独立合成半素数对照；不是432位题目N"
+        },
+        "operations": [
+          "设置4个可用线程和10秒观察窗口。",
+          "原始事件记录显示进入qsieve-start，并在相对0.1014619600秒观察到关系文件。",
+          "窗口内未取得分区；初版harness中断，实测外层wall、CPU和退出码未持久化。",
+          "后续统一扫描确认没有遗留QS桥接进程；不补造缺失测量。"
+        ],
+        "parameters": {
+          "threads": 4,
+          "configuredObservationSeconds": 10,
+          "relationEventRelativeSeconds": 0.10146196000277996
+        },
+        "result": {
+          "status": "incomplete-observation",
+          "summary": "观察到关系阶段但无结果；只有10秒配置窗口，不能写成实测10.000秒。"
+        },
+        "stop": {
+          "reason": "configured-window-no-result-and-harness-interruption",
+          "observationWindowSeconds": 10,
+          "summary": "初版harness在对照未返回结果后停止；精确外层耗时和退出码缺失。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "后续综合验证确认无QS桥接进程存活；不伪造原harness的逐项清理指标。"
+        },
+        "evidence": [
+          {
+            "id": "qs",
+            "sha256": "7c33f6be1f99bab1f72bd7f5713643ba4add735e50692d65438371464f246a6c"
+          },
+          {
+            "id": "validation",
+            "sha256": "9b8a4a9062db6025b7c701e43a5685f42433d35f6c4b6ea8a1797341fb647640"
+          },
+          {
+            "id": "qs-224-raw-events",
+            "sha256": "00a93ebd12365de4eae073b5c5064f4c486400d6ebefa5e855f870a9ecccef24"
+          }
+        ],
+        "qualifications": [
+          "所有绝对起止、实测wall与CPU均保留null。"
+        ],
+        "order": 17
+      },
+      {
+        "id": "qs-case-original-432",
+        "title": "432位输入的显式SIQS 20秒观察",
+        "algorithm": "FLINT qsieve_factor",
+        "kind": "bounded-observation",
+        "startedAt": null,
+        "endedAt": null,
+        "wallSeconds": 20.015973201021552,
+        "cpuSeconds": 76.221174,
+        "timestampEvidence": "单case没有UTC起止。最终报告09:00:45.756760Z在最后case结束后生成，不是循环开始时间。",
+        "wallScope": "单case外层wall，含启动、窗口结束后的终止与回收；三个大数case由脚本明确串行执行。",
+        "input": {
+          "summary": "精确十进制整数",
+          "value": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+          "decimalDigits": 432,
+          "bitLength": 1434,
+          "preprocessing": "无，从完整原N开始"
+        },
+        "operations": [
+          "在单独进程内显式调用qsieve_factor，提供4线程上限。",
+          "未观察到关系文件阶段；在配置20秒内未向外返回因子分区。",
+          "到时终止整个进程组，必要时强制终止并wait，记录真实wall/CPU与线程观察。"
+        ],
+        "parameters": {
+          "threads": 4,
+          "configuredObservationSeconds": 20,
+          "averageCpuCores": 3.8080173886378863,
+          "maxObservedOsThreads": 5,
+          "addressSpaceBytes": 8589934592,
+          "fileBytes": 536870912
+        },
+        "result": {
+          "status": "observation-ended-without-partition",
+          "summary": "未观察到关系文件阶段，没有返回可核验的新分区；这不是素性或因子大小排除结论。"
+        },
+        "stop": {
+          "reason": "observation-window",
+          "observationWindowSeconds": 20,
+          "summary": "SIGTERM受控进程组；必要时SIGKILL后回收。该窗口不是应用计算上限。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "进程组已回收；被中断的关系文件只保留于实验目录，不作为算法断点恢复承诺。"
+        },
+        "evidence": [
+          {
+            "id": "qs",
+            "sha256": "7c33f6be1f99bab1f72bd7f5713643ba4add735e50692d65438371464f246a6c"
+          },
+          {
+            "id": "validation",
+            "sha256": "9b8a4a9062db6025b7c701e43a5685f42433d35f6c4b6ea8a1797341fb647640"
+          }
+        ],
+        "qualifications": [
+          "4线程是可用线程池上限，405/327位阶段实际平均约1核。",
+          "FLINT3.6默认调参表止于300 bit，本观察使用末行默认值，不是针对大数优化的GNFS比较。"
+        ],
+        "recordGenerationAt": null,
+        "order": 18
+      },
+      {
+        "id": "qs-case-r405",
+        "title": "405位输入的显式SIQS 20秒观察",
+        "algorithm": "FLINT qsieve_factor",
+        "kind": "bounded-observation",
+        "startedAt": null,
+        "endedAt": null,
+        "wallSeconds": 20.009084479883313,
+        "cpuSeconds": 19.994087000000004,
+        "timestampEvidence": "单case没有UTC起止。最终报告09:00:45.756760Z在最后case结束后生成，不是循环开始时间。",
+        "wallScope": "单case外层wall，含启动、窗口结束后的终止与回收；三个大数case由脚本明确串行执行。",
+        "input": {
+          "summary": "精确十进制整数",
+          "value": "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087",
+          "decimalDigits": 405,
+          "bitLength": 1344,
+          "preprocessing": "已除去前三个ρ因子，使用早前405位合数余数"
+        },
+        "operations": [
+          "在单独进程内显式调用qsieve_factor，提供4线程上限。",
+          "观察到关系文件阶段；在配置20秒内未向外返回因子分区。",
+          "到时终止整个进程组，必要时强制终止并wait，记录真实wall/CPU与线程观察。"
+        ],
+        "parameters": {
+          "threads": 4,
+          "configuredObservationSeconds": 20,
+          "averageCpuCores": 0.9992504664619519,
+          "maxObservedOsThreads": 5,
+          "addressSpaceBytes": 8589934592,
+          "fileBytes": 536870912
+        },
+        "result": {
+          "status": "observation-ended-without-partition",
+          "summary": "观察到关系文件阶段，没有返回可核验的新分区；这不是素性或因子大小排除结论。"
+        },
+        "stop": {
+          "reason": "observation-window",
+          "observationWindowSeconds": 20,
+          "summary": "SIGTERM受控进程组；必要时SIGKILL后回收。该窗口不是应用计算上限。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "进程组已回收；被中断的关系文件只保留于实验目录，不作为算法断点恢复承诺。"
+        },
+        "evidence": [
+          {
+            "id": "qs",
+            "sha256": "7c33f6be1f99bab1f72bd7f5713643ba4add735e50692d65438371464f246a6c"
+          },
+          {
+            "id": "validation",
+            "sha256": "9b8a4a9062db6025b7c701e43a5685f42433d35f6c4b6ea8a1797341fb647640"
+          }
+        ],
+        "qualifications": [
+          "4线程是可用线程池上限，405/327位阶段实际平均约1核。",
+          "FLINT3.6默认调参表止于300 bit，本观察使用末行默认值，不是针对大数优化的GNFS比较。"
+        ],
+        "recordGenerationAt": null,
+        "order": 19
+      },
+      {
+        "id": "qs-case-r327",
+        "title": "327位输入的显式SIQS 20秒观察",
+        "algorithm": "FLINT qsieve_factor",
+        "kind": "bounded-observation",
+        "startedAt": null,
+        "endedAt": null,
+        "wallSeconds": 20.005849426612258,
+        "cpuSeconds": 19.989315999999995,
+        "timestampEvidence": "单case没有UTC起止。最终报告09:00:45.756760Z在最后case结束后生成，不是循环开始时间。",
+        "wallScope": "单case外层wall，含启动、窗口结束后的终止与回收；三个大数case由脚本明确串行执行。",
+        "input": {
+          "summary": "精确十进制整数",
+          "value": "252833319625948070719863769826948834186048301804162717998576735124149975909316512549784889029061331846830143984754164313343005494100364534328464509084094464193681742034308361602107128798022946709843588082950516475082499497616934464177692722885827416818929430991616386422962088297557012776579260013299657434780825704332797381423",
+          "decimalDigits": 327,
+          "bitLength": 1085,
+          "preprocessing": "已除去ECM七个严格素因子，使用327位合数余数"
+        },
+        "operations": [
+          "在单独进程内显式调用qsieve_factor，提供4线程上限。",
+          "观察到关系文件阶段；在配置20秒内未向外返回因子分区。",
+          "到时终止整个进程组，必要时强制终止并wait，记录真实wall/CPU与线程观察。"
+        ],
+        "parameters": {
+          "threads": 4,
+          "configuredObservationSeconds": 20,
+          "averageCpuCores": 0.9991735703763586,
+          "maxObservedOsThreads": 5,
+          "addressSpaceBytes": 8589934592,
+          "fileBytes": 536870912
+        },
+        "result": {
+          "status": "observation-ended-without-partition",
+          "summary": "观察到关系文件阶段，没有返回可核验的新分区；这不是素性或因子大小排除结论。"
+        },
+        "stop": {
+          "reason": "observation-window",
+          "observationWindowSeconds": 20,
+          "summary": "SIGTERM受控进程组；必要时SIGKILL后回收。该窗口不是应用计算上限。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "进程组已回收；被中断的关系文件只保留于实验目录，不作为算法断点恢复承诺。"
+        },
+        "evidence": [
+          {
+            "id": "qs",
+            "sha256": "7c33f6be1f99bab1f72bd7f5713643ba4add735e50692d65438371464f246a6c"
+          },
+          {
+            "id": "validation",
+            "sha256": "9b8a4a9062db6025b7c701e43a5685f42433d35f6c4b6ea8a1797341fb647640"
+          }
+        ],
+        "qualifications": [
+          "4线程是可用线程池上限，405/327位阶段实际平均约1核。",
+          "FLINT3.6默认调参表止于300 bit，本观察使用末行默认值，不是针对大数优化的GNFS比较。"
+        ],
+        "recordGenerationAt": "2026-11-28T09:00:45.756760+00:00",
+        "order": 20
+      },
+      {
+        "id": "final-validation",
+        "title": "整合最终数学状态与各算法过程",
+        "algorithm": "精确整数复核 / 证据整合",
+        "kind": "final-verification",
+        "startedAt": null,
+        "endedAt": null,
+        "wallSeconds": null,
+        "cpuSeconds": null,
+        "timestampEvidence": "2026-11-28T09:02:35.153580+00:00是综合验证回执时间；没有完整验证阶段的独立UTC起止与wall。",
+        "wallScope": "独立操作；没有数据时保留null。",
+        "input": {
+          "summary": "精确十进制整数",
+          "value": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+          "decimalDigits": 432,
+          "bitLength": 1434,
+          "preprocessing": "汇总各独立实验，保留每个输入与计时scope"
+        },
+        "operations": [
+          "将原N、七个严格素因子及327位合数余数逐字对齐，核对精确乘积。",
+          "保留ρ冻结比较、网页三attempt、ECM独立观察及显式SIQS各自的输入、参数、实际时间和未完成状态。",
+          "确认受控计算进程组均已回收，没有将无结果观察升级为素性结论。",
+          "后续公开数据整理只读取上述证据，不重跑大数基准；去除账户、内部路径、进程和任务标识。"
+        ],
+        "parameters": {
+          "factorCount": 7,
+          "remainingDecimalDigits": 327,
+          "remainingBitLength": 1085,
+          "completeFactorization": false
+        },
+        "result": {
+          "status": "verified-partial",
+          "summary": "七个严格素因子×327位合数余数=N；整体仍未完全分解，剩余数没有完成时间承诺。"
+        },
+        "stop": {
+          "reason": "verification-completed",
+          "summary": "本轮有界验证结束；没有留下继续后台计算。"
+        },
+        "cleanup": {
+          "verified": true,
+          "summary": "最终确认所有受控组已回收，无QS桥接进程存活。"
+        },
+        "evidence": [
+          {
+            "id": "validation",
+            "sha256": "9b8a4a9062db6025b7c701e43a5685f42433d35f6c4b6ea8a1797341fb647640"
+          },
+          {
+            "id": "assessment",
+            "sha256": "e62637a4dc188075232604d4bb9dab38b6aab19d0ced3e0fece416357a01208b"
+          },
+          {
+            "id": "ecm",
+            "sha256": "c4d6e79bd279a50a7f34e9973dc7d8bb0c4b11736c337ecb4e32b415f1ae147c"
+          },
+          {
+            "id": "qs",
+            "sha256": "7c33f6be1f99bab1f72bd7f5713643ba4add735e50692d65438371464f246a6c"
+          }
+        ],
+        "qualifications": [],
+        "recordGenerationAt": "2026-11-28T09:02:35.153580+00:00",
+        "order": 21
+      }
+    ],
+    "limitations": [
+      "224 bit对照没有保存实际外层wall、CPU与退出码；10秒只是配置窗口。",
+      "输入取得、ABI审阅、临时文件shim准备、开发与等待没有统一计时。QS各case绝对UTC起止缺失；网页三attempt的历史UTC已通过后补只读审计恢复，仍不等于作业监视墙钟。",
+      "部分ρ/FLINT超时CPU只有不同口径的reaped值和截止进程组观察；缺少完整聚合，不能虚构总CPU。",
+      "探索时ρ源码未冻结，正式并发比较只取后续固定e02fc7c的样本；自动FLINT对照不能标成显式QS。",
+      "发现时间、证明完成时间与独立审计时间属于不同阶段；第七ECM因子从独立351位余数runner起算。",
+      "本记录只涵盖本题实际运行与必要接口核验；未把此前82bit AKS或其他输入的通用引擎测试计入。",
+      "所有大数观察未完成均按未完成保留；未找到因子不证明素性，也不排除任何因子大小范围。"
+    ]
   }
 }

@@ -1,3 +1,4 @@
+import {renderExperimentRecord,bindExperimentRecord} from './experiment-record.js';
 import {bindNative,nativeEngineLabels,challenge2018} from './native.js';
 import {escapeHTML as e,routeURL,parseRoute,searchMatch,relationship,relationshipLabels,evidenceTags,evidenceLabels,sourceState,sourceStateLabels,filterCompetitions,filterSources,verifiedSplit} from './lib.js';
 const main=document.querySelector('#main');
@@ -23,7 +24,7 @@ function pager(total,p,size,route){const pages=Math.ceil(total/size);if(pages<2)
 function articleList(items=data.manifest.reports){return `<div class="reading-list">${items.map((r,i)=>link(url(`/read/${r.id}`),`<span class="row-number">${String(i+1).padStart(2,'0')}</span><span><b>${e(r.title)}</b><small>${e(r.summary)}</small></span><span aria-hidden="true">↗</span>`,'reading-row')).join('')}</div>`;}
 function workedExample(){return data.workedExamples?.find(x=>x.id==='cmsecc-2018-02');}
 function exampleActions(x){return `<div class="actions example-actions">${link(url('/lab',{example:x.id,part:'original',execution:'recall',method:'ecm'}),'载入432位原数','button secondary')}${link(url('/lab',{example:x.id,part:'remaining',execution:'recall',method:'ecm'}),'载入327位余数','button secondary')}<a class="text-link" href="resources/content/data/cmsecc-2018-02.json" download>下载实测数据 JSON ↓</a></div><p class="quiet example-hint">载入后可在同一实验页切换算法和设置；点击运行才开始计算。实测记录不代表下一次运行耗时。</p>`;}
-function exampleFeature(){const x=workedExample();return x?`<section class="callout worked-example"><p class="eyebrow">实测案例 · 2018 problem-02</p><h2>432位整数，分解到了哪里？</h2><p>已严格证明7个素因子，剩余327位合数仍待分解。查看ρ并发、ECM逐因子记录与离线SIQS对照，分别核对搜索、素性验证和累计时间。</p>${link('#/read/cmsecc-2018-02','查看完整实测与时间 →','button secondary')}</section>`:'';}
+function exampleFeature(){const x=workedExample();return x?`<section class="callout worked-example"><p class="eyebrow">实测案例 · 2018 problem-02</p><h2>432位整数，分解到了哪里？</h2><p>已严格证明7个素因子，剩余327位合数仍待分解。查看本次完整操作过程、每轮算法与参数、用时账目，以及ρ、ECM和离线SIQS的实际结果。</p>${link('#/read/cmsecc-2018-02','查看完整实测与时间 →','button secondary')}</section>`:'';}
 function home(){return `<section class="hero"><div><p class="eyebrow">OmniCAS / Research handbook 01</p><h1>从一个整数，<br>走进算法的内部。</h1><p class="hero-lead">为什么有些大数很容易分解，另一些很难？沿着输入结构、计算机制与证据，读懂整数分解，也亲手运行一个小实验。</p><div class="actions">${link('#/algorithms','选择一种方法 →','button')}${link('#/lab','打开整数实验','button secondary')}</div><p class="quiet">成熟算法、特殊条件与新理论分开比较。</p></div><figure class="number-figure"><figcaption><span>一条可复算的路径</span><b>1649</b></figcaption><div class="relation-pair"><span>41² − N = 32</span><span>43² − N = 200</span></div><div class="diagram-arrow">相乘，指数奇偶相消 ↓</div><div class="relation-result">114² ≡ 80² <small>(mod 1649)</small></div><div class="diagram-arrow">求最大公因数 ↓</div><div class="split-result"><span>gcd(114 − 80, 1649) =</span><strong>17</strong><small>1649 = 17 × 97</small></div><p>关系 → GF(2) 依赖 → 平方同余 → 因子</p></figure></section>
 ${exampleFeature()}
 <section class="section"><div class="section-title"><div><p class="eyebrow">从问题出发</p><h2>先看结构，再选算法</h2></div>${link('#/read/mechanisms','读机制与成本 →','text-link')}</div><div class="method-map">${[
@@ -47,7 +48,7 @@ function readArticle(id,p){
  const r=data.articles.find(x=>x.id===id);if(!r)return notFound();
  const toc=r.toc.filter(x=>x.level>1&&x.level<4);
  const example=workedExample(),isExample=example?.id===id;
- const html=isExample?r.html.replace('</h1>','</h1>'+exampleActions(example)):r.html;
+ const html=isExample?r.html.replace('</h1>','</h1>'+exampleActions(example)).replace('<h2 id="s-这一次实验的完整过程">这一次实验的完整过程</h2>',`<h2 id="s-这一次实验的完整过程">这一次实验的完整过程</h2>${renderExperimentRecord(example)}`):r.html;
  return `<div class="reader-bar">${link('#/read','← 研究手册')}<span>${r.observedAt?`实测记录 ${e(r.observedAt)}`:`研究核查 ${e(data.manifest.checkedAt)}`}</span><button class="text-button" data-print>打印文章</button></div><div class="reader-grid"><aside class="reader-sidebar"><details class="toc" open><summary>本篇目录</summary><nav aria-label="文章目录">${toc.map(t=>link(url(`/read/${id}`,{section:t.id}),e(t.title),`toc-level-${t.level} ${p.get('section')===t.id?'current':''}`)).join('')}</nav></details></aside><article class="prose${isExample?' experiment-example':''}">${html}</article></div>`;
 }
 function competitionList(p){
@@ -217,7 +218,7 @@ async function render(){
  main.innerHTML=html;document.title=`${title||'研究手册'} · OmniCAS`;
  document.querySelectorAll('#primary-nav a').forEach(a=>{const active=a.hash.split('?')[0]===`#${path}`||(a.hash==='#/algorithms'&&path.startsWith('/algorithm/'))||(a.hash==='#/competitions'&&path.startsWith('/competition/'))||(a.hash==='#/read'&&path.startsWith('/read/'));if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  document.querySelector('#primary-nav').classList.remove('is-open');document.querySelector('#menu-toggle').setAttribute('aria-expanded','false');
- bindFilters();bindLab();bindCode(params);document.querySelector('[data-print]')?.addEventListener('click',()=>window.print());
+ bindFilters();bindLab();bindCode(params);bindExperimentRecord(main,workedExample());document.querySelector('[data-print]')?.addEventListener('click',()=>window.print());
  if(focused){const input=main.querySelector(`form[data-filter] [name="${focused.name}"]`);input?.focus({preventScroll:true});if(input?.setSelectionRange&&focused.start!==null)input.setSelectionRange(focused.start,focused.end);}
  else if(params.get('section'))requestAnimationFrame(()=>document.getElementById(params.get('section'))?.scrollIntoView({block:'start'}));
  else window.scrollTo({top:0,behavior:'auto'});
