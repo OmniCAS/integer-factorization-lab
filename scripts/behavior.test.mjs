@@ -24,7 +24,8 @@ test('Worker使用精确大整数，验证拆分且预算停止不伪报因子',
  }
  const stopped=runFactor({n:'9007199254740993',method:'fermat',seed:'0',budget:1});assert.equal(stopped.status,'budget');assert.equal(stopped.steps,1);assert.equal(stopped.factor,undefined);
  assert.throws(()=>runFactor({n:'1e20',method:'rho',seed:'0',budget:100}));
- assert.throws(()=>runFactor({n:'9'.repeat(41),method:'rho',seed:'0',budget:100}));
+ const long=runFactor({n:'9'.repeat(41),method:'primality',seed:'0',budget:100});
+ assert.equal(long.status,'composite');assert.equal(long.n,'9'.repeat(41));
 });
 
 const primality=(n,overrides={})=>runFactor({n:String(n),method:'primality',seed:'0',budget:50000,...overrides});
@@ -71,8 +72,8 @@ test('素性测试预算或时间用尽不返回素数结论',async()=>{
  const timedRun=vm.runInNewContext(source.replace('export function runFactor','function runFactor')+'\nrunFactor;',{
   performance:{now:()=>reads++===0?0:7001}
  });
- const timed=timedRun({n:'170141183460469231731687303715884105727',method:'primality',seed:'0',budget:50000});
- assert.equal(timed.status,'time');assert.equal(timed.deterministic,false);assert.equal(timed.rounds,0);
+ const timed=timedRun({n:'170141183460469231731687303715884105727',method:'primality',seed:'0',budget:50000,seconds:6});
+ assert.equal(timed.status,'time');assert.equal(timed.deterministic,false);assert.ok(timed.rounds<timed.targetRounds);
  assert.equal(timed.factor,undefined);assert.equal(timed.witness,undefined);
 });
 
@@ -133,7 +134,7 @@ test('AKS预算、时限和r资源上限都只报告未完成',async()=>{
  const budget=deterministicPrime('31','aks',{budget:1000});
  assert.equal(budget.status,'budget');assert.equal(budget.phase,'polynomial');assert.equal(budget.deterministic,false);
  assert.ok(budget.checkedA<budget.targetA);assert.equal(budget.proof,undefined);
- const resource=deterministicPrime('170141183460469231731687303715884105727');
+ const resource=deterministicPrime('170141183460469231731687303715884105727','aks',{maxR:2048});
  assert.equal(resource.status,'resource');assert.equal(resource.resource,'polynomial-degree');
  assert.equal(resource.deterministic,false);assert.equal(resource.r,null);assert.equal(resource.maxR,2048);
  const source=await fs.readFile(new URL('../web/factor-worker.js',import.meta.url),'utf8');
@@ -141,7 +142,7 @@ test('AKS预算、时限和r资源上限都只报告未完成',async()=>{
  const timedRun=vm.runInNewContext(source.replace('export function runFactor','function runFactor')+'\nrunFactor;',{
   performance:{now:()=>reads++===0?0:7001}
  });
- const timed=timedRun({n:'31',method:'aks',seed:'0',budget:1000000});
+ const timed=timedRun({n:'31',method:'aks',seed:'0',budget:1000000,seconds:6});
  assert.equal(timed.status,'time');assert.equal(timed.deterministic,false);assert.equal(timed.proof,undefined);
 });
 
@@ -202,6 +203,93 @@ test('Pocklington分解或证书核验中止时不返回素数结论',async()=>{
  const timedRun=vm.runInNewContext(source.replace('export function runFactor','function runFactor')+'\nrunFactor;',{
   performance:{now:()=>reads++===0?0:7001}
  });
- const timed=timedRun({n:'2497142311551545653175809',method:'pocklington',seed:'0',budget:1000000});
+ const timed=timedRun({n:'2497142311551545653175809',method:'pocklington',seed:'0',budget:1000000,seconds:6});
  assert.equal(timed.status,'time');assert.equal(timed.deterministic,false);assert.equal(timed.certificate,undefined);
+});
+
+test('默认持续运行及显式零限额均不保留隐含上限',()=>{
+ const defaultRun=runFactor({n:'31',method:'aks',seed:'0'});
+ assert.equal(defaultRun.status,'prime');assert.deepEqual(defaultRun.limits,{mode:'continuous',budget:0,seconds:0,maxR:0});
+ const continuous=runFactor({n:'31',method:'aks',seed:'0',mode:'continuous',budget:1,seconds:1,maxR:1});
+ assert.equal(continuous.status,'prime');assert.equal(continuous.r,29);assert.ok(continuous.steps>1);
+ assert.deepEqual(continuous.limits,{mode:'continuous',budget:0,seconds:0,maxR:0});
+ for(const [n,method] of [['31','aks'],['8051','rho'],['1649','pminus1']]){
+  const zero=runFactor({n,method,seed:'0',budget:'0'});
+  assert.ok(['prime','found'].includes(zero.status));assert.deepEqual(zero.limits,{mode:'bounded',budget:0,seconds:0,maxR:0});
+ }
+ const largeBudget=runFactor({n:'31',method:'aks',seed:'0',budget:'2000001'});
+ assert.equal(largeBudget.status,'prime');assert.equal(largeBudget.limits.budget,2000001);
+ assert.throws(()=>runFactor({n:'31',method:'aks',budget:'9007199254740992'}));
+ assert.throws(()=>runFactor({n:'31',method:'aks',maxR:1}));
+ assert.throws(()=>runFactor({n:'31',method:'aks',seconds:Infinity}));
+});
+test('长整数完整接收、回传及判定，不按40位截断',()=>{
+ const text='1'+'0'.repeat(100);
+ const mr=runFactor({n:text,method:'primality',seed:'0',budget:100});
+ assert.equal(mr.n,text);assert.equal(mr.status,'composite');assert.equal(mr.divisor,'2');
+ const aks=runFactor({n:text,method:'aks',seed:'0',budget:10000});
+ assert.equal(aks.n,text);assert.equal(aks.status,'composite');
+ assert.equal(BigInt(aks.perfectPower.base)**BigInt(aks.perfectPower.exponent),BigInt(text));
+ assert.throws(()=>runFactor({n:'1e100',method:'aks'}));
+ assert.throws(()=>runFactor({n:'12 34',method:'aks'}));
+});
+test('取消自动时间限制后越过旧6秒与60秒仍可完成小例',async()=>{
+ const source=await fs.readFile(new URL('../web/factor-worker.js',import.meta.url),'utf8');
+ for(const settings of [{mode:'continuous',budget:1,seconds:1,maxR:1},{budget:50000,seconds:0,maxR:0}]){
+  let now=0;
+  const run=vm.runInNewContext(source.replace('export function runFactor','function runFactor')+'\nrunFactor;',{
+   performance:{now:()=>{const value=now;now+=3000;return value;}}
+  });
+  const r=run({n:'31',method:'aks',seed:'0',...settings});
+  assert.equal(r.status,'prime');assert.equal(r.proof,'polynomial');assert.ok(r.elapsed>60000);
+  assert.equal(r.limits.seconds,0);assert.equal(r.limits.maxR,0);
+  assert.doesNotThrow(()=>JSON.stringify(r));
+ }
+});
+test('82位AKS按所选r限制继续运行，旧2048只在显式设置时生效',()=>{
+ const n='2497142311551545653175809';
+ const old=runFactor({n,method:'aks',budget:30000,seconds:0,maxR:2048});
+ assert.equal(old.status,'resource');assert.equal(old.maxR,2048);assert.equal(old.r,null);
+ for(const maxR of [0,16384]){
+  const r=runFactor({n,method:'aks',budget:30000,seconds:0,maxR});
+  assert.equal(r.status,'budget');assert.equal(r.steps,30000);assert.equal(r.deterministic,false);
+  assert.ok(r.candidateR>2048);assert.ok(r.r===null||r.r>2048);assert.equal(r.limits.maxR,maxR);
+  assert.equal(r.proof,undefined);
+ }
+});
+test('进度立即发阶段、周期消息按墙钟节流且只初始带完整N',async()=>{
+ const source=await fs.readFile(new URL('../web/factor-worker.js',import.meta.url),'utf8');
+ const frozen=[];
+ const runFrozen=vm.runInNewContext(source.replace('export function runFactor','function runFactor')+'\nrunFactor;',{
+  performance:{now:()=>0}
+ });
+ const r=runFrozen({n:'31',method:'aks',budget:50000,seconds:0,maxR:0},p=>frozen.push(p));
+ assert.equal(r.status,'prime');assert.equal(r.operationSteps,r.steps);
+ assert.deepEqual(frozen.map(p=>p.phase),['initial','perfect-power','order','gcd','polynomial','done']);
+ assert.equal(frozen.filter(p=>'n' in p).length,1);assert.equal(frozen[0].n,'31');
+ const poly=frozen.find(p=>p.phase==='polynomial');assert.equal(poly.r,29);assert.equal(poly.targetA,30);assert.equal(poly.checkedA,0);
+ assert.ok(frozen.every(p=>p.operationSteps===p.steps&&p.limits.maxR===0));
+ let now=0;const periodic=[];
+ const runPeriodic=vm.runInNewContext(source.replace('export function runFactor','function runFactor')+'\nrunFactor;',{
+  performance:{now:()=>{const value=now;now+=50;return value;}}
+ });
+ assert.equal(runPeriodic({n:'31',method:'aks',budget:50000,seconds:0,maxR:0},p=>periodic.push(p)).status,'prime');
+ assert.ok(periodic.length>frozen.length);
+ for(let i=1;i<periodic.length;i++)if(periodic[i].phase===periodic[i-1].phase)assert.ok(periodic[i].elapsed-periodic[i-1].elapsed>=100);
+ assert.doesNotThrow(()=>JSON.stringify(periodic));
+});
+test('语言计数或真实分配失败返回资源未完成而非素数',async()=>{
+ const source=await fs.readFile(new URL('../web/factor-worker.js',import.meta.url),'utf8');
+ const evaluate=context=>vm.runInNewContext(source.replace('export function runFactor','function runFactor')+'\nrunFactor;',{
+  performance:{now:()=>0},RangeError,...context
+ });
+ const parseFailure=evaluate({BigInt:()=>{throw new RangeError('integer allocation test');}})({n:'1'+'0'.repeat(100),method:'aks'});
+ assert.equal(parseFailure.status,'resource');assert.equal(parseFailure.phase,'parse');assert.equal(parseFailure.n,'1'+'0'.repeat(100));
+ assert.equal(parseFailure.deterministic,false);assert.equal(parseFailure.resource,'integer-size');
+ const arrayFailure=evaluate({Array:length=>{if(length>=29)throw new RangeError('array allocation test');return Array(length);}})({n:'31',method:'aks'});
+ assert.equal(arrayFailure.status,'resource');assert.equal(arrayFailure.phase,'polynomial');assert.equal(arrayFailure.resource,'platform-allocation');
+ assert.equal(arrayFailure.deterministic,false);assert.equal(arrayFailure.proof,undefined);
+ const smallNumber=Object.assign(value=>Number(value),{MAX_SAFE_INTEGER:16,isSafeInteger:Number.isSafeInteger,isFinite:Number.isFinite});
+ const counter=evaluate({Number:smallNumber})({n:'8051',method:'rho',budget:0});
+ assert.equal(counter.status,'resource');assert.equal(counter.resource,'operation-counter');assert.equal(counter.steps,16);
 });
