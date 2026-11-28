@@ -205,7 +205,7 @@
     "year": 2018,
     "series": "全国高校密码数学挑战赛",
     "relationship": "直接整数分解",
-    "readiness": "可开展题面与算法分析",
+    "readiness": "已有逐因子实测记录，可继续研究未分解余数",
     "summary": "原题PDF副本及镜像附件。N无平方因子；432位十进制/1434bit；按找到素因子数量评分；数据文件.txt已保存",
     "sources": [
       "https://github.com/ismdeep/cmsecc-problems/tree/main/2018/problem-02"
@@ -216,13 +216,15 @@
     "sourceStatus": "题面PDF和镜像可得附件已收集",
     "problemStatus": "题面PDF和镜像可得附件已收集",
     "informationStatus": "原始文档副本已核；未与官网逐项比对",
-    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "runStatus": "2026-11-28使用镜像432位N独立实测ρ、ECM与显式SIQS；7个已证素因子，327位合数余数尚未分解；未执行原附件程序",
     "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
-    "missing": "官网原版本比对；官方解答；运行复现",
+    "missing": "官网原版本比对；官方解答；完整分解；原附件程序复现",
     "checkedAt": "2026-11-26",
     "archiveIncluded": false,
     "group": "china",
-    "originalRow": 9
+    "originalRow": 9,
+    "runCheckedAt": "2026-11-28",
+    "exampleId": "cmsecc-2018-02"
   },
   {
     "id": "china-2018-03",

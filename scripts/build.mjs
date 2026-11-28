@@ -40,6 +40,7 @@ export async function build(){
     md.renderer.rules.link_open=(tokens,i,options,env,self)=>{
       const token=tokens[i];let href=token.attrGet('href')||'';
       if(/^https?:/i.test(href)){token.attrSet('target','_blank');token.attrSet('rel','noreferrer noopener');}
+      else if(href.startsWith('#/'))token.attrSet('href',href);
       else if(!/^[a-z][a-z0-9+.-]*:/i.test(href)){
         const [raw,anchor]=href.split('#');
         let decoded;try{decoded=decodeURIComponent(raw);}catch{decoded=raw;}
@@ -66,7 +67,7 @@ export async function build(){
       if(!target?.toc.some(t=>t.id===section))throw Error(`${article.path}: unknown heading fragment ${match[1]} / ${section}`);
     }
   }
-  const data={manifest,primality:await read('content/primality.json'),algorithms:await read('content/algorithms.json'),competitions:await read('content/competitions.json'),sources:await read('content/sources.json'),articles,code:files};
+  const data={manifest,workedExamples:[await read('content/data/cmsecc-2018-02.json')],primality:await read('content/primality.json'),algorithms:await read('content/algorithms.json'),competitions:await read('content/competitions.json'),sources:await read('content/sources.json'),articles,code:files};
   await fs.rm(out,{recursive:true,force:true});
   await fs.mkdir(out,{recursive:true});
   for(const name of await fs.readdir(path.join(root,'web'))){

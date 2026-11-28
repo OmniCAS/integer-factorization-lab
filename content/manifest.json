@@ -57,6 +57,13 @@
       "title": "两项独立证书核验",
       "path": "docs/research/ai-certificate-checks.md",
       "summary": "已完成rank-48张量和11维593球的精确检查，未复现发现搜索或性能。"
+    },
+    {
+      "id": "cmsecc-2018-02",
+      "title": "实测案例：432位整数的逐因子分解",
+      "path": "docs/cmsecc-2018-02-example.md",
+      "summary": "7个已证素因子、327位合数余数；ρ并发、ECM逐因子和显式SIQS的真实时间记录。",
+      "observedAt": "2026-11-28"
     }
   ],
   "counts": {
