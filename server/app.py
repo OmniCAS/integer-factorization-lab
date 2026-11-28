@@ -115,10 +115,11 @@ def create_app(*, home=None, sessions_home=None, backend=None, session_store=Non
         entries = [{"id": key, "name": value.get("label", key), "available": value.get("available", False),
                     "parallelism": value.get("parallelism", "Engine dependent; no speedup assumed"),
                     "guarantee": value.get("guarantee", "See the returned per-factor evidence and mathematical status"),
+                    "operationBudgetSupported": value.get("operationBudgetSupported", False),
                     "parameters": value.get("parameters", {})} for key, value in registry.items()]
         return {"authenticated": True, "version": __version__, "cpu_count": available_cpus(),
                 "default_workers": available_cpus(), "supported_engines": entries,
-                "threads_policy": "One active job; requested workers select available hardware capacity. Native libraries may use fewer threads; no speedup is assumed. No algorithm step or wall-clock limit is imposed."}
+                "threads_policy": "One active job; selected workers use available hardware. Default budgets are zero (unlimited); only user-selected wall/operation limits apply, with operation support declared per engine."}
 
     @app.get("/jobs")
     def jobs(request: Request, user=Depends(current)):
@@ -141,8 +142,15 @@ def create_app(*, home=None, sessions_home=None, backend=None, session_store=Non
         return {"job": request.app.state.jobs.cancel(user.user_id, job_id)}
 
     @app.post("/jobs/{job_id}/resume")
-    def resume(job_id: str, request: Request, user=Depends(writing)):
-        return {"job": request.app.state.jobs.resume(user.user_id, job_id)}
+    async def resume(job_id: str, request: Request, user=Depends(writing)):
+        try:
+            body = await request.body()
+            overrides = await request.json() if body else {}
+            return {"job": request.app.state.jobs.resume(user.user_id, job_id, overrides)}
+        except JobConflict:
+            raise
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from None
 
     @app.get("/jobs/{job_id}/events")
     def events(job_id: str, request: Request, after: int = Query(0, ge=0), user=Depends(current)):

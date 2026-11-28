@@ -1,7 +1,8 @@
 """Native arithmetic engines executed only inside an isolated job process.
 
-No operational wall/step/size cutoff is imposed here. The job manager owns
-admission, CPU affinity, priority, process groups, cancellation, and storage.
+There are no default wall/operation/size limits. Explicit cooperative limits
+are supported where meaningful; the manager also interrupts blocking native C
+calls by wall budget and owns CPU affinity, process groups, and storage.
 FLINT's internal factor() does not expose a resumable checkpoint; snapshots
 below contain only independently checked factors and unresolved integers.
 """
@@ -69,7 +70,12 @@ def engine_registry():
                         'parameters': ({'b1': {'default': 50000, 'minimum': 2},
                                         'curves': {'default': 0, 'minimum': 0, 'zeroMeansContinuous': True}}
                                        if name == 'ecm' else {}),
-                        'resume': 'Verified factors and unresolved integers only; native internal state is not checkpointed.'}
+                        'operationBudgetSupported': name in ('rho', 'aks', 'primality'),
+                        'operations_supported': name in ('rho', 'aks', 'primality'),
+                        'operation_unit': {'rho': 'Completed polynomial recurrence evaluations across all workers',
+                                           'aks': 'Started parameter/root/gcd checks and complete polynomial congruence requests',
+                                           'primality': 'Started trial checks, modular powers and modular squarings'}.get(name),
+                        'resume': 'Exact-product factors, including unproved discoveries, and unresolved integers; native internal state is not checkpointed.'}
         if name == 'ecm' and enabled:
             executable = _ecm_binary()
             result[name]['versions']['gmpEcm'] = _ecm_version(executable, Path(executable).stat().st_mtime_ns)
@@ -104,9 +110,21 @@ def _consolidate(entries):
     for entry in entries:
         key = entry['value']
         if key in result:
-            result[key]['exponent'] += entry['exponent']
+            previous = result[key]
+            previous['exponent'] += entry['exponent']
+            # A pending copy remains visibly pending until its proof/cache event.
+            if previous['primality'] != entry['primality']:
+                previous['primality'] = 'unknown'
+            previous.setdefault('discoveries', []).extend(entry.get('discoveries', []))
+            if previous.get('primality_wall_seconds') is None and entry.get('primality_wall_seconds') is not None:
+                for field in ('primality_wall_seconds', 'validation_seconds', 'primality_cached',
+                              'primality_elapsed_seconds', 'evidence'):
+                    if field in entry:
+                        previous[field] = entry[field]
         else:
             result[key] = dict(entry)
+            if 'discoveries' in entry:
+                result[key]['discoveries'] = [dict(item) for item in entry['discoveries']]
     return sorted(result.values(), key=lambda item: int(item['value']))
 
 
@@ -118,22 +136,23 @@ def _restore(n, spec, progress):
         return [], [n] if n > 1 else []
     if factors is None or remaining is None or not isinstance(factors, list) or not isinstance(remaining, list):
         raise ValueError('Resume requires both factors and remaining lists')
-    primes, work, total = [], [], 1
-    flint = _library()
+    restored, work, total = [], [], 1
     for entry in factors:
         value = _integer(entry.get('value'), 'resume factor', 2)
         exponent = _integer(entry.get('exponent'), 'resume exponent', 1)
         if value > n or exponent > n.bit_length() or (value.bit_length() - 1) * exponent > n.bit_length():
             raise ValueError('Resume factor cannot divide the original input')
-        power = value ** exponent
-        total *= power
+        total *= value ** exponent
         if total > n or n % total:
             raise ValueError('Resume factors do not divide the original input')
-        progress('resume-validation', candidateFactor=str(value))
-        if int(flint.fmpz(value).is_prime()) == 1:
-            primes.append(_prime_entry(value, exponent, {'method': 'FLINT fmpz.is_prime on resumed factor', 'proved': True}))
-        else:
-            work.append(power)
+        # Only the manager/worker may attest that a persisted prime proof was
+        # already independently checked. A caller's arbitrary prime label is
+        # not such an attestation. Never prove an unknown before its checkpoint.
+        copy = dict(entry, value=str(value), exponent=exponent)
+        if not (spec.get('trusted_resume') is True and entry.get('primality') == 'prime'):
+            copy['previous_primality'] = entry.get('primality', 'unknown')
+            copy['primality'] = 'unknown'
+        restored.append(copy)
     for value in remaining:
         number = _integer(value, 'resume remaining', 1)
         total *= number
@@ -143,7 +162,13 @@ def _restore(n, spec, progress):
             work.append(number)
     if total != n:
         raise ValueError('Resume product does not equal the original input')
-    return _consolidate(primes), work
+    return restored, work
+
+
+class _LimitReached(Exception):
+    def __init__(self, reason):
+        self.reason = reason
+        super().__init__(reason)
 
 
 class _Execution:
@@ -162,6 +187,24 @@ class _Execution:
         self.job_dir = Path(spec['job_dir']).resolve()
         self.job_dir.mkdir(parents=True, exist_ok=True)
         self.started, self.last_progress = time.monotonic(), 0.0
+        limits = spec.get('limits') or {}
+        if not isinstance(limits, dict):
+            raise ValueError('limits must be an object')
+        seconds = limits.get('seconds', 0)
+        if isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or not math.isfinite(seconds) or seconds < 0:
+            raise ValueError('limits.seconds must be a nonnegative finite number')
+        operations = limits.get('operations', 0)
+        if isinstance(operations, bool) or not isinstance(operations, int) or operations < 0:
+            raise ValueError('limits.operations must be a nonnegative integer')
+        self.limits = {'seconds': seconds, 'operations': operations}
+        self.operations_supported = self.algorithm in ('rho', 'aks', 'primality')
+        if operations and not self.operations_supported:
+            raise ValueError(f'{self.algorithm} does not support an operation budget; use limits.seconds')
+        self.operations_used = 0
+        self.phase, self.phase_started, self.phase_times = None, self.started, {}
+        self.latest_factors, self.latest_remaining = [], [str(self.n)]
+        self.factor_history = [dict(item) for item in (spec.get('resume') or {}).get('factor_history', [])]
+        self.proof_cache = {}
         self.cpu_started = time.process_time()
         usage = resource.getrusage(resource.RUSAGE_CHILDREN)
         self.child_cpu_started = usage.ru_utime + usage.ru_stime
@@ -170,21 +213,86 @@ class _Execution:
         self.versions = {'pythonFlint': flint.__version__, 'flint': flint.__FLINT_VERSION__, 'python': sys.version.split()[0]}
         self.used_workers = 1
 
-    def progress(self, phase, force=False, **data):
+    def check_wall(self):
+        if self.limits['seconds'] and time.monotonic() - self.started >= self.limits['seconds']:
+            raise _LimitReached('time-budget')
+
+    def tick(self, amount=1):
+        self.check_wall()
+        limit = self.limits['operations']
+        if limit and self.operations_used + amount > limit:
+            raise _LimitReached('operations-budget')
+        self.operations_used += amount
+
+    def _phase(self, phase):
         now = time.monotonic()
-        if not force and now - self.last_progress < 0.25:
+        changed = self.phase != phase
+        if changed:
+            if self.phase is not None:
+                self.phase_times[self.phase] = self.phase_times.get(self.phase, 0.0) + now - self.phase_started
+            self.phase, self.phase_started = phase, now
+        return now, changed
+
+    def timing(self, now=None):
+        now = time.monotonic() if now is None else now
+        phases = dict(self.phase_times)
+        if self.phase is not None:
+            phases[self.phase] = phases.get(self.phase, 0.0) + now - self.phase_started
+        return {'wall_seconds': now - self.started, 'wallSeconds': now - self.started,
+                'phase_times': phases, 'limits': self.limits, 'attempt': self.attempt,
+                'operations_supported': self.operations_supported,
+                'operations_used': self.operations_used if self.operations_supported else None}
+
+    def progress(self, phase, force=False, **data):
+        now, changed = self._phase(phase)
+        if not force and not changed and now - self.last_progress < 0.25:
             return
         self.last_progress = now
         self.emit({'type': 'progress', 'phase': phase, 'engine': self.algorithm,
-                   'wallSeconds': now - self.started, **data})
+                   **self.timing(now), **data})
 
     def checkpoint(self, factors, remaining, phase='factor', **data):
         factors = _consolidate(factors)
         remaining = [str(value) for value in remaining if int(value) > 1]
         if _product(factors, remaining) != self.n:
             raise ArithmeticError('Internal factor checkpoint failed exact product verification')
+        self.latest_factors = [dict(item) for item in factors]
+        self.latest_remaining = remaining[:]
+        self._phase(phase)
         self.emit({'type': 'checkpoint', 'phase': phase, 'engine': self.algorithm,
-                   'factors': factors, 'remaining': remaining, 'verified_product': True, **data})
+                   'factors': factors, 'remaining': remaining, 'verified_product': True,
+                   'factor_history': [dict(item) for item in self.factor_history],
+                   **self.timing(), **data})
+
+    def prove(self, value, record=None):
+        self.check_wall()
+        self._phase('primality-test')
+        cached = value in self.proof_cache
+        self.emit({'type': 'primality-start', 'phase': 'primality-test',
+                   'engine': self.algorithm, 'candidate': str(value),
+                   'primality_cached': cached, **self.timing()})
+        started = time.monotonic()
+        if cached:
+            prime, original_duration = self.proof_cache[value]
+            duration = None
+        else:
+            prime = int(_library().fmpz(value).is_prime()) == 1
+            duration = time.monotonic() - started
+            original_duration = duration
+            self.proof_cache[value] = prime, duration
+        timing = {'primality_attempt': self.attempt, 'primality_wall_seconds': duration, 'validation_seconds': duration,
+                  'primality_cached': cached,
+                  'primality_elapsed_seconds': time.monotonic() - self.started}
+        if cached:
+            timing['cached_primality_wall_seconds'] = original_duration
+        history = {'event': 'primality-result', 'value': str(value),
+                   'attempt': self.attempt, 'observed_at_unix_seconds': time.time(),
+                   'primality': 'prime' if prime else 'composite', **timing}
+        self.factor_history.append(history)
+        if record is not None:
+            record.update(timing, primality='prime' if prime else 'composite',
+                          evidence={'method': 'FLINT fmpz.is_prime', 'proved': prime})
+        return prime, timing
 
     def finish(self, kind, factors, remaining, decision=None, guarantee=None, **extra):
         factors, remaining = _consolidate(factors), list(map(str, remaining))
@@ -206,9 +314,12 @@ class _Execution:
                   'coreUtilization': max(cpu, 0.0) / wall if wall else 0.0,
                   'wall_seconds': wall, 'cpu_seconds': max(cpu, 0.0),
                   'metrics': {'wall_seconds': wall, 'cpu_seconds': max(cpu, 0.0), 'core_utilization': max(cpu, 0.0) / wall if wall else 0.0,
-                              'worker_count': self.used_workers, 'base_seed': str(self.base_seed), 'resolved_seed': str(self.seed), 'attempt': self.attempt},
+                              'worker_count': self.used_workers, 'base_seed': str(self.base_seed), 'resolved_seed': str(self.seed), 'attempt': self.attempt,
+                              'operations_supported': self.operations_supported,
+                              'operations_used': self.operations_used if self.operations_supported else None},
                   'parallelism': engine_registry()[self.algorithm]['parallelism'],
-                  'resumeScope': 'Only verified factors and unresolved integers; no native internal checkpoint.',
+                  'resumeScope': 'Exact-product discoveries and unresolved integers; no native internal checkpoint.',
+                  'factor_history': self.factor_history, **self.timing(),
                   **extra}
         if decision is not None:
             result['decision'] = decision
@@ -224,10 +335,8 @@ class _Execution:
         elif divisor is not None:
             if not 1 < divisor < self.n or self.n % divisor:
                 raise ArithmeticError('Invalid native nontrivial divisor')
-            proved = int(_library().fmpz(divisor).is_prime()) == 1
-            factors = [{'value': str(divisor), 'exponent': 1,
-                        'primality': 'prime' if proved else 'unknown',
-                        'evidence': {'method': 'FLINT fmpz.is_prime', 'proved': proved}}]
+            factors = [{'value': str(divisor), 'exponent': 1, 'primality': 'unknown',
+                        'evidence': {'method': 'exact divisibility', 'proved': False}}]
             remaining = [str(self.n // divisor)]
             extra['divisor'] = str(divisor)
         else:
@@ -236,27 +345,38 @@ class _Execution:
                            evidence.get('guarantee'), evidence=evidence, **extra)
 
 
-def _rho_child(n_text, seed, index, output):
+def _rho_child(n_text, seed, index, output, quota, counters, deadline):
+    operations = 0
     try:
         flint = _library()
         flint.ctx.threads = 1
         n, rng = flint.fmpz(n_text), random.Random(seed)
-        operations, last = 0, time.monotonic()
+        last = time.monotonic()
+
+        def step(value, constant):
+            nonlocal operations
+            if quota is not None and operations >= quota:
+                raise _LimitReached('operations-budget')
+            if operations % 64 == 0 and deadline and time.monotonic() >= deadline:
+                raise _LimitReached('time-budget')
+            value = (value * value + constant) % n
+            operations += 1
+            counters[index * 16] = operations
+            return value
+
         while True:
             y, c = flint.fmpz(rng.randrange(1, int(n))), flint.fmpz(rng.randrange(1, int(n)))
             size, g, product = 1, flint.fmpz(1), flint.fmpz(1)
             while g == 1:
                 x = y
                 for _ in range(size):
-                    y = (y * y + c) % n
-                    operations += 1
+                    y = step(y, c)
                 offset = 0
                 while offset < size and g == 1:
                     saved = y
                     for _ in range(min(128, size - offset)):
-                        y = (y * y + c) % n
+                        y = step(y, c)
                         product = product * abs(x - y) % n
-                        operations += 1
                     g = product.gcd(n)
                     offset += 128
                     now = time.monotonic()
@@ -266,14 +386,15 @@ def _rho_child(n_text, seed, index, output):
                 size *= 2
             if g == n:
                 while True:
-                    saved = (saved * saved + c) % n
+                    saved = step(saved, c)
                     g = abs(x - saved).gcd(n)
-                    operations += 1
                     if g > 1:
                         break
             if 1 < g < n:
                 output.put({'event': 'factor', 'worker': index, 'seed': str(seed), 'factor': str(g), 'operations': operations})
                 return
+    except _LimitReached as error:
+        output.put({'event': 'exhausted', 'worker': index, 'operations': operations, 'termination_reason': error.reason})
     except BaseException as error:
         output.put({'event': 'error', 'worker': index, 'message': f'{type(error).__name__}: {error}'})
 
@@ -348,6 +469,17 @@ def _race_factor(execution, n, split_index):
     b1 = _integer(execution.spec.get('ecm_b1', 50000), 'ECM B1', 2)
     curves = _integer(execution.spec.get('ecm_curves', 0), 'ECM curves', 0)
     count = execution.workers if kind != 'ecm' or curves == 0 else min(execution.workers, curves)
+    base_operations = execution.operations_used
+    available = execution.limits['operations'] - base_operations if execution.limits['operations'] else None
+    if kind == 'rho' and available is not None:
+        if available <= 0:
+            raise _LimitReached('operations-budget')
+        count = min(count, available)
+    quotas = [None if available is None else available // count + (i < available % count) for i in range(count)]
+    # Independent single-writer slots provide exact completed work counts without
+    # serializing every recurrence through an interprocess lock.
+    counters = context.RawArray('Q', count * 16)  # Separate cache lines for independent writers.
+    deadline = execution.started + execution.limits['seconds'] if execution.limits['seconds'] else None
     execution.used_workers = max(execution.used_workers, count)
     # Python integer RNG seeds use abs(seed); map signed user seeds into a
     # nonnegative domain so distinct workers cannot become +/- duplicates.
@@ -359,7 +491,7 @@ def _race_factor(execution, n, split_index):
     try:
         for index, seed in enumerate(seeds):
             if kind == 'rho':
-                target, args = _rho_child, (str(n), seed, index, output)
+                target, args = _rho_child, (str(n), seed, index, output, quotas[index], counters, deadline)
             else:
                 directory = execution.job_dir / f'ecm-{split_index}-{index}'
                 directory.mkdir(parents=True, exist_ok=True)
@@ -369,11 +501,16 @@ def _race_factor(execution, n, split_index):
             process.start()
             processes.append(process)
         while True:
+            if kind == 'rho':
+                execution.operations_used = base_operations + sum(counters[::16])
+            execution.check_wall()
             try:
-                event = output.get(timeout=0.25)
+                event = output.get(timeout=0.1)
             except queue.Empty:
                 if processes and not any(process.is_alive() for process in processes):
                     if len(exhausted) == count:
+                        if kind == 'rho':
+                            raise _LimitReached('operations-budget')
                         return None
                     raise RuntimeError('All native factor workers exited without a result')
                 execution.progress(kind, activeWorkers=sum(process.is_alive() for process in processes))
@@ -388,7 +525,11 @@ def _race_factor(execution, n, split_index):
                 raise RuntimeError(event['message'])
             if event['event'] == 'exhausted':
                 exhausted.add(event['worker'])
+                if event.get('termination_reason') == 'time-budget':
+                    raise _LimitReached('time-budget')
                 if len(exhausted) == count:
+                    if kind == 'rho':
+                        raise _LimitReached('operations-budget')
                     return None
             else:
                 execution.progress(kind, **event)
@@ -401,6 +542,8 @@ def _race_factor(execution, n, split_index):
             if process.is_alive():
                 process.kill()
                 process.join()
+        if kind == 'rho':
+            execution.operations_used = base_operations + sum(counters[::16])
         output.close()
         output.join_thread()
 
@@ -409,52 +552,95 @@ def _factor(execution):
     n, flint = execution.n, _library()
     if n == 0:
         raise ValueError('Zero has no finite prime factorization')
-    primes, remaining = _restore(n, execution.spec, execution.progress)
-    execution.checkpoint(primes, remaining, phase='restored')
+    factors, remaining = _restore(n, execution.spec, execution.progress)
+    execution.checkpoint(factors, remaining, phase='restored')
     if execution.algorithm == 'ecm' and _ecm_binary() is None:
-        return execution.finish('factorization', primes, remaining, unsupported=True,
+        return execution.finish('factorization', factors, remaining, unsupported=True,
                                 stop_reason='GMP-ECM executable unavailable')
+    # The current partition always includes every candidate, even while it is
+    # being proved or split. A stopped proof cannot erase a discovered divisor.
+    tasks = []
+    for item in factors:
+        if item['primality'] == 'prime':
+            execution.proof_cache[int(item['value'])] = True, item.get('primality_wall_seconds')
+        else:
+            tasks.append((int(item['value']), item, False))
+    tasks += [(value, None, False) for value in remaining]
     split_index = 0
-    while remaining:
-        value = remaining.pop()
-        execution.progress('prime-proof', force=True, candidate=str(value))
-        if int(flint.fmpz(value).is_prime()) == 1:
-            primes.append(_prime_entry(value))
-            execution.checkpoint(primes, remaining, candidatePrime=str(value))
+    while tasks:
+        execution.check_wall()
+        # A large cofactor must not delay proof/display of the small divisor
+        # already found. Use the smallest pending candidate across all splits.
+        tasks.sort(key=lambda task: task[0], reverse=True)
+        value, record, batch_terminal = tasks.pop()
+        prime, timing = execution.prove(value, record)
+        if prime:
+            if record is None:
+                remaining.remove(value)
+                record = _prime_entry(value)
+                record.update(timing, discovery_wall_seconds=None,
+                              discovery_elapsed_seconds=None, discovery_scope='input-or-resumed-remainder')
+                factors.append(record)
+            execution.checkpoint(factors, remaining, phase='factor-primality-result',
+                                 candidate=str(value), candidate_primality='prime', **timing)
             continue
+        execution.checkpoint(factors, remaining, phase='factor-primality-result',
+                             candidate=str(value), candidate_primality='composite', **timing)
+        execution.check_wall()
+        if batch_terminal:
+            return execution.finish('factorization', factors, remaining,
+                                    stop_reason='A returned native candidate was composite; its exact partition is retained')
+        started = time.monotonic()
         if execution.algorithm == 'flint':
             flint.ctx.threads = execution.native_threads
             execution.used_workers = execution.native_threads
             execution.progress('flint-factor', force=True, candidate=str(value), nativeThreadLimit=execution.native_threads,
-                               progressDetail='FLINT factor() has no inner progress callback.')
-            raw = flint.fmpz(value).factor()
-            if math.prod(int(base) ** int(power) for base, power in raw) != value:
+                               progressDetail='FLINT factor() has no inner discovery callback; this duration includes its internal tests.')
+            raw = [(int(base), int(power)) for base, power in flint.fmpz(value).factor()]
+            if math.prod(base ** power for base, power in raw) != value:
                 raise ArithmeticError('FLINT factor product mismatch')
-            unresolved = []
-            for base, power in raw:
-                if int(base.is_prime()) == 1:
-                    primes.append(_prime_entry(int(base), int(power)))
-                else:
-                    unresolved.append(int(base) ** int(power))
-            remaining.extend(unresolved)
-            execution.checkpoint(primes, remaining, phase='flint-factor-complete')
-            if unresolved:
-                return execution.finish('factorization', primes, remaining,
-                                        stop_reason='Native factors were not all proved prime')
+            scope = 'flint-batch-includes-internal-primality'
         else:
-            if value % 2 == 0:
-                divisor = 2
-            else:
-                divisor = _race_factor(execution, value, split_index)
-                split_index += 1
+            execution.progress('factor-search', force=True, candidate=str(value))
+            divisor = 2 if value % 2 == 0 else _race_factor(execution, value, split_index)
+            split_index += 1
             if divisor is None:
-                remaining.append(value)
-                execution.checkpoint(primes, remaining, phase='curve-budget-exhausted')
-                return execution.finish('factorization', primes, remaining,
+                execution.checkpoint(factors, remaining, phase='curve-budget-exhausted')
+                return execution.finish('factorization', factors, remaining,
                                         stop_reason='Explicit ECM curve count exhausted; remaining integers are unresolved')
-            remaining.extend([divisor, value // divisor])
-            execution.checkpoint(primes, remaining, divisor=str(divisor), cofactor=str(value // divisor))
-    return execution.finish('factorization', primes, [], guarantee='Every terminal factor has a rigorous native primality check')
+            raw = [(divisor, 1), (value // divisor, 1)]
+            scope = 'split-search-and-derived-cofactor'
+        duration = time.monotonic() - started
+        elapsed = time.monotonic() - execution.started
+        exponent = record['exponent'] if record is not None else 1
+        if record is None:
+            remaining.remove(value)
+        else:
+            factors.remove(record)
+        event_id = f'{execution.attempt}:{split_index}:{len(execution.factor_history)}'
+        for base, power in raw:
+            item = {'value': str(base), 'exponent': power * exponent, 'primality': 'unknown',
+                    'discovery_wall_seconds': duration, 'discovery_elapsed_seconds': elapsed,
+                    'discovery_scope': scope, 'discovery_event_id': event_id,
+                    'discovery_attempt': execution.attempt,
+                    'shared_discovery_timing': len(raw) > 1,
+                    'primality_wall_seconds': None, 'validation_seconds': None,
+                    'primality_cached': False}
+            item['discoveries'] = [{'event_id': event_id, 'source': str(value),
+                                    'wall_seconds': duration, 'elapsed_seconds': elapsed, 'attempt': execution.attempt,
+                                    'scope': scope, 'shared': len(raw) > 1}]
+            factors.append(item)
+            execution.factor_history.append({'event': 'factor-discovered', 'attempt': execution.attempt,
+                                             'observed_at_unix_seconds': time.time(), **item})
+            tasks.append((base, item, execution.algorithm == 'flint'))
+        # This event is deliberately before check_wall()/is_prime(): external
+        # interruption while the next native proof runs can resume this split.
+        execution.checkpoint(factors, remaining, phase='factor-discovered',
+                             source=str(value), discovered=[str(base) for base, _ in raw],
+                             discovery_wall_seconds=duration, discovery_elapsed_seconds=elapsed,
+                             discovery_scope=scope, shared_discovery_timing=len(raw) > 1)
+    return execution.finish('factorization', factors, remaining,
+                            guarantee='Every terminal factor has a rigorous native primality check')
 
 
 _AKS = None
@@ -505,10 +691,12 @@ def _aks(execution):
         return execution.primality_result('not-prime', {'method': 'AKS input definition', 'guarantee': 'exact'})
     L = (n - 1).bit_length()
     execution.progress('perfect-power', force=True, L=L)
+    execution.tick()
     if flint.fmpz(n).is_perfect_power():
         for exponent in range(2, L + 1):
             low, high = 2, 1 << ((L + exponent - 1) // exponent)
             while low <= high:
+                execution.tick()
                 base = (low + high) // 2
                 value = pow(base, exponent)
                 if value == n:
@@ -524,6 +712,7 @@ def _aks(execution):
     execution.progress('order', force=True, L=L, orderBound=bound)
     modular_steps = 0
     for r in itertools.count(bound + 2):
+        execution.tick()
         divisor = math.gcd(n, r)
         if 1 < divisor < n:
             return execution.primality_result('composite', {'method': 'AKS gcd', 'r': r, 'guarantee': 'exact'}, divisor)
@@ -531,6 +720,7 @@ def _aks(execution):
             continue
         residue, value = n % r, 1
         for k in range(1, bound + 1):
+            execution.tick()
             value = value * residue % r
             modular_steps += 1
             if modular_steps % 4096 == 0:
@@ -541,6 +731,7 @@ def _aks(execution):
             break
     execution.progress('gcd', force=True, r=r)
     for a in range(2, r + 1):
+        execution.tick()
         divisor = math.gcd(n, a)
         if 1 < divisor < n:
             return execution.primality_result('composite', {'method': 'AKS gcd', 'r': r, 'guarantee': 'exact'}, divisor)
@@ -565,10 +756,12 @@ def _aks(execution):
             process.start()
             processes.append(process)
         for a in range(1, min(A, count * 2) + 1):
+            execution.tick()
             inputs.put(a)
             submitted += 1
         with journal.open('a') as handle:
             while checked < A:
+                execution.check_wall()
                 try:
                     message = output.get(timeout=0.25)
                 except queue.Empty:
@@ -588,6 +781,7 @@ def _aks(execution):
                         'polynomialWitness': result, 'guarantee': 'exact'})
                 digests[result['a']] = result['digest']
                 if submitted < A:
+                    execution.tick()
                     submitted += 1
                     inputs.put(submitted)
                 execution.progress('polynomial', r=r, checkedA=checked, targetA=A)
@@ -618,12 +812,14 @@ def _miller_rabin(execution):
     if n < 2:
         return execution.primality_result('not-prime', {'method': 'integer definition', 'guarantee': 'exact'})
     for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        execution.tick()
         if n == p:
             return execution.primality_result('prime', {'method': 'small prime', 'guarantee': 'exact'})
         if n % p == 0:
             return execution.primality_result('composite', {'method': 'exact small divisor', 'guarantee': 'exact'}, p)
     d, s = n - 1, 0
     while d % 2 == 0:
+        execution.tick()
         d //= 2
         s += 1
     deterministic = n < 1 << 64
@@ -634,10 +830,12 @@ def _miller_rabin(execution):
         a = base % n
         if a < 2:
             continue
+        execution.tick()
         x = int(pow(flint.fmpz(a), d, flint.fmpz(n)))
         passed = x in (1, n - 1)
         if not passed:
             for _ in range(s - 1):
+                execution.tick()
                 x = x * x % n
                 if x == n - 1:
                     passed = True
@@ -659,9 +857,11 @@ def _pocklington(execution):
     flint.ctx.threads = execution.native_threads
     execution.used_workers = execution.native_threads
     execution.progress('factor-n-minus-one', force=True, nativeThreadLimit=execution.native_threads)
+    execution.check_wall()
     raw = flint.fmpz(n - 1).factor()
     factors = []
     for q, exponent in raw:
+        execution.check_wall()
         if int(q.is_prime()) != 1:
             return execution.finish('primality', [], [str(n)], decision='inconclusive',
                                     stop_reason='A factor of n-1 was not rigorously proved prime')
@@ -671,6 +871,7 @@ def _pocklington(execution):
         raise ArithmeticError('Pocklington factored part failed exact verification')
     execution.progress('certificate', force=True, distinctPrimeFactors=len(factors))
     for a in range(2, n):
+        execution.check_wall()
         divisor = math.gcd(a, n)
         if 1 < divisor < n:
             return execution.primality_result('composite', {'method': 'Pocklington gcd', 'guarantee': 'exact'}, divisor)
@@ -682,6 +883,7 @@ def _pocklington(execution):
                 'a': str(a), 'fermatResidue': str(residue), 'guarantee': 'exact'})
         checks = []
         for item in factors:
+            execution.check_wall()
             q = int(item['prime'])
             residue = int(pow(flint.fmpz(a), (n - 1) // q, flint.fmpz(n)))
             divisor = math.gcd(residue - 1, n)
@@ -713,10 +915,19 @@ def run_engine(spec, emit):
         execution.versions.update(registry['ecm']['versions'])
     execution.progress('starting', force=True, versions=execution.versions, requestedWorkers=execution.workers,
                        base_seed=str(execution.base_seed), resolved_seed=str(execution.seed), attempt=execution.attempt)
-    if execution.algorithm in ('flint', 'rho', 'ecm'):
-        return _factor(execution)
-    if execution.algorithm == 'aks':
-        return _aks(execution)
-    if execution.algorithm == 'primality':
-        return _miller_rabin(execution)
-    return _pocklington(execution)
+    try:
+        execution.check_wall()
+        if execution.algorithm in ('flint', 'rho', 'ecm'):
+            return _factor(execution)
+        if execution.algorithm == 'aks':
+            return _aks(execution)
+        if execution.algorithm == 'primality':
+            return _miller_rabin(execution)
+        return _pocklington(execution)
+    except _LimitReached as error:
+        kind = 'factorization' if execution.algorithm in ('flint', 'rho', 'ecm') else 'primality'
+        result = execution.finish(kind, execution.latest_factors, execution.latest_remaining,
+                                  decision=None if kind == 'factorization' else 'unknown',
+                                  termination_reason=error.reason, stop_reason=error.reason)
+        result['status'] = 'partial'
+        return result

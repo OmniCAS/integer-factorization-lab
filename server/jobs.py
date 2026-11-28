@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 import json
 import fcntl
+import math
 import os
 from pathlib import Path
 import re
@@ -44,8 +45,8 @@ def exact_integer(value, name="integer", minimum=2):
 
 
 def validate_input(payload):
-    if not isinstance(payload, dict) or set(payload) - {"n", "algorithm", "workers", "seed", "algorithm_params"}:
-        raise ValueError("Only n, algorithm, workers, seed and allowed algorithm_params are accepted")
+    if not isinstance(payload, dict) or set(payload) - {"n", "algorithm", "workers", "seed", "algorithm_params", "limits"}:
+        raise ValueError("Only n, algorithm, workers, seed, allowed algorithm_params and limits are accepted")
     n = exact_integer(payload.get("n"), "n")
     algorithm = payload.get("algorithm", "flint")
     if algorithm not in ALGORITHMS:
@@ -65,7 +66,24 @@ def validate_input(payload):
     for name, value in params.items():
         if type(value) is not int or value < (2 if name == "b1" else 0):
             raise ValueError(f"ECM {name} must be an integer at least {2 if name == 'b1' else 0}")
-    return {"n": n, "algorithm": algorithm, "workers": workers, "seed": seed, "algorithm_params": params}
+    limits = payload.get("limits", {})
+    if not isinstance(limits, dict) or set(limits) - {"seconds", "operations"}:
+        raise ValueError("limits supports only seconds and operations")
+    seconds, operations = limits.get("seconds", 0), limits.get("operations", 0)
+    try:
+        finite_seconds = type(seconds) in (int, float) and math.isfinite(seconds)
+    except OverflowError:
+        finite_seconds = False
+    if not finite_seconds or seconds < 0:
+        raise ValueError("limits.seconds must be a finite nonnegative number")
+    if type(operations) is not int or operations < 0:
+        raise ValueError("limits.operations must be a nonnegative integer")
+    if operations:
+        from .engines import engine_registry
+        if not engine_registry().get(algorithm, {}).get("operationBudgetSupported", False):
+            raise ValueError("This engine cannot count an operation budget; use limits.seconds or zero operations")
+    return {"n": n, "algorithm": algorithm, "workers": workers, "seed": seed,
+            "algorithm_params": params, "limits": {"seconds": seconds, "operations": operations}}
 
 
 def verify_snapshot(n_text, payload):
@@ -189,13 +207,33 @@ class JobManager:
                 cursor INTEGER PRIMARY KEY AUTOINCREMENT, job_id TEXT NOT NULL,
                 at TEXT NOT NULL, payload TEXT NOT NULL);
                 CREATE INDEX IF NOT EXISTS owner_jobs ON jobs(owner,created_at);
-                CREATE INDEX IF NOT EXISTS job_events ON events(job_id,cursor);""")
+                CREATE INDEX IF NOT EXISTS job_events ON events(job_id,cursor);
+                CREATE TABLE IF NOT EXISTS attempts (
+                job_id TEXT NOT NULL, attempt INTEGER NOT NULL, configuration TEXT NOT NULL,
+                started_at TEXT, ended_at TEXT, status TEXT NOT NULL, termination_reason TEXT,
+                timing TEXT NOT NULL DEFAULT '{}', result TEXT, PRIMARY KEY(job_id,attempt));""")
+            columns = {item["name"] for item in db.execute("PRAGMA table_info(jobs)")}
+            if "limits" not in columns:
+                db.execute("ALTER TABLE jobs ADD COLUMN limits TEXT NOT NULL DEFAULT '{\"seconds\":0,\"operations\":0}'")
+            if "termination_reason" not in columns:
+                db.execute("ALTER TABLE jobs ADD COLUMN termination_reason TEXT")
+            attempt_columns = {item["name"] for item in db.execute("PRAGMA table_info(attempts)")}
+            if "result" not in attempt_columns:
+                db.execute("ALTER TABLE attempts ADD COLUMN result TEXT")
+            for existing in db.execute("SELECT * FROM jobs").fetchall():
+                db.execute("INSERT OR IGNORE INTO attempts(job_id,attempt,configuration,status,timing) VALUES(?,?,?,?,?)",
+                           (existing["id"], existing["attempt"], json.dumps(self._configuration(existing)), existing["status"],
+                            json.dumps({"history_source": "legacy-current-snapshot"})))
             old_running = [dict(row) for row in db.execute("SELECT id,pid,attempt FROM jobs WHERE status='running'")]
             # Never kill a recycled PID. Only this exact controlled worker may be reclaimed.
             for previous in old_running:
                 self._recover_process(previous)
             # A restart does not pretend an old native stack can be resumed.
-            db.execute("UPDATE jobs SET status='interrupted',pid=NULL,updated_at=? WHERE status='running'", (utcnow(),))
+            stamp = utcnow()
+            for previous in old_running:
+                db.execute("UPDATE attempts SET status='interrupted',termination_reason='service-recovery',ended_at=? WHERE job_id=? AND attempt=?",
+                           (stamp, previous["id"], previous["attempt"]))
+            db.execute("UPDATE jobs SET status='interrupted',termination_reason='service-recovery',pid=NULL,updated_at=? WHERE status='running'", (stamp,))
         self.database.chmod(0o600)
         if autostart:
             self.start()
@@ -224,10 +262,24 @@ class JobManager:
         return row
 
     def _view(self, row):
+        with self.connection() as db:
+            history = [{"attempt": item["attempt"], "configuration": json.loads(item["configuration"]),
+                        "started_at": item["started_at"], "ended_at": item["ended_at"],
+                        "status": item["status"], "termination_reason": item["termination_reason"],
+                        "timing": public_value(json.loads(item["timing"])),
+                        "result": public_value(json.loads(item["result"])) if item["result"] else None}
+                       for item in db.execute("SELECT * FROM attempts WHERE job_id=? ORDER BY attempt", (row["id"],))]
         return {**{key: row[key] for key in ("id", "n", "algorithm", "workers", "seed", "status", "created_at", "updated_at", "attempt")},
                 "algorithm_params": json.loads(row["algorithm_params"]),
+                "limits": json.loads(row["limits"]), "termination_reason": row["termination_reason"],
+                "attempt_history": history,
                 "result": public_value(json.loads(row["result"])), "error": public_value(row["error"]),
-                "resume_semantics": "Verified factors are retained; unresolved integers restart their search. No internal engine stack checkpoint is claimed."}
+                "resume_semantics": "Verified factors and exact unverified splits with their timing are retained; unresolved integers restart their search or proof. No internal engine stack checkpoint is claimed."}
+
+    @staticmethod
+    def _configuration(row):
+        return {"algorithm": row["algorithm"], "workers": row["workers"], "seed": row["seed"],
+                "algorithm_params": json.loads(row["algorithm_params"]), "limits": json.loads(row["limits"])}
 
     def list(self, owner):
         with self.connection() as db:
@@ -242,8 +294,10 @@ class JobManager:
         job_id, stamp = uuid.uuid4().hex, utcnow()
         private_directory(self.job_root / job_id)
         with self.lock, self.connection() as db:
-            db.execute("INSERT INTO jobs(id,owner,n,algorithm,workers,seed,status,created_at,updated_at,result,algorithm_params) VALUES(?,?,?,?,?,?,'queued',?,?,?,?)",
-                       (job_id, owner, spec["n"], spec["algorithm"], spec["workers"], spec["seed"], stamp, stamp, json.dumps(initial_snapshot(spec["n"])), json.dumps(spec["algorithm_params"])))
+            db.execute("INSERT INTO jobs(id,owner,n,algorithm,workers,seed,status,created_at,updated_at,result,algorithm_params,limits) VALUES(?,?,?,?,?,?,'queued',?,?,?,?,?)",
+                       (job_id, owner, spec["n"], spec["algorithm"], spec["workers"], spec["seed"], stamp, stamp, json.dumps(initial_snapshot(spec["n"])), json.dumps(spec["algorithm_params"]), json.dumps(spec["limits"])))
+            db.execute("INSERT INTO attempts(job_id,attempt,configuration,status) VALUES(?,0,?,'queued')",
+                       (job_id, json.dumps({key: value for key, value in spec.items() if key != "n"})))
         self.append_event(job_id, {"type": "queued"})
         self.wake.set()
         return self.get(owner, job_id)
@@ -263,6 +317,13 @@ class JobManager:
                 old = json.loads(row["result"])
                 snapshot = {**old, **event}
                 db.execute("UPDATE jobs SET result=?,updated_at=? WHERE id=?", (json.dumps(snapshot), stamp, job_id))
+            if event.get("type") in {"factor", "checkpoint", "verification", "factor-verified", "factor-validation", "primality-start", "progress"}:
+                prior = db.execute("SELECT timing FROM attempts WHERE job_id=? AND attempt=?", (job_id, row["attempt"])).fetchone()
+                timing = json.loads(prior[0]) if prior else {}
+                timing.update({key: event[key] for key in ("phase", "phase_times", "timings", "wall_seconds", "cpu_seconds", "operations_used", "operations_supported") if key in event})
+                if event.get("type") != "progress":
+                    timing["last_factor_event_at"] = stamp
+                db.execute("UPDATE attempts SET timing=? WHERE job_id=? AND attempt=?", (json.dumps(timing), job_id, row["attempt"]))
             cursor = db.execute("INSERT INTO events(job_id,at,payload) VALUES(?,?,?)", (job_id, stamp, json.dumps(event))).lastrowid
         record = {"cursor": cursor, "at": stamp, **event}
         path = self.job_root / job_id / "events.jsonl"
@@ -289,6 +350,9 @@ class JobManager:
             db.execute("UPDATE jobs SET cancel_requested=1,status=CASE WHEN status='queued' THEN 'cancelled' ELSE status END,updated_at=? WHERE id=?", (utcnow(), job_id))
             if process is None:
                 db.execute("UPDATE jobs SET status='cancelled' WHERE id=?", (job_id,))
+                db.execute("UPDATE attempts SET status='cancelled',termination_reason='user-cancel',ended_at=?,result=? WHERE job_id=? AND attempt=?",
+                           (utcnow(), row["result"], job_id, row["attempt"]))
+                db.execute("UPDATE jobs SET termination_reason='user-cancel' WHERE id=?", (job_id,))
         if process is not None:
             self._terminate(process)
             if self.get(owner, job_id)["status"] == "error":
@@ -302,21 +366,41 @@ class JobManager:
         self.append_event(job_id, {"type": "cancelled", "process_reaped": process is None or process.poll() is not None})
         return self.get(owner, job_id)
 
-    def resume(self, owner, job_id):
+    def resume(self, owner, job_id, overrides=None):
+        overrides = {} if overrides is None else overrides
+        allowed = {"algorithm", "workers", "seed", "algorithm_params", "limits"}
+        if not isinstance(overrides, dict) or set(overrides) - allowed:
+            raise ValueError("Resume accepts only algorithm, workers, seed, algorithm_params and limits; n is immutable")
         with self.lock, self.connection() as db:
             row = self._owned(db, owner, job_id)
             if row["status"] not in {"partial", "cancelled", "interrupted", "error"}:
                 raise JobConflict("Only an incomplete stopped job can resume")
-            snapshot = verify_snapshot(row["n"], json.loads(row["result"]))
-            nonterminal = [item for item in snapshot["factors"] if item["primality"] != "prime"]
-            snapshot["factors"] = [item for item in snapshot["factors"] if item["primality"] == "prime"]
-            snapshot["remaining"] += [str(pow(int(item["value"]), item["exponent"])) for item in nonterminal]
-            snapshot.update({"status": "partial", "factorization_complete": False})
-            snapshot = verify_snapshot(row["n"], snapshot)
-            if not snapshot["remaining"]:
+            if self.active_id == job_id and self.process is not None and self._live_group(self.process.pid):
+                raise JobConflict("Wait until the previous process group is fully stopped")
+            requested = {"n": row["n"], **self._configuration(row), **overrides}
+            if overrides.get("algorithm", row["algorithm"]) != row["algorithm"] and "algorithm_params" not in overrides:
+                requested["algorithm_params"] = {}
+            configuration = validate_input(requested)
+            previous = verify_snapshot(row["n"], json.loads(row["result"]))
+            split_values = [int(item["value"]) for item in previous["factors"]] + [int(item) for item in previous["remaining"]]
+            if configuration["algorithm"] in {"aks", "primality", "pocklington"} and any(value < int(row["n"]) for value in split_values):
+                raise ValueError("Primality engines test the original n and cannot resume a nontrivial split. Continue its factorization with rho, ECM or FLINT; start a separate primality job for the integer to test.")
+            # Only reusable arithmetic and per-factor provenance belong to a new attempt.
+            # The old algorithm's decision, certificates, totals and stop reason stay in history.
+            snapshot = verify_snapshot(row["n"], {**initial_snapshot(row["n"]),
+                "factors": previous["factors"], "remaining": previous["remaining"],
+                "factor_history": previous.get("factor_history", [])})
+            if not snapshot["remaining"] and all(item["primality"] == "prime" for item in snapshot["factors"]):
                 raise JobConflict("No unresolved integer remains to search")
-            db.execute("UPDATE jobs SET status='queued',attempt=attempt+1,cancel_requested=0,error=NULL,pid=NULL,result=?,updated_at=? WHERE id=?", (json.dumps(snapshot), utcnow(), job_id))
-        self.append_event(job_id, {"type": "resumed", "retained_factors": snapshot["factors"], "resume_semantics": "Restart unresolved searches; no internal native engine checkpoint."})
+            stamp, attempt = utcnow(), row["attempt"] + 1
+            db.execute("UPDATE attempts SET result=? WHERE job_id=? AND attempt=?",
+                       (json.dumps(previous), job_id, row["attempt"]))
+            db.execute("UPDATE jobs SET status='queued',attempt=?,algorithm=?,workers=?,seed=?,algorithm_params=?,limits=?,termination_reason=NULL,cancel_requested=0,error=NULL,pid=NULL,result=?,updated_at=? WHERE id=?",
+                       (attempt, configuration["algorithm"], configuration["workers"], configuration["seed"], json.dumps(configuration["algorithm_params"]),
+                        json.dumps(configuration["limits"]), json.dumps(snapshot), stamp, job_id))
+            db.execute("INSERT INTO attempts(job_id,attempt,configuration,status) VALUES(?,?,?,'queued')",
+                       (job_id, attempt, json.dumps({key: value for key, value in configuration.items() if key != "n"})))
+        self.append_event(job_id, {"type": "resumed", "retained_factors": snapshot["factors"], "configuration": {key: value for key, value in configuration.items() if key != "n"}, "resume_semantics": "Restart unresolved searches; no internal native engine checkpoint."})
         self.wake.set()
         return self.get(owner, job_id)
 
@@ -389,14 +473,18 @@ class JobManager:
                 row = db.execute("SELECT * FROM jobs WHERE status='queued' ORDER BY created_at LIMIT 1").fetchone()
                 if row:
                     db.execute("UPDATE jobs SET status='running',updated_at=? WHERE id=?", (utcnow(), row["id"]))
+                    db.execute("UPDATE attempts SET status='running',started_at=? WHERE job_id=? AND attempt=?", (utcnow(), row["id"], row["attempt"]))
                     row = db.execute("SELECT * FROM jobs WHERE id=?", (row["id"],)).fetchone()
             if row:
                 try:
                     self._run(row)
                 except Exception as error:
                     with self.lock, self.connection() as db:
-                        db.execute("UPDATE jobs SET status='error',error=?,updated_at=? WHERE id=? AND attempt=? AND status='running'",
-                                   (f"Native job preparation failed: {error}", utcnow(), row["id"], row["attempt"]))
+                        stamp = utcnow()
+                        db.execute("UPDATE jobs SET status='error',termination_reason='preparation-error',error=?,updated_at=? WHERE id=? AND attempt=? AND status='running'",
+                                   (f"Native job preparation failed: {error}", stamp, row["id"], row["attempt"]))
+                        db.execute("UPDATE attempts SET status='error',termination_reason='preparation-error',ended_at=? WHERE job_id=? AND attempt=? AND status='running'",
+                                   (stamp, row["id"], row["attempt"]))
             else:
                 self.wake.wait(0.5)
                 self.wake.clear()
@@ -407,8 +495,11 @@ class JobManager:
         snapshot = verify_snapshot(row["n"], json.loads(row["result"]))
         spec = {key: row[key] for key in ("n", "algorithm", "workers", "seed")}
         spec.update({"job_id": job_id, "job_dir": str(directory), "attempt": row["attempt"], "process_tag": uuid.uuid4().hex,
+                     "trusted_resume": True,
                      "algorithm_params": json.loads(row["algorithm_params"]),
-                     "resume": {"factors": snapshot["factors"], "remaining": snapshot["remaining"]}})
+                     "limits": json.loads(row["limits"]),
+                     "resume": {"factors": snapshot["factors"], "remaining": snapshot["remaining"],
+                                "factor_history": snapshot.get("factor_history", [])}})
         if row["algorithm"] == "ecm":
             params = json.loads(row["algorithm_params"])
             if "b1" in params:
@@ -419,6 +510,24 @@ class JobManager:
         spec_path.write_text(json.dumps(spec))
         spec_path.chmod(0o600)
         process, final, error = None, None, None
+        finished, time_budget_hit = threading.Event(), threading.Event()
+        watchdog = None
+        run_started = time.monotonic()
+
+        def watch_time_budget(active_process):
+            seconds = spec["limits"]["seconds"]
+            while not finished.is_set():
+                left = seconds - (time.monotonic() - run_started)
+                if left <= 0:
+                    time_budget_hit.set()
+                    try:
+                        self._terminate(active_process)
+                        self.append_event(job_id, {"type": "budget", "attempt": row["attempt"], "phase": "stopping", "termination_reason": "time-budget"})
+                    except BaseException:
+                        # The monitor preserves an error if a physical process cannot be reclaimed.
+                        pass
+                    return
+                finished.wait(min(left, 1.0))
         try:
             environment = {key: value for key, value in os.environ.items() if key in {"PATH", "HOME", "LANG", "LC_ALL", "LD_LIBRARY_PATH"}}
             environment.update({"PYTHONUNBUFFERED": "1", "PYTHONDONTWRITEBYTECODE": "1", "INT_FAC_HOME": str(self.home),
@@ -436,6 +545,9 @@ class JobManager:
                     self.process, self.active_id = process, job_id
                     with self.connection() as db:
                         db.execute("UPDATE jobs SET pid=? WHERE id=?", (process.pid, job_id))
+                if spec["limits"]["seconds"] > 0:
+                    watchdog = threading.Thread(target=watch_time_budget, args=(process,), name=f"int-fac-deadline-{job_id}", daemon=True)
+                    watchdog.start()
                 self.append_event(job_id, {"type": "running", "pid": process.pid, "attempt": row["attempt"]})
                 for line in process.stdout:
                     if not line.strip():
@@ -458,22 +570,39 @@ class JobManager:
             if process is not None:
                 self._terminate(process)
         finally:
+            finished.set()
+            if watchdog is not None:
+                watchdog.join(timeout=11)
             with self.lock, self.connection() as db:
                 state = db.execute("SELECT cancel_requested,status,attempt FROM jobs WHERE id=?", (job_id,)).fetchone()
                 if state[2] != row["attempt"] or state[1] != "running":
                     # A pre-launch cancel/resume already advanced this job. The old attempt owns no write.
                     return
                 if state[0]:
-                    status = "cancelled"
+                    status, reason = "cancelled", "user-cancel"
                 elif self.stopping.is_set():
-                    status = "interrupted"
+                    status, reason = "interrupted", "service-shutdown"
+                elif time_budget_hit.is_set():
+                    status, reason, error = "partial", "time-budget", None
                 elif error:
-                    status = "error"
+                    status, reason = "error", "worker-error"
                 elif final is not None:
                     status = "complete" if final.get("status") == "complete" else "partial"
+                    reason = final.get("termination_reason") or final.get("reason") or ("completed" if status == "complete" else "engine-partial")
                 else:
-                    status, error = "error", "Worker exited without a verified final result"
-                db.execute("UPDATE jobs SET status=?,pid=NULL,error=?,updated_at=? WHERE id=?", (status, error, utcnow(), job_id))
+                    status, reason, error = "error", "missing-result", "Worker exited without a verified final result"
+                stamp = utcnow()
+                snapshot = verify_snapshot(row["n"], json.loads(db.execute("SELECT result FROM jobs WHERE id=?", (job_id,)).fetchone()[0]))
+                if status in {"partial", "cancelled", "interrupted", "error"}:
+                    snapshot.update({"status": "partial", "termination_reason": reason})
+                db.execute("UPDATE jobs SET status=?,termination_reason=?,pid=NULL,error=?,result=?,updated_at=? WHERE id=?", (status, reason, error, json.dumps(snapshot), stamp, job_id))
+                timing_row = db.execute("SELECT timing FROM attempts WHERE job_id=? AND attempt=?", (job_id, row["attempt"])).fetchone()
+                timing = json.loads(timing_row[0]) if timing_row else {}
+                timing.update({"wall_seconds": time.monotonic() - run_started})
+                if final:
+                    timing.update({key: final[key] for key in ("cpu_seconds", "phase_times", "timings", "operations_used", "operations_supported") if key in final})
+                db.execute("UPDATE attempts SET status=?,termination_reason=?,ended_at=?,timing=?,result=? WHERE job_id=? AND attempt=?",
+                           (status, reason, stamp, json.dumps(timing), json.dumps(snapshot), job_id, row["attempt"]))
                 group_live = process is not None and self._live_group(process.pid)
                 if group_live:
                     # Never start a second job while a previous native group could still be working.
@@ -481,7 +610,7 @@ class JobManager:
                 else:
                     self.process, self.active_id = None, None
             try:
-                self.append_event(job_id, {"type": "finished", "status": status, "attempt": row["attempt"], "process_reaped": process is None or process.poll() is not None})
+                self.append_event(job_id, {"type": "finished", "status": status, "termination_reason": reason, "attempt": row["attempt"], "process_reaped": process is None or process.poll() is not None})
             except JobConflict:
                 pass
 

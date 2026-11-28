@@ -3,11 +3,18 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node scripts/check.mjs && node --test scripts/behavior.test.mjs",
+    "check": "node scripts/check.mjs && node --test scripts/*.test.mjs",
     "dev": "node scripts/dev.mjs"
   },
-  "dependencies": { "markdown-it": "14.1.0" }
+  "dependencies": {
+    "markdown-it": "14.3.3"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
 }
