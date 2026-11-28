@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-11-28",
+  "scope": "Explicit external upstream solvers. Availability must be probed on the execution host; this registry does not install them or start services.",
+  "backends": [
+    {
+      "id": "gmp-ecm",
+      "methods": ["ecm", "pollard-p-minus-1", "williams-p-plus-1"],
+      "source": "https://github.com/sethtroisi/gmp-ecm",
+      "commit": "8ea5e214fdf2f0ddf9415141b8dc039ed6f5874e",
+      "reportedVersion": "7.0.6",
+      "versionStatus": "Fixed contributor mirror snapshot; not claimed to be current upstream latest",
+      "prefixExecutable": "gmp-ecm/bin/ecm",
+      "license": "GPL-3.0 family executable; LGPL-3.0 family library; retain component notices",
+      "input": "One decimal integer followed by newline on stdin",
+      "outputFactorPattern": "Factor found in step ([12]): ([0-9]+)",
+      "arguments": {
+        "ecm": ["-sigma", "{sigma}", "-c", "{curves}", "-one", "-maxmem", "{memoryMiB}", "{B1}", "{B2}"],
+        "pollard-p-minus-1": ["-pm1", "-x0", "{base}", "-c", "1", "-one", "-maxmem", "{memoryMiB}", "{B1}", "{B2}"],
+        "williams-p-plus-1": ["-pp1", "-x0", "{base}", "-c", "1", "-one", "-maxmem", "{memoryMiB}", "{B1}", "{B2}"]
+      },
+      "limitations": [
+        "B2=0 explicitly disables stage 2; omitted B2 enables an automatically chosen stage-2 bound",
+        "Effective reported bounds can differ from requested bounds because of internal stage-2 rounding",
+        "Factor output may equal the whole input; require 1<d<N and exact divisibility",
+        "Nonzero exit codes include successful factor discovery; preserve logs and interpret arithmetic",
+        "Upstream PRP labels are not independent prime certificates"
+      ]
+    },
+    {
+      "id": "yafu-siqs",
+      "methods": ["quadratic-sieve"],
+      "source": "https://github.com/bbuhrow/yafu",
+      "tag": "v3.1.9",
+      "commit": "54c5e8d4c21c8c994421d0c95c16aa6f3bd0280a",
+      "reportedVersion": "3.1.9",
+      "prefixExecutable": "yafu/bin/yafu",
+      "license": "Author code public-domain dedication; third-party components retain their individual licenses",
+      "arguments": ["-threads", "{threads}", "-siqsT", "{sieveSeconds}", "-seed", "{high32},{low32}"],
+      "stdin": "siqs({N}) followed by newline; required for non-TTY batch execution",
+      "limitations": [
+        "Use direct siqs(N); factor(N) and plan none perform other preprocessing",
+        "With non-TTY stdin this version enters batch mode; an argv expression plus empty stdin can exit without factoring anything",
+        "Special-case checks still handle even, prime, square, and perfect-power inputs",
+        "Inputs below 115 bits are routed to tinyqs rather than the main SIQS pipeline",
+        "Upstream documentation recommends inputs below 105 decimal digits; 432 digits are outside that tested range",
+        "siqsT limits sieving time, not total process wall time; external process-group timeout and memory bounds are required",
+        "Use a separate working directory for every run to prevent relation/log reuse"
+      ]
+    },
+    {
+      "id": "cado-nfs",
+      "methods": ["gnfs"],
+      "source": "https://github.com/cado-nfs/cado-nfs",
+      "tag": "2.3.0",
+      "commit": "2acb184f417f8629946a0ca2db36dbdbd1741d11",
+      "reportedVersion": "2.3.0",
+      "versionStatus": "Official old release selected for the available GCC 9 / CMake 3.16 toolchain; not current latest",
+      "prefixExecutable": "cado-nfs-2.3.0/bin/cado-nfs.py",
+      "license": "LGPL-2.1 family; retain bundled component notices",
+      "arguments": ["-t", "{threads}", "--client-threads", "{threads}", "--slaves", "1", "{N}", "server.address=127.0.0.1", "server.whitelist=127.0.0.1", "server.ssl=no", "workdir={runDirectory}"],
+      "output": "On successful non-DLP completion, stdout ends with space-separated decimal factors; stage logs are retained separately",
+      "limitations": [
+        "A temporary workunit HTTP server is part of the local pipeline; bind only 127.0.0.1 and terminate the whole job group",
+        "Default parameter selection requires a matching digit count or nearest multiple of five; shipped presets do not cover 432 digits",
+        "Missing parameter files are unsupported_input_size, not a timed factoring failure",
+        "Do not substitute a smaller-size preset and describe it as a suitable 432-digit GNFS configuration",
+        "Current GitLab upstream requires a newer C++20 toolchain, CMake, and Python; that version was not built by this compatibility provisioner"
+      ]
+    }
+  ]
+}

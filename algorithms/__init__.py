@@ -14,9 +14,18 @@ from .primality import PrimalityResult, primality_test
 from .qs import quadratic_sieve
 from .rho import pollard_rho
 from .trial import trial_division
+from .perfect_power import integer_nth_root, perfect_power
+from .structured import (
+    SharedFactorResult, batch_gcd, pair_gcd, product_tree, wiener,
+    factor_from_phi, factor_from_multiple, factor_from_private_exponent,
+    crt_signature_factor,
+)
 
 __all__ = [
     "Budget", "BudgetExceeded", "Factorization", "PrimalityResult", "ecm_stage1",
     "factor_integer", "fermat", "find_factor", "pollard_pminus1", "pollard_rho",
     "primality_test", "quadratic_sieve", "trial_division",
+    "integer_nth_root", "perfect_power", "SharedFactorResult", "batch_gcd",
+    "pair_gcd", "product_tree", "wiener", "factor_from_phi",
+    "factor_from_multiple", "factor_from_private_exponent", "crt_signature_factor",
 ]
