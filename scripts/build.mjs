@@ -9,7 +9,7 @@ export async function build(){
   const manifest=await read('content/manifest.json');
   const reports=[...manifest.reports];
   for(const [id,title,p] of [
-    ['implementations','教学实现与接口','docs/implementations.md'],
+    ['implementations','算法实现与原生执行','docs/implementations.md'],
     ['mature-tools','成熟分解工具','docs/mature-tools.md'],
     ['experiment-protocol','实验与验证约定','docs/experiment-protocol.md'],
     ['source-policy','来源与证据状态','docs/source-policy.md']]){

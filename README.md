@@ -21,7 +21,11 @@ python3 -m algorithms split 10403 --method fermat --budget 1000 --json
 python3 -m unittest discover -s tests -v
 ```
 
-网站生成到 `dist/`，可放在静态主机的根目录或子路径。前端实验使用浏览器 BigInt 与 Web Worker，预算耗尽只表示本次搜索停止。Python 代码是解释算法的教学实现；实际较大输入应对照 [成熟工具](docs/mature-tools.md) 使用 GMP-ECM、YAFU 或 CADO-NFS。
+网站生成到 `dist/`，可放在静态主机的根目录或子路径。同一实验页提供浏览器计算与 Recall 原生计算：浏览器 BigInt / Web Worker 和 `algorithms/` Python 包用于教学与机制复算；选择 `execution=recall` 后，由原生服务在 Recall 执行实际计算，需登录现有网站账号。
+
+原生模式提供 FLINT 完整分解、多进程 Brent ρ、GMP-ECM、AKS、Miller–Rabin、Pocklington 六个引擎。`auto` 根据当前实例实际可用逻辑核选择核数；并行是否有效取决于算法和所处阶段，请结合实际进程/线程数、CPU 时间与墙钟时间判断。任务不设自动墙钟或步数上限；ECM 曲线数0表示持续尝试。停止后可保留已验证因子并对余数续算，但不会假装恢复 FLINT 内部筛选或其他未保存的计算状态。
+
+完整分解必须检查精确乘积，并严格确认每个终结因子的素性。大数 Miller–Rabin 通过仍只是可能素数，不能据此标为已证明。FLINT 的二次筛路径不是 GNFS；当前原生模式未接入 YAFU 或 CADO-NFS，较大输入的算法选择和边界仍见 [成熟工具](docs/mature-tools.md) 与 [实现说明](docs/implementations.md)。
 
 ## 仓库地图
 
@@ -32,6 +36,7 @@ python3 -m unittest discover -s tests -v
 | `content/sources.json`、`content/data/` | 可检索来源登记与原始整理表 |
 | `content/manifest.json`、`docs/research/` | 连续阅读目录、完整调研与后续思想 |
 | `algorithms/`、`tests/` | 纯 Python 教学实现与正确性检查 |
+| `server/` | Recall 原生引擎、认证作业、进程控制及集成测试；依赖在 `server/requirements.txt` |
 | `web/`、`scripts/` | 网站界面、构建与内容验证 |
 | `docs/implementations.md` | API、CLI、预算与素性状态说明 |
 | `docs/experiment-protocol.md` | 可复算实验、计时和 AI 优化的验收约定 |
@@ -48,6 +53,6 @@ python3 -m unittest discover -s tests -v
 
 网站数据与长文为维护源，生成文件不手工修改。新增内容时同时补出处、核查日期、适用条件和证据等级，随后运行 `npm run check` 和涉及算法的测试。
 
-部署由仓库维护者自行执行；本次交付没有创建线上服务。构建环境与静态发布说明见 [部署交接](docs/deployment.md)。
+静态站点与原生作业服务由维护者分别部署，浏览器和原生执行使用同一实验页。原生任务归属登录账号；账号口令、服务密钥与运行状态由部署环境持有，不进入源码仓库或 `dist/`。构建与静态发布说明见 [部署交接](docs/deployment.md)。
 
 自有代码和文字使用 [MIT](LICENSE) 许可；引用资料、第三方软件和 OmniCAS 标志分别保留其原有权利。本仓库不转授第三方资料的版权。
