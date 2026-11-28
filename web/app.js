@@ -84,7 +84,7 @@ function stopWorker(message){
 function bindLab(){
  const form=document.querySelector('#lab-form');if(!form)return;
  const methodSelect=form.querySelector('#lab-method'),modeSelect=form.querySelector('#lab-mode'),numberInput=form.querySelector('#lab-n');
- const resizeNumber=()=>{numberInput.style.height='auto';numberInput.style.height=numberInput.scrollHeight+'px';};
+ const resizeNumber=()=>{numberInput.style.height='auto';numberInput.style.height=(numberInput.scrollHeight+numberInput.offsetHeight-numberInput.clientHeight)+'px';};
  numberInput.addEventListener('input',resizeNumber);requestAnimationFrame(resizeNumber);
  const updateLimits=()=>{
   const continuous=modeSelect.value==='continuous';
@@ -178,7 +178,7 @@ async function render(){
  else window.scrollTo({top:0,behavior:'auto'});
 }
 function routeChange(){clearTimeout(pendingFilterTimer);if(lastHash===location.hash)return;lastHash=location.hash;if(data)render();}
-window.addEventListener('resize',()=>{const area=document.querySelector('#lab-n');if(area){area.style.height='auto';area.style.height=area.scrollHeight+'px';}});
+window.addEventListener('resize',()=>{const area=document.querySelector('#lab-n');if(area){area.style.height='auto';area.style.height=(area.scrollHeight+area.offsetHeight-area.clientHeight)+'px';}});
 window.addEventListener('hashchange',routeChange);window.addEventListener('popstate',routeChange);
 document.querySelector('#menu-toggle').addEventListener('click',ev=>{const open=ev.currentTarget.getAttribute('aria-expanded')!=='true';ev.currentTarget.setAttribute('aria-expanded',String(open));document.querySelector('#primary-nav').classList.toggle('is-open',open);});
 document.querySelector('.skip-link').addEventListener('click',ev=>{ev.preventDefault();main.focus();main.scrollIntoView();});
