@@ -1,0 +1,3010 @@
+{
+  "schemaVersion": 1,
+  "id": "cmsecc-2018-02-comparison",
+  "observedAt": "2026-11-28",
+  "solverRevision": "9b922d98638c81305bd483da4cca940ae0400bd0",
+  "input": {
+    "id": "cmsecc-2018-02",
+    "title": "CMSECC 2018 problem 2",
+    "n": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+    "decimalDigits": 432,
+    "bits": 1434,
+    "inputFileSha256": "3dbefc67822f91a49627ec80a4d84f641d3e8aff37d88548d656ec771682337e",
+    "inputDecimalSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+    "sourceUrl": "https://github.com/ismdeep/cmsecc-problems/blob/main/2018/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6.txt",
+    "relationship": "squarefree integer, factor count not specified",
+    "referenceFactorsUsedBySolvers": false
+  },
+  "environment": {
+    "observedDate": "2026-11-28",
+    "machineLabel": "Linux-x86_64-2950X",
+    "cpuModel": "AMD Ryzen Threadripper 2950X 16-Core Processor",
+    "logicalCpus": 32,
+    "allowedCpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "memoryBytes": 134978523136,
+    "kernel": "5.4.0-216-generic",
+    "python": "3.12.13",
+    "pythonFlint": "0.9.0",
+    "flint": "3.6.0",
+    "loadAverage": [
+      57.64,
+      30.04,
+      16.47
+    ],
+    "sharedHost": true,
+    "intendedBenchmarkCpu": 31,
+    "exclusiveCpuReservation": false,
+    "existingServiceGmpEcmExecutableSha256": "e4c65a144c9bd043713dd09859032387da3488b94a682b9f09581cb144a52091",
+    "formalGmpEcm": {
+      "id": "gmp-ecm",
+      "source_url": "https://github.com/sethtroisi/gmp-ecm",
+      "reported_version": "7.0.6",
+      "commit": "8ea5e214fdf2f0ddf9415141b8dc039ed6f5874e",
+      "binary_sha256": "1a1bfede4c8121f54550d93c6e8415d9d4ca92b21e65ca7813c63beb7778b4a4"
+    }
+  },
+  "scope": "one original N; independent starts; shared host; descriptive observations",
+  "runs": [
+    {
+      "run_id": "5c5086cb700c4c86bc52ded7b3a5850d",
+      "algorithmId": "trial-division",
+      "label": "试除 · Python",
+      "method": "python:trial",
+      "seed": "0",
+      "parameters": {},
+      "status": "timeout",
+      "start_mode": "independent-original-input",
+      "history_factors_injected": false,
+      "n": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "input_bits": 1434,
+      "input_digits": 432,
+      "inputDecimalSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+      "factorization_status": "partial",
+      "resource_comparison_eligible": true,
+      "total_wall_seconds": 61.885587530210614,
+      "backend_wall_seconds": 60.89375437051058,
+      "algorithm_wall_seconds": null,
+      "backend_cpu_seconds": 60.520311,
+      "classification_wall_seconds": 0.9913153667002916,
+      "classification_cpu_seconds": 0.10070499999999999,
+      "controller_cpu_seconds": 58.258159952999996,
+      "total_cpu_seconds": 118.879175953,
+      "first_split_seconds": 0.5621134545654058,
+      "factor_set_observed_seconds": 0.5621134545654058,
+      "first_proven_prime_factor_seconds": 61.233415154740214,
+      "proven_factor_count": 1,
+      "max_proven_factor_bits": 19,
+      "largest_unresolved_bits": 1415,
+      "unresolved_count": 1,
+      "residual_bits": 1415,
+      "residual_digits": 426,
+      "residual_product": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+      "factors": [
+        {
+          "value": "439883",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.5621134545654058,
+          "classification_wall_seconds": 6.789714097976685e-05,
+          "classification_observed_seconds": 61.233415154740214,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "remaining": [
+        "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769"
+      ],
+      "verified_blocks": [
+        {
+          "value": "439883",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.5621134545654058,
+          "classification_wall_seconds": 6.789714097976685e-05,
+          "classification_observed_seconds": 61.233415154740214,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "679219428076639037491621076416118682833666416615087932844998207343805916336938029360786754471465595866678379652832522640152865887238693114765789678411952236515796066475511933964211526963511354802036339292227935041642193887905092509523947677753470436454690219245781918935529396407766556063433339725031383422651667729192894938025566361227982392676863910217446332808770047882849654976968688144010552135888859518800468768983588769",
+          "exponent": 1,
+          "primality": "composite",
+          "discovery_observed_seconds": 0.5621134545654058,
+          "classification_wall_seconds": 0.0014256518334150314,
+          "classification_observed_seconds": 61.23344744555652,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "verified_product": true,
+      "max_rss_bytes": 32628736,
+      "observed_compute_group_peak_rss_bytes": 32026624,
+      "backend_cpu_wall_ratio": 0.9938672960080873,
+      "load_average_start": [
+        11.07,
+        17.02,
+        22.23
+      ],
+      "load_average_end": [
+        11.88,
+        16.22,
+        21.63
+      ],
+      "limits": {
+        "search_seconds": 60.0,
+        "proof_seconds": 5.0,
+        "memory_bytes": 4294967296,
+        "nice": 10,
+        "cpu": 31,
+        "workers": 1,
+        "cpu_is_exclusive": false,
+        "memory_scope": "per-process RLIMIT_AS hard cap plus Linux sampled group-RSS watchdog"
+      },
+      "shared_host": true,
+      "cpu_coverage": "reaped process-tree accounting",
+      "observation": "verified-split-observed",
+      "notes": "奇数试除，显式局部上限与外层时间上限。",
+      "evidenceFile": "formal-original.json",
+      "evidenceSha256": "2b0539253521ab19ed8603fba3ffd9ea4d938256535236df5d4a4e812cd4a8cf",
+      "codeRevision": "9b922d98638c81305bd483da4cca940ae0400bd0",
+      "implementation": "Python标准库教学",
+      "effectiveParameters": {
+        "trial_limit": 1000000000000,
+        "operations": 1000000000000000000,
+        "rounds": 16
+      },
+      "parameterScope": "frozen implementation defaults plus explicit request; derived GMP automatic B2 was not exposed by quiet output",
+      "algorithmStarted": null,
+      "measurementKind": "bounded-backend-call",
+      "memoryObservationScope": "max_rss_bytes is maximum individual lifetime RSS; observed_compute_group_peak is sampled simultaneous worker-tree RSS; controller RSS not included",
+      "rawLogEvidence": [
+        {
+          "phase": "search",
+          "file": "stdout.ndjson",
+          "bytes": 5114,
+          "sha256": "957b4135b8ee80e0aa9d459cd6b10849061c7c77385b09a60b7bb422d6ab6811"
+        },
+        {
+          "phase": "search",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "phase": "proof",
+          "file": "stdout.ndjson",
+          "bytes": 4418,
+          "sha256": "887264c56306fef72318638028c4ab746111eca3705e6dd9d301991892b228fe"
+        },
+        {
+          "phase": "proof",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "upstreamLogObservation": {},
+      "software": [
+        {
+          "python": "3.12.13 (main, Jul 23 2026, 14:43:28) [Clang 22.1.3 ]",
+          "python_flint": "0.9.0",
+          "flint": "3.6.0",
+          "gmp": "not exposed by python-flint",
+          "sources": {
+            "algorithms/__init__.py": "e2f46ec2e43a566cdabf03d0aed15c55e208546e35ef8165a3c113bdbf990475",
+            "algorithms/__main__.py": "6ef4a7833e73f0ebe11d48eff84d28469a94aecd360947180bb5bdc3b0d32cd3",
+            "algorithms/budget.py": "210b7d4072149ea0deef88e63f08d518c8c750ff45ed0487bf601be41bf2d630",
+            "algorithms/ecm.py": "1f1699c734d733f2f8b40c0745130ddb041653932b19f7350806a8a8c5ddbac0",
+            "algorithms/factor.py": "18cad88a8ad3c5f1911852bb01b69faf2dca99028003734cdf140c2ca5051c0a",
+            "algorithms/fermat.py": "d8b8c5678e90d05d338ff94dfeed7f529f881980df3369c80573979b9dcf2f34",
+            "algorithms/perfect_power.py": "3cd903e0d0b6bceaba7b4ae2025db54acc922a495e2844fc6c1f8d2044a6c958",
+            "algorithms/pminus1.py": "7be1ea21db3cc48fa135db9ed56652375c9e6af22f21a0adeb623bb2c0289b6c",
+            "algorithms/primality.py": "56c3833b69f5edeb1bd475916fe04b4a7e4ab22c5a6ef4916d64f6664c130981",
+            "algorithms/qs.py": "b8da6c19bd0d3e646d810663ab3d6e9705f968cce5ac56dd15c7cf4814940a54",
+            "algorithms/rho.py": "e6c07273e477af4a0ef8298baf9b20092aee1d0aac1e4df2c677d100421716f0",
+            "algorithms/structured.py": "eb61f73b8fedc7b5500efd1b07382b4f5e31b487cb6c4470a64d2a491fd97989",
+            "algorithms/trial.py": "21109fdee23f8249c0363ccefa3b7c1665c6298c6c2e68818753f24b5e19d542",
+            "server/__init__.py": "911f9470a82df69e5e510ab252526bdd1ebfeb4001376efddde685ff26cdb205",
+            "server/app.py": "989aea6cdf2555a39c94b34565d37dae1d70d03c5bea0a75c09386245ae074ca",
+            "server/engines.py": "4863d9ccc224b0621debcbf1b41b18732348c91236e737ed0e905ae15fcbc6d3",
+            "server/jobs.py": "1920eea3c7ad0e22d1e51ec50bbc7681320ca8ca23c72fa9c05819573efc2d18",
+            "server/worker.py": "1567235f65ce0615682da0996e74b1f1a6da6fb1cf2582fb6bdb8a36a6ceb452",
+            "benchmarks/__init__.py": "ae6b638755286ed7ab6194db7991a06abcbb8f4a3ab324f22869e87adba786dd",
+            "benchmarks/__main__.py": "74fff10eb2bd330c92909b27a5a9ae84f41b3f268a5c04f51f849276919f19c6",
+            "benchmarks/protocol.py": "2f7ce03a65e6af446ac8944b1b3c167a7b13f450d9e751a66ff421280a1e31a1",
+            "benchmarks/runner.py": "5e72cda0b9fe55cbdbe456a561f528eb202375cf39ff2d7bdfea773dec734497",
+            "benchmarks/worker.py": "6cb82965f7e5f1b60c575c99cb6206f7adc0fe0e11347de89421946b1859e3e2",
+            "integrations/__init__.py": "b447e39d9e93ee1ee40a2026af6ffe78f1598eb7e1835838fe4f2aa8e7cd5306",
+            "integrations/adapter.py": "737b94765daf9605c0b351dc81fb9a23ac391b23bbad50e9e1532b117815d5c5",
+            "integrations/test_adapter.py": "2ea8d58560408e01474b1caf391ff5a91c7c30f760a4807c7fb90d6450be69e5"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "576be62f66cd49fda1204f073c8c23e5",
+      "algorithmId": "fermat",
+      "label": "Fermat · Python",
+      "method": "python:fermat",
+      "seed": "0",
+      "parameters": {},
+      "status": "timeout",
+      "start_mode": "independent-original-input",
+      "history_factors_injected": false,
+      "n": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "input_bits": 1434,
+      "input_digits": 432,
+      "inputDecimalSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+      "factorization_status": "partial",
+      "resource_comparison_eligible": true,
+      "total_wall_seconds": 61.962280517444015,
+      "backend_wall_seconds": 60.952955750748515,
+      "algorithm_wall_seconds": null,
+      "backend_cpu_seconds": 60.534895999999996,
+      "classification_wall_seconds": 1.0087905749678612,
+      "classification_cpu_seconds": 0.087958,
+      "controller_cpu_seconds": 58.423384826,
+      "total_cpu_seconds": 119.04623882599999,
+      "first_split_seconds": null,
+      "factor_set_observed_seconds": null,
+      "first_proven_prime_factor_seconds": null,
+      "proven_factor_count": 0,
+      "max_proven_factor_bits": 0,
+      "largest_unresolved_bits": 1434,
+      "unresolved_count": 1,
+      "residual_bits": 1434,
+      "residual_digits": 432,
+      "residual_product": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "factors": [],
+      "remaining": [
+        "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027"
+      ],
+      "verified_blocks": [
+        {
+          "value": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+          "exponent": 1,
+          "primality": "composite",
+          "discovery_observed_seconds": null,
+          "classification_wall_seconds": 0.0014241822063922882,
+          "classification_observed_seconds": 61.298584999516606,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "verified_product": true,
+      "max_rss_bytes": 32493568,
+      "observed_compute_group_peak_rss_bytes": 30601216,
+      "backend_cpu_wall_ratio": 0.9931412718940478,
+      "load_average_start": [
+        11.88,
+        16.22,
+        21.63
+      ],
+      "load_average_end": [
+        10.23,
+        14.9,
+        20.81
+      ],
+      "limits": {
+        "search_seconds": 60.0,
+        "proof_seconds": 5.0,
+        "memory_bytes": 4294967296,
+        "nice": 10,
+        "cpu": 31,
+        "workers": 1,
+        "cpu_is_exclusive": false,
+        "memory_scope": "per-process RLIMIT_AS hard cap plus Linux sampled group-RSS watchdog"
+      },
+      "shared_host": true,
+      "cpu_coverage": "reaped process-tree accounting",
+      "observation": "no-nontrivial-split-observed",
+      "notes": "精确平方差扫描，未识别有利近因子结构也可受限尝试。",
+      "evidenceFile": "formal-original.json",
+      "evidenceSha256": "2b0539253521ab19ed8603fba3ffd9ea4d938256535236df5d4a4e812cd4a8cf",
+      "codeRevision": "9b922d98638c81305bd483da4cca940ae0400bd0",
+      "implementation": "Python标准库教学",
+      "effectiveParameters": {
+        "fermat_steps": 1000000000000,
+        "operations": 1000000000000000000,
+        "rounds": 16
+      },
+      "parameterScope": "frozen implementation defaults plus explicit request; derived GMP automatic B2 was not exposed by quiet output",
+      "algorithmStarted": null,
+      "measurementKind": "bounded-backend-call",
+      "memoryObservationScope": "max_rss_bytes is maximum individual lifetime RSS; observed_compute_group_peak is sampled simultaneous worker-tree RSS; controller RSS not included",
+      "rawLogEvidence": [
+        {
+          "phase": "search",
+          "file": "stdout.ndjson",
+          "bytes": 2917,
+          "sha256": "e5cbfa7640e4f46b0b590683d61d1e1d8e8ec523f84dca06415561f3aa7a5ce0"
+        },
+        {
+          "phase": "search",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "phase": "proof",
+          "file": "stdout.ndjson",
+          "bytes": 4140,
+          "sha256": "aa41b5d16589bf82dc1cd5568280391b1a1ccb5b3d159fbf58b8140aa10e1f67"
+        },
+        {
+          "phase": "proof",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "upstreamLogObservation": {},
+      "software": [
+        {
+          "python": "3.12.13 (main, Jul 23 2026, 14:43:28) [Clang 22.1.3 ]",
+          "python_flint": "0.9.0",
+          "flint": "3.6.0",
+          "gmp": "not exposed by python-flint",
+          "sources": {
+            "algorithms/__init__.py": "e2f46ec2e43a566cdabf03d0aed15c55e208546e35ef8165a3c113bdbf990475",
+            "algorithms/__main__.py": "6ef4a7833e73f0ebe11d48eff84d28469a94aecd360947180bb5bdc3b0d32cd3",
+            "algorithms/budget.py": "210b7d4072149ea0deef88e63f08d518c8c750ff45ed0487bf601be41bf2d630",
+            "algorithms/ecm.py": "1f1699c734d733f2f8b40c0745130ddb041653932b19f7350806a8a8c5ddbac0",
+            "algorithms/factor.py": "18cad88a8ad3c5f1911852bb01b69faf2dca99028003734cdf140c2ca5051c0a",
+            "algorithms/fermat.py": "d8b8c5678e90d05d338ff94dfeed7f529f881980df3369c80573979b9dcf2f34",
+            "algorithms/perfect_power.py": "3cd903e0d0b6bceaba7b4ae2025db54acc922a495e2844fc6c1f8d2044a6c958",
+            "algorithms/pminus1.py": "7be1ea21db3cc48fa135db9ed56652375c9e6af22f21a0adeb623bb2c0289b6c",
+            "algorithms/primality.py": "56c3833b69f5edeb1bd475916fe04b4a7e4ab22c5a6ef4916d64f6664c130981",
+            "algorithms/qs.py": "b8da6c19bd0d3e646d810663ab3d6e9705f968cce5ac56dd15c7cf4814940a54",
+            "algorithms/rho.py": "e6c07273e477af4a0ef8298baf9b20092aee1d0aac1e4df2c677d100421716f0",
+            "algorithms/structured.py": "eb61f73b8fedc7b5500efd1b07382b4f5e31b487cb6c4470a64d2a491fd97989",
+            "algorithms/trial.py": "21109fdee23f8249c0363ccefa3b7c1665c6298c6c2e68818753f24b5e19d542",
+            "server/__init__.py": "911f9470a82df69e5e510ab252526bdd1ebfeb4001376efddde685ff26cdb205",
+            "server/app.py": "989aea6cdf2555a39c94b34565d37dae1d70d03c5bea0a75c09386245ae074ca",
+            "server/engines.py": "4863d9ccc224b0621debcbf1b41b18732348c91236e737ed0e905ae15fcbc6d3",
+            "server/jobs.py": "1920eea3c7ad0e22d1e51ec50bbc7681320ca8ca23c72fa9c05819573efc2d18",
+            "server/worker.py": "1567235f65ce0615682da0996e74b1f1a6da6fb1cf2582fb6bdb8a36a6ceb452",
+            "benchmarks/__init__.py": "ae6b638755286ed7ab6194db7991a06abcbb8f4a3ab324f22869e87adba786dd",
+            "benchmarks/__main__.py": "74fff10eb2bd330c92909b27a5a9ae84f41b3f268a5c04f51f849276919f19c6",
+            "benchmarks/protocol.py": "2f7ce03a65e6af446ac8944b1b3c167a7b13f450d9e751a66ff421280a1e31a1",
+            "benchmarks/runner.py": "5e72cda0b9fe55cbdbe456a561f528eb202375cf39ff2d7bdfea773dec734497",
+            "benchmarks/worker.py": "6cb82965f7e5f1b60c575c99cb6206f7adc0fe0e11347de89421946b1859e3e2",
+            "integrations/__init__.py": "b447e39d9e93ee1ee40a2026af6ffe78f1598eb7e1835838fe4f2aa8e7cd5306",
+            "integrations/adapter.py": "737b94765daf9605c0b351dc81fb9a23ac391b23bbad50e9e1532b117815d5c5",
+            "integrations/test_adapter.py": "2ea8d58560408e01474b1caf391ff5a91c7c30f760a4807c7fb90d6450be69e5"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "8285c9cc235e4617adad50a7f515af91",
+      "algorithmId": "pollard-rho",
+      "label": "Brent ρ · Python",
+      "method": "python:rho",
+      "seed": "0",
+      "parameters": {},
+      "status": "timeout",
+      "start_mode": "independent-original-input",
+      "history_factors_injected": false,
+      "n": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "input_bits": 1434,
+      "input_digits": 432,
+      "inputDecimalSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+      "factorization_status": "partial",
+      "resource_comparison_eligible": true,
+      "total_wall_seconds": 61.64016314968467,
+      "backend_wall_seconds": 60.689365182071924,
+      "algorithm_wall_seconds": null,
+      "backend_cpu_seconds": 60.335027,
+      "classification_wall_seconds": 0.9503223095089197,
+      "classification_cpu_seconds": 0.092563,
+      "controller_cpu_seconds": 58.14127629999999,
+      "total_cpu_seconds": 118.56886629999998,
+      "first_split_seconds": 0.3123924843966961,
+      "factor_set_observed_seconds": 17.601242568343878,
+      "first_proven_prime_factor_seconds": 61.001064505428076,
+      "proven_factor_count": 3,
+      "max_proven_factor_bits": 41,
+      "largest_unresolved_bits": 1344,
+      "unresolved_count": 1,
+      "residual_bits": 1344,
+      "residual_digits": 405,
+      "residual_product": "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087",
+      "factors": [
+        {
+          "value": "439883",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.3123924843966961,
+          "classification_wall_seconds": 5.949288606643677e-05,
+          "classification_observed_seconds": 61.001064505428076,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1234567891",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.9808993618935347,
+          "classification_wall_seconds": 1.4025717973709106e-05,
+          "classification_observed_seconds": 61.001087076961994,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1732792378957",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 17.601242568343878,
+          "classification_wall_seconds": 2.036057412624359e-05,
+          "classification_observed_seconds": 61.00110560283065,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "remaining": [
+        "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087"
+      ],
+      "verified_blocks": [
+        {
+          "value": "439883",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.3123924843966961,
+          "classification_wall_seconds": 5.949288606643677e-05,
+          "classification_observed_seconds": 61.001064505428076,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1234567891",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.9808993618935347,
+          "classification_wall_seconds": 1.4025717973709106e-05,
+          "classification_observed_seconds": 61.001087076961994,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1732792378957",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 17.601242568343878,
+          "classification_wall_seconds": 2.036057412624359e-05,
+          "classification_observed_seconds": 61.00110560283065,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087",
+          "exponent": 1,
+          "primality": "composite",
+          "discovery_observed_seconds": 17.601242568343878,
+          "classification_wall_seconds": 0.0011302903294563293,
+          "classification_observed_seconds": 61.00113555043936,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "verified_product": true,
+      "max_rss_bytes": 32817152,
+      "observed_compute_group_peak_rss_bytes": 30502912,
+      "backend_cpu_wall_ratio": 0.9941614452382408,
+      "load_average_start": [
+        10.23,
+        14.9,
+        20.81
+      ],
+      "load_average_end": [
+        13.0,
+        14.71,
+        20.37
+      ],
+      "limits": {
+        "search_seconds": 60.0,
+        "proof_seconds": 5.0,
+        "memory_bytes": 4294967296,
+        "nice": 10,
+        "cpu": 31,
+        "workers": 1,
+        "cpu_is_exclusive": false,
+        "memory_scope": "per-process RLIMIT_AS hard cap plus Linux sampled group-RSS watchdog"
+      },
+      "shared_host": true,
+      "cpu_coverage": "reaped process-tree accounting",
+      "observation": "verified-split-observed",
+      "notes": "递归拆分后立即发完整分区，证明在独立阶段重做。",
+      "evidenceFile": "formal-original.json",
+      "evidenceSha256": "2b0539253521ab19ed8603fba3ffd9ea4d938256535236df5d4a4e812cd4a8cf",
+      "codeRevision": "9b922d98638c81305bd483da4cca940ae0400bd0",
+      "implementation": "Python标准库教学",
+      "effectiveParameters": {
+        "rho_steps": 1000000000000,
+        "attempts": 8,
+        "batch_size": 32,
+        "operations": 1000000000000000000,
+        "rounds": 16
+      },
+      "parameterScope": "frozen implementation defaults plus explicit request; derived GMP automatic B2 was not exposed by quiet output",
+      "algorithmStarted": null,
+      "measurementKind": "bounded-backend-call",
+      "memoryObservationScope": "max_rss_bytes is maximum individual lifetime RSS; observed_compute_group_peak is sampled simultaneous worker-tree RSS; controller RSS not included",
+      "rawLogEvidence": [
+        {
+          "phase": "search",
+          "file": "stdout.ndjson",
+          "bytes": 9691,
+          "sha256": "f92a157ce236465d0ba6a284a03018bd04b9d11fab672e7ed18d6e1b8f0a0efc"
+        },
+        {
+          "phase": "search",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "phase": "proof",
+          "file": "stdout.ndjson",
+          "bytes": 4979,
+          "sha256": "6f25a4d84b09b4fbd6c16539ca1be6b219b2c14114b56c269d7d87e540593452"
+        },
+        {
+          "phase": "proof",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "upstreamLogObservation": {},
+      "software": [
+        {
+          "python": "3.12.13 (main, Jul 23 2026, 14:43:28) [Clang 22.1.3 ]",
+          "python_flint": "0.9.0",
+          "flint": "3.6.0",
+          "gmp": "not exposed by python-flint",
+          "sources": {
+            "algorithms/__init__.py": "e2f46ec2e43a566cdabf03d0aed15c55e208546e35ef8165a3c113bdbf990475",
+            "algorithms/__main__.py": "6ef4a7833e73f0ebe11d48eff84d28469a94aecd360947180bb5bdc3b0d32cd3",
+            "algorithms/budget.py": "210b7d4072149ea0deef88e63f08d518c8c750ff45ed0487bf601be41bf2d630",
+            "algorithms/ecm.py": "1f1699c734d733f2f8b40c0745130ddb041653932b19f7350806a8a8c5ddbac0",
+            "algorithms/factor.py": "18cad88a8ad3c5f1911852bb01b69faf2dca99028003734cdf140c2ca5051c0a",
+            "algorithms/fermat.py": "d8b8c5678e90d05d338ff94dfeed7f529f881980df3369c80573979b9dcf2f34",
+            "algorithms/perfect_power.py": "3cd903e0d0b6bceaba7b4ae2025db54acc922a495e2844fc6c1f8d2044a6c958",
+            "algorithms/pminus1.py": "7be1ea21db3cc48fa135db9ed56652375c9e6af22f21a0adeb623bb2c0289b6c",
+            "algorithms/primality.py": "56c3833b69f5edeb1bd475916fe04b4a7e4ab22c5a6ef4916d64f6664c130981",
+            "algorithms/qs.py": "b8da6c19bd0d3e646d810663ab3d6e9705f968cce5ac56dd15c7cf4814940a54",
+            "algorithms/rho.py": "e6c07273e477af4a0ef8298baf9b20092aee1d0aac1e4df2c677d100421716f0",
+            "algorithms/structured.py": "eb61f73b8fedc7b5500efd1b07382b4f5e31b487cb6c4470a64d2a491fd97989",
+            "algorithms/trial.py": "21109fdee23f8249c0363ccefa3b7c1665c6298c6c2e68818753f24b5e19d542",
+            "server/__init__.py": "911f9470a82df69e5e510ab252526bdd1ebfeb4001376efddde685ff26cdb205",
+            "server/app.py": "989aea6cdf2555a39c94b34565d37dae1d70d03c5bea0a75c09386245ae074ca",
+            "server/engines.py": "4863d9ccc224b0621debcbf1b41b18732348c91236e737ed0e905ae15fcbc6d3",
+            "server/jobs.py": "1920eea3c7ad0e22d1e51ec50bbc7681320ca8ca23c72fa9c05819573efc2d18",
+            "server/worker.py": "1567235f65ce0615682da0996e74b1f1a6da6fb1cf2582fb6bdb8a36a6ceb452",
+            "benchmarks/__init__.py": "ae6b638755286ed7ab6194db7991a06abcbb8f4a3ab324f22869e87adba786dd",
+            "benchmarks/__main__.py": "74fff10eb2bd330c92909b27a5a9ae84f41b3f268a5c04f51f849276919f19c6",
+            "benchmarks/protocol.py": "2f7ce03a65e6af446ac8944b1b3c167a7b13f450d9e751a66ff421280a1e31a1",
+            "benchmarks/runner.py": "5e72cda0b9fe55cbdbe456a561f528eb202375cf39ff2d7bdfea773dec734497",
+            "benchmarks/worker.py": "6cb82965f7e5f1b60c575c99cb6206f7adc0fe0e11347de89421946b1859e3e2",
+            "integrations/__init__.py": "b447e39d9e93ee1ee40a2026af6ffe78f1598eb7e1835838fe4f2aa8e7cd5306",
+            "integrations/adapter.py": "737b94765daf9605c0b351dc81fb9a23ac391b23bbad50e9e1532b117815d5c5",
+            "integrations/test_adapter.py": "2ea8d58560408e01474b1caf391ff5a91c7c30f760a4807c7fb90d6450be69e5"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "c7a8ec082ebe4e7ca629389a93cbf5ed",
+      "algorithmId": "pollard-p-minus-1",
+      "label": "p−1 · Python stage1",
+      "method": "python:pminus1",
+      "seed": "0",
+      "parameters": {},
+      "status": "returned",
+      "start_mode": "independent-original-input",
+      "history_factors_injected": false,
+      "n": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "input_bits": 1434,
+      "input_digits": 432,
+      "inputDecimalSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+      "factorization_status": "partial",
+      "resource_comparison_eligible": true,
+      "total_wall_seconds": 3.57381459698081,
+      "backend_wall_seconds": 2.4765981901437044,
+      "algorithm_wall_seconds": 1.6789990980178118,
+      "backend_cpu_seconds": 1.772802,
+      "classification_wall_seconds": 1.0687791556119919,
+      "classification_cpu_seconds": 0.100279,
+      "controller_cpu_seconds": 3.4216531059999795,
+      "total_cpu_seconds": 5.2947341059999795,
+      "first_split_seconds": 0.3244187533855438,
+      "factor_set_observed_seconds": 0.32454321160912514,
+      "first_proven_prime_factor_seconds": 2.896670503541827,
+      "proven_factor_count": 2,
+      "max_proven_factor_bits": 127,
+      "largest_unresolved_bits": 1277,
+      "unresolved_count": 1,
+      "residual_bits": 1277,
+      "residual_digits": 385,
+      "residual_product": "1422403627536787805663639317360128069413707832898267008196724611761145558532058026349693864110390400462375009439745736488261542112462797809486684713186578535814850948463857870665920556568125342414456008657690098389018143159766678301544429822632223592585508470607493628057067972351572685880999621552304954257494795605811129471951598758043804039090018314556203204739999357173954010717111",
+      "factors": [
+        {
+          "value": "1234567891",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.32454321160912514,
+          "classification_wall_seconds": 6.704963743686676e-05,
+          "classification_observed_seconds": 2.896670503541827,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "170141183460469231731687303715884105727",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.3244187533855438,
+          "classification_wall_seconds": 0.0007283724844455719,
+          "classification_observed_seconds": 2.8966950196772814,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "remaining": [
+        "1422403627536787805663639317360128069413707832898267008196724611761145558532058026349693864110390400462375009439745736488261542112462797809486684713186578535814850948463857870665920556568125342414456008657690098389018143159766678301544429822632223592585508470607493628057067972351572685880999621552304954257494795605811129471951598758043804039090018314556203204739999357173954010717111"
+      ],
+      "verified_blocks": [
+        {
+          "value": "1234567891",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.32454321160912514,
+          "classification_wall_seconds": 6.704963743686676e-05,
+          "classification_observed_seconds": 2.896670503541827,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "170141183460469231731687303715884105727",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.3244187533855438,
+          "classification_wall_seconds": 0.0007283724844455719,
+          "classification_observed_seconds": 2.8966950196772814,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1422403627536787805663639317360128069413707832898267008196724611761145558532058026349693864110390400462375009439745736488261542112462797809486684713186578535814850948463857870665920556568125342414456008657690098389018143159766678301544429822632223592585508470607493628057067972351572685880999621552304954257494795605811129471951598758043804039090018314556203204739999357173954010717111",
+          "exponent": 1,
+          "primality": "composite",
+          "discovery_observed_seconds": 0.32454321160912514,
+          "classification_wall_seconds": 0.000646635890007019,
+          "classification_observed_seconds": 2.8967204205691814,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "verified_product": true,
+      "max_rss_bytes": 32837632,
+      "observed_compute_group_peak_rss_bytes": 30928896,
+      "backend_cpu_wall_ratio": 0.7158214065791324,
+      "load_average_start": [
+        13.0,
+        14.71,
+        20.37
+      ],
+      "load_average_end": [
+        12.68,
+        14.61,
+        20.3
+      ],
+      "limits": {
+        "search_seconds": 60.0,
+        "proof_seconds": 5.0,
+        "memory_bytes": 4294967296,
+        "nice": 10,
+        "cpu": 31,
+        "workers": 1,
+        "cpu_is_exclusive": false,
+        "memory_scope": "per-process RLIMIT_AS hard cap plus Linux sampled group-RSS watchdog"
+      },
+      "shared_host": true,
+      "cpu_coverage": "reaped process-tree accounting",
+      "observation": "verified-split-observed",
+      "notes": "有限底数/固定B1，可提前正常返回；不是完整GMP双阶段。",
+      "evidenceFile": "formal-original.json",
+      "evidenceSha256": "2b0539253521ab19ed8603fba3ffd9ea4d938256535236df5d4a4e812cd4a8cf",
+      "codeRevision": "9b922d98638c81305bd483da4cca940ae0400bd0",
+      "implementation": "Python标准库教学",
+      "effectiveParameters": {
+        "b1": 50000,
+        "bases": [
+          2,
+          3,
+          5
+        ],
+        "stage2": false,
+        "operations": 1000000000000000000,
+        "rounds": 16
+      },
+      "parameterScope": "frozen implementation defaults plus explicit request; derived GMP automatic B2 was not exposed by quiet output",
+      "algorithmStarted": null,
+      "measurementKind": "bounded-backend-call",
+      "memoryObservationScope": "max_rss_bytes is maximum individual lifetime RSS; observed_compute_group_peak is sampled simultaneous worker-tree RSS; controller RSS not included",
+      "rawLogEvidence": [
+        {
+          "phase": "search",
+          "file": "stdout.ndjson",
+          "bytes": 8933,
+          "sha256": "c350bf6296e7f85e1eb75a49cedc2caa17ee43bd0531d0acc051e3dea4d9a8c9"
+        },
+        {
+          "phase": "search",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "phase": "proof",
+          "file": "stdout.ndjson",
+          "bytes": 4699,
+          "sha256": "d088f05023b0eb41e4979dd7b7f23da9eb4f5fc874ae75dd4fd70deea99b0394"
+        },
+        {
+          "phase": "proof",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "upstreamLogObservation": {},
+      "software": [
+        {
+          "python": "3.12.13 (main, Jul 23 2026, 14:43:28) [Clang 22.1.3 ]",
+          "python_flint": "0.9.0",
+          "flint": "3.6.0",
+          "gmp": "not exposed by python-flint",
+          "sources": {
+            "algorithms/__init__.py": "e2f46ec2e43a566cdabf03d0aed15c55e208546e35ef8165a3c113bdbf990475",
+            "algorithms/__main__.py": "6ef4a7833e73f0ebe11d48eff84d28469a94aecd360947180bb5bdc3b0d32cd3",
+            "algorithms/budget.py": "210b7d4072149ea0deef88e63f08d518c8c750ff45ed0487bf601be41bf2d630",
+            "algorithms/ecm.py": "1f1699c734d733f2f8b40c0745130ddb041653932b19f7350806a8a8c5ddbac0",
+            "algorithms/factor.py": "18cad88a8ad3c5f1911852bb01b69faf2dca99028003734cdf140c2ca5051c0a",
+            "algorithms/fermat.py": "d8b8c5678e90d05d338ff94dfeed7f529f881980df3369c80573979b9dcf2f34",
+            "algorithms/perfect_power.py": "3cd903e0d0b6bceaba7b4ae2025db54acc922a495e2844fc6c1f8d2044a6c958",
+            "algorithms/pminus1.py": "7be1ea21db3cc48fa135db9ed56652375c9e6af22f21a0adeb623bb2c0289b6c",
+            "algorithms/primality.py": "56c3833b69f5edeb1bd475916fe04b4a7e4ab22c5a6ef4916d64f6664c130981",
+            "algorithms/qs.py": "b8da6c19bd0d3e646d810663ab3d6e9705f968cce5ac56dd15c7cf4814940a54",
+            "algorithms/rho.py": "e6c07273e477af4a0ef8298baf9b20092aee1d0aac1e4df2c677d100421716f0",
+            "algorithms/structured.py": "eb61f73b8fedc7b5500efd1b07382b4f5e31b487cb6c4470a64d2a491fd97989",
+            "algorithms/trial.py": "21109fdee23f8249c0363ccefa3b7c1665c6298c6c2e68818753f24b5e19d542",
+            "server/__init__.py": "911f9470a82df69e5e510ab252526bdd1ebfeb4001376efddde685ff26cdb205",
+            "server/app.py": "989aea6cdf2555a39c94b34565d37dae1d70d03c5bea0a75c09386245ae074ca",
+            "server/engines.py": "4863d9ccc224b0621debcbf1b41b18732348c91236e737ed0e905ae15fcbc6d3",
+            "server/jobs.py": "1920eea3c7ad0e22d1e51ec50bbc7681320ca8ca23c72fa9c05819573efc2d18",
+            "server/worker.py": "1567235f65ce0615682da0996e74b1f1a6da6fb1cf2582fb6bdb8a36a6ceb452",
+            "benchmarks/__init__.py": "ae6b638755286ed7ab6194db7991a06abcbb8f4a3ab324f22869e87adba786dd",
+            "benchmarks/__main__.py": "74fff10eb2bd330c92909b27a5a9ae84f41b3f268a5c04f51f849276919f19c6",
+            "benchmarks/protocol.py": "2f7ce03a65e6af446ac8944b1b3c167a7b13f450d9e751a66ff421280a1e31a1",
+            "benchmarks/runner.py": "5e72cda0b9fe55cbdbe456a561f528eb202375cf39ff2d7bdfea773dec734497",
+            "benchmarks/worker.py": "6cb82965f7e5f1b60c575c99cb6206f7adc0fe0e11347de89421946b1859e3e2",
+            "integrations/__init__.py": "b447e39d9e93ee1ee40a2026af6ffe78f1598eb7e1835838fe4f2aa8e7cd5306",
+            "integrations/adapter.py": "737b94765daf9605c0b351dc81fb9a23ac391b23bbad50e9e1532b117815d5c5",
+            "integrations/test_adapter.py": "2ea8d58560408e01474b1caf391ff5a91c7c30f760a4807c7fb90d6450be69e5"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "e339eca728bf48cba269f349c851baee",
+      "algorithmId": "ecm",
+      "label": "ECM · Python stage1",
+      "method": "python:ecm",
+      "seed": "0",
+      "parameters": {},
+      "status": "timeout",
+      "start_mode": "independent-original-input",
+      "history_factors_injected": false,
+      "n": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "input_bits": 1434,
+      "input_digits": 432,
+      "inputDecimalSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+      "factorization_status": "partial",
+      "resource_comparison_eligible": true,
+      "total_wall_seconds": 62.09259297326207,
+      "backend_wall_seconds": 61.11508812382817,
+      "algorithm_wall_seconds": null,
+      "backend_cpu_seconds": 60.772853999999995,
+      "classification_wall_seconds": 0.9769900478422642,
+      "classification_cpu_seconds": 0.091836,
+      "controller_cpu_seconds": 58.68955545700001,
+      "total_cpu_seconds": 119.55424545700001,
+      "first_split_seconds": 0.6707089804112911,
+      "factor_set_observed_seconds": 24.821044383570552,
+      "first_proven_prime_factor_seconds": 61.4132937900722,
+      "proven_factor_count": 3,
+      "max_proven_factor_bits": 41,
+      "largest_unresolved_bits": 1344,
+      "unresolved_count": 1,
+      "residual_bits": 1344,
+      "residual_digits": 405,
+      "residual_product": "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087",
+      "factors": [
+        {
+          "value": "439883",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.6707089804112911,
+          "classification_wall_seconds": 6.329268217086792e-05,
+          "classification_observed_seconds": 61.4132937900722,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1234567891",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 24.821044383570552,
+          "classification_wall_seconds": 1.2684613466262817e-05,
+          "classification_observed_seconds": 61.4133155811578,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1732792378957",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 13.85261763818562,
+          "classification_wall_seconds": 1.6761943697929382e-05,
+          "classification_observed_seconds": 61.41333264298737,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "remaining": [
+        "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087"
+      ],
+      "verified_blocks": [
+        {
+          "value": "439883",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.6707089804112911,
+          "classification_wall_seconds": 6.329268217086792e-05,
+          "classification_observed_seconds": 61.4132937900722,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1234567891",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 24.821044383570552,
+          "classification_wall_seconds": 1.2684613466262817e-05,
+          "classification_observed_seconds": 61.4133155811578,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1732792378957",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 13.85261763818562,
+          "classification_wall_seconds": 1.6761943697929382e-05,
+          "classification_observed_seconds": 61.41333264298737,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087",
+          "exponent": 1,
+          "primality": "composite",
+          "discovery_observed_seconds": 24.821044383570552,
+          "classification_wall_seconds": 0.0011136382818222046,
+          "classification_observed_seconds": 61.41335619799793,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "verified_product": true,
+      "max_rss_bytes": 32804864,
+      "observed_compute_group_peak_rss_bytes": 30867456,
+      "backend_cpu_wall_ratio": 0.9944001696743894,
+      "load_average_start": [
+        12.68,
+        14.61,
+        20.3
+      ],
+      "load_average_end": [
+        10.98,
+        13.7,
+        19.63
+      ],
+      "limits": {
+        "search_seconds": 60.0,
+        "proof_seconds": 5.0,
+        "memory_bytes": 4294967296,
+        "nice": 10,
+        "cpu": 31,
+        "workers": 1,
+        "cpu_is_exclusive": false,
+        "memory_scope": "per-process RLIMIT_AS hard cap plus Linux sampled group-RSS watchdog"
+      },
+      "shared_host": true,
+      "cpu_coverage": "reaped process-tree accounting",
+      "observation": "verified-split-observed",
+      "notes": "只有第一阶段，无Montgomery/投影坐标/第二阶段。",
+      "evidenceFile": "formal-original.json",
+      "evidenceSha256": "2b0539253521ab19ed8603fba3ffd9ea4d938256535236df5d4a4e812cd4a8cf",
+      "codeRevision": "9b922d98638c81305bd483da4cca940ae0400bd0",
+      "implementation": "Python仿射Weierstrass教学",
+      "effectiveParameters": {
+        "b1": 50000,
+        "curves": 1000000,
+        "stage2": false,
+        "operations": 1000000000000000000,
+        "rounds": 16
+      },
+      "parameterScope": "frozen implementation defaults plus explicit request; derived GMP automatic B2 was not exposed by quiet output",
+      "algorithmStarted": null,
+      "measurementKind": "bounded-backend-call",
+      "memoryObservationScope": "max_rss_bytes is maximum individual lifetime RSS; observed_compute_group_peak is sampled simultaneous worker-tree RSS; controller RSS not included",
+      "rawLogEvidence": [
+        {
+          "phase": "search",
+          "file": "stdout.ndjson",
+          "bytes": 9689,
+          "sha256": "caf0ac9fc8784d0fa9529e691e2645247d901dfb743d611ab28512034940cebd"
+        },
+        {
+          "phase": "search",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "phase": "proof",
+          "file": "stdout.ndjson",
+          "bytes": 4980,
+          "sha256": "ef09d47fea20a49c2176706d4b05bfe83abb272a2e7010c49142138cc3e59c0c"
+        },
+        {
+          "phase": "proof",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "upstreamLogObservation": {},
+      "software": [
+        {
+          "python": "3.12.13 (main, Jul 23 2026, 14:43:28) [Clang 22.1.3 ]",
+          "python_flint": "0.9.0",
+          "flint": "3.6.0",
+          "gmp": "not exposed by python-flint",
+          "sources": {
+            "algorithms/__init__.py": "e2f46ec2e43a566cdabf03d0aed15c55e208546e35ef8165a3c113bdbf990475",
+            "algorithms/__main__.py": "6ef4a7833e73f0ebe11d48eff84d28469a94aecd360947180bb5bdc3b0d32cd3",
+            "algorithms/budget.py": "210b7d4072149ea0deef88e63f08d518c8c750ff45ed0487bf601be41bf2d630",
+            "algorithms/ecm.py": "1f1699c734d733f2f8b40c0745130ddb041653932b19f7350806a8a8c5ddbac0",
+            "algorithms/factor.py": "18cad88a8ad3c5f1911852bb01b69faf2dca99028003734cdf140c2ca5051c0a",
+            "algorithms/fermat.py": "d8b8c5678e90d05d338ff94dfeed7f529f881980df3369c80573979b9dcf2f34",
+            "algorithms/perfect_power.py": "3cd903e0d0b6bceaba7b4ae2025db54acc922a495e2844fc6c1f8d2044a6c958",
+            "algorithms/pminus1.py": "7be1ea21db3cc48fa135db9ed56652375c9e6af22f21a0adeb623bb2c0289b6c",
+            "algorithms/primality.py": "56c3833b69f5edeb1bd475916fe04b4a7e4ab22c5a6ef4916d64f6664c130981",
+            "algorithms/qs.py": "b8da6c19bd0d3e646d810663ab3d6e9705f968cce5ac56dd15c7cf4814940a54",
+            "algorithms/rho.py": "e6c07273e477af4a0ef8298baf9b20092aee1d0aac1e4df2c677d100421716f0",
+            "algorithms/structured.py": "eb61f73b8fedc7b5500efd1b07382b4f5e31b487cb6c4470a64d2a491fd97989",
+            "algorithms/trial.py": "21109fdee23f8249c0363ccefa3b7c1665c6298c6c2e68818753f24b5e19d542",
+            "server/__init__.py": "911f9470a82df69e5e510ab252526bdd1ebfeb4001376efddde685ff26cdb205",
+            "server/app.py": "989aea6cdf2555a39c94b34565d37dae1d70d03c5bea0a75c09386245ae074ca",
+            "server/engines.py": "4863d9ccc224b0621debcbf1b41b18732348c91236e737ed0e905ae15fcbc6d3",
+            "server/jobs.py": "1920eea3c7ad0e22d1e51ec50bbc7681320ca8ca23c72fa9c05819573efc2d18",
+            "server/worker.py": "1567235f65ce0615682da0996e74b1f1a6da6fb1cf2582fb6bdb8a36a6ceb452",
+            "benchmarks/__init__.py": "ae6b638755286ed7ab6194db7991a06abcbb8f4a3ab324f22869e87adba786dd",
+            "benchmarks/__main__.py": "74fff10eb2bd330c92909b27a5a9ae84f41b3f268a5c04f51f849276919f19c6",
+            "benchmarks/protocol.py": "2f7ce03a65e6af446ac8944b1b3c167a7b13f450d9e751a66ff421280a1e31a1",
+            "benchmarks/runner.py": "5e72cda0b9fe55cbdbe456a561f528eb202375cf39ff2d7bdfea773dec734497",
+            "benchmarks/worker.py": "6cb82965f7e5f1b60c575c99cb6206f7adc0fe0e11347de89421946b1859e3e2",
+            "integrations/__init__.py": "b447e39d9e93ee1ee40a2026af6ffe78f1598eb7e1835838fe4f2aa8e7cd5306",
+            "integrations/adapter.py": "737b94765daf9605c0b351dc81fb9a23ac391b23bbad50e9e1532b117815d5c5",
+            "integrations/test_adapter.py": "2ea8d58560408e01474b1caf391ff5a91c7c30f760a4807c7fb90d6450be69e5"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "a72e63618d754028804882ba17ef1720",
+      "algorithmId": "quadratic-sieve",
+      "label": "QS · Python",
+      "method": "python:qs",
+      "seed": "0",
+      "parameters": {},
+      "status": "returned",
+      "start_mode": "independent-original-input",
+      "history_factors_injected": false,
+      "n": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "input_bits": 1434,
+      "input_digits": 432,
+      "inputDecimalSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+      "factorization_status": "partial",
+      "resource_comparison_eligible": true,
+      "total_wall_seconds": 54.51429461687803,
+      "backend_wall_seconds": 53.500037705525756,
+      "algorithm_wall_seconds": 52.55454729124904,
+      "backend_cpu_seconds": 52.634474,
+      "classification_wall_seconds": 1.013809498399496,
+      "classification_cpu_seconds": 0.107041,
+      "controller_cpu_seconds": 51.41635560100002,
+      "total_cpu_seconds": 104.15787060100001,
+      "first_split_seconds": null,
+      "factor_set_observed_seconds": null,
+      "first_proven_prime_factor_seconds": null,
+      "proven_factor_count": 0,
+      "max_proven_factor_bits": 0,
+      "largest_unresolved_bits": 1434,
+      "unresolved_count": 1,
+      "residual_bits": 1434,
+      "residual_digits": 432,
+      "residual_product": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "factors": [],
+      "remaining": [
+        "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027"
+      ],
+      "verified_blocks": [
+        {
+          "value": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+          "exponent": 1,
+          "primality": "composite",
+          "discovery_observed_seconds": null,
+          "classification_wall_seconds": 0.001796802505850792,
+          "classification_observed_seconds": 53.83761796541512,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "verified_product": true,
+      "max_rss_bytes": 32661504,
+      "observed_compute_group_peak_rss_bytes": 30621696,
+      "backend_cpu_wall_ratio": 0.9838212505514485,
+      "load_average_start": [
+        10.98,
+        13.7,
+        19.63
+      ],
+      "load_average_end": [
+        11.5,
+        13.38,
+        19.18
+      ],
+      "limits": {
+        "search_seconds": 60.0,
+        "proof_seconds": 5.0,
+        "memory_bytes": 4294967296,
+        "nice": 10,
+        "cpu": 31,
+        "workers": 1,
+        "cpu_is_exclusive": false,
+        "memory_scope": "per-process RLIMIT_AS hard cap plus Linux sampled group-RSS watchdog"
+      },
+      "shared_host": true,
+      "cpu_coverage": "reaped process-tree accounting",
+      "observation": "no-nontrivial-split-observed",
+      "notes": "完整关系与GF(2)消元，无MPQS/SIQS多项式切换。",
+      "evidenceFile": "formal-original.json",
+      "evidenceSha256": "2b0539253521ab19ed8603fba3ffd9ea4d938256535236df5d4a4e812cd4a8cf",
+      "codeRevision": "9b922d98638c81305bd483da4cca940ae0400bd0",
+      "implementation": "Python单多项式教学",
+      "effectiveParameters": {
+        "qs_bound": 1000,
+        "qs_candidates": 10000000,
+        "block_size": 128,
+        "operations": 1000000000000000000,
+        "rounds": 16
+      },
+      "parameterScope": "frozen implementation defaults plus explicit request; derived GMP automatic B2 was not exposed by quiet output",
+      "algorithmStarted": null,
+      "measurementKind": "bounded-backend-call",
+      "memoryObservationScope": "max_rss_bytes is maximum individual lifetime RSS; observed_compute_group_peak is sampled simultaneous worker-tree RSS; controller RSS not included",
+      "rawLogEvidence": [
+        {
+          "phase": "search",
+          "file": "stdout.ndjson",
+          "bytes": 4385,
+          "sha256": "f9191c9ce2c68087b9f55e35a0cadc6990213ba0d4ea56d404483ad29634ecdd"
+        },
+        {
+          "phase": "search",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "phase": "proof",
+          "file": "stdout.ndjson",
+          "bytes": 4139,
+          "sha256": "d41ff5311af4557f099ad84d97b3da651564e1799581631f74d3bb4f62558e1c"
+        },
+        {
+          "phase": "proof",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "upstreamLogObservation": {},
+      "software": [
+        {
+          "python": "3.12.13 (main, Jul 23 2026, 14:43:28) [Clang 22.1.3 ]",
+          "python_flint": "0.9.0",
+          "flint": "3.6.0",
+          "gmp": "not exposed by python-flint",
+          "sources": {
+            "algorithms/__init__.py": "e2f46ec2e43a566cdabf03d0aed15c55e208546e35ef8165a3c113bdbf990475",
+            "algorithms/__main__.py": "6ef4a7833e73f0ebe11d48eff84d28469a94aecd360947180bb5bdc3b0d32cd3",
+            "algorithms/budget.py": "210b7d4072149ea0deef88e63f08d518c8c750ff45ed0487bf601be41bf2d630",
+            "algorithms/ecm.py": "1f1699c734d733f2f8b40c0745130ddb041653932b19f7350806a8a8c5ddbac0",
+            "algorithms/factor.py": "18cad88a8ad3c5f1911852bb01b69faf2dca99028003734cdf140c2ca5051c0a",
+            "algorithms/fermat.py": "d8b8c5678e90d05d338ff94dfeed7f529f881980df3369c80573979b9dcf2f34",
+            "algorithms/perfect_power.py": "3cd903e0d0b6bceaba7b4ae2025db54acc922a495e2844fc6c1f8d2044a6c958",
+            "algorithms/pminus1.py": "7be1ea21db3cc48fa135db9ed56652375c9e6af22f21a0adeb623bb2c0289b6c",
+            "algorithms/primality.py": "56c3833b69f5edeb1bd475916fe04b4a7e4ab22c5a6ef4916d64f6664c130981",
+            "algorithms/qs.py": "b8da6c19bd0d3e646d810663ab3d6e9705f968cce5ac56dd15c7cf4814940a54",
+            "algorithms/rho.py": "e6c07273e477af4a0ef8298baf9b20092aee1d0aac1e4df2c677d100421716f0",
+            "algorithms/structured.py": "eb61f73b8fedc7b5500efd1b07382b4f5e31b487cb6c4470a64d2a491fd97989",
+            "algorithms/trial.py": "21109fdee23f8249c0363ccefa3b7c1665c6298c6c2e68818753f24b5e19d542",
+            "server/__init__.py": "911f9470a82df69e5e510ab252526bdd1ebfeb4001376efddde685ff26cdb205",
+            "server/app.py": "989aea6cdf2555a39c94b34565d37dae1d70d03c5bea0a75c09386245ae074ca",
+            "server/engines.py": "4863d9ccc224b0621debcbf1b41b18732348c91236e737ed0e905ae15fcbc6d3",
+            "server/jobs.py": "1920eea3c7ad0e22d1e51ec50bbc7681320ca8ca23c72fa9c05819573efc2d18",
+            "server/worker.py": "1567235f65ce0615682da0996e74b1f1a6da6fb1cf2582fb6bdb8a36a6ceb452",
+            "benchmarks/__init__.py": "ae6b638755286ed7ab6194db7991a06abcbb8f4a3ab324f22869e87adba786dd",
+            "benchmarks/__main__.py": "74fff10eb2bd330c92909b27a5a9ae84f41b3f268a5c04f51f849276919f19c6",
+            "benchmarks/protocol.py": "2f7ce03a65e6af446ac8944b1b3c167a7b13f450d9e751a66ff421280a1e31a1",
+            "benchmarks/runner.py": "5e72cda0b9fe55cbdbe456a561f528eb202375cf39ff2d7bdfea773dec734497",
+            "benchmarks/worker.py": "6cb82965f7e5f1b60c575c99cb6206f7adc0fe0e11347de89421946b1859e3e2",
+            "integrations/__init__.py": "b447e39d9e93ee1ee40a2026af6ffe78f1598eb7e1835838fe4f2aa8e7cd5306",
+            "integrations/adapter.py": "737b94765daf9605c0b351dc81fb9a23ac391b23bbad50e9e1532b117815d5c5",
+            "integrations/test_adapter.py": "2ea8d58560408e01474b1caf391ff5a91c7c30f760a4807c7fb90d6450be69e5"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "55debfd4287d4b5b865d53c409eab60a",
+      "algorithmId": "pollard-rho",
+      "label": "Brent ρ · FLINT算术",
+      "method": "native:rho",
+      "seed": "0",
+      "parameters": {},
+      "status": "timeout",
+      "start_mode": "independent-original-input",
+      "history_factors_injected": false,
+      "n": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "input_bits": 1434,
+      "input_digits": 432,
+      "inputDecimalSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+      "factorization_status": "partial",
+      "resource_comparison_eligible": true,
+      "total_wall_seconds": 61.701935240998864,
+      "backend_wall_seconds": 60.72299741022289,
+      "algorithm_wall_seconds": null,
+      "backend_cpu_seconds": 60.260328,
+      "classification_wall_seconds": 0.978375855833292,
+      "classification_cpu_seconds": 0.093317,
+      "controller_cpu_seconds": 61.51287333800002,
+      "total_cpu_seconds": 121.86651833800002,
+      "first_split_seconds": 0.4155710246413946,
+      "factor_set_observed_seconds": 4.448645794764161,
+      "first_proven_prime_factor_seconds": 61.07532978057861,
+      "proven_factor_count": 3,
+      "max_proven_factor_bits": 41,
+      "largest_unresolved_bits": 1344,
+      "unresolved_count": 1,
+      "residual_bits": 1344,
+      "residual_digits": 405,
+      "residual_product": "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087",
+      "factors": [
+        {
+          "value": "439883",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.4155710246413946,
+          "classification_wall_seconds": 6.414204835891724e-05,
+          "classification_observed_seconds": 61.07532978057861,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1234567891",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.8146326411515474,
+          "classification_wall_seconds": 1.2194737792015076e-05,
+          "classification_observed_seconds": 61.07535228319466,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1732792378957",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 4.448645794764161,
+          "classification_wall_seconds": 1.6324222087860107e-05,
+          "classification_observed_seconds": 61.07537038624287,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "remaining": [
+        "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087"
+      ],
+      "verified_blocks": [
+        {
+          "value": "439883",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.4155710246413946,
+          "classification_wall_seconds": 6.414204835891724e-05,
+          "classification_observed_seconds": 61.07532978057861,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1234567891",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.8146326411515474,
+          "classification_wall_seconds": 1.2194737792015076e-05,
+          "classification_observed_seconds": 61.07535228319466,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1732792378957",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 4.448645794764161,
+          "classification_wall_seconds": 1.6324222087860107e-05,
+          "classification_observed_seconds": 61.07537038624287,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087",
+          "exponent": 1,
+          "primality": "composite",
+          "discovery_observed_seconds": 4.448645794764161,
+          "classification_wall_seconds": 0.0011143758893013,
+          "classification_observed_seconds": 61.07539248839021,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "verified_product": true,
+      "max_rss_bytes": 35835904,
+      "observed_compute_group_peak_rss_bytes": 82374656,
+      "backend_cpu_wall_ratio": 0.9923806559301206,
+      "load_average_start": [
+        11.5,
+        13.38,
+        19.18
+      ],
+      "load_average_end": [
+        9.62,
+        12.51,
+        18.48
+      ],
+      "limits": {
+        "search_seconds": 60.0,
+        "proof_seconds": 5.0,
+        "memory_bytes": 4294967296,
+        "nice": 10,
+        "cpu": 31,
+        "workers": 1,
+        "cpu_is_exclusive": false,
+        "memory_scope": "per-process RLIMIT_AS hard cap plus Linux sampled group-RSS watchdog"
+      },
+      "shared_host": true,
+      "cpu_coverage": "reaped process-tree accounting",
+      "observation": "verified-split-observed",
+      "notes": "一个算术子进程固定同一CPU；operations=0为无内部计数上限，仍有外层60秒硬墙钟。",
+      "evidenceFile": "formal-original.json",
+      "evidenceSha256": "2b0539253521ab19ed8603fba3ffd9ea4d938256535236df5d4a4e812cd4a8cf",
+      "codeRevision": "9b922d98638c81305bd483da4cca940ae0400bd0",
+      "implementation": "Python控制+原生FLINT算术",
+      "effectiveParameters": {
+        "workers": 1,
+        "operations": 0
+      },
+      "parameterScope": "frozen implementation defaults plus explicit request; derived GMP automatic B2 was not exposed by quiet output",
+      "algorithmStarted": null,
+      "measurementKind": "bounded-backend-call",
+      "memoryObservationScope": "max_rss_bytes is maximum individual lifetime RSS; observed_compute_group_peak is sampled simultaneous worker-tree RSS; controller RSS not included",
+      "rawLogEvidence": [
+        {
+          "phase": "search",
+          "file": "stdout.ndjson",
+          "bytes": 153809,
+          "sha256": "8ad4df48a98593310735340c2a88c65ced3e44474098c6da37d6aee49a134a77"
+        },
+        {
+          "phase": "search",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "phase": "proof",
+          "file": "stdout.ndjson",
+          "bytes": 4977,
+          "sha256": "0a32ec7b9eed65ebd15a4f36ccfc78ccd28faefdfaf2ed190d181f253f624198"
+        },
+        {
+          "phase": "proof",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "upstreamLogObservation": {},
+      "software": [
+        {
+          "python": "3.12.13 (main, Jul 23 2026, 14:43:28) [Clang 22.1.3 ]",
+          "python_flint": "0.9.0",
+          "flint": "3.6.0",
+          "gmp": "not exposed by python-flint",
+          "sources": {
+            "algorithms/__init__.py": "e2f46ec2e43a566cdabf03d0aed15c55e208546e35ef8165a3c113bdbf990475",
+            "algorithms/__main__.py": "6ef4a7833e73f0ebe11d48eff84d28469a94aecd360947180bb5bdc3b0d32cd3",
+            "algorithms/budget.py": "210b7d4072149ea0deef88e63f08d518c8c750ff45ed0487bf601be41bf2d630",
+            "algorithms/ecm.py": "1f1699c734d733f2f8b40c0745130ddb041653932b19f7350806a8a8c5ddbac0",
+            "algorithms/factor.py": "18cad88a8ad3c5f1911852bb01b69faf2dca99028003734cdf140c2ca5051c0a",
+            "algorithms/fermat.py": "d8b8c5678e90d05d338ff94dfeed7f529f881980df3369c80573979b9dcf2f34",
+            "algorithms/perfect_power.py": "3cd903e0d0b6bceaba7b4ae2025db54acc922a495e2844fc6c1f8d2044a6c958",
+            "algorithms/pminus1.py": "7be1ea21db3cc48fa135db9ed56652375c9e6af22f21a0adeb623bb2c0289b6c",
+            "algorithms/primality.py": "56c3833b69f5edeb1bd475916fe04b4a7e4ab22c5a6ef4916d64f6664c130981",
+            "algorithms/qs.py": "b8da6c19bd0d3e646d810663ab3d6e9705f968cce5ac56dd15c7cf4814940a54",
+            "algorithms/rho.py": "e6c07273e477af4a0ef8298baf9b20092aee1d0aac1e4df2c677d100421716f0",
+            "algorithms/structured.py": "eb61f73b8fedc7b5500efd1b07382b4f5e31b487cb6c4470a64d2a491fd97989",
+            "algorithms/trial.py": "21109fdee23f8249c0363ccefa3b7c1665c6298c6c2e68818753f24b5e19d542",
+            "server/__init__.py": "911f9470a82df69e5e510ab252526bdd1ebfeb4001376efddde685ff26cdb205",
+            "server/app.py": "989aea6cdf2555a39c94b34565d37dae1d70d03c5bea0a75c09386245ae074ca",
+            "server/engines.py": "4863d9ccc224b0621debcbf1b41b18732348c91236e737ed0e905ae15fcbc6d3",
+            "server/jobs.py": "1920eea3c7ad0e22d1e51ec50bbc7681320ca8ca23c72fa9c05819573efc2d18",
+            "server/worker.py": "1567235f65ce0615682da0996e74b1f1a6da6fb1cf2582fb6bdb8a36a6ceb452",
+            "benchmarks/__init__.py": "ae6b638755286ed7ab6194db7991a06abcbb8f4a3ab324f22869e87adba786dd",
+            "benchmarks/__main__.py": "74fff10eb2bd330c92909b27a5a9ae84f41b3f268a5c04f51f849276919f19c6",
+            "benchmarks/protocol.py": "2f7ce03a65e6af446ac8944b1b3c167a7b13f450d9e751a66ff421280a1e31a1",
+            "benchmarks/runner.py": "5e72cda0b9fe55cbdbe456a561f528eb202375cf39ff2d7bdfea773dec734497",
+            "benchmarks/worker.py": "6cb82965f7e5f1b60c575c99cb6206f7adc0fe0e11347de89421946b1859e3e2",
+            "integrations/__init__.py": "b447e39d9e93ee1ee40a2026af6ffe78f1598eb7e1835838fe4f2aa8e7cd5306",
+            "integrations/adapter.py": "737b94765daf9605c0b351dc81fb9a23ac391b23bbad50e9e1532b117815d5c5",
+            "integrations/test_adapter.py": "2ea8d58560408e01474b1caf391ff5a91c7c30f760a4807c7fb90d6450be69e5"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "b0195b46ff03404cb980e551230d657e",
+      "algorithmId": "portfolio",
+      "label": "FLINT自动组合",
+      "method": "native:flint",
+      "seed": "0",
+      "parameters": {},
+      "status": "timeout",
+      "start_mode": "independent-original-input",
+      "history_factors_injected": false,
+      "n": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "input_bits": 1434,
+      "input_digits": 432,
+      "inputDecimalSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+      "factorization_status": "partial",
+      "resource_comparison_eligible": true,
+      "total_wall_seconds": 61.67848939448595,
+      "backend_wall_seconds": 60.68534881621599,
+      "algorithm_wall_seconds": null,
+      "backend_cpu_seconds": 60.381688,
+      "classification_wall_seconds": 0.9926733076572418,
+      "classification_cpu_seconds": 0.090708,
+      "controller_cpu_seconds": 58.148436613,
+      "total_cpu_seconds": 118.620832613,
+      "first_split_seconds": null,
+      "factor_set_observed_seconds": null,
+      "first_proven_prime_factor_seconds": null,
+      "proven_factor_count": 0,
+      "max_proven_factor_bits": 0,
+      "largest_unresolved_bits": 1434,
+      "unresolved_count": 1,
+      "residual_bits": 1434,
+      "residual_digits": 432,
+      "residual_product": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "factors": [],
+      "remaining": [
+        "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027"
+      ],
+      "verified_blocks": [
+        {
+          "value": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+          "exponent": 1,
+          "primality": "composite",
+          "discovery_observed_seconds": null,
+          "classification_wall_seconds": 0.0013716872781515121,
+          "classification_observed_seconds": 60.97239194251597,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "verified_product": true,
+      "max_rss_bytes": 33312768,
+      "observed_compute_group_peak_rss_bytes": 33169408,
+      "backend_cpu_wall_ratio": 0.9949961428559038,
+      "load_average_start": [
+        9.62,
+        12.51,
+        18.48
+      ],
+      "load_average_end": [
+        11.06,
+        12.37,
+        18.06
+      ],
+      "limits": {
+        "search_seconds": 60.0,
+        "proof_seconds": 5.0,
+        "memory_bytes": 4294967296,
+        "nice": 10,
+        "cpu": 31,
+        "workers": 1,
+        "cpu_is_exclusive": false,
+        "memory_scope": "per-process RLIMIT_AS hard cap plus Linux sampled group-RSS watchdog"
+      },
+      "shared_host": true,
+      "cpu_coverage": "reaped process-tree accounting",
+      "observation": "no-nontrivial-split-observed",
+      "notes": "黑盒调用可能有内部进展尚未返回；零个外部因子不表示内部没有找到，不等同SIQS或GNFS单独计时。",
+      "evidenceFile": "formal-original.json",
+      "evidenceSha256": "2b0539253521ab19ed8603fba3ffd9ea4d938256535236df5d4a4e812cd4a8cf",
+      "codeRevision": "9b922d98638c81305bd483da4cca940ae0400bd0",
+      "implementation": "原生FLINT自适应组合",
+      "effectiveParameters": {
+        "workers": 1,
+        "native_threads": 1,
+        "operations": 0
+      },
+      "parameterScope": "frozen implementation defaults plus explicit request; derived GMP automatic B2 was not exposed by quiet output",
+      "algorithmStarted": null,
+      "measurementKind": "bounded-backend-call",
+      "memoryObservationScope": "max_rss_bytes is maximum individual lifetime RSS; observed_compute_group_peak is sampled simultaneous worker-tree RSS; controller RSS not included",
+      "rawLogEvidence": [
+        {
+          "phase": "search",
+          "file": "stdout.ndjson",
+          "bytes": 7551,
+          "sha256": "6c59d708388d9833e1fffbc2a95eb329a8f1f0764012f3286b12db893a809c66"
+        },
+        {
+          "phase": "search",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "phase": "proof",
+          "file": "stdout.ndjson",
+          "bytes": 4140,
+          "sha256": "24d725ae2abf2dc3280dee17282f99ac4e336deaf21656b5069c24fc3a9f579a"
+        },
+        {
+          "phase": "proof",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "upstreamLogObservation": {},
+      "software": [
+        {
+          "python": "3.12.13 (main, Jul 23 2026, 14:43:28) [Clang 22.1.3 ]",
+          "python_flint": "0.9.0",
+          "flint": "3.6.0",
+          "gmp": "not exposed by python-flint",
+          "sources": {
+            "algorithms/__init__.py": "e2f46ec2e43a566cdabf03d0aed15c55e208546e35ef8165a3c113bdbf990475",
+            "algorithms/__main__.py": "6ef4a7833e73f0ebe11d48eff84d28469a94aecd360947180bb5bdc3b0d32cd3",
+            "algorithms/budget.py": "210b7d4072149ea0deef88e63f08d518c8c750ff45ed0487bf601be41bf2d630",
+            "algorithms/ecm.py": "1f1699c734d733f2f8b40c0745130ddb041653932b19f7350806a8a8c5ddbac0",
+            "algorithms/factor.py": "18cad88a8ad3c5f1911852bb01b69faf2dca99028003734cdf140c2ca5051c0a",
+            "algorithms/fermat.py": "d8b8c5678e90d05d338ff94dfeed7f529f881980df3369c80573979b9dcf2f34",
+            "algorithms/perfect_power.py": "3cd903e0d0b6bceaba7b4ae2025db54acc922a495e2844fc6c1f8d2044a6c958",
+            "algorithms/pminus1.py": "7be1ea21db3cc48fa135db9ed56652375c9e6af22f21a0adeb623bb2c0289b6c",
+            "algorithms/primality.py": "56c3833b69f5edeb1bd475916fe04b4a7e4ab22c5a6ef4916d64f6664c130981",
+            "algorithms/qs.py": "b8da6c19bd0d3e646d810663ab3d6e9705f968cce5ac56dd15c7cf4814940a54",
+            "algorithms/rho.py": "e6c07273e477af4a0ef8298baf9b20092aee1d0aac1e4df2c677d100421716f0",
+            "algorithms/structured.py": "eb61f73b8fedc7b5500efd1b07382b4f5e31b487cb6c4470a64d2a491fd97989",
+            "algorithms/trial.py": "21109fdee23f8249c0363ccefa3b7c1665c6298c6c2e68818753f24b5e19d542",
+            "server/__init__.py": "911f9470a82df69e5e510ab252526bdd1ebfeb4001376efddde685ff26cdb205",
+            "server/app.py": "989aea6cdf2555a39c94b34565d37dae1d70d03c5bea0a75c09386245ae074ca",
+            "server/engines.py": "4863d9ccc224b0621debcbf1b41b18732348c91236e737ed0e905ae15fcbc6d3",
+            "server/jobs.py": "1920eea3c7ad0e22d1e51ec50bbc7681320ca8ca23c72fa9c05819573efc2d18",
+            "server/worker.py": "1567235f65ce0615682da0996e74b1f1a6da6fb1cf2582fb6bdb8a36a6ceb452",
+            "benchmarks/__init__.py": "ae6b638755286ed7ab6194db7991a06abcbb8f4a3ab324f22869e87adba786dd",
+            "benchmarks/__main__.py": "74fff10eb2bd330c92909b27a5a9ae84f41b3f268a5c04f51f849276919f19c6",
+            "benchmarks/protocol.py": "2f7ce03a65e6af446ac8944b1b3c167a7b13f450d9e751a66ff421280a1e31a1",
+            "benchmarks/runner.py": "5e72cda0b9fe55cbdbe456a561f528eb202375cf39ff2d7bdfea773dec734497",
+            "benchmarks/worker.py": "6cb82965f7e5f1b60c575c99cb6206f7adc0fe0e11347de89421946b1859e3e2",
+            "integrations/__init__.py": "b447e39d9e93ee1ee40a2026af6ffe78f1598eb7e1835838fe4f2aa8e7cd5306",
+            "integrations/adapter.py": "737b94765daf9605c0b351dc81fb9a23ac391b23bbad50e9e1532b117815d5c5",
+            "integrations/test_adapter.py": "2ea8d58560408e01474b1caf391ff5a91c7c30f760a4807c7fb90d6450be69e5"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "e8fd079f25ab49d29b2c1f612dc6e0d8",
+      "algorithmId": "ecm",
+      "label": "ECM · 原生引擎",
+      "method": "native:ecm",
+      "seed": "0",
+      "parameters": {},
+      "status": "timeout",
+      "start_mode": "independent-original-input",
+      "history_factors_injected": false,
+      "n": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "input_bits": 1434,
+      "input_digits": 432,
+      "inputDecimalSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+      "factorization_status": "partial",
+      "resource_comparison_eligible": true,
+      "total_wall_seconds": 62.021403316408396,
+      "backend_wall_seconds": 60.981761226430535,
+      "algorithm_wall_seconds": null,
+      "backend_cpu_seconds": 60.227382,
+      "classification_wall_seconds": 1.0390103459358215,
+      "classification_cpu_seconds": 0.109265,
+      "controller_cpu_seconds": 61.82874619299997,
+      "total_cpu_seconds": 122.16539319299997,
+      "first_split_seconds": 1.0099707785993814,
+      "factor_set_observed_seconds": 11.129981776699424,
+      "first_proven_prime_factor_seconds": 61.355211863294244,
+      "proven_factor_count": 7,
+      "max_proven_factor_bits": 81,
+      "largest_unresolved_bits": 1085,
+      "unresolved_count": 1,
+      "residual_bits": 1085,
+      "residual_digits": 327,
+      "residual_product": "252833319625948070719863769826948834186048301804162717998576735124149975909316512549784889029061331846830143984754164313343005494100364534328464509084094464193681742034308361602107128798022946709843588082950516475082499497616934464177692722885827416818929430991616386422962088297557012776579260013299657434780825704332797381423",
+      "factors": [
+        {
+          "value": "439883",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 1.0099707785993814,
+          "classification_wall_seconds": 6.996095180511475e-05,
+          "classification_observed_seconds": 61.355211863294244,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1234567891",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 1.638067338615656,
+          "classification_wall_seconds": 1.4899298548698425e-05,
+          "classification_observed_seconds": 61.355235716328025,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1732792378957",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 2.3066017869859934,
+          "classification_wall_seconds": 2.1733343601226807e-05,
+          "classification_observed_seconds": 61.35525486432016,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "832328713672817",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 2.3066017869859934,
+          "classification_wall_seconds": 8.13603401184082e-06,
+          "classification_observed_seconds": 61.35527201741934,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "952921534336737871",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 2.8967840131372213,
+          "classification_wall_seconds": 8.063390851020813e-06,
+          "classification_observed_seconds": 61.35528981126845,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1309672216786572122317",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 11.129981776699424,
+          "classification_wall_seconds": 0.00030684657394886017,
+          "classification_observed_seconds": 61.355306912213564,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1208925819614750508040051",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 11.129981776699424,
+          "classification_wall_seconds": 1.4137476682662964e-05,
+          "classification_observed_seconds": 61.355324406176805,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "remaining": [
+        "252833319625948070719863769826948834186048301804162717998576735124149975909316512549784889029061331846830143984754164313343005494100364534328464509084094464193681742034308361602107128798022946709843588082950516475082499497616934464177692722885827416818929430991616386422962088297557012776579260013299657434780825704332797381423"
+      ],
+      "verified_blocks": [
+        {
+          "value": "439883",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 1.0099707785993814,
+          "classification_wall_seconds": 6.996095180511475e-05,
+          "classification_observed_seconds": 61.355211863294244,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1234567891",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 1.638067338615656,
+          "classification_wall_seconds": 1.4899298548698425e-05,
+          "classification_observed_seconds": 61.355235716328025,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1732792378957",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 2.3066017869859934,
+          "classification_wall_seconds": 2.1733343601226807e-05,
+          "classification_observed_seconds": 61.35525486432016,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "832328713672817",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 2.3066017869859934,
+          "classification_wall_seconds": 8.13603401184082e-06,
+          "classification_observed_seconds": 61.35527201741934,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "952921534336737871",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 2.8967840131372213,
+          "classification_wall_seconds": 8.063390851020813e-06,
+          "classification_observed_seconds": 61.35528981126845,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1309672216786572122317",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 11.129981776699424,
+          "classification_wall_seconds": 0.00030684657394886017,
+          "classification_observed_seconds": 61.355306912213564,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1208925819614750508040051",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 11.129981776699424,
+          "classification_wall_seconds": 1.4137476682662964e-05,
+          "classification_observed_seconds": 61.355324406176805,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "252833319625948070719863769826948834186048301804162717998576735124149975909316512549784889029061331846830143984754164313343005494100364534328464509084094464193681742034308361602107128798022946709843588082950516475082499497616934464177692722885827416818929430991616386422962088297557012776579260013299657434780825704332797381423",
+          "exponent": 1,
+          "primality": "composite",
+          "discovery_observed_seconds": 8.5163299664855,
+          "classification_wall_seconds": 0.0005595069378614426,
+          "classification_observed_seconds": 61.35535385273397,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "verified_product": true,
+      "max_rss_bytes": 33869824,
+      "observed_compute_group_peak_rss_bytes": 74035200,
+      "backend_cpu_wall_ratio": 0.9876294286806597,
+      "load_average_start": [
+        11.06,
+        12.37,
+        18.06
+      ],
+      "load_average_end": [
+        11.26,
+        12.09,
+        17.6
+      ],
+      "limits": {
+        "search_seconds": 60.0,
+        "proof_seconds": 5.0,
+        "memory_bytes": 4294967296,
+        "nice": 10,
+        "cpu": 31,
+        "workers": 1,
+        "cpu_is_exclusive": false,
+        "memory_scope": "per-process RLIMIT_AS hard cap plus Linux sampled group-RSS watchdog"
+      },
+      "shared_host": true,
+      "cpu_coverage": "reaped process-tree accounting",
+      "observation": "verified-split-observed",
+      "notes": "曲线序列与独立GMP适配不同；curves=0受外层墙钟限制。",
+      "evidenceFile": "formal-original.json",
+      "evidenceSha256": "2b0539253521ab19ed8603fba3ffd9ea4d938256535236df5d4a4e812cd4a8cf",
+      "codeRevision": "9b922d98638c81305bd483da4cca940ae0400bd0",
+      "implementation": "Python队列+GMP-ECM7.0.6",
+      "effectiveParameters": {
+        "b1": 50000,
+        "curves": 0,
+        "workers": 1,
+        "b2": "automatic, effective value unobserved"
+      },
+      "parameterScope": "frozen implementation defaults plus explicit request; derived GMP automatic B2 was not exposed by quiet output",
+      "algorithmStarted": null,
+      "measurementKind": "bounded-backend-call",
+      "memoryObservationScope": "max_rss_bytes is maximum individual lifetime RSS; observed_compute_group_peak is sampled simultaneous worker-tree RSS; controller RSS not included",
+      "rawLogEvidence": [
+        {
+          "phase": "search",
+          "file": "stdout.ndjson",
+          "bytes": 182581,
+          "sha256": "a90d7ce31c150d41a46f68359d09ab3c5f384128a59308ec45068d76deb3e522"
+        },
+        {
+          "phase": "search",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "phase": "proof",
+          "file": "stdout.ndjson",
+          "bytes": 6097,
+          "sha256": "89abd1c74f679357c00aa2b56d97d20630d1eb3aee5311a42dd9768973be6d9b"
+        },
+        {
+          "phase": "proof",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "upstreamLogObservation": {},
+      "software": [
+        {
+          "id": "gmp-ecm",
+          "source_url": "https://github.com/sethtroisi/gmp-ecm",
+          "reported_version": "7.0.6",
+          "commit": "8ea5e214fdf2f0ddf9415141b8dc039ed6f5874e",
+          "binary_sha256": "1a1bfede4c8121f54550d93c6e8415d9d4ca92b21e65ca7813c63beb7778b4a4"
+        },
+        {
+          "python": "3.12.13 (main, Jul 23 2026, 14:43:28) [Clang 22.1.3 ]",
+          "python_flint": "0.9.0",
+          "flint": "3.6.0",
+          "gmp": "not exposed by python-flint",
+          "sources": {
+            "algorithms/__init__.py": "e2f46ec2e43a566cdabf03d0aed15c55e208546e35ef8165a3c113bdbf990475",
+            "algorithms/__main__.py": "6ef4a7833e73f0ebe11d48eff84d28469a94aecd360947180bb5bdc3b0d32cd3",
+            "algorithms/budget.py": "210b7d4072149ea0deef88e63f08d518c8c750ff45ed0487bf601be41bf2d630",
+            "algorithms/ecm.py": "1f1699c734d733f2f8b40c0745130ddb041653932b19f7350806a8a8c5ddbac0",
+            "algorithms/factor.py": "18cad88a8ad3c5f1911852bb01b69faf2dca99028003734cdf140c2ca5051c0a",
+            "algorithms/fermat.py": "d8b8c5678e90d05d338ff94dfeed7f529f881980df3369c80573979b9dcf2f34",
+            "algorithms/perfect_power.py": "3cd903e0d0b6bceaba7b4ae2025db54acc922a495e2844fc6c1f8d2044a6c958",
+            "algorithms/pminus1.py": "7be1ea21db3cc48fa135db9ed56652375c9e6af22f21a0adeb623bb2c0289b6c",
+            "algorithms/primality.py": "56c3833b69f5edeb1bd475916fe04b4a7e4ab22c5a6ef4916d64f6664c130981",
+            "algorithms/qs.py": "b8da6c19bd0d3e646d810663ab3d6e9705f968cce5ac56dd15c7cf4814940a54",
+            "algorithms/rho.py": "e6c07273e477af4a0ef8298baf9b20092aee1d0aac1e4df2c677d100421716f0",
+            "algorithms/structured.py": "eb61f73b8fedc7b5500efd1b07382b4f5e31b487cb6c4470a64d2a491fd97989",
+            "algorithms/trial.py": "21109fdee23f8249c0363ccefa3b7c1665c6298c6c2e68818753f24b5e19d542",
+            "server/__init__.py": "911f9470a82df69e5e510ab252526bdd1ebfeb4001376efddde685ff26cdb205",
+            "server/app.py": "989aea6cdf2555a39c94b34565d37dae1d70d03c5bea0a75c09386245ae074ca",
+            "server/engines.py": "4863d9ccc224b0621debcbf1b41b18732348c91236e737ed0e905ae15fcbc6d3",
+            "server/jobs.py": "1920eea3c7ad0e22d1e51ec50bbc7681320ca8ca23c72fa9c05819573efc2d18",
+            "server/worker.py": "1567235f65ce0615682da0996e74b1f1a6da6fb1cf2582fb6bdb8a36a6ceb452",
+            "benchmarks/__init__.py": "ae6b638755286ed7ab6194db7991a06abcbb8f4a3ab324f22869e87adba786dd",
+            "benchmarks/__main__.py": "74fff10eb2bd330c92909b27a5a9ae84f41b3f268a5c04f51f849276919f19c6",
+            "benchmarks/protocol.py": "2f7ce03a65e6af446ac8944b1b3c167a7b13f450d9e751a66ff421280a1e31a1",
+            "benchmarks/runner.py": "5e72cda0b9fe55cbdbe456a561f528eb202375cf39ff2d7bdfea773dec734497",
+            "benchmarks/worker.py": "6cb82965f7e5f1b60c575c99cb6206f7adc0fe0e11347de89421946b1859e3e2",
+            "integrations/__init__.py": "b447e39d9e93ee1ee40a2026af6ffe78f1598eb7e1835838fe4f2aa8e7cd5306",
+            "integrations/adapter.py": "737b94765daf9605c0b351dc81fb9a23ac391b23bbad50e9e1532b117815d5c5",
+            "integrations/test_adapter.py": "2ea8d58560408e01474b1caf391ff5a91c7c30f760a4807c7fb90d6450be69e5"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "b71c031bfd4f4ba3921ef7e4508449b0",
+      "algorithmId": "ecm",
+      "label": "ECM · GMP-ECM",
+      "method": "gmp:ecm",
+      "seed": "0",
+      "parameters": {},
+      "status": "timeout",
+      "start_mode": "independent-original-input",
+      "history_factors_injected": false,
+      "n": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "input_bits": 1434,
+      "input_digits": 432,
+      "inputDecimalSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+      "factorization_status": "partial",
+      "resource_comparison_eligible": true,
+      "total_wall_seconds": 61.59446573443711,
+      "backend_wall_seconds": 60.683333691209555,
+      "algorithm_wall_seconds": null,
+      "backend_cpu_seconds": 60.132235,
+      "classification_wall_seconds": 0.910548459738493,
+      "classification_cpu_seconds": 0.093804,
+      "controller_cpu_seconds": 60.09105907800006,
+      "total_cpu_seconds": 120.31709807800006,
+      "first_split_seconds": 0.9846323672682047,
+      "factor_set_observed_seconds": 43.927211785688996,
+      "first_proven_prime_factor_seconds": 61.001116413623095,
+      "proven_factor_count": 6,
+      "max_proven_factor_bits": 71,
+      "largest_unresolved_bits": 1165,
+      "unresolved_count": 1,
+      "residual_bits": 1165,
+      "residual_digits": 351,
+      "residual_product": "305656728154717456735985401247466632011776773383376679270327188284153388518114372241369893951194756869630429477155196212306926408353255703520283385164742535782519893250553690839712678981647511921523043586102484479324625485953228088788627775180089199257225038798808707679461982936359901908409629291762285770916675907156932973216307502012091880807372573",
+      "factors": [
+        {
+          "value": "439883",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.9846323672682047,
+          "classification_wall_seconds": 6.543472409248352e-05,
+          "classification_observed_seconds": 61.001116413623095,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1234567891",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 1.62135080806911,
+          "classification_wall_seconds": 1.4727935194969177e-05,
+          "classification_observed_seconds": 61.0011381059885,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1732792378957",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 2.7036648876965046,
+          "classification_wall_seconds": 1.7834827303886414e-05,
+          "classification_observed_seconds": 61.00115479901433,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "832328713672817",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 2.7036648876965046,
+          "classification_wall_seconds": 8.482486009597778e-06,
+          "classification_observed_seconds": 61.001170597970486,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "952921534336737871",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 8.288671091198921,
+          "classification_wall_seconds": 1.6011297702789307e-05,
+          "classification_observed_seconds": 61.001186318695545,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1309672216786572122317",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 43.927211785688996,
+          "classification_wall_seconds": 0.0003127884119749069,
+          "classification_observed_seconds": 61.00120245851576,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "remaining": [
+        "305656728154717456735985401247466632011776773383376679270327188284153388518114372241369893951194756869630429477155196212306926408353255703520283385164742535782519893250553690839712678981647511921523043586102484479324625485953228088788627775180089199257225038798808707679461982936359901908409629291762285770916675907156932973216307502012091880807372573"
+      ],
+      "verified_blocks": [
+        {
+          "value": "439883",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.9846323672682047,
+          "classification_wall_seconds": 6.543472409248352e-05,
+          "classification_observed_seconds": 61.001116413623095,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1234567891",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 1.62135080806911,
+          "classification_wall_seconds": 1.4727935194969177e-05,
+          "classification_observed_seconds": 61.0011381059885,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1732792378957",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 2.7036648876965046,
+          "classification_wall_seconds": 1.7834827303886414e-05,
+          "classification_observed_seconds": 61.00115479901433,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "832328713672817",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 2.7036648876965046,
+          "classification_wall_seconds": 8.482486009597778e-06,
+          "classification_observed_seconds": 61.001170597970486,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "952921534336737871",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 8.288671091198921,
+          "classification_wall_seconds": 1.6011297702789307e-05,
+          "classification_observed_seconds": 61.001186318695545,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1309672216786572122317",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 43.927211785688996,
+          "classification_wall_seconds": 0.0003127884119749069,
+          "classification_observed_seconds": 61.00120245851576,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "305656728154717456735985401247466632011776773383376679270327188284153388518114372241369893951194756869630429477155196212306926408353255703520283385164742535782519893250553690839712678981647511921523043586102484479324625485953228088788627775180089199257225038798808707679461982936359901908409629291762285770916675907156932973216307502012091880807372573",
+          "exponent": 1,
+          "primality": "composite",
+          "discovery_observed_seconds": 43.927211785688996,
+          "classification_wall_seconds": 0.000658765435218811,
+          "classification_observed_seconds": 61.00122209452093,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "verified_product": true,
+      "max_rss_bytes": 34029568,
+      "observed_compute_group_peak_rss_bytes": 39247872,
+      "backend_cpu_wall_ratio": 0.9909184506241228,
+      "load_average_start": [
+        11.26,
+        12.09,
+        17.6
+      ],
+      "load_average_end": [
+        9.96,
+        11.51,
+        17.02
+      ],
+      "limits": {
+        "search_seconds": 60.0,
+        "proof_seconds": 5.0,
+        "memory_bytes": 4294967296,
+        "nice": 10,
+        "cpu": 31,
+        "workers": 1,
+        "cpu_is_exclusive": false,
+        "memory_scope": "per-process RLIMIT_AS hard cap plus Linux sampled group-RSS watchdog"
+      },
+      "shared_host": true,
+      "cpu_coverage": "reaped process-tree accounting",
+      "observation": "verified-split-observed",
+      "notes": "固定sigma序列，含第二阶段；内部有效B2未由quiet日志暴露，不补造数字。",
+      "evidenceFile": "formal-original.json",
+      "evidenceSha256": "2b0539253521ab19ed8603fba3ffd9ea4d938256535236df5d4a4e812cd4a8cf",
+      "codeRevision": "9b922d98638c81305bd483da4cca940ae0400bd0",
+      "implementation": "GMP-ECM7.0.6独立CLI",
+      "effectiveParameters": {
+        "b1": 50000,
+        "b2": "automatic, effective value unobserved",
+        "curves": 0
+      },
+      "parameterScope": "frozen implementation defaults plus explicit request; derived GMP automatic B2 was not exposed by quiet output",
+      "algorithmStarted": null,
+      "measurementKind": "bounded-backend-call",
+      "memoryObservationScope": "max_rss_bytes is maximum individual lifetime RSS; observed_compute_group_peak is sampled simultaneous worker-tree RSS; controller RSS not included",
+      "rawLogEvidence": [
+        {
+          "phase": "search",
+          "file": "stdout.ndjson",
+          "bytes": 98519,
+          "sha256": "df13d0e7fc32059a4653894af9fb5982733293ddadea3316578d521da56c1fca"
+        },
+        {
+          "phase": "search",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "phase": "proof",
+          "file": "stdout.ndjson",
+          "bytes": 5816,
+          "sha256": "e4d202ab4969bcca867b6b037545fe84be336b25f67874219b2f04f2319bfc99"
+        },
+        {
+          "phase": "proof",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "upstreamLogObservation": {},
+      "software": [
+        {
+          "id": "gmp-ecm",
+          "source_url": "https://github.com/sethtroisi/gmp-ecm",
+          "reported_version": "7.0.6",
+          "commit": "8ea5e214fdf2f0ddf9415141b8dc039ed6f5874e",
+          "binary_sha256": "1a1bfede4c8121f54550d93c6e8415d9d4ca92b21e65ca7813c63beb7778b4a4"
+        },
+        {
+          "python": "3.12.13 (main, Jul 23 2026, 14:43:28) [Clang 22.1.3 ]",
+          "python_flint": "0.9.0",
+          "flint": "3.6.0",
+          "gmp": "not exposed by python-flint",
+          "sources": {
+            "algorithms/__init__.py": "e2f46ec2e43a566cdabf03d0aed15c55e208546e35ef8165a3c113bdbf990475",
+            "algorithms/__main__.py": "6ef4a7833e73f0ebe11d48eff84d28469a94aecd360947180bb5bdc3b0d32cd3",
+            "algorithms/budget.py": "210b7d4072149ea0deef88e63f08d518c8c750ff45ed0487bf601be41bf2d630",
+            "algorithms/ecm.py": "1f1699c734d733f2f8b40c0745130ddb041653932b19f7350806a8a8c5ddbac0",
+            "algorithms/factor.py": "18cad88a8ad3c5f1911852bb01b69faf2dca99028003734cdf140c2ca5051c0a",
+            "algorithms/fermat.py": "d8b8c5678e90d05d338ff94dfeed7f529f881980df3369c80573979b9dcf2f34",
+            "algorithms/perfect_power.py": "3cd903e0d0b6bceaba7b4ae2025db54acc922a495e2844fc6c1f8d2044a6c958",
+            "algorithms/pminus1.py": "7be1ea21db3cc48fa135db9ed56652375c9e6af22f21a0adeb623bb2c0289b6c",
+            "algorithms/primality.py": "56c3833b69f5edeb1bd475916fe04b4a7e4ab22c5a6ef4916d64f6664c130981",
+            "algorithms/qs.py": "b8da6c19bd0d3e646d810663ab3d6e9705f968cce5ac56dd15c7cf4814940a54",
+            "algorithms/rho.py": "e6c07273e477af4a0ef8298baf9b20092aee1d0aac1e4df2c677d100421716f0",
+            "algorithms/structured.py": "eb61f73b8fedc7b5500efd1b07382b4f5e31b487cb6c4470a64d2a491fd97989",
+            "algorithms/trial.py": "21109fdee23f8249c0363ccefa3b7c1665c6298c6c2e68818753f24b5e19d542",
+            "server/__init__.py": "911f9470a82df69e5e510ab252526bdd1ebfeb4001376efddde685ff26cdb205",
+            "server/app.py": "989aea6cdf2555a39c94b34565d37dae1d70d03c5bea0a75c09386245ae074ca",
+            "server/engines.py": "4863d9ccc224b0621debcbf1b41b18732348c91236e737ed0e905ae15fcbc6d3",
+            "server/jobs.py": "1920eea3c7ad0e22d1e51ec50bbc7681320ca8ca23c72fa9c05819573efc2d18",
+            "server/worker.py": "1567235f65ce0615682da0996e74b1f1a6da6fb1cf2582fb6bdb8a36a6ceb452",
+            "benchmarks/__init__.py": "ae6b638755286ed7ab6194db7991a06abcbb8f4a3ab324f22869e87adba786dd",
+            "benchmarks/__main__.py": "74fff10eb2bd330c92909b27a5a9ae84f41b3f268a5c04f51f849276919f19c6",
+            "benchmarks/protocol.py": "2f7ce03a65e6af446ac8944b1b3c167a7b13f450d9e751a66ff421280a1e31a1",
+            "benchmarks/runner.py": "5e72cda0b9fe55cbdbe456a561f528eb202375cf39ff2d7bdfea773dec734497",
+            "benchmarks/worker.py": "6cb82965f7e5f1b60c575c99cb6206f7adc0fe0e11347de89421946b1859e3e2",
+            "integrations/__init__.py": "b447e39d9e93ee1ee40a2026af6ffe78f1598eb7e1835838fe4f2aa8e7cd5306",
+            "integrations/adapter.py": "737b94765daf9605c0b351dc81fb9a23ac391b23bbad50e9e1532b117815d5c5",
+            "integrations/test_adapter.py": "2ea8d58560408e01474b1caf391ff5a91c7c30f760a4807c7fb90d6450be69e5"
+          }
+        },
+        {
+          "name": "ecm",
+          "sha256": "1a1bfede4c8121f54550d93c6e8415d9d4ca92b21e65ca7813c63beb7778b4a4"
+        }
+      ]
+    },
+    {
+      "run_id": "a9f69963ce31416690f29b4923bc9454",
+      "algorithmId": "pollard-p-minus-1",
+      "label": "p−1 · GMP-ECM",
+      "method": "gmp:pm1",
+      "seed": "0",
+      "parameters": {},
+      "status": "timeout",
+      "start_mode": "independent-original-input",
+      "history_factors_injected": false,
+      "n": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "input_bits": 1434,
+      "input_digits": 432,
+      "inputDecimalSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+      "factorization_status": "partial",
+      "resource_comparison_eligible": true,
+      "total_wall_seconds": 61.86345644854009,
+      "backend_wall_seconds": 60.94325706548989,
+      "algorithm_wall_seconds": null,
+      "backend_cpu_seconds": 54.710602,
+      "classification_wall_seconds": 0.9094989001750946,
+      "classification_cpu_seconds": 0.092066,
+      "controller_cpu_seconds": 61.693902501000025,
+      "total_cpu_seconds": 116.49657050100002,
+      "first_split_seconds": 0.2948068529367447,
+      "factor_set_observed_seconds": 0.2948068529367447,
+      "first_proven_prime_factor_seconds": 61.25336310081184,
+      "proven_factor_count": 1,
+      "max_proven_factor_bits": 31,
+      "largest_unresolved_bits": 1344,
+      "unresolved_count": 2,
+      "residual_bits": 1404,
+      "residual_digits": 423,
+      "residual_product": "242009436547573558859815473653163019579067996625788419410347637529004371211239699388318985462073467052952931267209612335947560380117012166326071946341333111550426610851689172959366443716532933290409179317367408148413195021280004931188448247382152137957230006812555509632250331610185685592928844265775562790905505216740290392036042518196391824706768538027837745874860271230601407873675144404716900016307972480476982211994697",
+      "factors": [
+        {
+          "value": "1234567891",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.2948068529367447,
+          "classification_wall_seconds": 5.578622221946716e-05,
+          "classification_observed_seconds": 61.25336310081184,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "remaining": [
+        "762225910032742031",
+        "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087"
+      ],
+      "verified_blocks": [
+        {
+          "value": "1234567891",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.2948068529367447,
+          "classification_wall_seconds": 5.578622221946716e-05,
+          "classification_observed_seconds": 61.25336310081184,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "762225910032742031",
+          "exponent": 1,
+          "primality": "composite",
+          "discovery_observed_seconds": 0.2949275318533182,
+          "classification_wall_seconds": 2.1900981664657593e-05,
+          "classification_observed_seconds": 61.25338592380285,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087",
+          "exponent": 1,
+          "primality": "composite",
+          "discovery_observed_seconds": 0.2949275318533182,
+          "classification_wall_seconds": 0.0011223386973142624,
+          "classification_observed_seconds": 61.25340591184795,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "verified_product": true,
+      "max_rss_bytes": 39624704,
+      "observed_compute_group_peak_rss_bytes": 30633984,
+      "backend_cpu_wall_ratio": 0.8977301941904376,
+      "load_average_start": [
+        9.96,
+        11.51,
+        17.02
+      ],
+      "load_average_end": [
+        9.63,
+        11.1,
+        16.54
+      ],
+      "limits": {
+        "search_seconds": 60.0,
+        "proof_seconds": 5.0,
+        "memory_bytes": 4294967296,
+        "nice": 10,
+        "cpu": 31,
+        "workers": 1,
+        "cpu_is_exclusive": false,
+        "memory_scope": "per-process RLIMIT_AS hard cap plus Linux sampled group-RSS watchdog"
+      },
+      "shared_host": true,
+      "cpu_coverage": "reaped process-tree accounting",
+      "observation": "verified-split-observed",
+      "notes": "固定B1重复x0并非最优分配，观察只针对这一明确策略；含自动第二阶段。",
+      "evidenceFile": "formal-original.json",
+      "evidenceSha256": "2b0539253521ab19ed8603fba3ffd9ea4d938256535236df5d4a4e812cd4a8cf",
+      "codeRevision": "9b922d98638c81305bd483da4cca940ae0400bd0",
+      "implementation": "GMP-ECM7.0.6独立CLI",
+      "effectiveParameters": {
+        "b1": 50000,
+        "b2": "automatic, effective value unobserved",
+        "curves": 0
+      },
+      "parameterScope": "frozen implementation defaults plus explicit request; derived GMP automatic B2 was not exposed by quiet output",
+      "algorithmStarted": null,
+      "measurementKind": "bounded-backend-call",
+      "memoryObservationScope": "max_rss_bytes is maximum individual lifetime RSS; observed_compute_group_peak is sampled simultaneous worker-tree RSS; controller RSS not included",
+      "rawLogEvidence": [
+        {
+          "phase": "search",
+          "file": "stdout.ndjson",
+          "bytes": 3148552,
+          "sha256": "e145e5bca1f6058226effd6d6a593346ff8a1999f9dcb36e22134998c6d8be72"
+        },
+        {
+          "phase": "search",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "phase": "proof",
+          "file": "stdout.ndjson",
+          "bytes": 4703,
+          "sha256": "1a6c632f78db6f7cd2d9ba808ab9476c26644857d07442290eff04bd9a8066c1"
+        },
+        {
+          "phase": "proof",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "upstreamLogObservation": {},
+      "software": [
+        {
+          "id": "gmp-ecm",
+          "source_url": "https://github.com/sethtroisi/gmp-ecm",
+          "reported_version": "7.0.6",
+          "commit": "8ea5e214fdf2f0ddf9415141b8dc039ed6f5874e",
+          "binary_sha256": "1a1bfede4c8121f54550d93c6e8415d9d4ca92b21e65ca7813c63beb7778b4a4"
+        },
+        {
+          "python": "3.12.13 (main, Jul 23 2026, 14:43:28) [Clang 22.1.3 ]",
+          "python_flint": "0.9.0",
+          "flint": "3.6.0",
+          "gmp": "not exposed by python-flint",
+          "sources": {
+            "algorithms/__init__.py": "e2f46ec2e43a566cdabf03d0aed15c55e208546e35ef8165a3c113bdbf990475",
+            "algorithms/__main__.py": "6ef4a7833e73f0ebe11d48eff84d28469a94aecd360947180bb5bdc3b0d32cd3",
+            "algorithms/budget.py": "210b7d4072149ea0deef88e63f08d518c8c750ff45ed0487bf601be41bf2d630",
+            "algorithms/ecm.py": "1f1699c734d733f2f8b40c0745130ddb041653932b19f7350806a8a8c5ddbac0",
+            "algorithms/factor.py": "18cad88a8ad3c5f1911852bb01b69faf2dca99028003734cdf140c2ca5051c0a",
+            "algorithms/fermat.py": "d8b8c5678e90d05d338ff94dfeed7f529f881980df3369c80573979b9dcf2f34",
+            "algorithms/perfect_power.py": "3cd903e0d0b6bceaba7b4ae2025db54acc922a495e2844fc6c1f8d2044a6c958",
+            "algorithms/pminus1.py": "7be1ea21db3cc48fa135db9ed56652375c9e6af22f21a0adeb623bb2c0289b6c",
+            "algorithms/primality.py": "56c3833b69f5edeb1bd475916fe04b4a7e4ab22c5a6ef4916d64f6664c130981",
+            "algorithms/qs.py": "b8da6c19bd0d3e646d810663ab3d6e9705f968cce5ac56dd15c7cf4814940a54",
+            "algorithms/rho.py": "e6c07273e477af4a0ef8298baf9b20092aee1d0aac1e4df2c677d100421716f0",
+            "algorithms/structured.py": "eb61f73b8fedc7b5500efd1b07382b4f5e31b487cb6c4470a64d2a491fd97989",
+            "algorithms/trial.py": "21109fdee23f8249c0363ccefa3b7c1665c6298c6c2e68818753f24b5e19d542",
+            "server/__init__.py": "911f9470a82df69e5e510ab252526bdd1ebfeb4001376efddde685ff26cdb205",
+            "server/app.py": "989aea6cdf2555a39c94b34565d37dae1d70d03c5bea0a75c09386245ae074ca",
+            "server/engines.py": "4863d9ccc224b0621debcbf1b41b18732348c91236e737ed0e905ae15fcbc6d3",
+            "server/jobs.py": "1920eea3c7ad0e22d1e51ec50bbc7681320ca8ca23c72fa9c05819573efc2d18",
+            "server/worker.py": "1567235f65ce0615682da0996e74b1f1a6da6fb1cf2582fb6bdb8a36a6ceb452",
+            "benchmarks/__init__.py": "ae6b638755286ed7ab6194db7991a06abcbb8f4a3ab324f22869e87adba786dd",
+            "benchmarks/__main__.py": "74fff10eb2bd330c92909b27a5a9ae84f41b3f268a5c04f51f849276919f19c6",
+            "benchmarks/protocol.py": "2f7ce03a65e6af446ac8944b1b3c167a7b13f450d9e751a66ff421280a1e31a1",
+            "benchmarks/runner.py": "5e72cda0b9fe55cbdbe456a561f528eb202375cf39ff2d7bdfea773dec734497",
+            "benchmarks/worker.py": "6cb82965f7e5f1b60c575c99cb6206f7adc0fe0e11347de89421946b1859e3e2",
+            "integrations/__init__.py": "b447e39d9e93ee1ee40a2026af6ffe78f1598eb7e1835838fe4f2aa8e7cd5306",
+            "integrations/adapter.py": "737b94765daf9605c0b351dc81fb9a23ac391b23bbad50e9e1532b117815d5c5",
+            "integrations/test_adapter.py": "2ea8d58560408e01474b1caf391ff5a91c7c30f760a4807c7fb90d6450be69e5"
+          }
+        },
+        {
+          "name": "ecm",
+          "sha256": "1a1bfede4c8121f54550d93c6e8415d9d4ca92b21e65ca7813c63beb7778b4a4"
+        }
+      ]
+    },
+    {
+      "run_id": "6aa1e09c6ea24b389dfca1217c1a7cc4",
+      "algorithmId": "williams-p-plus-1",
+      "label": "p+1 · GMP-ECM",
+      "method": "gmp:pp1",
+      "seed": "0",
+      "parameters": {},
+      "status": "timeout",
+      "start_mode": "independent-original-input",
+      "history_factors_injected": false,
+      "n": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "input_bits": 1434,
+      "input_digits": 432,
+      "inputDecimalSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+      "factorization_status": "partial",
+      "resource_comparison_eligible": true,
+      "total_wall_seconds": 61.82003497518599,
+      "backend_wall_seconds": 60.772993482649326,
+      "algorithm_wall_seconds": null,
+      "backend_cpu_seconds": 59.867401,
+      "classification_wall_seconds": 1.0461601205170155,
+      "classification_cpu_seconds": 0.10411699999999999,
+      "controller_cpu_seconds": 61.64821308499995,
+      "total_cpu_seconds": 121.61973108499996,
+      "first_split_seconds": 0.3241130392998457,
+      "factor_set_observed_seconds": 0.6655388884246349,
+      "first_proven_prime_factor_seconds": 61.1712859403342,
+      "proven_factor_count": 3,
+      "max_proven_factor_bits": 41,
+      "largest_unresolved_bits": 1344,
+      "unresolved_count": 1,
+      "residual_bits": 1344,
+      "residual_digits": 405,
+      "residual_product": "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087",
+      "factors": [
+        {
+          "value": "439883",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.3241130392998457,
+          "classification_wall_seconds": 6.959214806556702e-05,
+          "classification_observed_seconds": 61.1712859403342,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1234567891",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.6653998121619225,
+          "classification_wall_seconds": 1.8384307622909546e-05,
+          "classification_observed_seconds": 61.17130997590721,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1732792378957",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.6655388884246349,
+          "classification_wall_seconds": 2.1612271666526794e-05,
+          "classification_observed_seconds": 61.17132976464927,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "remaining": [
+        "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087"
+      ],
+      "verified_blocks": [
+        {
+          "value": "439883",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.3241130392998457,
+          "classification_wall_seconds": 6.959214806556702e-05,
+          "classification_observed_seconds": 61.1712859403342,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1234567891",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.6653998121619225,
+          "classification_wall_seconds": 1.8384307622909546e-05,
+          "classification_observed_seconds": 61.17130997590721,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "1732792378957",
+          "exponent": 1,
+          "primality": "prime",
+          "discovery_observed_seconds": 0.6655388884246349,
+          "classification_wall_seconds": 2.1612271666526794e-05,
+          "classification_observed_seconds": 61.17132976464927,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        },
+        {
+          "value": "317503555523555801982975084584052761847716930787271262378480347710561339922976012412329787177416443871563693711300254616085751261288453707734333375128419117132396198834998439652659879956683595639527874841917301978064506650630461426368725132704663794795082196823770120457199295139812725728889151335416788183332153245907365373031983310596529135515393792609843873373474265947541771284471932153980189672498087",
+          "exponent": 1,
+          "primality": "composite",
+          "discovery_observed_seconds": 0.6655388884246349,
+          "classification_wall_seconds": 0.0011761821806430817,
+          "classification_observed_seconds": 61.171355951577425,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "verified_product": true,
+      "max_rss_bytes": 40435712,
+      "observed_compute_group_peak_rss_bytes": 30679040,
+      "backend_cpu_wall_ratio": 0.9850987678777438,
+      "load_average_start": [
+        9.63,
+        11.1,
+        16.54
+      ],
+      "load_average_end": [
+        10.45,
+        11.02,
+        16.16
+      ],
+      "limits": {
+        "search_seconds": 60.0,
+        "proof_seconds": 5.0,
+        "memory_bytes": 4294967296,
+        "nice": 10,
+        "cpu": 31,
+        "workers": 1,
+        "cpu_is_exclusive": false,
+        "memory_scope": "per-process RLIMIT_AS hard cap plus Linux sampled group-RSS watchdog"
+      },
+      "shared_host": true,
+      "cpu_coverage": "reaped process-tree accounting",
+      "observation": "verified-split-observed",
+      "notes": "不同x0改变判别式/阶条件；含自动第二阶段。",
+      "evidenceFile": "formal-original.json",
+      "evidenceSha256": "2b0539253521ab19ed8603fba3ffd9ea4d938256535236df5d4a4e812cd4a8cf",
+      "codeRevision": "9b922d98638c81305bd483da4cca940ae0400bd0",
+      "implementation": "GMP-ECM7.0.6独立CLI",
+      "effectiveParameters": {
+        "b1": 50000,
+        "b2": "automatic, effective value unobserved",
+        "curves": 0
+      },
+      "parameterScope": "frozen implementation defaults plus explicit request; derived GMP automatic B2 was not exposed by quiet output",
+      "algorithmStarted": null,
+      "measurementKind": "bounded-backend-call",
+      "memoryObservationScope": "max_rss_bytes is maximum individual lifetime RSS; observed_compute_group_peak is sampled simultaneous worker-tree RSS; controller RSS not included",
+      "rawLogEvidence": [
+        {
+          "phase": "search",
+          "file": "stdout.ndjson",
+          "bytes": 273975,
+          "sha256": "af8dc4cef5a005f53a8e0804a7aad2a6d2754b73bc18fd7e568d3c61030e6b1d"
+        },
+        {
+          "phase": "search",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "phase": "proof",
+          "file": "stdout.ndjson",
+          "bytes": 4980,
+          "sha256": "ec20f9978ad9f2b8677707d37dd1ffd2f05d0327c20066a321da2aba683a2333"
+        },
+        {
+          "phase": "proof",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "upstreamLogObservation": {},
+      "software": [
+        {
+          "id": "gmp-ecm",
+          "source_url": "https://github.com/sethtroisi/gmp-ecm",
+          "reported_version": "7.0.6",
+          "commit": "8ea5e214fdf2f0ddf9415141b8dc039ed6f5874e",
+          "binary_sha256": "1a1bfede4c8121f54550d93c6e8415d9d4ca92b21e65ca7813c63beb7778b4a4"
+        },
+        {
+          "python": "3.12.13 (main, Jul 23 2026, 14:43:28) [Clang 22.1.3 ]",
+          "python_flint": "0.9.0",
+          "flint": "3.6.0",
+          "gmp": "not exposed by python-flint",
+          "sources": {
+            "algorithms/__init__.py": "e2f46ec2e43a566cdabf03d0aed15c55e208546e35ef8165a3c113bdbf990475",
+            "algorithms/__main__.py": "6ef4a7833e73f0ebe11d48eff84d28469a94aecd360947180bb5bdc3b0d32cd3",
+            "algorithms/budget.py": "210b7d4072149ea0deef88e63f08d518c8c750ff45ed0487bf601be41bf2d630",
+            "algorithms/ecm.py": "1f1699c734d733f2f8b40c0745130ddb041653932b19f7350806a8a8c5ddbac0",
+            "algorithms/factor.py": "18cad88a8ad3c5f1911852bb01b69faf2dca99028003734cdf140c2ca5051c0a",
+            "algorithms/fermat.py": "d8b8c5678e90d05d338ff94dfeed7f529f881980df3369c80573979b9dcf2f34",
+            "algorithms/perfect_power.py": "3cd903e0d0b6bceaba7b4ae2025db54acc922a495e2844fc6c1f8d2044a6c958",
+            "algorithms/pminus1.py": "7be1ea21db3cc48fa135db9ed56652375c9e6af22f21a0adeb623bb2c0289b6c",
+            "algorithms/primality.py": "56c3833b69f5edeb1bd475916fe04b4a7e4ab22c5a6ef4916d64f6664c130981",
+            "algorithms/qs.py": "b8da6c19bd0d3e646d810663ab3d6e9705f968cce5ac56dd15c7cf4814940a54",
+            "algorithms/rho.py": "e6c07273e477af4a0ef8298baf9b20092aee1d0aac1e4df2c677d100421716f0",
+            "algorithms/structured.py": "eb61f73b8fedc7b5500efd1b07382b4f5e31b487cb6c4470a64d2a491fd97989",
+            "algorithms/trial.py": "21109fdee23f8249c0363ccefa3b7c1665c6298c6c2e68818753f24b5e19d542",
+            "server/__init__.py": "911f9470a82df69e5e510ab252526bdd1ebfeb4001376efddde685ff26cdb205",
+            "server/app.py": "989aea6cdf2555a39c94b34565d37dae1d70d03c5bea0a75c09386245ae074ca",
+            "server/engines.py": "4863d9ccc224b0621debcbf1b41b18732348c91236e737ed0e905ae15fcbc6d3",
+            "server/jobs.py": "1920eea3c7ad0e22d1e51ec50bbc7681320ca8ca23c72fa9c05819573efc2d18",
+            "server/worker.py": "1567235f65ce0615682da0996e74b1f1a6da6fb1cf2582fb6bdb8a36a6ceb452",
+            "benchmarks/__init__.py": "ae6b638755286ed7ab6194db7991a06abcbb8f4a3ab324f22869e87adba786dd",
+            "benchmarks/__main__.py": "74fff10eb2bd330c92909b27a5a9ae84f41b3f268a5c04f51f849276919f19c6",
+            "benchmarks/protocol.py": "2f7ce03a65e6af446ac8944b1b3c167a7b13f450d9e751a66ff421280a1e31a1",
+            "benchmarks/runner.py": "5e72cda0b9fe55cbdbe456a561f528eb202375cf39ff2d7bdfea773dec734497",
+            "benchmarks/worker.py": "6cb82965f7e5f1b60c575c99cb6206f7adc0fe0e11347de89421946b1859e3e2",
+            "integrations/__init__.py": "b447e39d9e93ee1ee40a2026af6ffe78f1598eb7e1835838fe4f2aa8e7cd5306",
+            "integrations/adapter.py": "737b94765daf9605c0b351dc81fb9a23ac391b23bbad50e9e1532b117815d5c5",
+            "integrations/test_adapter.py": "2ea8d58560408e01474b1caf391ff5a91c7c30f760a4807c7fb90d6450be69e5"
+          }
+        },
+        {
+          "name": "ecm",
+          "sha256": "1a1bfede4c8121f54550d93c6e8415d9d4ca92b21e65ca7813c63beb7778b4a4"
+        }
+      ]
+    },
+    {
+      "run_id": "19893f3a058846d690d7864f042065f9",
+      "algorithmId": "quadratic-sieve",
+      "label": "SIQS · YAFU",
+      "method": "command",
+      "seed": "1",
+      "parameters": {
+        "sieve_seconds": 60
+      },
+      "status": "timeout",
+      "start_mode": "independent-original-input",
+      "history_factors_injected": false,
+      "n": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "input_bits": 1434,
+      "input_digits": 432,
+      "inputDecimalSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+      "factorization_status": "partial",
+      "resource_comparison_eligible": true,
+      "total_wall_seconds": 62.177566699683666,
+      "backend_wall_seconds": 61.15574488788843,
+      "algorithm_wall_seconds": null,
+      "backend_cpu_seconds": 60.732876,
+      "classification_wall_seconds": 1.0213185604661703,
+      "classification_cpu_seconds": 0.097198,
+      "controller_cpu_seconds": 58.557856439999995,
+      "total_cpu_seconds": 119.38793043999999,
+      "first_split_seconds": null,
+      "factor_set_observed_seconds": null,
+      "first_proven_prime_factor_seconds": null,
+      "proven_factor_count": 0,
+      "max_proven_factor_bits": 0,
+      "largest_unresolved_bits": 1434,
+      "unresolved_count": 1,
+      "residual_bits": 1434,
+      "residual_digits": 432,
+      "residual_product": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "factors": [],
+      "remaining": [
+        "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027"
+      ],
+      "verified_blocks": [
+        {
+          "value": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+          "exponent": 1,
+          "primality": "composite",
+          "discovery_observed_seconds": null,
+          "classification_wall_seconds": 0.001223549246788025,
+          "classification_observed_seconds": 61.506182657554746,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "verified_product": true,
+      "max_rss_bytes": 1266606080,
+      "observed_compute_group_peak_rss_bytes": 1313148928,
+      "backend_cpu_wall_ratio": 0.993085377528086,
+      "load_average_start": [
+        11.04,
+        9.82,
+        13.21
+      ],
+      "load_average_end": [
+        9.63,
+        9.74,
+        12.95
+      ],
+      "limits": {
+        "search_seconds": 60.0,
+        "proof_seconds": 5.0,
+        "memory_bytes": 4294967296,
+        "nice": 10,
+        "cpu": 31,
+        "workers": 1,
+        "cpu_is_exclusive": false,
+        "memory_scope": "per-process RLIMIT_AS hard cap plus Linux sampled group-RSS watchdog"
+      },
+      "shared_host": true,
+      "cpu_coverage": "reaped process-tree accounting",
+      "observation": "no-nontrivial-split-observed",
+      "notes": "显式siqs入口；不以自动factor组合冒充SIQS。432digits超过项目推荐范围；实际进入的阶段按原始日志观察。 修复后使用非零十进制seed1；旧0,0实际自动随机行不纳入本表。",
+      "evidenceFile": "formal-yafu-seed1.json",
+      "evidenceSha256": "fde2b63498ac2b1a550fb3de8c8c874eb64a7b7d1245b53b7da06cbc3caf86db",
+      "codeRevision": "96ea97dec5d717392ccb52e2459807f4b7c301b0",
+      "implementation": "yafu-siqs",
+      "effectiveParameters": {
+        "threads": 1,
+        "sieve_seconds": 60,
+        "seed": "1"
+      },
+      "parameterScope": "frozen implementation defaults plus explicit request; derived GMP automatic B2 was not exposed by quiet output",
+      "algorithmStarted": null,
+      "measurementKind": "bounded-backend-call",
+      "memoryObservationScope": "max_rss_bytes is maximum individual lifetime RSS; observed_compute_group_peak is sampled simultaneous worker-tree RSS; controller RSS not included",
+      "rawLogEvidence": [
+        {
+          "phase": "search",
+          "file": "stdout.ndjson",
+          "bytes": 5316,
+          "sha256": "763a1ee955596e39173a4e977f90fdf5299751a0b6369c2dd5d3542c9404ff1d"
+        },
+        {
+          "phase": "search",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "phase": "proof",
+          "file": "stdout.ndjson",
+          "bytes": 4139,
+          "sha256": "e7c62e08bbc8e1b37a7c45c1158739259b03abb4b2c1105c0959813b99a5b79d"
+        },
+        {
+          "phase": "proof",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "phase": "upstream",
+          "file": "upstream.stdout.log",
+          "bytes": 741,
+          "sha256": "3897b3b5864f6d78c9ec5b7dba6f0b2cba747021e995a78192d6ba3a892b8773"
+        },
+        {
+          "phase": "upstream",
+          "file": "upstream.stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "phase": "upstream",
+          "file": "upstream/factor.log",
+          "bytes": 527,
+          "sha256": "004edc9fb449a0044261e948d8c744c6cdee4f190e4c39ebaa28e9b0fde90424"
+        },
+        {
+          "phase": "upstream",
+          "file": "upstream/session.log",
+          "bytes": 713,
+          "sha256": "040b697261367a5def3d5ec5810e9762af26a4d3892f0583aac4a0a8908bc038"
+        }
+      ],
+      "upstreamLogObservation": {
+        "upstream/factor.log": {
+          "randomSeeds": [
+            "9396908728118811419"
+          ],
+          "siqsEntryDigits": [
+            "432"
+          ]
+        },
+        "upstream/session.log": {
+          "randomSeeds": [
+            "1"
+          ],
+          "siqsEntryDigits": []
+        }
+      },
+      "software": [
+        {
+          "id": "yafu",
+          "source_url": "https://github.com/bbuhrow/yafu",
+          "reported_version": "3.1.9",
+          "commit": "54c5e8d4c21c8c994421d0c95c16aa6f3bd0280a",
+          "binary_sha256": "5aafc26bc29c4205ffad33868400e2199252af5ba65386bf1df7d2f9d2eeef6a"
+        },
+        {
+          "python": "3.12.13 (main, Jul 23 2026, 14:43:28) [Clang 22.1.3 ]",
+          "python_flint": "0.9.0",
+          "flint": "3.6.0",
+          "gmp": "not exposed by python-flint",
+          "sources": {
+            "algorithms/__init__.py": "e2f46ec2e43a566cdabf03d0aed15c55e208546e35ef8165a3c113bdbf990475",
+            "algorithms/__main__.py": "6ef4a7833e73f0ebe11d48eff84d28469a94aecd360947180bb5bdc3b0d32cd3",
+            "algorithms/budget.py": "210b7d4072149ea0deef88e63f08d518c8c750ff45ed0487bf601be41bf2d630",
+            "algorithms/ecm.py": "1f1699c734d733f2f8b40c0745130ddb041653932b19f7350806a8a8c5ddbac0",
+            "algorithms/factor.py": "18cad88a8ad3c5f1911852bb01b69faf2dca99028003734cdf140c2ca5051c0a",
+            "algorithms/fermat.py": "d8b8c5678e90d05d338ff94dfeed7f529f881980df3369c80573979b9dcf2f34",
+            "algorithms/perfect_power.py": "3cd903e0d0b6bceaba7b4ae2025db54acc922a495e2844fc6c1f8d2044a6c958",
+            "algorithms/pminus1.py": "7be1ea21db3cc48fa135db9ed56652375c9e6af22f21a0adeb623bb2c0289b6c",
+            "algorithms/primality.py": "56c3833b69f5edeb1bd475916fe04b4a7e4ab22c5a6ef4916d64f6664c130981",
+            "algorithms/qs.py": "b8da6c19bd0d3e646d810663ab3d6e9705f968cce5ac56dd15c7cf4814940a54",
+            "algorithms/rho.py": "e6c07273e477af4a0ef8298baf9b20092aee1d0aac1e4df2c677d100421716f0",
+            "algorithms/structured.py": "eb61f73b8fedc7b5500efd1b07382b4f5e31b487cb6c4470a64d2a491fd97989",
+            "algorithms/trial.py": "21109fdee23f8249c0363ccefa3b7c1665c6298c6c2e68818753f24b5e19d542",
+            "server/__init__.py": "911f9470a82df69e5e510ab252526bdd1ebfeb4001376efddde685ff26cdb205",
+            "server/app.py": "989aea6cdf2555a39c94b34565d37dae1d70d03c5bea0a75c09386245ae074ca",
+            "server/engines.py": "4863d9ccc224b0621debcbf1b41b18732348c91236e737ed0e905ae15fcbc6d3",
+            "server/jobs.py": "1920eea3c7ad0e22d1e51ec50bbc7681320ca8ca23c72fa9c05819573efc2d18",
+            "server/worker.py": "1567235f65ce0615682da0996e74b1f1a6da6fb1cf2582fb6bdb8a36a6ceb452",
+            "benchmarks/__init__.py": "ae6b638755286ed7ab6194db7991a06abcbb8f4a3ab324f22869e87adba786dd",
+            "benchmarks/__main__.py": "74fff10eb2bd330c92909b27a5a9ae84f41b3f268a5c04f51f849276919f19c6",
+            "benchmarks/protocol.py": "2f7ce03a65e6af446ac8944b1b3c167a7b13f450d9e751a66ff421280a1e31a1",
+            "benchmarks/runner.py": "5e72cda0b9fe55cbdbe456a561f528eb202375cf39ff2d7bdfea773dec734497",
+            "benchmarks/worker.py": "6cb82965f7e5f1b60c575c99cb6206f7adc0fe0e11347de89421946b1859e3e2",
+            "integrations/__init__.py": "b447e39d9e93ee1ee40a2026af6ffe78f1598eb7e1835838fe4f2aa8e7cd5306",
+            "integrations/adapter.py": "2540a76e5583bc33c704a23ab25988abdb7a53367dc810f0646bf2ae713fbbde",
+            "integrations/test_adapter.py": "6cd6dfc78d5e3c734c4e596ce4ff0a8c94c64ece97c74b0ed4b1ad64c7266465"
+          }
+        },
+        {
+          "external_backend": "yafu-siqs",
+          "version": "3.1.9",
+          "source_commit": "54c5e8d4c21c8c994421d0c95c16aa6f3bd0280a",
+          "binary_sha256": "5aafc26bc29c4205ffad33868400e2199252af5ba65386bf1df7d2f9d2eeef6a",
+          "threads": 1,
+          "requested_seed": "1",
+          "backend_seed_argument": "1",
+          "seed_policy": "YAFU v3.1.9 -seed parses one nonzero uint64; 0 means automatic randomness and is rejected. The SIQS LCG state is derived from this seed; wall-time limits remain scheduling dependent"
+        }
+      ]
+    },
+    {
+      "run_id": "4b57c09ccdcd44a8b3cade3ec84e5bed",
+      "algorithmId": "gnfs",
+      "label": "GNFS · CADO配置预检",
+      "method": "command",
+      "seed": "0",
+      "parameters": {
+        "sieve_seconds": 60
+      },
+      "status": "unsupported_input_size",
+      "start_mode": "independent-original-input",
+      "history_factors_injected": false,
+      "n": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "input_bits": 1434,
+      "input_digits": 432,
+      "inputDecimalSha256": "9ceab65ba93b5dd5b7b08eedfcf0d6275fd64a1f31faab73c1bc96549c576aaa",
+      "factorization_status": "partial",
+      "resource_comparison_eligible": true,
+      "total_wall_seconds": 2.0580399222671986,
+      "backend_wall_seconds": 0.9508349429816008,
+      "algorithm_wall_seconds": null,
+      "backend_cpu_seconds": 0.124875,
+      "classification_wall_seconds": 1.1066600028425455,
+      "classification_cpu_seconds": 0.10455099999999999,
+      "controller_cpu_seconds": 2.0526047619999996,
+      "total_cpu_seconds": 2.2820307619999998,
+      "first_split_seconds": null,
+      "factor_set_observed_seconds": null,
+      "first_proven_prime_factor_seconds": null,
+      "proven_factor_count": 0,
+      "max_proven_factor_bits": 0,
+      "largest_unresolved_bits": 1434,
+      "unresolved_count": 1,
+      "residual_bits": 1434,
+      "residual_digits": 432,
+      "residual_product": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+      "factors": [],
+      "remaining": [
+        "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027"
+      ],
+      "verified_blocks": [
+        {
+          "value": "298777079680636209728926753957151534560921684339894725163656346441015377896041311169310959917171700706622085676826928556518363105076218043402519861108884785655277921109447616047979259115290265284384151036883100749922693173993355808366922676333229835998998497712492287847117477480037575980851247778265980034106283555720558204023500207676048578837876927418180945214920194972851554780233917446851793705191199191708506603506807978474027",
+          "exponent": 1,
+          "primality": "composite",
+          "discovery_observed_seconds": null,
+          "classification_wall_seconds": 0.0016282852739095688,
+          "classification_observed_seconds": 1.3238859698176384,
+          "classification_method": "FLINT fmpz.is_prime (rigorous)"
+        }
+      ],
+      "verified_product": true,
+      "max_rss_bytes": 32743424,
+      "observed_compute_group_peak_rss_bytes": 29233152,
+      "backend_cpu_wall_ratio": 0.13133194243831697,
+      "load_average_start": [
+        14.25,
+        11.69,
+        15.73
+      ],
+      "load_average_end": [
+        13.51,
+        11.58,
+        15.67
+      ],
+      "limits": {
+        "search_seconds": 60.0,
+        "proof_seconds": 5.0,
+        "memory_bytes": 4294967296,
+        "nice": 10,
+        "cpu": 31,
+        "workers": 1,
+        "cpu_is_exclusive": false,
+        "memory_scope": "per-process RLIMIT_AS hard cap plus Linux sampled group-RSS watchdog"
+      },
+      "shared_host": true,
+      "cpu_coverage": "reaped process-tree accounting",
+      "observation": "no-nontrivial-split-observed",
+      "notes": "默认参数表不匹配432digits；算法未启动，前置检查开销不进入算法效率排名。命令里的sieve_seconds仅YAFU使用，CADO预检不消费该参数。",
+      "evidenceFile": "formal-cado-nfs.json",
+      "evidenceSha256": "242aaece015e4c1f49f0e86598916276d6789d2fcc08b1a1c8d4a37962c8b474",
+      "codeRevision": "9b922d98638c81305bd483da4cca940ae0400bd0",
+      "implementation": "cado-nfs",
+      "effectiveParameters": {
+        "threads": 1,
+        "max_installed_default_digits": 320,
+        "input_digits": 432,
+        "algorithm_started": false,
+        "sieve_seconds": 60
+      },
+      "parameterScope": "frozen implementation defaults plus explicit request; derived GMP automatic B2 was not exposed by quiet output",
+      "algorithmStarted": false,
+      "measurementKind": "preflight-only",
+      "memoryObservationScope": "max_rss_bytes is maximum individual lifetime RSS; observed_compute_group_peak is sampled simultaneous worker-tree RSS; controller RSS not included",
+      "rawLogEvidence": [
+        {
+          "phase": "search",
+          "file": "stdout.ndjson",
+          "bytes": 3803,
+          "sha256": "add81b85f9a8a14b0bc1dd5b3c8f515475b4c634b4fe34b804a76331d6c738f5"
+        },
+        {
+          "phase": "search",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "phase": "proof",
+          "file": "stdout.ndjson",
+          "bytes": 4140,
+          "sha256": "9fbf09819d8f5a21e0cef5d1122dcf678e170b70864b8d12ff85273c85134239"
+        },
+        {
+          "phase": "proof",
+          "file": "stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "upstreamLogObservation": {},
+      "software": [
+        {
+          "id": "cado-nfs",
+          "source_url": "https://github.com/cado-nfs/cado-nfs",
+          "reported_version": "2.3.0",
+          "commit": "2acb184f417f8629946a0ca2db36dbdbd1741d11",
+          "binary_sha256": "055618e413d85d8e7b4ee31737c205030d2f1e2d334b155fe97a8d3bcf1f4a51"
+        },
+        {
+          "python": "3.12.13 (main, Jul 23 2026, 14:43:28) [Clang 22.1.3 ]",
+          "python_flint": "0.9.0",
+          "flint": "3.6.0",
+          "gmp": "not exposed by python-flint",
+          "sources": {
+            "algorithms/__init__.py": "e2f46ec2e43a566cdabf03d0aed15c55e208546e35ef8165a3c113bdbf990475",
+            "algorithms/__main__.py": "6ef4a7833e73f0ebe11d48eff84d28469a94aecd360947180bb5bdc3b0d32cd3",
+            "algorithms/budget.py": "210b7d4072149ea0deef88e63f08d518c8c750ff45ed0487bf601be41bf2d630",
+            "algorithms/ecm.py": "1f1699c734d733f2f8b40c0745130ddb041653932b19f7350806a8a8c5ddbac0",
+            "algorithms/factor.py": "18cad88a8ad3c5f1911852bb01b69faf2dca99028003734cdf140c2ca5051c0a",
+            "algorithms/fermat.py": "d8b8c5678e90d05d338ff94dfeed7f529f881980df3369c80573979b9dcf2f34",
+            "algorithms/perfect_power.py": "3cd903e0d0b6bceaba7b4ae2025db54acc922a495e2844fc6c1f8d2044a6c958",
+            "algorithms/pminus1.py": "7be1ea21db3cc48fa135db9ed56652375c9e6af22f21a0adeb623bb2c0289b6c",
+            "algorithms/primality.py": "56c3833b69f5edeb1bd475916fe04b4a7e4ab22c5a6ef4916d64f6664c130981",
+            "algorithms/qs.py": "b8da6c19bd0d3e646d810663ab3d6e9705f968cce5ac56dd15c7cf4814940a54",
+            "algorithms/rho.py": "e6c07273e477af4a0ef8298baf9b20092aee1d0aac1e4df2c677d100421716f0",
+            "algorithms/structured.py": "eb61f73b8fedc7b5500efd1b07382b4f5e31b487cb6c4470a64d2a491fd97989",
+            "algorithms/trial.py": "21109fdee23f8249c0363ccefa3b7c1665c6298c6c2e68818753f24b5e19d542",
+            "server/__init__.py": "911f9470a82df69e5e510ab252526bdd1ebfeb4001376efddde685ff26cdb205",
+            "server/app.py": "989aea6cdf2555a39c94b34565d37dae1d70d03c5bea0a75c09386245ae074ca",
+            "server/engines.py": "4863d9ccc224b0621debcbf1b41b18732348c91236e737ed0e905ae15fcbc6d3",
+            "server/jobs.py": "1920eea3c7ad0e22d1e51ec50bbc7681320ca8ca23c72fa9c05819573efc2d18",
+            "server/worker.py": "1567235f65ce0615682da0996e74b1f1a6da6fb1cf2582fb6bdb8a36a6ceb452",
+            "benchmarks/__init__.py": "ae6b638755286ed7ab6194db7991a06abcbb8f4a3ab324f22869e87adba786dd",
+            "benchmarks/__main__.py": "74fff10eb2bd330c92909b27a5a9ae84f41b3f268a5c04f51f849276919f19c6",
+            "benchmarks/protocol.py": "2f7ce03a65e6af446ac8944b1b3c167a7b13f450d9e751a66ff421280a1e31a1",
+            "benchmarks/runner.py": "5e72cda0b9fe55cbdbe456a561f528eb202375cf39ff2d7bdfea773dec734497",
+            "benchmarks/worker.py": "6cb82965f7e5f1b60c575c99cb6206f7adc0fe0e11347de89421946b1859e3e2",
+            "integrations/__init__.py": "b447e39d9e93ee1ee40a2026af6ffe78f1598eb7e1835838fe4f2aa8e7cd5306",
+            "integrations/adapter.py": "737b94765daf9605c0b351dc81fb9a23ac391b23bbad50e9e1532b117815d5c5",
+            "integrations/test_adapter.py": "2ea8d58560408e01474b1caf391ff5a91c7c30f760a4807c7fb90d6450be69e5"
+          }
+        },
+        {
+          "external_backend": "cado-nfs",
+          "version": "2.3.0",
+          "source_commit": "2acb184f417f8629946a0ca2db36dbdbd1741d11",
+          "binary_sha256": "055618e413d85d8e7b4ee31737c205030d2f1e2d334b155fe97a8d3bcf1f4a51",
+          "threads": 1,
+          "seed_policy": "No CADO RNG seed flag has been validated; do not claim reproducible upstream randomness"
+        }
+      ]
+    }
+  ],
+  "combinedProgress": {
+    "kind": "posthoc-union-of-independent-runs",
+    "historyFactorsInjected": false,
+    "factors": [
+      {
+        "value": "439883",
+        "exponent": 1,
+        "primality": "prime",
+        "evidenceRunIds": [
+          "5c5086cb700c4c86bc52ded7b3a5850d",
+          "8285c9cc235e4617adad50a7f515af91",
+          "e339eca728bf48cba269f349c851baee",
+          "55debfd4287d4b5b865d53c409eab60a",
+          "e8fd079f25ab49d29b2c1f612dc6e0d8",
+          "b71c031bfd4f4ba3921ef7e4508449b0",
+          "6aa1e09c6ea24b389dfca1217c1a7cc4"
+        ]
+      },
+      {
+        "value": "1234567891",
+        "exponent": 1,
+        "primality": "prime",
+        "evidenceRunIds": [
+          "8285c9cc235e4617adad50a7f515af91",
+          "c7a8ec082ebe4e7ca629389a93cbf5ed",
+          "e339eca728bf48cba269f349c851baee",
+          "55debfd4287d4b5b865d53c409eab60a",
+          "e8fd079f25ab49d29b2c1f612dc6e0d8",
+          "b71c031bfd4f4ba3921ef7e4508449b0",
+          "a9f69963ce31416690f29b4923bc9454",
+          "6aa1e09c6ea24b389dfca1217c1a7cc4"
+        ]
+      },
+      {
+        "value": "1732792378957",
+        "exponent": 1,
+        "primality": "prime",
+        "evidenceRunIds": [
+          "8285c9cc235e4617adad50a7f515af91",
+          "e339eca728bf48cba269f349c851baee",
+          "55debfd4287d4b5b865d53c409eab60a",
+          "e8fd079f25ab49d29b2c1f612dc6e0d8",
+          "b71c031bfd4f4ba3921ef7e4508449b0",
+          "6aa1e09c6ea24b389dfca1217c1a7cc4"
+        ]
+      },
+      {
+        "value": "832328713672817",
+        "exponent": 1,
+        "primality": "prime",
+        "evidenceRunIds": [
+          "e8fd079f25ab49d29b2c1f612dc6e0d8",
+          "b71c031bfd4f4ba3921ef7e4508449b0"
+        ]
+      },
+      {
+        "value": "952921534336737871",
+        "exponent": 1,
+        "primality": "prime",
+        "evidenceRunIds": [
+          "e8fd079f25ab49d29b2c1f612dc6e0d8",
+          "b71c031bfd4f4ba3921ef7e4508449b0"
+        ]
+      },
+      {
+        "value": "1309672216786572122317",
+        "exponent": 1,
+        "primality": "prime",
+        "evidenceRunIds": [
+          "e8fd079f25ab49d29b2c1f612dc6e0d8",
+          "b71c031bfd4f4ba3921ef7e4508449b0"
+        ]
+      },
+      {
+        "value": "1208925819614750508040051",
+        "exponent": 1,
+        "primality": "prime",
+        "evidenceRunIds": [
+          "e8fd079f25ab49d29b2c1f612dc6e0d8"
+        ]
+      },
+      {
+        "value": "170141183460469231731687303715884105727",
+        "exponent": 1,
+        "primality": "prime",
+        "evidenceRunIds": [
+          "c7a8ec082ebe4e7ca629389a93cbf5ed"
+        ]
+      }
+    ],
+    "remaining": "1486020694599738754256420901669107444317805432145062813286653032620839173434723261684098103712309279466201596480431108463053493849717422400669640646699577595719305259508616525429114760275601282668139294698549103989790196188424148680448685601844727493203701983243851915524353998176872330449",
+    "residual_bits": 958,
+    "residual_digits": 289,
+    "total_wall_seconds": null,
+    "remainingStatus": "composite",
+    "fermatCompositeWitness": {
+      "base": "2",
+      "residue": "542308354351746766852339128949693109388617461815552522082431553779413977299625554254969035888111572637116546652954830031263895942420799070432725663057344398163554418007210899206868399573427784741927163586110680621114518573441092889855342660589626905472145208696588560913523417872415395661"
+    },
+    "qualification": "Arithmetic union after all runs; not a timed portfolio run and never fed back to the independent solvers"
+  },
+  "qualification": "Independent post-search classification; no factor/remaining hints sent to solvers. Opaque native calls can hide internal progress."
+}

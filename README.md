@@ -27,6 +27,34 @@ python3 -m unittest discover -s tests -v
 
 完整分解必须检查精确乘积，并严格确认每个终结因子的素性。大数 Miller–Rabin 通过仍只是可能素数，不能据此标为已证明。FLINT 的二次筛路径不是 GNFS；当前原生模式未接入 YAFU 或 CADO-NFS，较大输入的算法选择和边界仍见 [成熟工具](docs/mature-tools.md) 与 [实现说明](docs/implementations.md)。
 
+## 实现扩展与统一对照
+
+2026-11-28 的[31 种方法覆盖表](docs/implementation-coverage.md)逐项区分可执行代码、成熟外部后端、必需输入与尚缺条件。新增 Python API 包括精确整数根与 `perfect_power`，以及 `pair_gcd`、`batch_gcd`、`wiener`、`factor_from_phi`、`factor_from_multiple`、`factor_from_private_exponent` 和 `crt_signature_factor`。它们从 `algorithms` 导入，共用 `Budget`；结构攻击需要相应的多模数、密钥或签名信息，不会自动变成只给 N 的分解方法，也尚未自动插入网站作业路径。
+
+```python
+from algorithms import Budget, perfect_power, factor_from_phi
+
+power = perfect_power(81, budget=Budget(10_000))
+divisor = factor_from_phi(3233, 3120, budget=Budget(10_000))
+assert divisor is not None and 3233 % divisor == 0
+```
+
+离线基准现可调用六个 Python 教学方法、原生 FLINT／Brent ρ／ECM，以及 GMP-ECM 的 ECM、p−1、p+1 模式。另有 [YAFU SIQS 与 CADO-NFS 适配器](integrations/adapter.py)，经统一 runner 的 `command` 后端调用；可执行程序由显式路径或环境配置提供，不随仓库安装。GMP-ECM 7.0.6、YAFU 3.1.9 主 SIQS、CADO-NFS 2.3.0 完整 GNFS 已通过各自小例。工具可运行不表示适合任何规模：当前 CADO 默认参数不覆盖原题的432位输入，前检拒绝与算法实际运行分开记录。这些离线接入没有为生产网站服务新增 SIQS／GNFS 引擎。
+
+统一 runner 的小例命令如下；先把 `EXPERIMENT_DIR` 设为本次实验项目的 `playground` 目录、`ECM_BIN` 设为实际 GMP-ECM 可执行路径，原生方法还需当前 Python 环境安装相应依赖。
+
+```sh
+python3 -m benchmarks --case 8051 --method python:rho --method native:rho \
+  --seconds 2 --proof-seconds 2 --cpu auto --seed 0 \
+  --output "$EXPERIMENT_DIR/control.json" --csv "$EXPERIMENT_DIR/control.csv"
+
+python3 -m benchmarks --case 8051 --method gmp:ecm --ecm-binary "$ECM_BIN" \
+  --parameters '{"b1":100,"curves":10}' --seconds 2 --proof-seconds 2 \
+  --output "$EXPERIMENT_DIR/ecm-control.json"
+```
+
+[2018 原题统一对照](docs/benchmark-2018-comparison.md)按同一原 N 独立起跑，展示实际分区、严格素因子、未解块、参数与时间。默认搜索硬墙钟60秒，独立素性分类另限5秒；真实连续总墙钟、后端 CPU、观察器 CPU 和分类成本分别保留。计算 worker 固定一个逻辑 CPU，机器共享，观察器也消耗资源；未完成分解不计算完整分解速度比。可复算命令、资源限制、进程组回收与精确 checkpoint 见[统一实验协议](docs/benchmark-protocol.md)，输出 JSON／CSV 保留十进制大整数。
+
 ## 仓库地图
 
 | 路径 | 内容 |
@@ -36,10 +64,13 @@ python3 -m unittest discover -s tests -v
 | `content/sources.json`、`content/data/` | 可检索来源登记与原始整理表 |
 | `content/manifest.json`、`docs/research/` | 连续阅读目录、完整调研与后续思想 |
 | `algorithms/`、`tests/` | 纯 Python 教学实现与正确性检查 |
+| `benchmarks/` | 独立进程基准 runner、精确分区协议、资源控制与分时素性分类 |
+| `integrations/` | 成熟 CLI 后端登记、YAFU／CADO 适配与验证；不包含第三方二进制 |
 | `server/` | Recall 原生引擎、认证作业、进程控制及集成测试；依赖在 `server/requirements.txt` |
 | `web/`、`scripts/` | 网站界面、构建与内容验证 |
 | `docs/implementations.md` | API、CLI、预算与素性状态说明 |
 | `docs/experiment-protocol.md` | 可复算实验、计时和 AI 优化的验收约定 |
+| `docs/implementation-coverage.md`、`docs/benchmark-2018-comparison.md` | 31 方法输入条件与本轮原题统一实测对照 |
 
 ## 研究边界
 
@@ -53,7 +84,7 @@ python3 -m unittest discover -s tests -v
 
 网站数据与长文为维护源，生成文件不手工修改。新增内容时同时补出处、核查日期、适用条件和证据等级，随后运行 `npm run check` 和涉及算法的测试。
 
-静态站点与原生作业服务由维护者分别部署，浏览器和原生执行使用同一实验页。原生任务归属登录账号；账号口令、服务密钥与运行状态由部署环境持有，不进入源码仓库或 `dist/`。构建与静态发布说明见 [部署交接](docs/deployment.md)。
+部署由用户负责；静态站点与原生作业服务分别部署，浏览器和原生执行使用同一实验页。原生任务归属登录账号；账号口令、服务密钥与运行状态由部署环境持有，不进入源码仓库或 `dist/`。离线基准和外部工具构建不自动修改生产服务。构建与静态发布说明见 [部署交接](docs/deployment.md)。
 
 自有代码和文字使用 [MIT](LICENSE) 许可；引用资料、第三方软件和 OmniCAS 标志分别保留其原有权利。本仓库不转授第三方资料的版权。
 

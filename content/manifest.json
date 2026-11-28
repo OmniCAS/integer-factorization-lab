@@ -64,6 +64,32 @@
       "path": "docs/cmsecc-2018-02-example.md",
       "summary": "本次实验的完整操作、逐轮算法与参数、用时账目和225条ECM曲线；7个已证素因子与327位合数余数。",
       "observedAt": "2026-11-28"
+    },
+    {
+      "id": "implementation-coverage",
+      "title": "31种方法的实现覆盖与输入条件",
+      "path": "docs/implementation-coverage.md",
+      "summary": "逐项区分实际源码、外部工具构建、额外泄露、原题适用性与验证范围。",
+      "reviewedAt": "2026-11-28"
+    },
+    {
+      "id": "mature-backend-adapters",
+      "title": "成熟后端CLI：构建与精确输出接口",
+      "path": "integrations/README.md",
+      "summary": "GMP-ECM、YAFU与CADO的固定版本、真实验收、输入条件和随机种子。"
+    },
+    {
+      "id": "benchmark-protocol",
+      "title": "统一实验接口与计时协议",
+      "path": "docs/benchmark-protocol.md",
+      "summary": "精确分区、资源上限、进程回收、独立证素与时间口径。"
+    },
+    {
+      "id": "benchmark-2018-comparison",
+      "title": "2018原题：统一算法实测对照",
+      "path": "docs/benchmark-2018-comparison.md",
+      "observedAt": "2026-11-28",
+      "summary": "同原数、受限worker与明确预算的真实分解进展和计时；附精确结果与实现条件。"
     }
   ],
   "counts": {

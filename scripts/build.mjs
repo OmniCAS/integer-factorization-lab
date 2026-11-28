@@ -17,6 +17,12 @@ export async function build(){
   }
   const reportMap=new Map(reports.map(r=>[r.path,r.id]));
   const files=(await fs.readdir(path.join(root,'algorithms'))).filter(f=>f.endsWith('.py')).map(f=>`algorithms/${f}`);
+  // Only owned, explicitly selected implementation/validation sources are
+  // published. Never traverse external tool prefixes or private job folders.
+  for(const name of (await fs.readdir(path.join(root,'benchmarks'))).filter(f=>f.endsWith('.py')))files.push(`benchmarks/${name}`);
+  for(const name of ['server/engines.py','integrations/adapter.py','tests/test_structured.py']){
+    try{await fs.access(path.join(root,name));files.push(name);}catch(error){if(error.code!=='ENOENT')throw error;}
+  }
   files.push('README.md','LICENSE');
   const codeSet=new Set(files);
   const warnings=[];
@@ -48,7 +54,8 @@ export async function build(){
         if(reportMap.has(target)){
           const section=anchor?`?section=${encodeURIComponent(anchor.startsWith('s-')?anchor:`s-${anchor}`)}`:'';
           token.attrSet('href',`#/read/${reportMap.get(target)}${section}`);
-        }else if({'content/sources.json':'/sources','content/algorithms.json':'/algorithms','content/competitions.json':'/competitions','content/manifest.json':'/read'}[target])token.attrSet('href',`#${{'content/sources.json':'/sources','content/algorithms.json':'/algorithms','content/competitions.json':'/competitions','content/manifest.json':'/read'}[target]}`);
+        }else if(target==='content/implementation-coverage.json')token.attrSet('href',`resources/${target}`);
+        else if({'content/sources.json':'/sources','content/algorithms.json':'/algorithms','content/competitions.json':'/competitions','content/manifest.json':'/read'}[target])token.attrSet('href',`#${{'content/sources.json':'/sources','content/algorithms.json':'/algorithms','content/competitions.json':'/competitions','content/manifest.json':'/read'}[target]}`);
         else if(codeSet.has(target))token.attrSet('href',`#/code?path=${encodeURIComponent(target)}`);
         else if(target.startsWith('content/data/')&&/\.(csv|json)$/.test(target))token.attrSet('href',`resources/${target}`);
         else if(raw)throw Error(`${report.path}: unresolved relative link ${href}`);
@@ -67,7 +74,13 @@ export async function build(){
       if(!target?.toc.some(t=>t.id===section))throw Error(`${article.path}: unknown heading fragment ${match[1]} / ${section}`);
     }
   }
-  const data={manifest,problemLibrary:await read('content/problem-library.json'),workedExamples:[await read('content/data/cmsecc-2018-02.json')],primality:await read('content/primality.json'),algorithms:await read('content/algorithms.json'),competitions:await read('content/competitions.json'),sources:await read('content/sources.json'),articles,code:files};
+  const implementationCoverage=await read('content/implementation-coverage.json');
+  let benchmarkComparison=null;
+  if(articles.some(article=>article.id==='benchmark-2018-comparison')){
+    const comparison=await read('content/data/cmsecc-2018-02-comparison.json');
+    benchmarkComparison={id:comparison.id,observedAt:comparison.observedAt,combinedProgress:comparison.combinedProgress};
+  }
+  const data={manifest,implementationCoverage,benchmarkComparison,problemLibrary:await read('content/problem-library.json'),workedExamples:[await read('content/data/cmsecc-2018-02.json')],primality:await read('content/primality.json'),algorithms:await read('content/algorithms.json'),competitions:await read('content/competitions.json'),sources:await read('content/sources.json'),articles,code:files};
   await fs.rm(out,{recursive:true,force:true});
   await fs.mkdir(out,{recursive:true});
   for(const name of await fs.readdir(path.join(root,'web'))){
@@ -79,6 +92,7 @@ export async function build(){
   for(const f of files){await fs.mkdir(path.dirname(path.join(out,'code',f)),{recursive:true});await fs.copyFile(path.join(root,f),path.join(out,'code',f));}
   await fs.mkdir(path.join(out,'resources/content'),{recursive:true});
   await fs.copyFile(path.join(root,'content/problem-library.json'),path.join(out,'resources/content/problem-library.json'));
+  await fs.copyFile(path.join(root,'content/implementation-coverage.json'),path.join(out,'resources/content/implementation-coverage.json'));
   for(const f of await fs.readdir(path.join(root,'content/data'))){
     if(!/\.(csv|json)$/.test(f))continue;
     await fs.mkdir(path.join(out,'resources/content/data'),{recursive:true});
