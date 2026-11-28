@@ -1,0 +1,30 @@
+{
+  "checked_date": "2026-11-26",
+  "source_url": "https://raw.githubusercontent.com/google-deepmind/alphaevolve_results/master/mathematical_results.ipynb",
+  "source_sha256": "2cce2543e48c89aa3e91614272a698a0147dd2548ea11cf92f1292b7435d38ff",
+  "execution_policy": "notebook code was not executed; literal data parsed by AST",
+  "matrix_multiplication": {
+    "passed": true,
+    "shape": [
+      4,
+      4,
+      4
+    ],
+    "rank": 48,
+    "tensor_coefficients_checked": 4096,
+    "arithmetic": "arbitrary precision Gaussian integers; factors scaled by 2",
+    "scope": "exact bilinear identity; not a timing or search reproduction"
+  },
+  "kissing_number": {
+    "passed": true,
+    "dimension": 11,
+    "points": 593,
+    "pairs_checked": 175528,
+    "min_squared_norm": 99999999999984218365701682,
+    "max_squared_norm": 100000000000016749244727635,
+    "min_squared_distance": 100000000000048393639962590,
+    "certificate_gap": 31644395234955,
+    "arithmetic": "arbitrary precision integers",
+    "scope": "sufficient distance/norm condition; not optimality or search reproduction"
+  }
+}

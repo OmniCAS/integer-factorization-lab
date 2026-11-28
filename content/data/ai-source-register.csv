@@ -1,0 +1,54 @@
+id,title,date,url,type,local_path,verification,notes
+F01,AlphaEvolve technical report v1,2025-06-16,https://arxiv.org/abs/2506.13131v1,paper,,full text read; two certificates independently checked,search system not public
+F02,AlphaEvolve results notebook,2025-05-14,https://github.com/google-deepmind/alphaevolve_results,official artifact,,literal data inspected; exact checks passed,notebook code not executed; SHA in verification JSON
+F03,AlphaEvolve results README,2026-11-26 accessed,https://raw.githubusercontent.com/google-deepmind/alphaevolve_results/main/README.md,official code documentation,,read,explicitly excludes AlphaEvolve runtime
+F04,Semi-analytical solution of Brent equations,2024-08-15,https://journals.rcsi.science/2686-9543/article/view/269374,paper,,paper and publisher metadata checked,numerical rank48 predecessor; exact certificate not reconstructed
+F05,A non-commutative algorithm using 48 non-complex multiplications v7,2026-07-27,https://arxiv.org/abs/2506.13242v7,paper,,abstract and author data page read,initial 2025-06-16; human algebraic postprocessing
+F06,Fast recursive 4x4x4:48 algorithms into practice v2,2026-10-02,https://arxiv.org/abs/2609.12027v2,paper,,abstract and HTML inspected,48 multiplications; 204 other operations
+F07,Shorter and faster than Sort3AlphaDev,2023-07-23,https://arxiv.org/abs/2307.14503,independent counterexample,,abstract checked; PDF preserved,does not invalidate all AlphaDev measurements
+F08,AlphaTensor,2022-10-05,https://www.nature.com/articles/s41586-022-05172-4,paper,,official paper searched and code inspected,GF2 rank47; not real rank47
+F09,AlphaDev,2023-06-07,https://www.nature.com/articles/s41586-023-06004-9,paper,,official paper and PMC inspected,small sort microoptimization; not asymptotic
+F10,FunSearch,2023-12-14,https://www.nature.com/articles/s41586-023-06924-6,paper,,"official abstract, PDF search excerpts and code inspected",Nature direct page access failed; no local PDF
+F11,FunSearch repository,2026-11-26 accessed,https://github.com/google-deepmind/funsearch,official code,,README checked,models sandbox distributed infrastructure omitted
+F12,AlphaTensor repository,2026-11-26 accessed,https://github.com/google-deepmind/alphatensor,official code,,README checked,constructs and V100 benchmarking present
+F13,Flip Graphs for Matrix Multiplication,2022-12-02,https://arxiv.org/abs/2212.01175,non-LLM baseline,,primary arXiv abstract checked,random walks in flip graph; improves several formats
+F14,Author matrix algorithm page,2026-11-26 accessed,https://fmm.univ-lille.fr/4x4x4.html,author artifact page,,page read,provides rational48 and followup links
+F15,Mathematical exploration and discovery at scale v3,2025-12-22,https://arxiv.org/abs/2511.02864v3,paper,,abstract and introduction read,67 problem expert investigation; successes and failures
+F16,Intentmaking and Sensemaking v2,2026-11-06,https://arxiv.org/abs/2605.05921v2,paper,,primary abstract read,11 experts and 2300+ experiments; not independent replication
+K01,KernelEvolve v4,2026-07-06,https://arxiv.org/html/2512.23236v4,paper-online,,已读HTML原文及主线保存PDF,固定v4；含域外负收益；表8某行速度比与耗时不符；未复现
+K02,KernelEvolve Meta engineering announcement,2026-04-02,https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/,author-announcement,,已读官方全文,推理吞吐>60%与训练>25%为作者生产声明；未独立复现
+K03,KernelEvolve ISCA record,2026-08-04,https://ieeexplore.ieee.org/abstract/document/11617429,publication-record,,已读出版记录,ISCA2026；DOI 10.1109/ISCA66397.2026.00063
+K04,CUDA Agent,2026-02-27,https://arxiv.org/abs/2602.24286,paper-abstract,,官方PDF正文、主表及技能规范已读,总体98.8/96.8/2.11x；compile分级97/100/90；正确解几何均值
+K05,CUDA Agent official project,2026-02-27,https://cuda-agent.github.io/,author-project,,已读官方项目页,旧顶部98.8%/96.8%/2.11x；摘要与主表数字不一致由根绑定；链接代码和6K数据
+K06,Kevin Multi-Turn RL,2025-07-16,https://arxiv.org/html/2507.11948,paper-online,,已读原文含附录,多轮RL；4轮训练8轮测试16并行；反作弊实例；未独立复现
+K07,KernelBench official repository,2026-11-26,https://github.com/ScalingIntelligence/KernelBench,official-code-docs,,已读README方法部分,fast_p定义；随机数值测试不是形式化正确；固定baseline及版本
+N01,Factoring RSA-260,2026-09-09,https://cognition.com/blog/factoring-rsa-260,author engineering record,,parent full source reused read-only; web re-read,factor identity checked in parent; no cost replication
+N02,Cognition GPU NFS README,2026-11-26 accessed,https://github.com/cognition-research/cado-nfs-public,official code,,parent documentation reused read-only,record commit differs from later main
+N03,GPU NFS fork README,2026-11-26 accessed,https://github.com/cognition-research/cado-nfs-public,official code,,parent documentation reused read-only,component coverage only
+N04,Cogentic research papers,2026-11-25,https://github.com/google-research/google-research/tree/master/cogentic_research_papers,official preprints,,parent review reused read-only,new complexity claims; independent verification pending
+N05,Fan Factories,2026-11-05,https://storage.googleapis.com/deepmind-media/papers/Fan_Factories_Multiple_Number_Fields_in_Factorization_Factories_and_Batch_NFS.pdf,paper,,parent review reused read-only,heuristic amortized analysis; no implemented factory
+Q01,Discovering formally verified quantum programs with AI v3,2026-11-16,https://arxiv.org/html/2611.09822v3,paper,,HTML main and appendices B C F read,no independent Lean build; Q*T not hardware timing
+Q02,Finding faster quantum algorithms with agents and formal verification,2026-11-23,https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification/,official announcement,,read,290x requires specified baseline
+Q03,formal-quantum-computation README,2026-11-26 accessed,https://github.com/google-deepmind/formal-quantum-computation,official code documentation,,main README and file list read,solutions on discoveries branch; control cost model under development
+Q04,QuantumComputationDiscoveries README,2026-11-26 accessed,https://github.com/google-deepmind/formal-quantum-computation/tree/discoveries/QuantumComputationDiscoveries/README.md,official artifact,,fetch failed cache miss,not downloaded; main README links it
+SYS-01,AlphaEvolve: A coding agent for scientific and algorithmic discovery (v1),2025-06-16,https://arxiv.org/html/2506.13131v1,original-paper-html,,已读HTML全文相关段落§2与§3.3；原文由主分支保存；未重测生产收益,Borg0.7%资源回收；Pallas23%kernel对应1%总训练；FlashAttention32%及前后处理15%；RTL改进亦被综合工具捕获
+SYS-02,AlphaEvolve: How our Gemini-powered coding agent is scaling impact across fields,2026-05-07,https://deepmind.google/blog/alphaevolve-impact/,official-announcement,,已读官方公告；被链接论文未全部打开；无独立性能重测,Spanner写放大-20%；compiler footprint近-9%；cache策略研发两天；商业路由10.4%及MLFF4x均不可外推为一般算法界
+SYS-03,ArchAgent: Agentic AI-driven Computer Architecture Discovery,2026-02-25,https://arxiv.org/abs/2602.22425,paper-abstract,,主线已读原始摘要,5.3%多核trace IPC、0.9%SPEC06系作者模拟结果；原文讨论simulator escapes，未复现
+SYS-04,Magellan: Autonomous Discovery of Novel Compiler Optimization Heuristics with AlphaEvolve,2026-01-28,https://arxiv.org/abs/2601.21096,paper-abstract,,主线已读原始摘要,进化C++编译决策逻辑；未审完整实验
+SYS-05,Reinforced Generation of Combinatorial Structures: Hardness of Approximation v7,2026-03-09,https://arxiv.org/abs/2509.18057v7,paper-abstract,,主线已读原始摘要,TSP111/110困难性下界不等于求解提速；MAX3CUT不是超过全部SOTA
+SYS-06,Reinforced Generation of Combinatorial Structures: Ramsey Numbers v5,2026-04-21,https://arxiv.org/abs/2603.09172v5,paper-abstract,,主线已读原始摘要,九个Ramsey下界改善；未独立检查构造
+TH01,Improving the matrix multiplication exponent with modern optimization and AlphaEvolve,2026-08-17,https://arxiv.org/html/2608.16884v1,paper-html,,原文正文已读；PDF已保存；未运行有理证书,omega<2.371177；单候选单GPU约5h；证书repo未取得
+TH02,AlphaEvolve matrix exponent abstract/version,2026-08-17,https://arxiv.org/abs/2608.16884,paper-metadata,,摘要及版本已读,v1；初次PDF下载失败，后由主线补齐见TH01
+TH03,Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs,2026-10-05,https://arxiv.org/html/2610.06783v1,paper-html,,正文含方法段已读；PDF已保存；未构建Lean,内部Claude核心发现16M输出token；专家简化扩展；word RAM有界整数
+TH04,Anthropic formal-math,2026-10,https://github.com/anthropics/formal-math,official-code,,仓库页面已读；未构建,需核顶层声明覆盖与假设
+TH05,"3SUM Made Simpler (Without Matrix Multiplication), k-SUM Hypothesis Refuted for Odd k, and Real 3SUM/APSP Derandomized",2026-10-30,https://arxiv.org/abs/2610.42012,independent-followup-paper,,摘要已读；v2 PDF已保存,首发2026-10-30，v2 2026-11-14；独立后续不是Lean重建
+TH06,OpenAI math official README,2026-11-26 accessed,https://github.com/openai/math,official-repository,,官方README已读并保存,raw research data；约42%顶层结果形式化系作者说明，非逐项审计
+TH07,OpenAI mathematics manuscript map,2026-11-24 updated,https://raw.githubusercontent.com/openai/math/main/CONTENTS.md,official-catalogue,,family107/379/380条目已读并保存,目录声明；不替代完整证明
+TH08,OpenAI math release history,2026-11-24,https://raw.githubusercontent.com/openai/math/main/history.md,official-version-log,,已读并保存,11/24九篇selected results Lean；10/7撤回三篇不是新稿错误证明
+TH09,The matrix multiplication exponent is nine fourths,2026-11-24,https://github.com/openai/math/blob/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf,paper-pdf-link,,目录及scope已读；原稿已保存；未审完整证明,每域omega=9/4是作者声明；未独立构建
+TH10,Strongly polynomial linear programming,2026-11-24,https://github.com/openai/math/blob/main/preprints/Strongly-polynomial-linear-programming-November-24-2026/paper.pdf,paper-pdf-link,,目录及scope已读；原稿已保存；未审完整证明,形式化说明覆盖有理RAM；未确认所有实数及衍生声明
+TH11,OpenAI family380 Lean mapping,2026-11-24,https://raw.githubusercontent.com/openai/math/main/lean/docs/380.md,formalization-link,,内容及Comparator目标已读并保存；未构建对应解,有理LP可行/优化及指令/位长目标，不等于全部原稿已独立核验
+TH12,OpenAI family379 Lean mapping candidate,2026-11-24,https://raw.githubusercontent.com/openai/math/main/lean/docs/379.md,formalization-scope,,文件存在及内容已确认并保存；未构建对应解,顶层平方指数有映射；逐n门数下界未形式化
+TH13,MatrixExponent Comparator target,2026-11-24,https://raw.githubusercontent.com/openai/math/main/lean/ComparatorChallenges/MatrixExponent.lean,formal-target,,定义及顶层目标已读；未构建解,sorry为目标占位，不是解的漏洞证据
+TH14,LinearProgramming Comparator target,2026-11-24,https://raw.githubusercontent.com/openai/math/main/lean/ComparatorChallenges/LinearProgramming.lean,formal-target,,定义及顶层目标已读；未构建解,固定有理RAM程序、可行/最优/不可行/无界
+TH15,Josh Alman Yale theory colloquium,2026-11-19,https://fds.yale.edu/events/theory-colloquium-talk-josh-alman-columbia-truly-subquadratic-3sum-and-truly-subcubic-apsp-via-triangles-in-sparse-lopsided-graphs/,author-talk-abstract,,原作者讲座摘要已读,明确Anthropic内部Claude找到核心算法

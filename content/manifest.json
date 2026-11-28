@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-11-26",
+  "organizedAt": "2026-11-27",
+  "title": "整数分解研究室",
+  "reports": [
+    {
+      "id": "algorithms",
+      "title": "整数分解算法与前沿",
+      "path": "docs/research/integer-factorization-algorithms.md",
+      "summary": "按输入条件选择方法，区分成熟基线、启发式分析、新理论声明与工程纪录。"
+    },
+    {
+      "id": "mechanisms",
+      "title": "主流算法的机制与成本",
+      "path": "docs/research/mainstream-algorithm-mechanisms.md",
+      "summary": "从gcd出口理解试除、ρ、p±1、ECM、Fermat、QS与NFS，并连接教学实现。"
+    },
+    {
+      "id": "competitions",
+      "title": "整数分解竞赛与挑战",
+      "path": "docs/research/integer-factorization-competitions.md",
+      "summary": "国内历年赛题、Kaggle检索、国际竞赛与常设题源，保留完整性缺口。"
+    },
+    {
+      "id": "source-readiness",
+      "title": "题源与信息来源就绪状态",
+      "path": "docs/research/competition-source-readiness.md",
+      "summary": "分别说明题面、信息、解答与运行状态，避免把简介视为完整原题。"
+    },
+    {
+      "id": "polynomial-entrypoints",
+      "title": "经典多项式时间分解的入口",
+      "path": "docs/research/polynomial-factoring-entrypoints.md",
+      "summary": "平方同余、求阶与阶倍数、代数表示、可证明的弱化问题及研究判据。"
+    },
+    {
+      "id": "quantum-simulation",
+      "title": "经典随机模拟能否替代量子计算",
+      "path": "docs/research/quantum-simulation.md",
+      "summary": "用H²的相位抵消解释概率与幅度，并区分通用状态向量成本与下界。"
+    },
+    {
+      "id": "ai-discovery",
+      "title": "AI算法发现：证据与机制",
+      "path": "docs/research/ai-algorithm-discovery-2026.md",
+      "summary": "比较精确构造、复杂度、内核优化和系统收益，保留人工与复现范围。"
+    },
+    {
+      "id": "ai-roadmap",
+      "title": "AI与数论的实验路线",
+      "path": "docs/research/number-theory-experiment-roadmap.md",
+      "summary": "因子规模自适应组合、NFS局部优化和有证书构造搜索；优化实验尚未执行。"
+    },
+    {
+      "id": "certificate-checks",
+      "title": "两项独立证书核验",
+      "path": "docs/research/ai-certificate-checks.md",
+      "summary": "已完成rank-48张量和11维593球的精确检查，未复现发现搜索或性能。"
+    }
+  ],
+  "counts": {
+    "algorithms": 31,
+    "competitions": 53,
+    "domesticProblems": 36,
+    "nsucryptoRecords": 6,
+    "otherCompetitionRecords": 11,
+    "sources": 210,
+    "originalAlgorithmSources": 88,
+    "aiSources": 53,
+    "competitionSourceRecords": 64,
+    "methodReferences": 5
+  },
+  "sourcePolicy": "docs/source-policy.md"
+}

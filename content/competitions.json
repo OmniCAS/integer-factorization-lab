@@ -1,0 +1,1409 @@
+[
+  {
+    "id": "china-2016-01",
+    "title": "极大布尔多项式方程组可满足性问题",
+    "year": 2016,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "题名未显示直接整数分解，未全文核验",
+    "readiness": "需先补原题",
+    "summary": "仅历史清单题名，完整题面缺失。2020赛题征集通知第2页列2016题名",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/blob/main/2020/templates/2020saititongzhi.pdf"
+    ],
+    "sourceIds": [
+      "china-2016-01-source-01"
+    ],
+    "sourceStatus": "仅题名已核，原题PDF与数据缺失",
+    "problemStatus": "仅题名已核，原题PDF与数据缺失",
+    "informationStatus": "历史清单原始文档副本已核",
+    "runStatus": "未运行；原题或必要数据尚缺，可复现性未验证",
+    "answerStatus": "未取得官方解答；完整原题与数据缺失",
+    "missing": "完整原题、必要数据、官方解答",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 1
+  },
+  {
+    "id": "china-2016-02",
+    "title": "MDS矩阵的构造",
+    "year": 2016,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "题名未显示直接整数分解，未全文核验",
+    "readiness": "需先补原题",
+    "summary": "仅历史清单题名，完整题面缺失。2020赛题征集通知第2页列2016题名",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/blob/main/2020/templates/2020saititongzhi.pdf"
+    ],
+    "sourceIds": [
+      "china-2016-02-source-01"
+    ],
+    "sourceStatus": "仅题名已核，原题PDF与数据缺失",
+    "problemStatus": "仅题名已核，原题PDF与数据缺失",
+    "informationStatus": "历史清单原始文档副本已核",
+    "runStatus": "未运行；原题或必要数据尚缺，可复现性未验证",
+    "answerStatus": "未取得官方解答；完整原题与数据缺失",
+    "missing": "完整原题、必要数据、官方解答",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 2
+  },
+  {
+    "id": "china-2016-03",
+    "title": "RSA加密体制破译",
+    "year": 2016,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "RSA弱参数攻击相关",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。1024bit模数；21个截获帧；任务恢复明文和RSA参数，并非全是通用分解",
+    "sources": [
+      "https://github.com/blank-vax/RSA_breaking"
+    ],
+    "sourceIds": [
+      "china-2016-03-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 3
+  },
+  {
+    "id": "china-2017-01",
+    "title": "布尔函数方程的求解问题",
+    "year": 2017,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2017/problem-01"
+    ],
+    "sourceIds": [
+      "china-2017-01-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 4
+  },
+  {
+    "id": "china-2017-02",
+    "title": "相关攻击中的数学问题",
+    "year": 2017,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2017/problem-02"
+    ],
+    "sourceIds": [
+      "china-2017-02-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 5
+  },
+  {
+    "id": "china-2017-03",
+    "title": "密码算法布尔函数代数次数问题",
+    "year": 2017,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2017/problem-03"
+    ],
+    "sourceIds": [
+      "china-2017-03-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 6
+  },
+  {
+    "id": "china-2017-04",
+    "title": "极大布尔多项式方程组可满足问题",
+    "year": 2017,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2017/problem-04"
+    ],
+    "sourceIds": [
+      "china-2017-04-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 7
+  },
+  {
+    "id": "china-2018-01",
+    "title": "序列的有理分数表示",
+    "year": 2018,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2018/problem-01"
+    ],
+    "sourceIds": [
+      "china-2018-01-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 8
+  },
+  {
+    "id": "china-2018-02",
+    "title": "整数分解",
+    "year": 2018,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "直接整数分解",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。N无平方因子；432位十进制/1434bit；按找到素因子数量评分；数据文件.txt已保存",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2018/problem-02"
+    ],
+    "sourceIds": [
+      "china-2018-02-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 9
+  },
+  {
+    "id": "china-2018-03",
+    "title": "离散对数求解问题",
+    "year": 2018,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2018/problem-03"
+    ],
+    "sourceIds": [
+      "china-2018-03-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 10
+  },
+  {
+    "id": "china-2018-04",
+    "title": "密码算法布尔函数代数次数问题",
+    "year": 2018,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2018/problem-04"
+    ],
+    "sourceIds": [
+      "china-2018-04-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 11
+  },
+  {
+    "id": "china-2019-01",
+    "title": "椭圆曲线离散对数问题(ECDLP)",
+    "year": 2019,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2019/problem-01"
+    ],
+    "sourceIds": [
+      "china-2019-01-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 12
+  },
+  {
+    "id": "china-2019-02",
+    "title": "小整数解",
+    "year": 2019,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2019/problem-02"
+    ],
+    "sourceIds": [
+      "china-2019-02-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 13
+  },
+  {
+    "id": "china-2019-03",
+    "title": "加法链问题",
+    "year": 2019,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2019/problem-03"
+    ],
+    "sourceIds": [
+      "china-2019-03-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 14
+  },
+  {
+    "id": "china-2020-01",
+    "title": "序列的k-错线性逼近",
+    "year": 2020,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2020/problem-01"
+    ],
+    "sourceIds": [
+      "china-2020-01-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 15
+  },
+  {
+    "id": "china-2020-02",
+    "title": "向量布尔函数求逆问题",
+    "year": 2020,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2020/problem-02"
+    ],
+    "sourceIds": [
+      "china-2020-02-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 16
+  },
+  {
+    "id": "china-2020-03",
+    "title": "子集和问题",
+    "year": 2020,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2020/problem-03"
+    ],
+    "sourceIds": [
+      "china-2020-03-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 17
+  },
+  {
+    "id": "china-2021-01",
+    "title": "环上序列的截位还原",
+    "year": 2021,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2021/problem-01"
+    ],
+    "sourceIds": [
+      "china-2021-01-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 18
+  },
+  {
+    "id": "china-2021-02",
+    "title": "Z_2^n上非空子集线性不等式完全刻画问题",
+    "year": 2021,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2021/problem-02"
+    ],
+    "sourceIds": [
+      "china-2021-02-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 19
+  },
+  {
+    "id": "china-2021-03",
+    "title": "错误学习问题(LWE)",
+    "year": 2021,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2021/problem-03"
+    ],
+    "sourceIds": [
+      "china-2021-03-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 20
+  },
+  {
+    "id": "china-2022-01",
+    "title": "分组密码密钥恢复问题",
+    "year": 2022,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2022/problem-01"
+    ],
+    "sourceIds": [
+      "china-2022-01-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 21
+  },
+  {
+    "id": "china-2022-02",
+    "title": "隐藏数问题(Hidden Number Problem)的求解",
+    "year": 2022,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2022/problem-02"
+    ],
+    "sourceIds": [
+      "china-2022-02-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 22
+  },
+  {
+    "id": "china-2022-03",
+    "title": "椭圆曲线加密体制破译",
+    "year": 2022,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2022/problem-03"
+    ],
+    "sourceIds": [
+      "china-2022-03-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 23
+  },
+  {
+    "id": "china-2023-01",
+    "title": "有限域密码原语CICO问题",
+    "year": 2023,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2023/problem-01"
+    ],
+    "sourceIds": [
+      "china-2023-01-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 24
+  },
+  {
+    "id": "china-2023-02",
+    "title": "对称密码算法的量子电路构造",
+    "year": 2023,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2023/problem-02"
+    ],
+    "sourceIds": [
+      "china-2023-02-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 25
+  },
+  {
+    "id": "china-2023-03",
+    "title": "布尔函数的求解问题",
+    "year": 2023,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "未见直接整数分解任务",
+    "readiness": "可开展题面与算法分析",
+    "summary": "原题PDF副本及镜像附件。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://github.com/ismdeep/cmsecc-problems/tree/main/2023/problem-03"
+    ],
+    "sourceIds": [
+      "china-2023-03-source-01"
+    ],
+    "sourceStatus": "题面PDF和镜像可得附件已收集",
+    "problemStatus": "题面PDF和镜像可得附件已收集",
+    "informationStatus": "原始文档副本已核；未与官网逐项比对",
+    "runStatus": "未执行附件程序；依赖和运行结果未验证",
+    "answerStatus": "未收齐官方解答；题面背景和参考文献可用",
+    "missing": "官网原版本比对；官方解答；运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 26
+  },
+  {
+    "id": "china-2024-01",
+    "title": "RSA密码系统的特定密钥泄露攻击",
+    "year": 2024,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "RSA部分密钥泄露攻击相关",
+    "readiness": "仅可做方向分析，暂不据此复现实例",
+    "summary": "题名与简介。简介涉及Coppersmith/小根；完整PDF和具体参数缺失",
+    "sources": [
+      "https://cipherzone.cn/archives/di-jiu-jie-2024nian-quan-guo-gao-xiao-mi-ma-shu-xue-tiao-zhan-sai-sai-ti-zheng-shi-fa-bu"
+    ],
+    "sourceIds": [
+      "china-2024-01-source-01"
+    ],
+    "sourceStatus": "题名和简介已收；完整PDF与全部数据缺失",
+    "problemStatus": "题名和简介已收；完整PDF与全部数据缺失",
+    "informationStatus": "发布简介及高校官方参赛报道交叉核对",
+    "runStatus": "未运行；原题或必要数据尚缺，可复现性未验证",
+    "answerStatus": "未取得官方解答；仅题名和简介，完整原题缺失",
+    "missing": "完整题面PDF、具体参数与数据、官方解答",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 27
+  },
+  {
+    "id": "china-2024-02",
+    "title": "整数高斯采样算法",
+    "year": 2024,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "已公布方向不直接涉及整数分解；未全文核验",
+    "readiness": "仅可做方向分析，暂不据此复现实例",
+    "summary": "题名与简介。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://cipherzone.cn/archives/di-jiu-jie-2024nian-quan-guo-gao-xiao-mi-ma-shu-xue-tiao-zhan-sai-sai-ti-zheng-shi-fa-bu"
+    ],
+    "sourceIds": [
+      "china-2024-02-source-01"
+    ],
+    "sourceStatus": "题名和简介已收；完整PDF与全部数据缺失",
+    "problemStatus": "题名和简介已收；完整PDF与全部数据缺失",
+    "informationStatus": "发布简介及高校官方参赛报道交叉核对",
+    "runStatus": "未运行；原题或必要数据尚缺，可复现性未验证",
+    "answerStatus": "未取得官方解答；仅题名和简介，完整原题缺失",
+    "missing": "完整题面PDF、具体参数与数据、官方解答",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 28
+  },
+  {
+    "id": "china-2024-03",
+    "title": "针对AES密码芯片的能量分析统计测试攻击",
+    "year": 2024,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "已公布方向不直接涉及整数分解；未全文核验",
+    "readiness": "仅可做方向分析，暂不据此复现实例",
+    "summary": "题名与简介。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://cipherzone.cn/archives/di-jiu-jie-2024nian-quan-guo-gao-xiao-mi-ma-shu-xue-tiao-zhan-sai-sai-ti-zheng-shi-fa-bu"
+    ],
+    "sourceIds": [
+      "china-2024-03-source-01"
+    ],
+    "sourceStatus": "题名和简介已收；完整PDF与全部数据缺失",
+    "problemStatus": "题名和简介已收；完整PDF与全部数据缺失",
+    "informationStatus": "发布简介及高校官方参赛报道交叉核对",
+    "runStatus": "未运行；原题或必要数据尚缺，可复现性未验证",
+    "answerStatus": "未取得官方解答；仅题名和简介，完整原题缺失",
+    "missing": "完整题面PDF、具体参数与数据、官方解答",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 29
+  },
+  {
+    "id": "china-2025-01",
+    "title": "最短线性编程问题",
+    "year": 2025,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "已公布方向不直接涉及整数分解；未全文核验",
+    "readiness": "仅可做方向分析",
+    "summary": "主办方官方发布长图；完整PDF缺失。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://www.sohu.com/a/880742817_290304"
+    ],
+    "sourceIds": [
+      "china-2025-01-source-01"
+    ],
+    "sourceStatus": "官方四题题名和简介已收；完整PDF缺失",
+    "problemStatus": "官方四题题名和简介已收；完整PDF缺失",
+    "informationStatus": "主办方发布与中国密码学会赛事信息已核",
+    "runStatus": "未运行；原题或必要数据尚缺，可复现性未验证",
+    "answerStatus": "未取得官方解答；仅题名和简介，完整原题缺失",
+    "missing": "官方PDF和原数据；官方解答",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 30
+  },
+  {
+    "id": "china-2025-02",
+    "title": "RLWE和MLWE问题的求解",
+    "year": 2025,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "已公布方向不直接涉及整数分解；未全文核验",
+    "readiness": "题二可预研，原实例参数待核",
+    "summary": "主办方官方长图含题名和简介；完整PDF缺失。第三方转录及附录未与官方PDF校对，仅供预研。",
+    "sources": [
+      "https://www.sohu.com/a/880742817_290304"
+    ],
+    "sourceIds": [
+      "china-2025-02-source-01"
+    ],
+    "sourceStatus": "官方四题题名和简介已收；完整PDF缺失；题二转录及附录未与官方PDF核对",
+    "problemStatus": "官方四题题名和简介已收；完整PDF缺失；题二转录及附录未与官方PDF核对",
+    "informationStatus": "主办方发布与中国密码学会赛事信息已核",
+    "runStatus": "未运行；原题或必要数据尚缺，可复现性未验证",
+    "answerStatus": "未取得官方解答；仅官方题名和简介，第三方转录未与官方PDF校对",
+    "missing": "官方PDF和原数据；核对转录；官方解答",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 31
+  },
+  {
+    "id": "china-2025-03",
+    "title": "口令分布函数建模",
+    "year": 2025,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "已公布方向不直接涉及整数分解；未全文核验",
+    "readiness": "仅可做方向分析",
+    "summary": "主办方官方发布长图；完整PDF缺失。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://www.sohu.com/a/880742817_290304"
+    ],
+    "sourceIds": [
+      "china-2025-03-source-01"
+    ],
+    "sourceStatus": "官方四题题名和简介已收；完整PDF缺失",
+    "problemStatus": "官方四题题名和简介已收；完整PDF缺失",
+    "informationStatus": "主办方发布与中国密码学会赛事信息已核",
+    "runStatus": "未运行；原题或必要数据尚缺，可复现性未验证",
+    "answerStatus": "未取得官方解答；仅题名和简介，完整原题缺失",
+    "missing": "官方PDF和原数据；官方解答",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 32
+  },
+  {
+    "id": "china-2025-04",
+    "title": "弱AES算法设计",
+    "year": 2025,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "已公布方向不直接涉及整数分解；未全文核验",
+    "readiness": "仅可做方向分析",
+    "summary": "主办方官方发布长图；完整PDF缺失。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://www.sohu.com/a/880742817_290304"
+    ],
+    "sourceIds": [
+      "china-2025-04-source-01"
+    ],
+    "sourceStatus": "官方四题题名和简介已收；完整PDF缺失",
+    "problemStatus": "官方四题题名和简介已收；完整PDF缺失",
+    "informationStatus": "主办方发布与中国密码学会赛事信息已核",
+    "runStatus": "未运行；原题或必要数据尚缺，可复现性未验证",
+    "answerStatus": "未取得官方解答；仅题名和简介，完整原题缺失",
+    "missing": "官方PDF和原数据；官方解答",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 33
+  },
+  {
+    "id": "china-2026-01",
+    "title": "无穷范数下的短整数解问题求解",
+    "year": 2026,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "已公布方向不直接涉及整数分解；未全文核验",
+    "readiness": "仅可做方向分析，暂不据此复现实例",
+    "summary": "题名与简介。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://www.cmathc.org.cn/mcm/st/434.html"
+    ],
+    "sourceIds": [
+      "china-2026-01-source-01"
+    ],
+    "sourceStatus": "三题题名和简介已收；完整PDF与数据缺失",
+    "problemStatus": "三题题名和简介已收；完整PDF与数据缺失",
+    "informationStatus": "赛题发布及承办高校赛事报道已核",
+    "runStatus": "未运行；原题或必要数据尚缺，可复现性未验证",
+    "answerStatus": "未取得官方解答；仅题名和简介，完整原题缺失",
+    "missing": "完整题面、数据、官方解答",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 34
+  },
+  {
+    "id": "china-2026-02",
+    "title": "6比特APN S盒的低延时实现",
+    "year": 2026,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "已公布方向不直接涉及整数分解；未全文核验",
+    "readiness": "仅可做方向分析，暂不据此复现实例",
+    "summary": "题名与简介。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://www.cmathc.org.cn/mcm/st/434.html"
+    ],
+    "sourceIds": [
+      "china-2026-02-source-01"
+    ],
+    "sourceStatus": "三题题名和简介已收；完整PDF与数据缺失",
+    "problemStatus": "三题题名和简介已收；完整PDF与数据缺失",
+    "informationStatus": "赛题发布及承办高校赛事报道已核",
+    "runStatus": "未运行；原题或必要数据尚缺，可复现性未验证",
+    "answerStatus": "未取得官方解答；仅题名和简介，完整原题缺失",
+    "missing": "完整题面、数据、官方解答",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 35
+  },
+  {
+    "id": "china-2026-03",
+    "title": "矩阵连乘元素的逼近",
+    "year": 2026,
+    "series": "全国高校密码数学挑战赛",
+    "relationship": "已公布方向不直接涉及整数分解；未全文核验",
+    "readiness": "仅可做方向分析，暂不据此复现实例",
+    "summary": "题名与简介。按题面任务分类；多项式因式分解、离散对数、格问题与量子门分解不计入整数分解",
+    "sources": [
+      "https://www.cmathc.org.cn/mcm/st/434.html"
+    ],
+    "sourceIds": [
+      "china-2026-03-source-01"
+    ],
+    "sourceStatus": "三题题名和简介已收；完整PDF与数据缺失",
+    "problemStatus": "三题题名和简介已收；完整PDF与数据缺失",
+    "informationStatus": "赛题发布及承办高校赛事报道已核",
+    "runStatus": "未运行；原题或必要数据尚缺，可复现性未验证",
+    "answerStatus": "未取得官方解答；仅题名和简介，完整原题缺失",
+    "missing": "完整题面、数据、官方解答",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "china",
+    "originalRow": 36
+  },
+  {
+    "id": "nsucrypto-2016-nsucoin",
+    "title": "Nsucoin",
+    "year": 2016,
+    "series": "NSUCRYPTO",
+    "relationship": "整数分解是解题步骤；模数只有约63 bit，并非大整数主挑战",
+    "readiness": "可离线研究题面与官方方法",
+    "summary": "官方解答4.13明确把RSA模数9101050456842973679分解为2250339337×4044301367，再计算私钥。",
+    "sources": [
+      "https://nsucrypto.nsu.ru/media/Olympiads/2016/Round_2/Tasks/16-second-round.pdf",
+      "https://nsucrypto.nsu.ru/media/Olympiads/2016/Archive/Solutions/NSUCRYPTO-2016-PDM.pdf"
+    ],
+    "sourceIds": [
+      "nsucrypto-2016-nsucoin-source-01",
+      "nsucrypto-2016-nsucoin-source-02"
+    ],
+    "sourceStatus": "原题与官方解答已收",
+    "problemStatus": "原题与官方解答已收",
+    "informationStatus": "赛事官网官方解答",
+    "runStatus": "未运行；仅验证PDF可解析",
+    "answerStatus": "官方解答已核；不表示已独立运行",
+    "missing": "代码实现及独立运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "nsucrypto",
+    "originalRow": 1,
+    "pageEvidence": [
+      {
+        "document": "2016-solutions.pdf",
+        "pages": "3,9,19,20"
+      }
+    ]
+  },
+  {
+    "id": "nsucrypto-2019-factoring-in-2019",
+    "title": "Factoring in 2019",
+    "year": 2019,
+    "series": "NSUCRYPTO",
+    "relationship": "直接相关：带额外代数泄漏的大整数分解",
+    "readiness": "可离线研究题面与官方方法",
+    "summary": "给出n=pq，其中p、q各500 bit，以及h≡3^2019 p²+5^2019 q² mod(n²+8×2019)，要求恢复p和q。官方解答2.12用二维格约化并转成双二次方程。",
+    "sources": [
+      "https://nsucrypto.nsu.ru/media/Olympiads/2019/Round_2/Tasks/19-problems-second-round_wJeEiZz.pdf",
+      "https://nsucrypto.nsu.ru/media/Olympiads/2019/Archive/Solutions/NSUCRYPTO-2019-JAIM.pdf"
+    ],
+    "sourceIds": [
+      "nsucrypto-2019-factoring-in-2019-source-01",
+      "nsucrypto-2019-factoring-in-2019-source-02"
+    ],
+    "sourceStatus": "原题与官方解答已收",
+    "problemStatus": "原题与官方解答已收",
+    "informationStatus": "赛事官网官方解答",
+    "runStatus": "未运行；仅验证PDF可解析",
+    "answerStatus": "官方解答已核；不表示已独立运行",
+    "missing": "代码实现及独立运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "nsucrypto",
+    "originalRow": 2,
+    "pageEvidence": [
+      {
+        "document": "2019-round2.pdf",
+        "pages": "3"
+      },
+      {
+        "document": "2019-solutions.pdf",
+        "pages": "17,18"
+      }
+    ]
+  },
+  {
+    "id": "nsucrypto-2020-hidden-rsa",
+    "title": "Hidden RSA",
+    "year": 2020,
+    "series": "NSUCRYPTO",
+    "relationship": "直接相关：恢复隐藏RSA公钥后分解256-bit模数",
+    "readiness": "官方解答保留参数；仅后半段可直接离线研究",
+    "summary": "官方解答3.9先以加密查询恢复e和n，再明确用msieve或cado-nfs分解256-bit n，给出p、q。",
+    "sources": [
+      "https://nsucrypto.nsu.ru/media/Olympiads/2020/Round_2/Tasks/20-problems-second-round-hgaso.pdf",
+      "https://nsucrypto.nsu.ru/media/Olympiads/2020/Archive/Solutions/NSUCRYPTO-2020_yfOfHka.pdf"
+    ],
+    "sourceIds": [
+      "nsucrypto-2020-hidden-rsa-source-01",
+      "nsucrypto-2020-hidden-rsa-source-02"
+    ],
+    "sourceStatus": "原题与官方解答已收",
+    "problemStatus": "原题与官方解答已收",
+    "informationStatus": "赛事官网官方解答",
+    "runStatus": "未运行；仅验证PDF可解析",
+    "answerStatus": "官方解答已核；不表示已独立运行",
+    "missing": "在线加密oracle的当前可用性；完整交互复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "nsucrypto",
+    "originalRow": 3,
+    "pageEvidence": [
+      {
+        "document": "2020-round2.pdf",
+        "pages": "3"
+      },
+      {
+        "document": "2020-solutions.pdf",
+        "pages": "10,11"
+      }
+    ]
+  },
+  {
+    "id": "nsucrypto-2024-rsa-signature",
+    "title": "RSA signature",
+    "year": 2024,
+    "series": "NSUCRYPTO",
+    "relationship": "直接相关：泄漏部分CRT签名后以gcd恢复素因子",
+    "readiness": "可离线研究题面与官方方法",
+    "summary": "题目给出N、e、M及模p的签名部分；官方解答4.6以最大公因数恢复p。此处是特殊信息泄漏攻击，不是通用RSA模数分解算法。",
+    "sources": [
+      "https://nsucrypto.nsu.ru/media/Olympiads/2024/Round_1/Section%20A/Tasks/nsucrypto_2024-1-A-kjdn.pdf",
+      "https://nsucrypto.nsu.ru/media/Olympiads/2024/Round_1/Section%20B/Tasks/nsucrypto_2024-1-B-kheb.pdf",
+      "https://nsucrypto.nsu.ru/media/Olympiads/2024/Round_2/Tasks/nsucrypto_2024-2_ItyywZT.pdf",
+      "https://nsucrypto.nsu.ru/media/Olympiads/2024/Archive/Solutions/2024_olymp_article.pdf"
+    ],
+    "sourceIds": [
+      "nsucrypto-2024-rsa-signature-source-01",
+      "nsucrypto-2024-rsa-signature-source-02",
+      "nsucrypto-2024-rsa-signature-source-03",
+      "nsucrypto-2024-rsa-signature-source-04"
+    ],
+    "sourceStatus": "原题与官方解答已收",
+    "problemStatus": "原题与官方解答已收",
+    "informationStatus": "赛事官网官方解答",
+    "runStatus": "未运行；仅验证PDF可解析",
+    "answerStatus": "官方解答已核；不表示已独立运行",
+    "missing": "代码实现及独立运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "nsucrypto",
+    "originalRow": 4,
+    "pageEvidence": [
+      {
+        "document": "2024-round1-sectionA.pdf",
+        "pages": "6"
+      },
+      {
+        "document": "2024-round1-sectionB.pdf",
+        "pages": "7"
+      },
+      {
+        "document": "2024-round2.pdf",
+        "pages": "1"
+      },
+      {
+        "document": "2024-solutions.pdf",
+        "pages": "11,12"
+      }
+    ]
+  },
+  {
+    "id": "nsucrypto-2026-cryptanalysis-of-rsa",
+    "title": "Cryptanalysis of RSA",
+    "year": 2026,
+    "series": "NSUCRYPTO",
+    "relationship": "RSA相关候选；尚未确认是否以整数分解为预期解法",
+    "readiness": "可研究题面；预期是否需整数分解未核",
+    "summary": "只给e、n、两个密文，要求恢复消息，并注明正确方法运行小于1分钟。官网尚无本届官方解答，不因RSA字样就认定是整数分解题。",
+    "sources": [
+      "https://nsucrypto.nsu.ru/media/Olympiads/2026/Round_1/Section%20B/Tasks/2026-nsucrypto-1-B.pdf",
+      "https://nsucrypto.nsu.ru/media/Olympiads/2026/Round_2/Tasks/2026-nsucrypto-2.pdf"
+    ],
+    "sourceIds": [
+      "nsucrypto-2026-cryptanalysis-of-rsa-source-01",
+      "nsucrypto-2026-cryptanalysis-of-rsa-source-02"
+    ],
+    "sourceStatus": "原题已收；官方解答缺失",
+    "problemStatus": "原题已收；官方解答缺失",
+    "informationStatus": "赛事官网原题；未取得官方解答",
+    "runStatus": "未运行；仅验证PDF可解析",
+    "answerStatus": "官方解答未取得",
+    "missing": "官方解答或独立验证的解法",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "nsucrypto",
+    "originalRow": 5,
+    "pageEvidence": [
+      {
+        "document": "2026-round1-sectionB.pdf",
+        "pages": "2"
+      },
+      {
+        "document": "2026-round2.pdf",
+        "pages": "2"
+      }
+    ]
+  },
+  {
+    "id": "nsucrypto-2016-big-fermat-numbers",
+    "title": "Big Fermat numbers",
+    "year": 2016,
+    "series": "NSUCRYPTO",
+    "relationship": "间接相关：合数性/素性理论；不是给定整数分解题",
+    "readiness": "可离线研究题面与官方方法",
+    "summary": "要求证明任意大的范围仍能找到更大的合数Fermat数，未要求输出给定整数的因子。",
+    "sources": [
+      "https://nsucrypto.nsu.ru/media/Olympiads/2016/Archive/Solutions/NSUCRYPTO-2016-PDM.pdf"
+    ],
+    "sourceIds": [
+      "nsucrypto-2016-big-fermat-numbers-source-01"
+    ],
+    "sourceStatus": "原题与官方解答已收",
+    "problemStatus": "原题与官方解答已收",
+    "informationStatus": "赛事官网官方解答",
+    "runStatus": "未运行；仅验证PDF可解析",
+    "answerStatus": "官方解答已核；不表示已独立运行",
+    "missing": "代码实现及独立运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "nsucrypto",
+    "originalRow": 6,
+    "pageEvidence": [
+      {
+        "document": "2016-solutions.pdf",
+        "pages": "12,24"
+      }
+    ]
+  },
+  {
+    "id": "enigma-breaking-rsa",
+    "title": "Enigma / Breaking RSA",
+    "year": null,
+    "series": "当前悬赏竞赛",
+    "relationship": "提交能分解平衡半素数N=pq的程序，并由评测验证。",
+    "readiness": "可研究历史求解器；当前1024bit评测就绪性待补",
+    "summary": "官方API唯一Incomplete里程碑为1024-bit RSA，prizeUsd=250000，start_date=2026-09-01，end_date=null。580-bit已于2026-11-21完成。 公开规则、题目生成/输入协议、按里程碑发布的获胜程序；不是按年度发布的固定考卷。",
+    "sources": [
+      "https://www.qbittensorlabs.com/enigma/challenges/breaking-rsa",
+      "https://raw.githubusercontent.com/qbittensor-labs/enigma/main/workbench/challenges/breaking_rsa/README.md"
+    ],
+    "sourceIds": [
+      "enigma-breaking-rsa-source-01",
+      "enigma-breaking-rsa-source-02"
+    ],
+    "sourceStatus": "公开规则/输入协议及历史获胜源码已获；1024bit详细配置缺失",
+    "problemStatus": "公开规则/输入协议及历史获胜源码已获；1024bit详细配置缺失",
+    "informationStatus": "官方实时API已核；金额与状态为2026-11-26快照",
+    "runStatus": "未运行独立实现或平台评测",
+    "answerStatus": "见题源与规则状态",
+    "missing": "1024bit完整验证配置、资源和提交条款确认；未报名",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "other",
+    "originalRow": 1
+  },
+  {
+    "id": "nsucrypto-series",
+    "title": "NSUCRYPTO / International Olympiad in Cryptography",
+    "year": null,
+    "series": "年度数学密码竞赛",
+    "relationship": "见NSUCRYPTO逐题索引",
+    "readiness": "重点题可离线研究；2020服务与2026预期解法另列缺口",
+    "summary": "2026届两轮已结束，官方解答仍有缺口。2014—2026原题39份、2014—2024官方解答11份已收；2025/2026官方解答缺失",
+    "sources": [
+      "https://nsucrypto.nsu.ru/archive/",
+      "https://nsucrypto.nsu.ru/outline/"
+    ],
+    "sourceIds": [
+      "nsucrypto-series-source-01",
+      "nsucrypto-series-source-02"
+    ],
+    "sourceStatus": "2014—2026全部39份原题、2014—2024官方解答11份已获",
+    "problemStatus": "2014—2026全部39份原题、2014—2024官方解答11份已获",
+    "informationStatus": "官方页面或原始文档已核",
+    "runStatus": "未运行独立实现或平台评测",
+    "answerStatus": "见题源与规则状态",
+    "missing": "2020原oracle当前可用性；2025/2026官方解答；独立运行",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "other",
+    "originalRow": 2
+  },
+  {
+    "id": "mysterytwister-rsa",
+    "title": "MysteryTwister RSA Factoring Challenge",
+    "year": null,
+    "series": "持续开放积分挑战，承接历史RSA原题",
+    "relationship": "直接给定经典RSA半素数，要求提交一个素因子。",
+    "readiness": "可研究公开给定整数；不得将平台0 solves等同学术未解",
+    "summary": "仍有提交入口；平台积分和solves可能落后于外部研究进展。38份授权RSA题面与3份分解密码题已收；未声称完整官方解答已齐",
+    "sources": [
+      "https://mysterytwister.org/challenges/list",
+      "https://mysterytwister.org/media/challenges/pdf/mtc3-rsa-09-en.pdf"
+    ],
+    "sourceIds": [
+      "mysterytwister-rsa-source-01",
+      "mysterytwister-rsa-source-02"
+    ],
+    "sourceStatus": "38份授权RSA原题及3份分解密码题已获",
+    "problemStatus": "38份授权RSA原题及3份分解密码题已获",
+    "informationStatus": "平台原页与PDF已核；外部学术求解状态可能早于平台更新",
+    "runStatus": "未运行独立实现或平台评测",
+    "answerStatus": "见题源与规则状态",
+    "missing": "各数字截至当前的独立求解史逐项核对",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "other",
+    "originalRow": 3
+  },
+  {
+    "id": "rsa-challenge",
+    "title": "RSA Factoring Challenge",
+    "year": null,
+    "series": "已结束的历史分解悬赏",
+    "relationship": "分解公开的大半素数；其固定数字清单并非年度考试。",
+    "readiness": "已保存数字可研究；历史奖金无效",
+    "summary": "历史竞赛已结束 已保存RSA官方档案模数文本（2001扩展的8个数字）、2006官方数字网页存档、1991原公告镜像；另38道授权转载原题在MysteryTwister子目录。并不声称已保存原始54数字的完整每一项。",
+    "sources": [
+      "https://web.archive.org/web/20130521030319/https://www.rsa.com/rsalabs/challenges/factoring/challengenumbers.txt"
+    ],
+    "sourceIds": [
+      "rsa-challenge-source-01"
+    ],
+    "sourceStatus": "部分官方历史题单及授权转载原题已获，未齐原始54数",
+    "problemStatus": "部分官方历史题单及授权转载原题已获，未齐原始54数",
+    "informationStatus": "历史文档已核；原现金悬赏已结束",
+    "runStatus": "未运行独立实现或平台评测",
+    "answerStatus": "见题源与规则状态",
+    "missing": "完整原始54数字清单及当前解出状态逐项表",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "other",
+    "originalRow": 4
+  },
+  {
+    "id": "google-ctf-chunk-norris",
+    "title": "Google CTF 2020 — Chunk Norris",
+    "year": 2020,
+    "series": "已结束CTF的公开原题",
+    "relationship": "RSA模数由两个1024-bit素数相乘，但素数由64-bit线性递推块构造；官方solve.py利用结构恢复p、q。",
+    "readiness": "题源与官方方法齐，可离线研究",
+    "summary": "历史竞赛已结束 原始challenge.py、output.txt、官方solve.py已下载；未执行任何下载程序。",
+    "sources": [
+      "https://github.com/google/google-ctf/tree/main/2020/quals/crypto-chunk-norris"
+    ],
+    "sourceIds": [
+      "google-ctf-chunk-norris-source-01"
+    ],
+    "sourceStatus": "Google官方原题、输出、官方solve均已获",
+    "problemStatus": "Google官方原题、输出、官方solve均已获",
+    "informationStatus": "官方页面或原始文档已核",
+    "runStatus": "未运行独立实现或平台评测",
+    "answerStatus": "见题源与规则状态",
+    "missing": "独立实现与运行复现",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "other",
+    "originalRow": 5
+  },
+  {
+    "id": "cryptohack-rsa",
+    "title": "CryptoHack RSA challenges",
+    "year": null,
+    "series": "持续开放的密码练习/积分平台，不是年度竞赛",
+    "relationship": "Factoring明确要求分解150-bit半素数并提交较小素因子；Square Eyes、Manyprime、Infinite Descent、RSA Backdoor Viability覆盖特殊结构/多因子/后门分解。",
+    "readiness": "已收代表题可离线研究",
+    "summary": "持续开放的RSA练习与积分平台；非已结束的年度竞赛。官方RSA题页与四道代表题六份附件已收，非全题库；未运行独立实现",
+    "sources": [
+      "https://cryptohack.org/challenges/rsa/"
+    ],
+    "sourceIds": [
+      "cryptohack-rsa-source-01"
+    ],
+    "sourceStatus": "官方题页与四道代表题六份附件已获，非全站题库",
+    "problemStatus": "官方题页与四道代表题六份附件已获，非全站题库",
+    "informationStatus": "官方页面或原始文档已核",
+    "runStatus": "未运行独立实现或平台评测",
+    "answerStatus": "见题源与规则状态",
+    "missing": "其余题目附件（如需要）；独立运行",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "other",
+    "originalRow": 6
+  },
+  {
+    "id": "cunningham-project",
+    "title": "The Cunningham Project",
+    "year": null,
+    "series": "持续协作的整数分解科研项目，不是竞赛",
+    "relationship": "分解小底数b的b^n±1及其未分解合数余因子。",
+    "readiness": "可选目标余因子研究",
+    "summary": "当前官方索引列2026-11-15的Wanted list；保留更新周期，不当作报名比赛或现金悬赏。 官方索引、Page149 wanted清单、numbers-to-factor文本、项目负责人介绍论文已下载。",
+    "sources": [
+      "https://homes.cerias.purdue.edu/~ssw/cun/index.html",
+      "https://homes.cerias.purdue.edu/~ssw/cun/want149.txt"
+    ],
+    "sourceIds": [
+      "cunningham-project-source-01",
+      "cunningham-project-source-02"
+    ],
+    "sourceStatus": "官方Wanted清单与待分解数文本已获",
+    "problemStatus": "官方Wanted清单与待分解数文本已获",
+    "informationStatus": "项目负责人官方页面和介绍已核；科研协作而非比赛",
+    "runStatus": "未运行独立实现或平台评测",
+    "answerStatus": "见题源与规则状态",
+    "missing": "选择目标时重新核对清单更新",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "other",
+    "originalRow": 7
+  },
+  {
+    "id": "codeforces-1091g",
+    "title": "Codeforces Good Bye 2018 1091G",
+    "year": 2018,
+    "series": "历史算法竞赛交互题",
+    "relationship": "至多1024-bit整数；额外提供模平方根等交互计算器，非通常计算模型",
+    "readiness": "可研究公开题面；交互/评测未运行",
+    "summary": "已结束；题目公开 官方题面链接",
+    "sources": [
+      "https://codeforces.com/problemset/problem/1091/G"
+    ],
+    "sourceIds": [
+      "codeforces-1091g-source-01"
+    ],
+    "sourceStatus": "官方在线题面已核；未打包题面全文",
+    "problemStatus": "官方在线题面已核；未打包题面全文",
+    "informationStatus": "官方页面或原始文档已核",
+    "runStatus": "未运行独立实现或平台评测",
+    "answerStatus": "见题源与规则状态",
+    "missing": "独立实现与平台评测",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "other",
+    "originalRow": 8
+  },
+  {
+    "id": "spoj-fact0",
+    "title": "SPOJ FACT0",
+    "year": null,
+    "series": "常设评测练习",
+    "relationship": "15位十进制整数的素因数分解",
+    "readiness": "可研究公开题面；交互/评测未运行",
+    "summary": "题面与评测入口公开 官方题面链接",
+    "sources": [
+      "https://www.spoj.com/SPOJ/problems/FACT0/"
+    ],
+    "sourceIds": [
+      "spoj-fact0-source-01"
+    ],
+    "sourceStatus": "官方在线题面已核；未打包题面全文",
+    "problemStatus": "官方在线题面已核；未打包题面全文",
+    "informationStatus": "官方页面或原始文档已核",
+    "runStatus": "未运行独立实现或平台评测",
+    "answerStatus": "见题源与规则状态",
+    "missing": "独立实现与平台评测",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "other",
+    "originalRow": 9
+  },
+  {
+    "id": "spoj-fact1",
+    "title": "SPOJ FACT1",
+    "year": null,
+    "series": "常设评测练习",
+    "relationship": "20位十进制整数的素因数分解",
+    "readiness": "可研究公开题面；交互/评测未运行",
+    "summary": "题面与评测入口公开 官方题面链接",
+    "sources": [
+      "https://www.spoj.com/SPOJ/problems/FACT1/"
+    ],
+    "sourceIds": [
+      "spoj-fact1-source-01"
+    ],
+    "sourceStatus": "官方在线题面已核；未打包题面全文",
+    "problemStatus": "官方在线题面已核；未打包题面全文",
+    "informationStatus": "官方页面或原始文档已核",
+    "runStatus": "未运行独立实现或平台评测",
+    "answerStatus": "见题源与规则状态",
+    "missing": "独立实现与平台评测",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "other",
+    "originalRow": 10
+  },
+  {
+    "id": "spoj-fact2",
+    "title": "SPOJ FACT2",
+    "year": null,
+    "series": "常设评测练习",
+    "relationship": "29位十进制整数的素因数分解",
+    "readiness": "可研究公开题面；交互/评测未运行",
+    "summary": "题面与评测入口公开 官方题面链接",
+    "sources": [
+      "https://www.spoj.com/SPOJ/problems/FACT2/"
+    ],
+    "sourceIds": [
+      "spoj-fact2-source-01"
+    ],
+    "sourceStatus": "官方在线题面已核；未打包题面全文",
+    "problemStatus": "官方在线题面已核；未打包题面全文",
+    "informationStatus": "官方页面或原始文档已核",
+    "runStatus": "未运行独立实现或平台评测",
+    "answerStatus": "见题源与规则状态",
+    "missing": "独立实现与平台评测",
+    "checkedAt": "2026-11-26",
+    "archiveIncluded": false,
+    "group": "other",
+    "originalRow": 11
+  }
+]

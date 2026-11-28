@@ -1,0 +1,11 @@
+node_modules/
+dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.DS_Store
+playground/
+.env
+.env.*
+!.env.example

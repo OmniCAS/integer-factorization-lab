@@ -1,0 +1,55 @@
+[
+  {
+    "name": "RSA-260",
+    "source": "https://cognition.com/blog/factoring-rsa-260",
+    "source_kind": "primary",
+    "digits": 260,
+    "bits": 862,
+    "factor_digits": [
+      130,
+      130
+    ],
+    "product_matches": true,
+    "primality_tested_here": false
+  },
+  {
+    "name": "RSA-896",
+    "source": "https://saweis.net/posts/rsa-896.html",
+    "source_kind": "primary",
+    "digits": 270,
+    "bits": 896,
+    "factor_digits": [
+      135,
+      135
+    ],
+    "product_matches": true,
+    "primality_tested_here": false
+  },
+  {
+    "name": "RSA-270",
+    "source": "https://en.wikipedia.org/wiki/RSA_numbers#RSA-270",
+    "source_kind": "secondary_transcription_primary_announcement_403",
+    "digits": 270,
+    "bits": 895,
+    "factor_digits": [
+      135,
+      135
+    ],
+    "product_matches": true,
+    "primality_tested_here": false
+  },
+  {
+    "name": "M1277",
+    "source": "https://cognition.com/blog/factoring-rsa-260",
+    "source_kind": "primary",
+    "digits": 385,
+    "bits": 1277,
+    "factor_digits": [
+      106,
+      117,
+      163
+    ],
+    "product_matches": true,
+    "primality_tested_here": false
+  }
+]

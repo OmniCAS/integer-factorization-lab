@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t d">
+<title id="t">OmniCAS — selected Orbit Link mark</title>
+<desc id="d">OmniCAS 选定方向 Orbit Link：单独标志。两条错位的开口轨道互相咬合，中间一个节点。左环是 C、右环是反向的 C，合起来像 O：数学内核与 agent 编排彼此环绕。</desc>
+<g id="mark"><path d="M29.47,41.04A16,16 0 1 1 34.28,13.74" fill="none" style="stroke:var(--omni-a,#0F6B72)" stroke-width="8" stroke-linecap="round"/><path d="M34.53,22.96A16,16 0 1 1 29.72,50.26" fill="none" style="stroke:var(--omni-ink,#10244A)" stroke-width="8" stroke-linecap="round"/><circle cx="32" cy="32" r="3.6" style="fill:var(--omni-accent,#E39129)"/></g>
+</svg>
