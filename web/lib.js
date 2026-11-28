@@ -49,3 +49,16 @@ export function filterCompetitions(items,p){
 export function filterSources(items,p){
   return items.filter(x=>searchMatch(x,p.get('q'))&&(!p.get('category')||x.category===p.get('category'))&&(!p.get('status')||sourceState(x)===p.get('status')));
 }
+
+// Build a checked split from exact integers; never accept a rounded Number.
+export function verifiedSplit(value,divisor){
+ if(!['string','bigint'].includes(typeof value)||!['string','bigint'].includes(typeof divisor))return null;
+ const nText=String(value),dText=String(divisor);
+ if(!/^[0-9]+$/.test(nText)||!/^[0-9]+$/.test(dText))return null;
+ try{
+  const n=BigInt(nText),factor=BigInt(dText);
+  if(n<2n||factor<=1n||factor>=n||n%factor!==0n)return null;
+  const cofactor=n/factor;if(factor*cofactor!==n)return null;
+  return {n:n.toString(),factor:factor.toString(),cofactor:cofactor.toString(),verified:true};
+ }catch{return null;}
+}

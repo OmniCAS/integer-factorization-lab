@@ -1,10 +1,16 @@
-import {escapeHTML as e,routeURL,parseRoute,searchMatch,relationship,relationshipLabels,evidenceTags,evidenceLabels,sourceState,sourceStateLabels,filterCompetitions,filterSources} from './lib.js';
+import {escapeHTML as e,routeURL,parseRoute,searchMatch,relationship,relationshipLabels,evidenceTags,evidenceLabels,sourceState,sourceStateLabels,filterCompetitions,filterSources,verifiedSplit} from './lib.js';
 const main=document.querySelector('#main');
 let data,activeWorker,lastHash,pendingFilterTimer,labClock,labRunStarted,lastProgress;
 const url=routeURL;
 const link=(href,label,cls='')=>`<a class="${cls}" href="${e(href)}">${label}</a>`;
 const ext=(href,label)=>`<a href="${e(href)}" target="_blank" rel="noopener noreferrer">${e(label)} <span aria-hidden="true">↗</span></a>`;
 const field=(label,value)=>`<div><dt>${e(label)}</dt><dd>${e(value||'未另行标注')}</dd></div>`;
+function splitAnswer(n,divisor){
+ const split=verifiedSplit(n,divisor);
+ if(!split)return '<p class="note">因子未通过精确整除与乘积校验，未展示分解式。</p>';
+ const large=Math.max(split.factor.length,split.cofactor.length)>32;
+ return `<div class="factor-answer${large?' long':''}"><strong>${e(split.factor)}</strong><span>×</span><strong>${e(split.cofactor)}</strong><span>=</span><b>${e(split.n)}</b></div><p class="verified">✓ 精确乘积校验通过</p><p>本次完成一次拆分，未宣称两个因子都是素数。</p>`;
+}
 const tag=(label,kind='')=>`<span class="tag ${kind}">${e(label)}</span>`;
 const algTags=a=>evidenceTags(a).map(x=>tag(evidenceLabels[x],x)).join('');
 const unique=values=>[...new Set(values.filter(x=>x!==null&&x!==undefined&&x!==''))].sort((a,b)=>String(a).localeCompare(String(b),'zh'));
@@ -129,10 +135,10 @@ function bindLab(){
     if(r.status==='not-prime')explanation='0与1既不是素数，也不是合数。';
     else if(r.status==='prime')explanation=r.method==='pocklington'&&r.n==='2'?'2是最小的素数，无需构造Pocklington证书。':r.method==='pocklington'?'已证明N−1的完整素因数分解并验证Pocklington证书。这是确定性证明，不是概率推测。':r.method==='aks'?'已完成AKS所需的确定性检查，结论为素数；本实验不生成独立素数证书。':r.method==='trial-prime'?'已完整检查不超过平方根的候选因子，没有约数，这是确定性结论。':r.rounds===0?'N命中已知小素数表，已确定为素数，无需概率检验。':'N小于2⁶⁴，已通过覆盖该范围的固定底数检查，这是确定性结论，不是概率推测。';
     else if(r.status==='probable')explanation='通过16轮Miller–Rabin检验，但尚未证明为素数。固定种子用于复现，不能据此承诺独立均匀随机检验的误差上界。';
-    else if(r.status==='composite')explanation='已找到确定的合数证据；素性检验不要求完成因数分解。';
+    else if(r.status==='composite')explanation='已找到确定的合数证据。';
     else explanation=r.status==='resource'?(r.resource==='polynomial-degree'&&r.maxR>0?`AKS达到你设置的阶参数上限${r.maxR}；检验未完成。`:`当前浏览器的平台资源不足或达到语言能力边界（${r.reason||r.resource||'可用资源'}）；没有完成检验，不能给出素性结论。`):'本次检验尚未完成，不能给出素数或可能素数结论。';
     result.innerHTML=`<p class="quiet">所选算法：${e(primalityNames[r.method])}</p><p><code>${e(r.n)}</code></p><p>${explanation}</p>`;
-    if(r.divisor)result.innerHTML+=`<p>非平凡因子：<code>${e(r.divisor)}</code></p>`;
+    if(r.divisor)result.innerHTML+=splitAnswer(r.n,r.divisor);
     if(r.perfectPower)result.innerHTML+=`<p>完全幂证据：${e(r.n)} = ${e(r.perfectPower.base)}<sup>${e(r.perfectPower.exponent)}</sup></p>`;
     if(r.witness)result.innerHTML+=`<p>${r.witnessType==='fermat'?'Fermat合数见证':'Miller–Rabin合数见证'}（底数）：<code>${e(r.witness)}</code>。该底数不一定是因子。</p>`;
     if(r.polynomialWitness)result.innerHTML+=`<p>多项式同余不成立：a=${e(r.polynomialWitness.a)}，系数编号${e(r.polynomialWitness.coefficient)}。</p>`;
@@ -145,7 +151,7 @@ function bindLab(){
     if(r.method==='aks')result.innerHTML+=`<p class="quiet">当前阶段：${e(({'perfect-power':'完美幂检查',order:'寻找阶参数',gcd:'gcd检查',polynomial:'多项式同余',done:'检查完成'})[r.phase]||r.phase)}${r.r?` · r=${e(r.r)}`:''}${r.targetA?` · 已检查 ${e(r.checkedA)} / ${e(r.targetA)} 个多项式同余`:''}</p>`;
    }else{
     title.textContent=r.status==='found'?'找到一对非平凡因子':r.status==='time'?'本次时间上限已到':r.status==='exhausted'?'本次扫描结束':r.status==='degenerate'?'这次参数发生退化':'搜索预算已耗尽';
-    result.innerHTML=r.status==='found'?`<div class="factor-answer"><strong>${e(r.factor)}</strong><span>×</span><strong>${e(r.cofactor)}</strong><span>=</span><b>${e(r.n)}</b></div><p class="verified">${r.verified?'✓ 精确乘积校验通过':'乘积校验失败'}</p><p>本次只完成拆分，未宣称两个因子都是素数。</p>`:'<p>没有返回非平凡因子。此结果不等于素性结论；可以调整预算或更换方法。</p>';
+    result.innerHTML=r.status==='found'?splitAnswer(r.n,r.factor):'<p>没有返回非平凡因子。此结果不等于素性结论；可以调整预算或更换方法。</p>';
    }
    result.innerHTML+=`<p class="quiet">操作计数 ${r.steps.toLocaleString('zh-CN')} · ${(r.elapsed/1000).toFixed(3)} 秒${r.limits?.mode==='continuous'?' · 未设自动上限':''}</p>${shareNotice?`<p>${e(shareNotice)}</p>`:''}`;
   };

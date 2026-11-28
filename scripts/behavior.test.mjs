@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
-import {routeURL,parseRoute,filterCompetitions,relationship,filterSources} from '../web/lib.js';
+import {routeURL,parseRoute,filterCompetitions,relationship,filterSources,verifiedSplit} from '../web/lib.js';
 import {runFactor} from '../web/factor-worker.js';
 test('组合筛选可经URL往返，典型直接分解任务分类正确',async()=>{
  const competitions=JSON.parse(await fs.readFile(new URL('../content/competitions.json',import.meta.url),'utf8'));
@@ -292,4 +292,16 @@ test('语言计数或真实分配失败返回资源未完成而非素数',async(
  const smallNumber=Object.assign(value=>Number(value),{MAX_SAFE_INTEGER:16,isSafeInteger:Number.isSafeInteger,isFinite:Number.isFinite});
  const counter=evaluate({Number:smallNumber})({n:'8051',method:'rho',budget:0});
  assert.equal(counter.status,'resource');assert.equal(counter.resource,'operation-counter');assert.equal(counter.steps,16);
+});
+
+test('素性检验找到因子时保留超长余因子、完整乘积和独立BigInt校验',()=>{
+ const cofactor=(1n<<521n)-1n,n=439883n*cofactor;
+ const result=runFactor({n:n.toString(),method:'trial-prime',budget:500000,seconds:0});
+ assert.equal(result.status,'composite');assert.equal(result.divisor,'439883');
+ const split=verifiedSplit(result.n,result.divisor);
+ assert.deepEqual(split,{n:n.toString(),factor:'439883',cofactor:cofactor.toString(),verified:true});
+ assert.equal(BigInt(split.factor)*BigInt(split.cofactor),n);
+ assert.equal(verifiedSplit(result.n,'1'),null);assert.equal(verifiedSplit(result.n,result.n),null);
+ assert.equal(verifiedSplit(result.n,'439884'),null);assert.equal(verifiedSplit(Number(n),'439883'),null);
+ assert.equal(verifiedSplit('1e200','2'),null);
 });
