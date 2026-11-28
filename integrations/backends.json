@@ -36,11 +36,12 @@
       "reportedVersion": "3.1.9",
       "prefixExecutable": "yafu/bin/yafu",
       "license": "Author code public-domain dedication; third-party components retain their individual licenses",
-      "arguments": ["-threads", "{threads}", "-siqsT", "{sieveSeconds}", "-seed", "{high32},{low32}"],
+      "arguments": ["-threads", "{threads}", "-siqsT", "{sieveSeconds}", "-seed", "{nonzeroUint64Seed}"],
       "stdin": "siqs({N}) followed by newline; required for non-TTY batch execution",
       "limitations": [
         "Use direct siqs(N); factor(N) and plan none perform other preprocessing",
         "With non-TTY stdin this version enters batch mode; an argv expression plus empty stdin can exit without factoring anything",
+        "The v3.1.9 source parses a single uint64 seed; zero means automatic randomness. The adapter requires 1..2**64-1; the old high,low help text is obsolete",
         "Special-case checks still handle even, prime, square, and perfect-power inputs",
         "Inputs below 115 bits are routed to tinyqs rather than the main SIQS pipeline",
         "Upstream documentation recommends inputs below 105 decimal digits; 432 digits are outside that tested range",

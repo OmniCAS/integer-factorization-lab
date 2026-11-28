@@ -26,6 +26,13 @@ REGISTRY = Path(__file__).with_name("backends.json")
 YAFU_FACTOR = re.compile(r"^\s*(?:PRP|P|C)([0-9]+)\s*=\s*([1-9][0-9]*)\s*$", re.I)
 
 
+def yafu_seed_argument(seed):
+    """v3.1.9 parses one uint64; zero requests automatic random seeding."""
+    if type(seed) is not int or not 1 <= seed < 2 ** 64:
+        raise ValueError("YAFU reproducible seed must be 1..2**64-1; seed 0 requests automatic randomness upstream")
+    return str(seed)
+
+
 def emit(kind, **fields):
     print(json.dumps({"protocol": PROTOCOL, "type": kind, **fields}, sort_keys=True), flush=True)
 
@@ -121,10 +128,12 @@ def run(spec, backend, prefix_root):
     run_dir.mkdir(exist_ok=False)
     prepared = time.monotonic()
     seed = decimal(spec.get("seed", "0"), 0)
+    seed_argument = yafu_seed_argument(seed) if backend == "yafu-siqs" else None
     emit("metadata", external_backend=backend, version=definition["reportedVersion"],
          source_commit=definition["commit"], binary_sha256=sha256(executable),
          threads=1, upstream_work_directory=str(run_dir),
-         seed_policy=("YAFU -seed high32,low32 receives the low 64 bits of the requested seed; wall-time limits remain scheduling dependent" if backend == "yafu-siqs" else "No CADO RNG seed flag has been validated; do not claim reproducible upstream randomness"))
+         requested_seed=str(seed), backend_seed_argument=seed_argument,
+         seed_policy=("YAFU v3.1.9 -seed parses one nonzero uint64; 0 means automatic randomness and is rejected. The SIQS LCG state is derived from this seed; wall-time limits remain scheduling dependent" if backend == "yafu-siqs" else "No CADO RNG seed flag has been validated; do not claim reproducible upstream randomness"))
     if backend == "cado-nfs" and not cado_parameter_available(executable.parent.parent, len(n_text)):
         emit("result", status="unsupported_input_size", algorithm_started=False,
              algorithm_wall_seconds=None, prepared=True,
@@ -136,7 +145,7 @@ def run(spec, backend, prefix_root):
         # otherwise ignores an argv expression when stdin is /dev/null.
         command = [str(executable), "-threads", "1",
                    "-siqsT", str(settings.get("sieve_seconds", 60)),
-                   "-seed", str((seed >> 32) & 0xffffffff) + "," + str(seed & 0xffffffff)]
+                   "-seed", seed_argument]
         backend_input = ("siqs(" + n_text + ")\n").encode("ascii")
     else:
         # Python's older argparse cannot intermix nargs='*' positional options
@@ -207,6 +216,14 @@ def run(spec, backend, prefix_root):
     print(json.dumps(parts_checkpoint(n_text, parts, phase="returned")), flush=True)
     status = "returned" if code == 0 else "upstream_error"
     emit("metadata", stdout_sha256=sha256(stdout_path), stderr_sha256=sha256(stderr_path))
+    if backend == "yafu-siqs":
+        seeds = {}
+        for name in ("session.log", "factor.log"):
+            path = run_dir / name
+            if path.is_file():
+                seeds[name] = re.findall(r"random seed:\s*([0-9]+)", path.read_text(errors="replace"), re.I)
+        emit("metadata", observed_rng_seeds=seeds,
+             rng_scope="session.log records the CLI seed; factor.log records a derived SIQS LCG state")
     emit("result", status=status, upstream_exit_code=code, algorithm_started=True,
          algorithm_wall_seconds=elapsed, external_backend=backend,
          backend_complete_partition=all(observed for _, observed in parts),

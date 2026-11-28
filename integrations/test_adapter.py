@@ -3,10 +3,17 @@ import tempfile
 import unittest
 
 from benchmarks.protocol import validate_message
-from .adapter import cado_final_factors, cado_parameter_available, parts_checkpoint, refine, yafu_candidate
+from .adapter import cado_final_factors, cado_parameter_available, parts_checkpoint, refine, yafu_candidate, yafu_seed_argument
 
 
 class ParserTests(unittest.TestCase):
+    def test_yafu_current_uint64_seed_and_random_sentinel(self):
+        self.assertEqual(yafu_seed_argument(1), "1")
+        self.assertEqual(yafu_seed_argument(2 ** 64 - 1), str(2 ** 64 - 1))
+        for value in (0, -1, 2 ** 64, True, "1"):
+            with self.assertRaises(ValueError):
+                yafu_seed_argument(value)
+
     def test_yafu_accepts_only_labeled_proper_divisors(self):
         self.assertEqual(yafu_candidate("P2 = 83", 8051), 83)
         self.assertEqual(yafu_candidate("PRP2 = 97", 8051), 97)

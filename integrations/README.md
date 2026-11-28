@@ -34,12 +34,16 @@ printf '%s\n' "$N" | "$ECM" -pp1 -x0 3 -c 1 -one -maxmem 512 50000 5000000
 固定[官方 v3.1.9](https://github.com/bbuhrow/yafu/tree/v3.1.9)，采用 GMP、AVX2，关闭 AVX512。Makefile 对 `USE_NATIVE` 使用 `ifdef`：设置为 `0` 仍会开启 native 分支，需不传或传空值。该版本 driver 无条件包含 `ecm.h`，构建时应提供明确的 GMP-ECM 头及库路径。作者部分代码为 public-domain 声明，第三方组件的许可分别保留。
 
 ```sh
-printf 'siqs(%s)\n' "$N" | "$YAFU" -threads 1 -siqsT 60 -seed 0,0
+printf 'siqs(%s)\n' "$N" | "$YAFU" -threads 1 -siqsT 60 -seed 1
 ```
 
 直接 `siqs(N)` 避开 `factor(N)` 的自动分解计划；`factor` 即使设置 `plan none` 仍可能做试除、ρ 等。SIQS 入口仍会检查奇偶、素性、平方和幂；小于 115 bit 的输入转给 tinyqs。因此 8051 只验证命令链，不能证明主 SIQS 路径。主路径验证应使用大于等于 115 bit 的自造已知乘积，并检查关系收集、线性代数、平方根阶段。
 
-非 TTY 的 stdin 会使该版本进入批处理模式。仅把 `siqs(N)` 放在 argv、同时令 stdin 为 `/dev/null`，可能直接读到 EOF 并正常退出而没有分解；自动运行应按上例向 stdin 写入明确表达式。`-seed` 接受两个 32 bit 整数。适配器将外层种子的低 64 bit 拆成高低两段；这不使墙钟中断或多线程调度变成确定性行为。
+非 TTY 的 stdin 会使该版本进入批处理模式。仅把 `siqs(N)` 放在 argv、同时令 stdin 为 `/dev/null`，可能直接读到 EOF 并正常退出而没有分解；自动运行应按上例向 stdin 写入明确表达式。
+
+v3.1.9 的实际源码 `cmdOptions.c` 用 `strtoull` 解析**一个 64 bit 无符号十进制种子**；`driver.c` 把 0 作为自动随机种子哨兵。旧 `docfile.txt` 所写的两个 32 bit 整数已过时。适配器要求 `1..2**64−1`，显式拒绝 0 与溢出，不截断位数。`session.log` 记录输入种子，`factor.log` 记录由其派生的 SIQS LCG 状态，两者不要求数值相同。固定种子也不使墙钟中断或多线程调度变成确定性行为。
+
+初版冻结快照 `9b922d9` 曾传 `-seed 0,0`，上游读到 0 后实际自动随机；该次旧原题结果和日志保留为历史，不可标为实际固定种子 0 的可复现行。修复后需用新的明确代码版本与非零种子另跑，不覆盖历史结果。
 
 `-siqsT` 只限制筛阶段；必须另加全作业超时。上游文档建议低于 105 位十进制数，432 位明显超出该测试范围。保留算法的拒绝、资源限制或初始化情况，不将其扩大成正常 SIQS 性能结论。
 
