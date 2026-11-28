@@ -66,7 +66,7 @@ export async function build(){
       if(!target?.toc.some(t=>t.id===section))throw Error(`${article.path}: unknown heading fragment ${match[1]} / ${section}`);
     }
   }
-  const data={manifest,algorithms:await read('content/algorithms.json'),competitions:await read('content/competitions.json'),sources:await read('content/sources.json'),articles,code:files};
+  const data={manifest,primality:await read('content/primality.json'),algorithms:await read('content/algorithms.json'),competitions:await read('content/competitions.json'),sources:await read('content/sources.json'),articles,code:files};
   await fs.rm(out,{recursive:true,force:true});
   await fs.mkdir(out,{recursive:true});
   for(const name of await fs.readdir(path.join(root,'web'))){

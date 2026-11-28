@@ -1,0 +1,42 @@
+[
+  {
+    "id": "aks",
+    "name": "AKS",
+    "guarantee": "确定性 · 通用",
+    "mechanism": "检查完美幂、乘法阶、gcd与多项式同余；完整通过即可确定为素数，不依赖随机底数。",
+    "limit": "理论上是输入位数的多项式时间；本教学实现较慢，适合小例子，可能触发运行上限。",
+    "n": "31",
+    "budget": 1000000,
+    "source": "https://www.cse.iitk.ac.in/users/manindra/algebra/primality_v6.pdf"
+  },
+  {
+    "id": "trial-prime",
+    "name": "试除素性判断",
+    "guarantee": "确定性 · 基础方法",
+    "mechanism": "逐一排除不超过平方根的候选因子；全部检查完成，即可严格判定素性。",
+    "limit": "适合较小整数；对输入位数呈指数增长，大整数可能无法在预算内完成。",
+    "n": "91214411111",
+    "budget": 1000000,
+    "source": "https://cacr.uwaterloo.ca/hac/about/chap4.pdf"
+  },
+  {
+    "id": "primality",
+    "name": "Miller–Rabin",
+    "guarantee": "常用 · 范围内确定",
+    "mechanism": "N小于2⁶⁴时使用7个已验证的固定底数，结果是确定性的；更大数通过16轮仅标记可能素数。",
+    "limit": "通常比AKS和完整试除快；固定种子用于复现，大数通过不等于素数证明。",
+    "n": "91214411111",
+    "budget": 50000,
+    "source": "https://miller-rabin.appspot.com/"
+  },
+  {
+    "id": "pocklington",
+    "name": "Pocklington",
+    "guarantee": "确定性 · 证书证明",
+    "mechanism": "证明N−1的素因数分解，再验证模幂与gcd条件。满足条件即可严格证明N为素数，不受2⁶⁴范围限制。",
+    "limit": "依赖N−1分解与证书条件；本实现用完整试除，无法完成或找不到见证时只报告未完成。",
+    "n": "2497142311551545653175809",
+    "budget": 1000000,
+    "source": "https://cacr.uwaterloo.ca/hac/about/chap4.pdf"
+  }
+]
