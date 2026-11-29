@@ -21,7 +21,7 @@ export async function build(){
   // published. Never traverse external tool prefixes or private job folders.
   for(const name of (await fs.readdir(path.join(root,'benchmarks'))).filter(f=>f.endsWith('.py')))files.push(`benchmarks/${name}`);
   for(const name of (await fs.readdir(path.join(root,'practices'))).filter(f=>f.endsWith('.py')))files.push(`practices/${name}`);
-  for(const name of ['algorithms/coppersmith-requirements.txt','server/engines.py','integrations/adapter.py','integrations/hs09.py','integrations/build_hs09.py','integrations/snfs_example.py','integrations/test_snfs_example.py','tests/test_structured.py','tests/test_coppersmith.py','tests/test_boneh_durfee.py','tests/test_roca_toy.py','tests/test_practices.py','tests/test_quantum_toy.py']){
+  for(const name of ['algorithms/coppersmith-requirements.txt','server/engines.py','integrations/adapter.py','integrations/hs09.py','integrations/build_hs09.py','integrations/snfs_example.py','integrations/regev_example.py','integrations/regev_cpu_driver.py','integrations/regev-source.json','integrations/regev-requirements.txt','integrations/test_regev_example.py','integrations/test_snfs_example.py','tests/test_structured.py','tests/test_coppersmith.py','tests/test_boneh_durfee.py','tests/test_roca_toy.py','tests/test_practices.py','tests/test_quantum_toy.py','tests/test_harvey_hittmeir.py']){
     try{await fs.access(path.join(root,name));files.push(name);}catch(error){if(error.code!=='ENOENT')throw error;}
   }
   files.push('README.md','LICENSE');

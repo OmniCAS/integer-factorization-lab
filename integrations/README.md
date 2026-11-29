@@ -84,3 +84,19 @@ python3.12 -m integrations.hs09 --binary "$HS09_PREFIX/rsa-fixed" \
 ```
 
 样例使用公开合成的255bit模数、小公钥e=17，五字段p、q、d、dp、dq的随机已知位请求比例0.5。作者原程序负责生成泄露掩码并按约束分支剪枝；补丁固定NTL seed1、输出掩码，并将末端按真实p相等挑选改为只用公开N整除检查。实际输出因子独立精确相乘，并回验五字段所有已知位及严格素性。原始完整fixture只用于生成合成泄露/验证，不能把这类额外信息实践当成只给N的通用分解。它也没有验证27%边界的成功率或复现论文大规模性能图。
+
+## Regev：研究者Gaussian电路的CPU实践
+
+采用[研究者公开Qiskit实现的固定提交](https://github.com/Wlitkopa/regev-quantum-algorithm/tree/2b500c4e0aaa61db0d4d90b1429b8149f2289fd4)，不是Regev原论文作者的官方程序。`regev-source.json`登记Apache-2.0上游归档SHA与71个原文件SHA；上游源码不复制进本仓库。CPU driver保留Gaussian制备、Häner模算术/QFT、实际测量和type1格后处理，仅覆盖GPU→CPU、单线程、随机种子与日志配置。`regev_example.py`在每次运行前校验上游文件，限制Linux单CPU、nice19、4GiB与最多30秒；一次命令不会隐式重试。
+
+先按`regev-source.json`的archiveUrl/sha获取并解压固定源码，将REGEV_SOURCE指向其根目录，REGEV_VENV指向本项目新建的独立venv：
+
+```sh
+python3.12 -m venv "$REGEV_VENV"
+"$REGEV_VENV/bin/python" -m pip install --only-binary=:all: -r integrations/regev-requirements.txt
+python3.12 -m integrations.regev_example --python "$REGEV_VENV/bin/python" \
+  --upstream "$REGEV_SOURCE" --directory "$FRESH_EXPERIMENT_DIRECTORY" \
+  --cache-directory "$REGEV_MPL_CACHE" --cpu 2 --seconds 30
+```
+
+N=15的样例使用合法单位基b=[2,7]，其平方为[4,49]。作者选基步骤会排除3、5等非单位，但不以此返回因子；实际输出来自测量向量经LLL得到的非平凡平方根11，再独立gcd得到3和5。这个经典易分的小N只验证电路/后处理链。冷启动首次30秒超时与暖环境成功24.475秒均保留；不把成功一次耗时当全部探索成本，不外推大N效率。

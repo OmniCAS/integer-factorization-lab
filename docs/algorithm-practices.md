@@ -1,7 +1,7 @@
 # 算法实践：代码、样例与实际结果
 
 实测整理日期：2026-11-28。每个成功案例均实际执行，并核对输出满足其输入条件下的精确等式；原题对照仍见[2018统一实测](benchmark-2018-comparison.md)。
-31种方法中，22种已有条件明确且验证通过的执行实践，共35个成功案例。尚未复现的条目逐项保留缺口，不能把来源链接或成本估算计为可运行求解器。
+31种方法中，24种已有条件明确且验证通过的执行实践，共37个成功案例。尚未复现的条目逐项保留缺口，不能把来源链接或成本估算计为可运行求解器。
 
 合成例用于验证机制和工程入口，不形成一般性能排名：平台、输入、是否包含导入/启动/验证开销各不相同。未记录的时间保留为空，不能记作零。量子模拟、受限泄露攻击、消息恢复和成熟后端分别标明范围。
 
@@ -45,11 +45,11 @@ python3.12 -m practices --plugin algorithms.coppersmith_practices --case coppers
 | Cogentic确定性亚指数 | 0 | 未复现；见下方缺口 |
 | Fan Factories | 0 | 未复现；见下方缺口 |
 | Shor与容错算术优化 | 2 | 已有条件化实践；见具体范围 |
-| Regev及Streaming Regev | 0 | 未复现；见下方缺口 |
+| Regev及Streaming Regev | 1 | 已有条件化实践；见具体范围 |
 | AI辅助GPU NFS | 0 | 未复现；见下方缺口 |
 | 张量网络Schnorr sieving | 0 | 未复现；见下方缺口 |
 | 直接神经因子候选+小根收尾 | 0 | 未复现；见下方缺口 |
-| Harvey/Hittmeir指数五分之一确定性分解 | 0 | 未复现；见下方缺口 |
+| Harvey/Hittmeir指数五分之一确定性分解 | 1 | 已有条件化实践；见具体范围 |
 
 ## trial-division
 
@@ -1958,7 +1958,7 @@ python3.12 -m practices --case partial-d-low-small-e --seconds 5.0 --budget 1000
 
 Author HS09 five-field reconstruction, synthetic damaged key; 50% mask, not a test of the 27% threshold
 
-状态：`completed`；独立验证：`True`。外层墙钟秒：`0.035790`；CPU秒：`0.005179`。计时范围：C++ subprocess spawn/run/reap; excludes build, fixture creation and Python imports。
+状态：`completed`；独立验证：`True`。外层墙钟秒：`0.035790`；CPU秒：`0.005179`。计时范围：C++ subprocess spawn/run/reap; excludes build, fixture creation, Python imports and independent Python mask/primality validation。
 
 源码：[integrations/hs09.py](../integrations/hs09.py)
 
@@ -3193,11 +3193,502 @@ Dense simulation stores2^(counting+target) amplitudes; default b-bit input uses3
 
 Regev及Streaming Regev
 
-尚未完成此论文/上游方法的忠实执行；没有用其他分解器或无关玩具替代。
+研究者公开的Qiskit实现之有限规模Gaussian变体：保持该实现的Grover–Rudolph制备、完整Häner模算术/QFT、真实测量type1及LLL后处理；只覆盖CPU后端、单线程和显式种子配置。不是Regev原论文作者的官方源码，也不是量子硬件或渐近定理的完整复现。
 
-**当前未复现。** A researcher Qiskit implementation exists, but its checked configuration explicitly selects GPU/cuStateVec/32threads and4parallel experiments. CPU dependencies and runtime adaptation were not made or tested here. A Shor circuit is not substituted for Regev.
+### 研究者公开Qiskit实现：Regev Gaussian CPU小例N=15
 
-来源：[原始来源1](https://arxiv.org/abs/2308.06572)、[原始来源2](https://github.com/Wlitkopa/regev-quantum-algorithm/tree/2b500c4e0aaa61db0d4d90b1429b8149f2289fd4)、[原始来源3](https://github.com/ekera/regevnum/tree/584f26d91b01ff61ff7179adb9480d50ea4a6a2b)、[原始来源4](https://github.com/katherinevankirk/streaming-regev/tree/b4fee3bf08373bf759beec539d5a3ec78b63416f)
+研究者公开的Qiskit实现之有限规模Gaussian变体：保持该实现的Grover–Rudolph制备、完整Häner模算术/QFT、真实测量type1及LLL后处理；只覆盖CPU后端、单线程和显式种子配置。不是Regev原论文作者的官方源码，也不是量子硬件或渐近定理的完整复现。
+
+状态：`completed`；独立验证：`True`。外层墙钟秒：`24.474881`；CPU秒：`24.373662`。计时范围：Successful second bounded worker call, including interpreter/imports, circuit/transpile/simulation, author LLL and reap; excludes environment installation and earlier failed cold attempt。
+
+源码：[integrations/regev_example.py](../integrations/regev_example.py)、[integrations/regev_cpu_driver.py](../integrations/regev_cpu_driver.py)、[integrations/regev-requirements.txt](../integrations/regev-requirements.txt)、[integrations/regev-source.json](../integrations/regev-source.json)、[integrations/test_regev_example.py](../integrations/test_regev_example.py)
+
+```sh
+python3.12 -m venv "$REGEV_VENV"
+"$REGEV_VENV/bin/python" -m pip install --only-binary=:all: -r integrations/regev-requirements.txt
+python3.12 -m integrations.regev_example --python "$REGEV_VENV/bin/python" --upstream "$REGEV_SOURCE" --directory "$FRESH_EXPERIMENT_DIRECTORY" --cache-directory "$REGEV_MPL_CACHE" --cpu 2 --seconds 30
+```
+
+实际输入、参数与输出：
+
+```json
+{
+  "inputs": {
+    "n": "15",
+    "observed_b_i": [
+      "2",
+      "7"
+    ],
+    "observed_a_i": [
+      "4",
+      "49"
+    ],
+    "observed_a_i_mod_n": [
+      "4",
+      "4"
+    ],
+    "basisSelection": "Implementation selects primes coprime toN and squares them; these are observed internally selected bases, not expected factor hints"
+  },
+  "parameters": {
+    "shots": 32,
+    "combinations": 8,
+    "d_ceil": true,
+    "qd_ceil": true,
+    "gaussian_initialization": true,
+    "grover_rudolph_gate": true,
+    "measure_output_register": true,
+    "R_variant": "authors empirical small-R",
+    "classical_test_type": 1,
+    "random_seed": "1",
+    "numpy_seed": "1",
+    "seed_simulator": "1",
+    "seed_transpiler": "1",
+    "backendOverrides": {
+      "device": "CPU",
+      "method": "statevector",
+      "precision": "double",
+      "max_parallel_threads": 1,
+      "max_parallel_experiments": 1,
+      "max_parallel_shots": 1,
+      "max_memory_mb": 2048,
+      "blocking_enable": false
+    }
+  },
+  "outputs": {
+    "factors": [
+      "3",
+      "5"
+    ],
+    "latticeVector": [
+      "1",
+      "-1"
+    ],
+    "nontrivialSquareRootOfOne": "11",
+    "quantumCircuit": {
+      "qubits": 17,
+      "classical_bits": 12,
+      "original_gate_count": 19,
+      "original_depth": 5,
+      "transpiled_gate_count": 13045,
+      "transpiled_depth": 9866,
+      "transpiled_operations": {
+        "ccx": 6352,
+        "cx": 3264,
+        "x": 3071,
+        "u3": 156,
+        "u": 114,
+        "cswap": 32,
+        "ry": 16,
+        "cp": 12,
+        "measure": 12,
+        "h": 8,
+        "cry": 4,
+        "swap": 4,
+        "barrier": 3
+      },
+      "transpile_wall_seconds": 2.3203610498458147,
+      "simulation_wall_seconds": 5.744164817035198,
+      "simulator_success": true,
+      "backend_metadata": {
+        "time_taken": 5.498618703,
+        "num_bind_params": 1,
+        "parallel_state_update": 1,
+        "parallel_shots": 1,
+        "required_memory_mb": 2,
+        "input_qubit_map": [
+          [
+            16,
+            16
+          ],
+          [
+            15,
+            15
+          ],
+          [
+            14,
+            14
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            12,
+            12
+          ]
+        ],
+        "method": "statevector",
+        "device": "CPU",
+        "num_qubits": 17,
+        "sample_measure_time": 0.000628674,
+        "active_input_qubits": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "num_clbits": 12,
+        "remapped_qubits": false,
+        "runtime_parameter_bind": false,
+        "max_memory_mb": 2048,
+        "noise": "ideal",
+        "measure_sampling": true,
+        "batched_shots_optimization": false,
+        "fusion": {
+          "applied": true,
+          "time_taken": 0.127636552,
+          "cost_factor": 1.8,
+          "parallelization": 1,
+          "max_fused_qubits": 5,
+          "method": "unitary",
+          "threshold": 14,
+          "enabled": true
+        }
+      }
+    },
+    "quantumDistinctMeasurements": 28,
+    "quantumMeasuredVectors": [
+      [
+        [
+          6,
+          6
+        ],
+        "0110 0110",
+        1
+      ],
+      [
+        [
+          0,
+          8
+        ],
+        "0000 1000",
+        1
+      ],
+      [
+        [
+          4,
+          8
+        ],
+        "0100 1000",
+        1
+      ],
+      [
+        [
+          8,
+          4
+        ],
+        "1000 0100",
+        1
+      ],
+      [
+        [
+          12,
+          2
+        ],
+        "1100 0010",
+        1
+      ],
+      [
+        [
+          2,
+          10
+        ],
+        "0010 1010",
+        1
+      ],
+      [
+        [
+          6,
+          0
+        ],
+        "0110 0000",
+        1
+      ],
+      [
+        [
+          4,
+          12
+        ],
+        "0100 1100",
+        1
+      ],
+      [
+        [
+          12,
+          3
+        ],
+        "1100 0011",
+        1
+      ],
+      [
+        [
+          4,
+          0
+        ],
+        "0100 0000",
+        1
+      ],
+      [
+        [
+          13,
+          4
+        ],
+        "1101 0100",
+        1
+      ],
+      [
+        [
+          6,
+          10
+        ],
+        "0110 1010",
+        1
+      ],
+      [
+        [
+          4,
+          2
+        ],
+        "0100 0010",
+        1
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        "0000 0000",
+        1
+      ],
+      [
+        [
+          10,
+          4
+        ],
+        "1010 0100",
+        1
+      ],
+      [
+        [
+          3,
+          12
+        ],
+        "0011 1100",
+        1
+      ],
+      [
+        [
+          6,
+          8
+        ],
+        "0110 1000",
+        1
+      ],
+      [
+        [
+          8,
+          12
+        ],
+        "1000 1100",
+        1
+      ],
+      [
+        [
+          11,
+          10
+        ],
+        "1011 1010",
+        1
+      ],
+      [
+        [
+          8,
+          6
+        ],
+        "1000 0110",
+        1
+      ],
+      [
+        [
+          4,
+          6
+        ],
+        "0100 0110",
+        1
+      ],
+      [
+        [
+          12,
+          4
+        ],
+        "1100 0100",
+        1
+      ],
+      [
+        [
+          8,
+          14
+        ],
+        "1000 1110",
+        1
+      ],
+      [
+        [
+          6,
+          11
+        ],
+        "0110 1011",
+        1
+      ],
+      [
+        [
+          0,
+          12
+        ],
+        "0000 1100",
+        2
+      ],
+      [
+        [
+          0,
+          6
+        ],
+        "0000 0110",
+        2
+      ],
+      [
+        [
+          0,
+          10
+        ],
+        "0000 1010",
+        2
+      ],
+      [
+        [
+          4,
+          4
+        ],
+        "0100 0100",
+        2
+      ]
+    ]
+  },
+  "validation": {
+    "passed": true,
+    "exactProduct": true,
+    "basisB": [
+      "2",
+      "7"
+    ],
+    "basisA": [
+      "4",
+      "49"
+    ],
+    "basisAModN": [
+      "4",
+      "4"
+    ],
+    "baseGcds": [
+      "1",
+      "1"
+    ],
+    "squaredBaseGcds": [
+      "1",
+      "1"
+    ],
+    "nontrivialSquareRootOfOne": "11",
+    "squareRootSquaredModN": "1",
+    "gcdMinus": "5",
+    "gcdPlus": "3",
+    "latticeVector": [
+      "1",
+      "-1"
+    ],
+    "quantumType1Samples": true,
+    "returnedSmallPrimesVerified": true,
+    "primality": "3 and5 verified independently by exact trial division",
+    "simulatorDevice": "CPU",
+    "simulatorMethod": "statevector",
+    "parallelStateUpdate": 1,
+    "parallelShots": 1
+  }
+}
+```
+
+首次冷启动在30秒硬墙钟处超时，16.154CPU秒，RSS370.8MB，全部保留；第二次暖例24.475秒只是该次运行，不是两次合计。两次运行的墙钟和已回收CPU成本另按算术求和。N15本来经典易分；基础选择会跳过3/5等非单位，但返回因子由真实量子采样后的LLL向量[1,-1]产生，不由这一步返回。实际合法b_i=[2,7]，a_i=[4,49]，各gcd为1；见证11² mod15=1，gcd(11−1,15)=5、gcd(11+1,15)=3均独立核验。使用该实现的empirical smallR=3，不能据小例宣称一般输入理论性能或量子优势。字体缓存、依赖安装与硬件平台影响开销。
+
+#### 各次尝试与累计成本
+
+| 尝试 | 状态 | 墙钟秒 | 进程树CPU秒 | 阶段 |
+|---|---|---:|---:|---|
+| regev-cpu-N15-attempt1 | timeout | 30.026414 | 16.154309 | cold invocation; only Matplotlib font-cache message observed; finer algorithm stage not flushed |
+| regev-cpu-N15-attempt2 | completed | 24.474881 | 24.373662 | 17qubit Gaussian circuit, transpile13045gates, real32shots, type1LLL, exactgcd recovery |
+
+各次墙钟区间求和`54.501295`秒，进程树CPU求和`40.527971`秒；这不是一次完整连续总时钟，不含安装与两次间隔。成功案例上方计时只对应成功的那次尝试。
+
+来源：[原始来源1](https://github.com/Wlitkopa/regev-quantum-algorithm/tree/2b500c4e0aaa61db0d4d90b1429b8149f2289fd4)、[原始来源2](https://arxiv.org/abs/2308.06572)
 
 
 ## gpu-nfs
@@ -3206,7 +3697,7 @@ AI辅助GPU NFS
 
 尚未完成此论文/上游方法的忠实执行；没有用其他分解器或无关玩具替代。
 
-**当前未复现。** Official Cognition CADO fork is available, but its GPU path requires CUDA>=12.4, NCCL/MPI and NVIDIA compute capability>=9.0. This branch used CPU-only bounded jobs and did not launch GPU work. CPU stubs cannot count as GPU acceleration.
+**当前未复现。** Official Cognition CADO fork is available, but its GPU path requires CUDA>=12.4, NCCL/MPI and NVIDIA compute capability>=9.0. This branch used CPU-only bounded jobs and did not launch GPU work. CPU stubs cannot count as GPU acceleration. Root separately inspected Recall hardware: RTX2080Ti compute7.5/11264MiB and GTX TITANX compute5.2/12288MiB; both are below this fork's documented compute9.0 requirement. No GPU computation was launched.
 
 来源：[原始来源1](https://github.com/cognition-research/cado-nfs-public/tree/60b0498049af500be42eae933bf3d57d05593b24)、[原始来源2](https://github.com/cognition-research/cado-nfs-public/tree/b5ca9c4fd3e331edc8978f93830f8de1e8dda70c)
 
@@ -3237,8 +3728,815 @@ AI辅助GPU NFS
 
 Harvey/Hittmeir指数五分之一确定性分解
 
-尚未完成此论文/上游方法的忠实执行；没有用其他分解器或无关玩具替代。
+Harvey–Hittmeir Prop3.3/Algorithms4.3 and4.1 finite main-search core: rank-2 Gauss vectors, full residue/interval giant steps, product tree and actual Bluestein convolution batch gcd. Explicit small parameters and publicly verified order condition. Not the complete Algorithm4.6 or an N^(1/5) complexity implementation.
 
-**当前未复现。** No complete executable factoring implementation was located in the paper and checked author code index. Ordinary trial division, Lehman or generic BSGS is not this algorithm.
+**完整实现仍有缺口。** Full Algorithm4.6 remains unimplemented: Hit18 deterministic high-order-element construction/primality alternatives, general integers to prime/distinct-semiprime preprocessing, asymptotic parameter choice and the unspecified small-N cutoff N0. The finite core does not claim their bit-complexity bound; a None result is inconclusive.
 
-来源：[原始来源1](https://arxiv.org/abs/2105.11105)、[原始来源2](https://web.maths.unsw.edu.au/~davidharvey/index.php?page=code)
+### Harvey–Hittmeir有限主搜索：格与批量碰撞
+
+Harvey–Hittmeir Prop3.3/Algorithms4.3 and4.1 finite main-search core: rank-2 Gauss vectors, full residue/interval giant steps, product tree and actual Bluestein convolution batch gcd. Explicit small parameters and publicly verified order condition. Not the complete Algorithm4.6 or an N^(1/5) complexity implementation.
+
+状态：`completed`；独立验证：`True`。外层墙钟秒：`0.050479`；CPU秒：`0.048401`。计时范围：outer wall includes interpreter/imports, run, validation and reap; reaped direct-child user+system CPU; child interval excludes imports; no sampling profiler。
+
+源码：[algorithms/harvey_hittmeir_core.py](../algorithms/harvey_hittmeir_core.py)、[algorithms/harvey_hittmeir_practices.py](../algorithms/harvey_hittmeir_practices.py)
+
+```sh
+python3.12 -m practices --case harvey-hittmeir-finite-core --seconds 5.0 --budget 1000000 --json --plugin algorithms.harvey_hittmeir_practices
+```
+
+实际输入、参数与输出：
+
+```json
+{
+  "inputs": {
+    "n": "1010707"
+  },
+  "parameters": {
+    "m": 6,
+    "m0": 30,
+    "beta": 2
+  },
+  "outputs": {
+    "factor": "101",
+    "cofactor": "10007",
+    "primeStatus": "not-claimed",
+    "statistics": {
+      "lambda": 2,
+      "kappa": 5,
+      "alpha": "497099",
+      "order_lower_bound_publicly_verified": true,
+      "baby_values": [
+        "1",
+        "497099",
+        "672078",
+        "102872",
+        "847663"
+      ],
+      "short_vectors": 248,
+      "short_vector_checks_passed": true,
+      "lattice_samples": [
+        {
+          "sigma": "1",
+          "sigma0": "1",
+          "a": "0",
+          "b": "6",
+          "c": "0",
+          "d": "180",
+          "coordinate_bound_squared": "727709040"
+        },
+        {
+          "sigma": "1",
+          "sigma0": "2",
+          "a": "0",
+          "b": "6",
+          "c": "0",
+          "d": "720",
+          "coordinate_bound_squared": "2910836160"
+        },
+        {
+          "sigma": "1",
+          "sigma0": "3",
+          "a": "0",
+          "b": "6",
+          "c": "0",
+          "d": "1620",
+          "coordinate_bound_squared": "6549381360"
+        },
+        {
+          "sigma": "1",
+          "sigma0": "4",
+          "a": "0",
+          "b": "6",
+          "c": "0",
+          "d": "2880",
+          "coordinate_bound_squared": "11643344640"
+        },
+        {
+          "sigma": "1",
+          "sigma0": "5",
+          "a": "0",
+          "b": "6",
+          "c": "0",
+          "d": "4500",
+          "coordinate_bound_squared": "18192726000"
+        },
+        {
+          "sigma": "1",
+          "sigma0": "6",
+          "a": "0",
+          "b": "6",
+          "c": "0",
+          "d": "6480",
+          "coordinate_bound_squared": "26197525440"
+        }
+      ],
+      "full_modulus_matches": 17,
+      "batch": {
+        "called": true,
+        "product_tree_degree": 231,
+        "product_coefficients": [
+          "383561",
+          "360158",
+          "281439",
+          "634688",
+          "683952",
+          "973911",
+          "692191",
+          "686069",
+          "326818",
+          "595699",
+          "842205",
+          "479955",
+          "804995",
+          "206651",
+          "731158",
+          "968328",
+          "48176",
+          "701241",
+          "5256",
+          "400922",
+          "531851",
+          "980600",
+          "797699",
+          "112168",
+          "278649",
+          "36704",
+          "858310",
+          "682464",
+          "260638",
+          "255129",
+          "770584",
+          "382057",
+          "542432",
+          "295506",
+          "748319",
+          "95348",
+          "73996",
+          "222692",
+          "337208",
+          "100764",
+          "225758",
+          "877118",
+          "113883",
+          "440739",
+          "655881",
+          "217372",
+          "274587",
+          "890187",
+          "805664",
+          "12119",
+          "282078",
+          "597994",
+          "654331",
+          "1005680",
+          "341025",
+          "182536",
+          "383936",
+          "287515",
+          "600094",
+          "983908",
+          "928382",
+          "65465",
+          "762965",
+          "454719",
+          "597435",
+          "711529",
+          "663861",
+          "724723",
+          "631273",
+          "45556",
+          "725853",
+          "633354",
+          "75981",
+          "96786",
+          "49263",
+          "287149",
+          "624518",
+          "926201",
+          "144917",
+          "872438",
+          "939739",
+          "881873",
+          "925294",
+          "439169",
+          "747665",
+          "924050",
+          "653813",
+          "702627",
+          "749411",
+          "673856",
+          "787494",
+          "376988",
+          "72446",
+          "705044",
+          "358115",
+          "414558",
+          "826035",
+          "747885",
+          "999098",
+          "447552",
+          "639810",
+          "871686",
+          "196655",
+          "56142",
+          "506373",
+          "563748",
+          "635584",
+          "437296",
+          "2729",
+          "479332",
+          "901012",
+          "514901",
+          "487289",
+          "967117",
+          "33876",
+          "640021",
+          "786227",
+          "179637",
+          "910967",
+          "365013",
+          "124452",
+          "581635",
+          "219791",
+          "997165",
+          "837144",
+          "537833",
+          "573971",
+          "241037",
+          "904267",
+          "245797",
+          "239468",
+          "760906",
+          "149114",
+          "304810",
+          "954038",
+          "724043",
+          "956260",
+          "980709",
+          "540002",
+          "213851",
+          "235286",
+          "110686",
+          "817091",
+          "708736",
+          "9583",
+          "478972",
+          "879891",
+          "991664",
+          "945126",
+          "672241",
+          "207569",
+          "147868",
+          "689260",
+          "973994",
+          "508189",
+          "668343",
+          "782878",
+          "910728",
+          "783719",
+          "200748",
+          "809301",
+          "326421",
+          "416897",
+          "1003272",
+          "181584",
+          "909956",
+          "368833",
+          "207106",
+          "255455",
+          "244650",
+          "344113",
+          "60433",
+          "474423",
+          "443348",
+          "844197",
+          "838253",
+          "585118",
+          "51973",
+          "591497",
+          "912686",
+          "601969",
+          "67296",
+          "762133",
+          "957439",
+          "138038",
+          "105477",
+          "642832",
+          "12203",
+          "509655",
+          "895981",
+          "545932",
+          "217214",
+          "354966",
+          "563873",
+          "235712",
+          "241526",
+          "778407",
+          "435268",
+          "67614",
+          "334589",
+          "102633",
+          "537789",
+          "579190",
+          "817831",
+          "729011",
+          "978110",
+          "478327",
+          "265589",
+          "251643",
+          "441926",
+          "735636",
+          "803481",
+          "1003831",
+          "308730",
+          "190426",
+          "853997",
+          "1003482",
+          "234930",
+          "941171",
+          "346423",
+          "738598",
+          "647623",
+          "520425",
+          "657064",
+          "167922",
+          "541499",
+          "178519",
+          "314160",
+          "891940",
+          "315671",
+          "150076",
+          "1"
+        ],
+        "evaluation_points": [
+          "1",
+          "497099",
+          "672078",
+          "102872",
+          "847663"
+        ],
+        "evaluations": [
+          "173417",
+          "617716",
+          "359560",
+          "234724",
+          "396021"
+        ],
+        "gcds": [
+          "101",
+          "101",
+          "101",
+          "101",
+          "101"
+        ],
+        "giant_values": [
+          "4096",
+          "4096",
+          "4096",
+          "4096",
+          "4096",
+          "4096",
+          "6936",
+          "13149",
+          "15242",
+          "15242",
+          "19227",
+          "19227",
+          "19227",
+          "19227",
+          "20095",
+          "23015",
+          "25127",
+          "32357",
+          "47203",
+          "66536",
+          "81321",
+          "85066",
+          "90532",
+          "90532",
+          "90532",
+          "90532",
+          "90532",
+          "90532",
+          "120310",
+          "120854",
+          "132607",
+          "132607",
+          "147364",
+          "151483",
+          "156081",
+          "160367",
+          "163555",
+          "163555",
+          "182026",
+          "188821",
+          "188821",
+          "188821",
+          "188821",
+          "211865",
+          "211865",
+          "211865",
+          "240273",
+          "240879",
+          "241010",
+          "246445",
+          "249103",
+          "249103",
+          "255218",
+          "255324",
+          "256927",
+          "263386",
+          "266900",
+          "273230",
+          "273230",
+          "273230",
+          "276872",
+          "277323",
+          "277572",
+          "277572",
+          "277572",
+          "284917",
+          "296796",
+          "297431",
+          "297431",
+          "297431",
+          "308942",
+          "308942",
+          "308942",
+          "313298",
+          "321589",
+          "329025",
+          "329059",
+          "329059",
+          "333489",
+          "336689",
+          "339640",
+          "341607",
+          "358909",
+          "358909",
+          "368467",
+          "368467",
+          "368467",
+          "392603",
+          "392603",
+          "392603",
+          "392603",
+          "392603",
+          "392603",
+          "394990",
+          "394990",
+          "420319",
+          "420319",
+          "420319",
+          "420319",
+          "426781",
+          "437758",
+          "441394",
+          "454299",
+          "460276",
+          "477081",
+          "477081",
+          "485578",
+          "494160",
+          "519009",
+          "519009",
+          "520989",
+          "520989",
+          "520989",
+          "523286",
+          "523286",
+          "523286",
+          "540952",
+          "540952",
+          "549619",
+          "549619",
+          "549619",
+          "553606",
+          "553606",
+          "553606",
+          "553606",
+          "553606",
+          "559938",
+          "559938",
+          "559938",
+          "565111",
+          "591231",
+          "591231",
+          "596396",
+          "599895",
+          "603856",
+          "603856",
+          "604176",
+          "610624",
+          "610624",
+          "610624",
+          "610624",
+          "610624",
+          "610624",
+          "611591",
+          "616318",
+          "616318",
+          "619449",
+          "625672",
+          "626786",
+          "626786",
+          "626786",
+          "626786",
+          "626786",
+          "626786",
+          "631025",
+          "642519",
+          "646755",
+          "647718",
+          "647718",
+          "647952",
+          "647952",
+          "661103",
+          "689093",
+          "698844",
+          "698897",
+          "708248",
+          "708248",
+          "708248",
+          "710919",
+          "716020",
+          "717179",
+          "719750",
+          "719750",
+          "724691",
+          "732536",
+          "732536",
+          "732880",
+          "739299",
+          "739299",
+          "739299",
+          "739299",
+          "739299",
+          "739299",
+          "750253",
+          "775300",
+          "776273",
+          "776273",
+          "777855",
+          "784121",
+          "786164",
+          "786164",
+          "787412",
+          "792120",
+          "792120",
+          "792120",
+          "792120",
+          "800395",
+          "807794",
+          "807794",
+          "807794",
+          "809203",
+          "837472",
+          "839987",
+          "840912",
+          "851316",
+          "857486",
+          "867468",
+          "870906",
+          "879055",
+          "879055",
+          "891405",
+          "900813",
+          "904534",
+          "910296",
+          "912704",
+          "912704",
+          "920800",
+          "943175",
+          "944135",
+          "956120",
+          "956363",
+          "959672",
+          "959672",
+          "965597",
+          "965597",
+          "965597",
+          "990174",
+          "990174",
+          "990174",
+          "1001092",
+          "1001092"
+        ],
+        "bluestein_convolutions": 1,
+        "whole_modulus_fallback": false,
+        "collision_index": 0,
+        "factor": "101"
+      },
+      "scope": "Prop3.3 + Algorithms4.3/4.1 finite core; full Algorithm4.6 omitted",
+      "interval_starts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31",
+        "33",
+        "35",
+        "37",
+        "39",
+        "41",
+        "43",
+        "45",
+        "47",
+        "49",
+        "51",
+        "53",
+        "55",
+        "57",
+        "59",
+        "61",
+        "64",
+        "67",
+        "70",
+        "73",
+        "76",
+        "79",
+        "82",
+        "85",
+        "88",
+        "91",
+        "95",
+        "99",
+        "103",
+        "107",
+        "111",
+        "115",
+        "119",
+        "123",
+        "128",
+        "133",
+        "138",
+        "143",
+        "148",
+        "153",
+        "159",
+        "165",
+        "171",
+        "177",
+        "183",
+        "190",
+        "197",
+        "204",
+        "211",
+        "219",
+        "227",
+        "235",
+        "243",
+        "252",
+        "261",
+        "270",
+        "279",
+        "289",
+        "299",
+        "309",
+        "320",
+        "331",
+        "343",
+        "355",
+        "367",
+        "380",
+        "393",
+        "407",
+        "421",
+        "436",
+        "451",
+        "467",
+        "483",
+        "500",
+        "517",
+        "535",
+        "553",
+        "572",
+        "592",
+        "612",
+        "633",
+        "655",
+        "677",
+        "700",
+        "724",
+        "749",
+        "774",
+        "800",
+        "827",
+        "855",
+        "884",
+        "914",
+        "945",
+        "977"
+      ],
+      "giant_count": 248,
+      "giant_records_sha256": "5989147869dfb37d86bbeed105d198e7f3f8486cd879619d6cd45cf54b14d510",
+      "path": "lattice + product-tree + Bluestein batch gcd",
+      "factor": "101",
+      "work_units": 2211
+    },
+    "sourceUrls": [
+      "https://arxiv.org/html/2105.11105v1",
+      "https://arxiv.org/abs/2010.05450",
+      "https://python-flint.readthedocs.io/en/latest/fmpz_mod_poly.html"
+    ],
+    "dependencyVersions": {
+      "python-flint": "0.9.0",
+      "FLINT": "3.6.0"
+    },
+    "remainingGap": "Full Algorithm4.6 remains unimplemented: Hit18 deterministic high-order-element construction/primality alternatives, general integers to prime/distinct-semiprime preprocessing, asymptotic parameter choice and the unspecified small-N cutoff N0. The finite core does not claim their bit-complexity bound; a None result is inconclusive."
+  },
+  "validation": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "nontrivial_exact_product",
+        "passed": true
+      },
+      {
+        "name": "prime_or_distinct_semiprime_fixture",
+        "passed": true
+      },
+      {
+        "name": "public_order_condition",
+        "passed": true
+      },
+      {
+        "name": "integer_lambda_bounds",
+        "passed": true
+      },
+      {
+        "name": "rank2_congruence_and_norm",
+        "passed": true
+      },
+      {
+        "name": "integer_interval_cover",
+        "passed": true
+      },
+      {
+        "name": "bulk_full_modulus_exclusion",
+        "passed": true
+      },
+      {
+        "name": "balanced_product_tree_matches_independent_product",
+        "passed": true
+      },
+      {
+        "name": "bluestein_matches_independent_horner",
+        "passed": true
+      },
+      {
+        "name": "batch_gcd_values",
+        "passed": true
+      },
+      {
+        "name": "actual_lattice_and_bulk_success_path",
+        "passed": true
+      }
+    ],
+    "primeCertification": "independent exhaustive division of the two tiny outputs only",
+    "factorizationComplete": true,
+    "scope": "finite core fixture; no full Algorithm4.6 claim"
+  }
+}
+```
+
+来源：[原始来源1](https://arxiv.org/html/2105.11105v1)、[原始来源2](https://arxiv.org/abs/2010.05450)、[原始来源3](https://python-flint.readthedocs.io/en/latest/fmpz_mod_poly.html)
+
+### 核心路径的有限参数探测
+
+各组使用不同小输入，只为检查实际走过的路径，不作算法排名，也不额外计入成功案例数。提前返回没有被标为完成批量碰撞。
+
+| N | m / m0 / beta | 实际路径 | Gauss向量数 | 调用bulk | 因子 | 墙钟秒 |
+|---|---|---|---:|---|---|---:|
+| 1022117 | 6 / 8 / 11 | baby-gcd; no lattice/bulk claim | 0 | False | 1013 | 0.019201 |
+| 1111 | 6 / 5 / 2 | full-modulus match; no bulk claim | 28 | False | 101 | 0.019358 |
+| 100160063 | 6 / 20 / 5 | full-modulus match; no bulk claim | 278 | False | 10007 | 0.020078 |
+| 1010707 | 6 / 30 / 2 | lattice + product-tree + Bluestein batch gcd | 248 | True | 101 | 0.043739 |
+
+完整输入、5秒硬限与源码指纹保留在JSON的finiteCoreParameterProbes。

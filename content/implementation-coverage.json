@@ -1211,18 +1211,18 @@
     {
       "id": "regev",
       "title": "Regev及Streaming Regev",
-      "implementationStatus": "quantum-model-no-target-backend",
+      "implementationStatus": "scoped-practice-verified",
       "requiredInputs": [
         "多维量子采样电路",
         "经典格后处理",
         "足够容错资源"
       ],
       "applicableTo2018": "quantum-resource-required",
-      "reason": "没有该目标的完整执行后端；单次门数、总采样次数及物理纠错开销不能混作CPU计时。",
+      "reason": "固定研究者Qiskit实现，保留Gaussian制备、Häner模算术/QFT、真实测量type1与LLL。CPU17qubit/N15成功，首轮30秒超时与暖例成本分别保留；不是原论文作者官方代码、量子硬件或1434bit经典多项式求解器。",
       "validationCase": {
-        "status": "not-run-resource-model",
-        "description": "理论与小电路验证另列；本轮不模拟大目标。",
-        "test": null
+        "status": "synthetic-practice-verified",
+        "description": "固定研究者Qiskit实现，保留Gaussian制备、Häner模算术/QFT、真实测量type1与LLL。CPU17qubit/N15成功，首轮30秒超时与暖例成本分别保留；不是原论文作者官方代码、量子硬件或1434bit经典多项式求解器。",
+        "test": "integrations/test_regev_example.py"
       },
       "sources": [
         "https://arxiv.org/abs/2404.16450",
@@ -1231,18 +1231,42 @@
       "benchmarkMethods": [],
       "routes": [
         {
-          "kind": "external-reference",
-          "label": "Regev/Pilatte/Streaming Regev",
-          "url": "https://arxiv.org/abs/2404.16450",
-          "state": "原论文与公开材料；本站无该方法执行器"
+          "kind": "owned-source",
+          "path": "integrations/regev_example.py",
+          "label": "integrations/regev_example.py",
+          "state": "研究者电路CPU模拟 · 小例已验"
+        },
+        {
+          "kind": "owned-source",
+          "path": "integrations/regev_cpu_driver.py",
+          "label": "integrations/regev_cpu_driver.py",
+          "state": "研究者电路CPU模拟 · 小例已验"
+        },
+        {
+          "kind": "owned-source",
+          "path": "integrations/regev-requirements.txt",
+          "label": "integrations/regev-requirements.txt",
+          "state": "研究者电路CPU模拟 · 小例已验"
+        },
+        {
+          "kind": "owned-source",
+          "path": "integrations/regev-source.json",
+          "label": "integrations/regev-source.json",
+          "state": "研究者电路CPU模拟 · 小例已验"
         }
       ],
-      "implementationLabel": "量子算法；无本题执行后端",
+      "implementationLabel": "研究者电路CPU模拟 · 小例已验",
       "applicabilityLabel": "缺少所需量子执行资源",
-      "validationFiles": [],
+      "validationFiles": [
+        "integrations/test_regev_example.py"
+      ],
       "backend": [
-        "papers:Regev/Pilatte/Streaming Regev"
-      ]
+        "integrations/regev_example.py",
+        "integrations/regev_cpu_driver.py",
+        "integrations/regev-requirements.txt",
+        "integrations/regev-source.json"
+      ],
+      "integrationNote": "已提供离线可复跑实践；未新增生产网站作业引擎。具体代码、输入、测量与边界见逐算法实践。"
     },
     {
       "id": "gpu-nfs",
@@ -1353,17 +1377,18 @@
     {
       "id": "harvey-hittmeir",
       "title": "Harvey/Hittmeir指数五分之一确定性分解",
-      "implementationStatus": "published-theory-no-repository-solver",
+      "implementationStatus": "scoped-practice-verified",
       "requiredInputs": [
-        "完整对应确定性算法实现",
-        "快速算术与费用模型"
+        "N及有限核心的输入模型",
+        "m/m0/beta与公开阶条件",
+        "有限区间与预算；完整一般N预处理未实现"
       ],
-      "applicableTo2018": "backend-unavailable",
-      "reason": "对一般N的已知理论上界不表示仓库已有求解器；N^(1/5)仍是输入bit数的指数时间，不能拿普通trial/FLINT冒充。",
+      "applicableTo2018": "unsupported-core-input-model",
+      "reason": "忠实实现Prop3.3/Algo4.3/4.1有限核心：Gauss短向量、特定giantsteps、product tree、Bluestein几何求值与批量gcd；未完成Algo4.6的大阶选择/预处理，不能声称是完整N^(1/5)分解器。",
       "validationCase": {
-        "status": "not-run-no-executable",
-        "description": "若实现该算法先测正确性与增长；本轮不虚构运行时间。",
-        "test": null
+        "status": "synthetic-practice-verified",
+        "description": "忠实实现Prop3.3/Algo4.3/4.1有限核心：Gauss短向量、特定giantsteps、product tree、Bluestein几何求值与批量gcd；未完成Algo4.6的大阶选择/预处理，不能声称是完整N^(1/5)分解器。",
+        "test": "tests/test_harvey_hittmeir.py"
       },
       "sources": [
         "https://arxiv.org/abs/2010.05450",
@@ -1372,18 +1397,28 @@
       "benchmarkMethods": [],
       "routes": [
         {
-          "kind": "external-reference",
-          "label": "Harvey2021 / Harvey-Hittmeir2022",
-          "url": "https://arxiv.org/abs/2010.05450",
-          "state": "原论文与公开材料；本站无该方法执行器"
+          "kind": "owned-source",
+          "path": "algorithms/harvey_hittmeir_core.py",
+          "label": "algorithms/harvey_hittmeir_core.py",
+          "state": "HH有限主搜索核心 · 小例已验"
+        },
+        {
+          "kind": "owned-source",
+          "path": "algorithms/harvey_hittmeir_practices.py",
+          "label": "algorithms/harvey_hittmeir_practices.py",
+          "state": "HH有限主搜索核心 · 小例已验"
         }
       ],
-      "implementationLabel": "已发表理论；无仓库求解器",
-      "applicabilityLabel": "当前没有对应执行后端",
-      "validationFiles": [],
+      "implementationLabel": "HH有限主搜索核心 · 小例已验",
+      "applicabilityLabel": "有限核心的前提与参数尚未覆盖原题",
+      "validationFiles": [
+        "tests/test_harvey_hittmeir.py"
+      ],
       "backend": [
-        "papers:Harvey2021 / Harvey-Hittmeir2022"
-      ]
+        "algorithms/harvey_hittmeir_core.py",
+        "algorithms/harvey_hittmeir_practices.py"
+      ],
+      "integrationNote": "已提供离线可复跑实践；未新增生产网站作业引擎。具体代码、输入、测量与边界见逐算法实践。"
     }
   ]
 }

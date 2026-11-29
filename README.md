@@ -59,7 +59,7 @@ python3 -m benchmarks --case 8051 --method gmp:ecm --ecm-binary "$ECM_BIN" \
 
 [逐算法实践目录](docs/algorithm-practices.md)把31种方法逐项对应到源码、可复跑命令、实际输入/输出与独立校验；[机器可读结果](content/algorithm-practices.json)保留每例计时范围、依赖版本和源码SHA。覆盖数量由该JSON生成；尚未复现的理论、模型或资源条目明确列出缺口，不计为已实现。
 
-标准库实践含试除、ρ、Fermat、p−1、ECM stage1、QS、乘积/余数树GCD、Wiener、阶/私钥归约、CRT签名和三种消息恢复。可选格实践包括真正的Coppersmith构格、连续因子位/小e部分d恢复、Boneh–Durfee/Herrmann–May有限格及ROCA风格小primorial模型。Shor实践实际演化经典statevector，明确指数内存；HS09按作者五字段算法重建合成泄露密钥；SNFS导入显式特殊多项式完成真实流水线。这些实践的精确范围不同，不能把小例成功写成原题已完成或完整论文性能已复现。
+标准库实践含试除、ρ、Fermat、p−1、ECM stage1、QS、乘积/余数树GCD、Wiener、阶/私钥归约、CRT签名和三种消息恢复。可选格实践包括真正的Coppersmith构格、连续因子位/小e部分d恢复、Boneh–Durfee/Herrmann–May有限格及ROCA风格小primorial模型。另有Harvey–Hittmeir的格/乘积树/Bluestein批量gcd有限核心实践，完整Algo4.6与N^(1/5)复杂度求解器仍未实现。Shor实践实际演化经典statevector；Regev研究者实现也在CPU上保留Gaussian电路/实际测量/LLL跑通N15，冷启动超时与暖例成功同时保留，二者均不省略指数模拟成本；HS09按作者五字段算法重建合成泄露密钥；SNFS导入显式特殊多项式完成真实流水线。这些实践的精确范围不同，不能把小例成功写成原题已完成或完整论文性能已复现。
 
 ```sh
 python3.12 -m practices --all --seconds 5 --output "$EXPERIMENT_DIR/standard.json"

@@ -33,8 +33,8 @@ def main():
         return sha
     coverage=read(repo/'content/implementation-coverage.json');algorithms=read(repo/'content/algorithms.json')
     names={x['id']:x['title'] for x in algorithms}
-    cases=[];method_notes={};evidence=[];explorations=[]
-    for name in ('local-practices.json','classical-practices.json','roca-practices.json','frontier-practices.json'):
+    cases=[];method_notes={};evidence=[];explorations=[];core_probes=[]
+    for name in ('local-practices.json','classical-practices.json','roca-practices.json','frontier-practices.json','harvey-practices.json'):
         file=project/'reports'/name
         if not file.exists(): continue
         document=read(file)
@@ -44,6 +44,15 @@ def main():
                 raise ValueError('completed case has not passed validation: '+item['id'])
             cases.append({**item,'evidenceFile':name,'evidenceSha256':report_digest(file)})
         for item in document.get('methods',[]): method_notes[item['id']]=item
+        if document.get('parameterProbe'):
+            probe=document['parameterProbe']
+            if digest(repo/probe['sourcePath'])!=probe['sourceSha256']:
+                raise ValueError('finite-core probe source changed')
+            for attempt in probe['attempts']:
+                factor=attempt.get('factor')
+                if factor is not None and (not 1<int(factor)<int(attempt['inputs']['n']) or int(attempt['inputs']['n'])%int(factor)):
+                    raise ValueError('finite-core probe divisor mismatch')
+            core_probes.append({'algorithmId':'harvey-hittmeir',**probe})
         if document.get('boundedExploration'):
             probe=document['boundedExploration']
             if digest(repo/probe['sourcePath'])!=probe['sourceSha256']:
@@ -68,7 +77,7 @@ def main():
                           outputs=hs['outputs'],validation=hs['validation'],sourceEvidence=hs['sourceEvidence'],
                           replayCommand=hs['replayCommand'],sources=hs['sources'],observedAt=hs['observedAt'],
                           timing={'wallSeconds':hs['wallSeconds'],'cpuSeconds':hs['cpuSeconds'],
-                                  'scope':'C++ subprocess spawn/run/reap; excludes build, fixture creation and Python imports'},
+                                  'scope':'C++ subprocess spawn/run/reap; excludes build, fixture creation, Python imports and independent Python mask/primality validation'},
                           software={k:hs[k] for k in ('sourceArchiveSha256','binarySha256')},
                           qualification=hs['qualification'],logSha256=hs['logSha256'],
                           evidenceFile=hs_file.name,evidenceSha256=report_digest(hs_file)))
@@ -129,6 +138,7 @@ def main():
                         'caseIds':[x['id'] for x in matched],'completedCaseCount':len(passed),
                         'scope':note.get('scope',row['reason']),
                         'gap':None if passed else note.get('gap',row['reason']),
+                        'remainingImplementationGap':note.get('remainingGap'),
                         'sources':note.get('sources',row['sources']),
                         'originalInputApplicability':row['applicableTo2018']})
     result={'schemaVersion':1,'id':'algorithm-practices','observedAt':'2026-11-28',
@@ -136,7 +146,8 @@ def main():
                        'verifiedCases':sum(x['status']=='completed' and x['validation'].get('passed',False) for x in cases),
                        'notReproduced':[x['id'] for x in methods if not x['completedCaseCount']]},
             'qualification':'Scoped synthetic practices are distinct from full paper reproductions, original-N runs, and general performance rankings. Missing practices are not counted as implemented.',
-            'sourceReports':evidence,'methods':methods,'cases':cases,'parameterExploration':explorations}
+            'sourceReports':evidence,'methods':methods,'cases':cases,'parameterExploration':explorations,
+            'finiteCoreParameterProbes':core_probes}
     encoded=pretty(result)+'\n'
     if any(token in encoded for token in ('/Users/','/home/','file://','BEGIN PRIVATE KEY')):
         raise ValueError('private path or credential material in public practice export')
@@ -159,6 +170,8 @@ def main():
     for method in methods:
         lines += ['', '## '+method['id'],'',method['name'],'',method['scope'],'']
         if method['gap']: lines += ['**当前未复现。** '+method['gap'],'']
+        if method['remainingImplementationGap']:
+            lines += ['**完整实现仍有缺口。** '+method['remainingImplementationGap'],'']
         for id in method['caseIds']:
             case=by_id[id];timing=case.get('timing',{})
             lines += ['### '+case['title'],'',case['scope'],'',
@@ -168,6 +181,12 @@ def main():
                       '实际输入、参数与输出：','', '```json',pretty({key:case.get(key) for key in ('inputs','parameters','outputs','validation')}),'```','']
             if case.get('qualification'): lines += [case['qualification'],'']
             if case.get('implementationScope'): lines += ['上述源码是仓库中的复跑适配入口；本例原始验收直接调用对应上游CLI，未把适配器源码登记为当时的执行源码。','']
+            if case.get('attempts'):
+                lines += ['#### 各次尝试与累计成本','',
+                          '| 尝试 | 状态 | 墙钟秒 | 进程树CPU秒 | 阶段 |','|---|---|---:|---:|---|']
+                for attempt in case['attempts']:
+                    lines.append(f"| {attempt['id']} | {attempt['status']} | {time_label(attempt['wallSeconds'])} | {time_label(attempt['cpuSeconds'])} | {attempt.get('phase','未记录')} |")
+                lines += ['',f"各次墙钟区间求和`{time_label(case.get('totalAttemptWallSeconds'))}`秒，进程树CPU求和`{time_label(case.get('totalAttemptCpuSeconds'))}`秒；这不是一次完整连续总时钟，不含安装与两次间隔。成功案例上方计时只对应成功的那次尝试。",'']
         if method['sources']:
             lines += ['来源：'+'、'.join('[原始来源'+str(i+1)+']('+url+')' for i,url in enumerate(method['sources'])),'']
         for probe in explorations:
@@ -178,6 +197,15 @@ def main():
             for attempt in probe['attempts']:
                 lines.append(f"| {attempt['inputs']['m']} / {attempt['inputs']['t']} | {attempt['lattice']['rows']} | {attempt['factor']} | {attempt['wallSeconds']:.6f} | {attempt['outcome']} |")
             lines += ['', '完整N/e/X/Y、源码指纹、限时和格验证标志见实践JSON的parameterExploration。','']
+        for probe in core_probes:
+            if probe['algorithmId']!=method['id']: continue
+            lines += ['### 核心路径的有限参数探测','',
+                      '各组使用不同小输入，只为检查实际走过的路径，不作算法排名，也不额外计入成功案例数。提前返回没有被标为完成批量碰撞。','',
+                      '| N | m / m0 / beta | 实际路径 | Gauss向量数 | 调用bulk | 因子 | 墙钟秒 |','|---|---|---|---:|---|---|---:|']
+            for attempt in probe['attempts']:
+                i=attempt['inputs']
+                lines.append(f"| {i['n']} | {i['m']} / {i['m0']} / {i['beta']} | {attempt['path']} | {attempt['gaussVectors']} | {attempt['bulkCalled']} | {attempt['factor']} | {time_label(attempt['wallSeconds'])} |")
+            lines += ['','完整输入、5秒硬限与源码指纹保留在JSON的finiteCoreParameterProbes。','']
     (repo/'docs/algorithm-practices.md').write_text('\n'.join(lines))
     manifest=read(repo/'content/manifest.json');entry={'id':'algorithm-practices','title':'逐算法实践：源码与真实小例',
         'path':'docs/algorithm-practices.md','observedAt':'2026-11-28','summary':'按方法列出可复跑命令、实际输入输出、验证与尚未复现的缺口。'}

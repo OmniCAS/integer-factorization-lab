@@ -25,7 +25,16 @@ const product=values=>values.reduce((a,b)=>a*BigInt(b),1n);
 const gcd=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b)[a,b]=[b,a%b];return a;};
 const evaluate=(coefficients,x)=>coefficients.reduceRight((value,c)=>value*x+BigInt(c),0n);
 function modPow(a,k,n){let value=1n;for(a%=n;k>0n;k>>=1n,a=a*a%n)if(k&1n)value=value*a%n;return value;}
+function signedModPow(a,k,n){
+ if(k<0n){
+  let r=n,s=((a%n)+n)%n,x=0n,y=1n;
+  while(s){const q=r/s;[r,s,x,y]=[s,r-q*s,y,x-q*y];}
+  assert.equal(r,1n,'Negative exponent requires a modular unit');a=(x%n+n)%n;k=-k;
+ }
+ return modPow(a,k,n);
+}
 function finiteNonnegative(value,label){assert.ok(value===null||typeof value==='number'&&Number.isFinite(value)&&value>=0,label);}
+function approximately(a,b,label){assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b)),label);}
 
 async function browser(hashRoute,fixture=data){
  const calls=[],workers=[],errors=[];const console=new VirtualConsole();console.on('jsdomError',error=>errors.push(error));
@@ -138,7 +147,7 @@ test('格、结构、SNFS与量子机制保留实际执行证据，不以其他�
  for(const attempt of rs.attempts)assert.equal(attempt.lattice.unimodular_transformation_verified,true);
  const recovered=BigInt(rs.recoveredQuotient),last=rs.attempts.at(-1);
  assert.equal(BigInt(roca.inputs.M)*recovered+BigInt(last.residue),BigInt(roca.outputs.factor));
- for(const c of catalog.cases.filter(c=>c.outputs?.quantumCircuit)){
+ for(const c of catalog.cases.filter(c=>c.algorithmIds.includes('shor')&&c.outputs?.quantumCircuit)){
   const q=c.outputs.quantumCircuit;assert.ok(q.gates.hadamard>0&&q.gates.controlled_modular_multiply>0);
   assert.equal(BigInt(q.amplitudes),1n<<BigInt(q.total_qubits));assert.ok(Math.abs(c.validation.stateNorm-1)<1e-9);
   assert.equal(modPow(BigInt(c.inputs.base),BigInt(c.outputs.verifiedPeriodMultiple),BigInt(c.inputs.n)),1n);
@@ -148,6 +157,133 @@ test('格、结构、SNFS与量子机制保留实际执行证据，不以其他�
  const r=BigInt(snfs.outputs.polynomialRoot),n=BigInt(snfs.inputs.n);
  assert.equal(2n*r**5n-1n,n);assert.equal(snfs.validation.polynomialIdentityVerified,true);
  assert.equal(snfs.validation.commonRootVerified,true);assert.ok(snfs.implementation.includes('integrations/snfs_example.py'));
+});
+
+test('HH有限核心的完整乘积多项式与批量求值证书可独立复算，保留完整算法缺口',()=>{
+ const c=catalog.cases.find(c=>c.id==='harvey-hittmeir-finite-core');assert.ok(c);
+ const method=catalog.methods.find(m=>m.id==='harvey-hittmeir');assert.ok(method);
+ assert.equal(c.status,'completed');assert.equal(c.validation.passed,true);
+ assert.equal(typeof method.remainingImplementationGap,'string');assert.ok(method.remainingImplementationGap.trim());
+ assert.match(method.remainingImplementationGap,/Algorithm\s*4\.6.*unimplemented|未.*实现.*4\.6/i);
+ assert.match(c.scope,/Not the complete Algorithm\s*4\.6|非完整.*4\.6/i);
+ assert.match(method.scope,/Not the complete Algorithm\s*4\.6|非完整.*4\.6/i);
+ const n=BigInt(c.inputs.n),m=BigInt(c.parameters.m),m0=BigInt(c.parameters.m0),beta=BigInt(c.parameters.beta);
+ const s=c.outputs.statistics,batch=s.batch,lambda=BigInt(s.lambda),alpha=BigInt(s.alpha);
+ assert.ok(m>0n&&m0>0n&&lambda>0n);assert.equal(gcd(m,n),1n);assert.equal(gcd(beta,n),1n);
+ assert.equal(alpha,modPow(beta,m*m,n));assert.equal(s.kappa,2*s.lambda+1);
+ assert.ok(lambda*lambda*(m*m0)**3n>=16n*n);
+ assert.ok((lambda-1n)**2n*(m*m0)**3n<16n*n);
+ const babies=s.baby_values.map(BigInt);
+ assert.equal(babies.length,s.kappa);assert.equal(new Set(babies.map(String)).size,babies.length,'Baby steps must be distinct');
+ assert.deepEqual(babies,babies.map((_,i)=>modPow(alpha,BigInt(i),n)));
+ assert.equal(s.order_lower_bound_publicly_verified,true);
+ assert.ok(s.short_vectors>0);assert.equal(s.short_vector_checks_passed,true);assert.ok(s.lattice_samples.length>0);
+ for(const sample of s.lattice_samples){
+  const sigma=BigInt(sample.sigma),start=BigInt(sample.sigma0),a=BigInt(sample.a),b=BigInt(sample.b),first=BigInt(sample.c),second=BigInt(sample.d);
+  assert.ok(1n<=sigma&&sigma<=m&&start>0n);assert.equal(gcd(sigma,m),1n);assert.ok(a!==0n||b!==0n);
+  assert.equal(first,n*a);assert.equal(second,-n*m0*a+m0*start*start*b);
+  assert.equal((b-n*signedModPow(sigma*sigma,-1n,m)*a)%m,0n);
+  const bound=4n*n*m*m0*start*start;assert.equal(BigInt(sample.coordinate_bound_squared),bound);
+  assert.ok(first*first<=bound&&second*second<=bound);
+ }
+ const starts=s.interval_starts.map(BigInt),next=start=>((m0+1n)*start+m0-1n)/m0;
+ assert.ok(starts.length);assert.equal(starts[0],1n);
+ for(let i=1;i<starts.length;i++)assert.equal(starts[i],next(starts[i-1]));
+ assert.ok(starts.at(-1)**2n<n&&next(starts.at(-1))**2n>=n);
+ assert.equal(batch.called,true);assert.ok(batch.bluestein_convolutions>0);
+ const giants=batch.giant_values.map(BigInt);assert.ok(giants.length>0);
+ assert.equal(s.giant_count-s.full_modulus_matches,batch.product_tree_degree);
+ assert.equal(giants.length,batch.product_tree_degree);
+ assert.ok(giants.every(value=>0n<=value&&value<n&&!babies.includes(value)),'Full-modulus matches must be excluded before batch evaluation');
+ // Deliberately use quadratic sequential multiplication, independent of the
+ // solver's balanced product tree and FLINT multiplication implementation.
+ const mod=value=>(value%n+n)%n;let coefficients=[1n];
+ for(const giant of giants){
+  const after=Array(coefficients.length+1).fill(0n);
+  for(let i=0;i<coefficients.length;i++){
+   after[i]=mod(after[i]-giant*coefficients[i]);after[i+1]=mod(after[i+1]+coefficients[i]);
+  }
+  coefficients=after;
+ }
+ assert.equal(coefficients.length-1,batch.product_tree_degree);assert.equal(coefficients.at(-1),1n);
+ assert.deepEqual(coefficients.map(String),batch.product_coefficients);
+ assert.deepEqual(batch.evaluation_points,babies.map(String));
+ // Horner evaluation checks every recorded Bluestein output rather than only
+ // the first successful gcd or the final factor multiplication.
+ const values=babies.map(point=>coefficients.reduceRight((value,coefficient)=>mod(value*point+coefficient),0n));
+ assert.deepEqual(values.map(String),batch.evaluations);
+ const divisors=values.map(value=>gcd(n,value));assert.deepEqual(divisors.map(String),batch.gcds);
+ const factor=BigInt(c.outputs.factor);assert.equal(String(factor),batch.factor);assert.equal(String(factor),s.factor);
+ assert.ok(Number.isSafeInteger(batch.collision_index)&&0<=batch.collision_index&&batch.collision_index<babies.length);
+ if(batch.whole_modulus_fallback){
+  assert.ok(divisors.includes(n));assert.ok(giants.some(value=>gcd(n,value-babies[batch.collision_index])===factor));
+ }else assert.equal(divisors[batch.collision_index],factor);
+ assert.ok(1n<factor&&factor<n);assert.equal(factor*BigInt(c.outputs.cofactor),n);
+ assert.match(s.path,/lattice.*product-tree.*Bluestein.*batch gcd/);
+});
+
+test('Regev实际量子样本后的格向量独立产生平方根与因子，CPU小例不冒充GPU或硬件',()=>{
+ const c=catalog.cases.find(c=>c.id==='regev-researcher-cpu-gaussian-N15');assert.ok(c);
+ assert.ok(c.algorithmIds.includes('regev'));assert.equal(c.status,'completed');assert.equal(c.validation.passed,true);
+ const n=BigInt(c.inputs.n),b=c.inputs.observed_b_i.map(BigInt),a=c.inputs.observed_a_i.map(BigInt),vector=c.outputs.latticeVector.map(BigInt);
+ assert.deepEqual(c.inputs.observed_b_i,['2','7']);assert.equal(a.length,b.length);assert.equal(vector.length,b.length);
+ assert.ok(vector.some(x=>x!==0n),'A nonzero lattice relation is required');
+ for(let i=0;i<b.length;i++){
+  assert.equal(a[i],b[i]**2n,'The implementation uses squares of its observed legal bases');
+  assert.equal(String(a[i]%n),c.inputs.observed_a_i_mod_n[i]);
+  assert.equal(gcd(b[i],n),1n,'Base selection itself did not return a factor');assert.equal(gcd(a[i],n),1n);
+ }
+ assert.deepEqual(c.validation.basisB,c.inputs.observed_b_i);assert.deepEqual(c.validation.basisA,c.inputs.observed_a_i);
+ assert.deepEqual(c.validation.baseGcds,b.map(value=>String(gcd(value,n))));
+ assert.deepEqual(c.validation.squaredBaseGcds,a.map(value=>String(gcd(value,n))));
+ assert.deepEqual(c.validation.latticeVector,c.outputs.latticeVector);
+ const relation=a.reduce((value,base,i)=>value*signedModPow(base,vector[i],n)%n,1n);
+ const witness=b.reduce((value,base,i)=>value*signedModPow(base,vector[i],n)%n,1n);
+ assert.equal(relation,1n);assert.equal(witness,BigInt(c.outputs.nontrivialSquareRootOfOne));
+ assert.equal(witness*witness%n,1n);assert.ok(witness!==1n&&witness!==n-1n);
+ const minus=gcd(witness-1n,n),plus=gcd(witness+1n,n);
+ assert.ok(1n<minus&&minus<n&&1n<plus&&plus<n);assert.equal(minus*plus,n);
+ assert.equal(String(minus),c.validation.gcdMinus);assert.equal(String(plus),c.validation.gcdPlus);
+ assert.equal(c.validation.squareRootSquaredModN,'1');assert.equal(c.validation.nontrivialSquareRootOfOne,String(witness));
+ assert.deepEqual([String(minus),String(plus)].sort(),[...c.outputs.factors].sort());
+ const p=c.parameters,q=c.outputs.quantumCircuit;
+ assert.equal(p.classical_test_type,1);assert.equal(c.validation.quantumType1Samples,true);assert.equal(p.shots,32);
+ assert.equal(p.gaussian_initialization,true);assert.equal(p.grover_rudolph_gate,true);
+ assert.equal(q.qubits,17);assert.ok(q.original_gate_count>0&&q.transpiled_gate_count>0&&q.transpiled_depth>0);
+ // Qiskit QuantumCircuit.size() excludes the barrier directives that remain
+ // visible in count_ops(); they are not elementary gates or extra work shots.
+ assert.equal(Object.entries(q.transpiled_operations).filter(([name])=>name!=='barrier').reduce((sum,[,count])=>sum+count,0),q.transpiled_gate_count);
+ assert.equal(q.simulator_success,true);assert.equal(q.backend_metadata.device,'CPU');assert.equal(q.backend_metadata.method,'statevector');
+ assert.equal(p.backendOverrides.device,'CPU');assert.equal(p.backendOverrides.method,'statevector');assert.equal(p.backendOverrides.blocking_enable,false);
+ for(const key of ['max_parallel_threads','max_parallel_experiments','max_parallel_shots'])assert.equal(p.backendOverrides[key],1);
+ assert.equal(q.backend_metadata.parallel_state_update,1);assert.equal(q.backend_metadata.parallel_shots,1);assert.equal(c.resources.threadsRequested,1);
+ assert.equal(c.validation.simulatorDevice,'CPU');assert.equal(c.validation.simulatorMethod,'statevector');
+ const measurements=c.outputs.quantumMeasuredVectors;
+ assert.equal(c.outputs.quantumDistinctMeasurements,measurements.length);
+ assert.equal(new Set(measurements.map(([coordinates])=>JSON.stringify(coordinates))).size,measurements.length);
+ for(const [coordinates,,frequency]of measurements){assert.equal(coordinates.length,b.length);assert.ok(Number.isSafeInteger(frequency)&&frequency>0);}
+ assert.equal(measurements.reduce((sum,[,,frequency])=>sum+frequency,0),p.shots,'The record contains the actual 32-shot histogram');
+});
+
+test('Regev保留冷启动超时和暖运行，两次成本求和不冒充单次连续时钟',()=>{
+ const c=catalog.cases.find(c=>c.id==='regev-researcher-cpu-gaussian-N15');assert.ok(c);
+ const attempts=c.attempts;assert.ok(attempts.length>=2);assert.equal(new Set(attempts.map(a=>a.id)).size,attempts.length);
+ assert.ok(attempts.some(a=>a.status==='timeout'));assert.ok(attempts.some(a=>a.status==='completed'));
+ assert.equal(attempts[0].status,'timeout');const successful=attempts.filter(a=>a.status==='completed').at(-1);
+ for(const a of attempts){
+  finiteNonnegative(a.wallSeconds,a.id);finiteNonnegative(a.cpuSeconds,a.id);assert.ok(a.wallSeconds>0&&a.wallLimitSeconds>0);
+  assert.equal(a.sourceArchiveSha256,c.software.sourceArchiveSha256);assert.match(a.driverSha256,sha256);
+  for(const digest of Object.values(a.logSha256))assert.match(digest,sha256);
+  if(a.status==='timeout'){assert.notEqual(a.exitCode,0);assert.match(a.cpuScope,/reaped|回收/);}
+  if(a.status==='completed')assert.equal(a.exitCode,0);
+ }
+ approximately(c.totalAttemptWallSeconds,attempts.reduce((sum,a)=>sum+a.wallSeconds,0),'All observed invocation wall costs retained');
+ approximately(c.totalAttemptCpuSeconds,attempts.reduce((sum,a)=>sum+a.cpuSeconds,0),'All reaped child CPU costs retained');
+ approximately(c.timing.wallSeconds,successful.wallSeconds,'The displayed warm-run wall clock belongs to that invocation');
+ approximately(c.timing.cpuSeconds,successful.cpuSeconds,'The displayed warm CPU belongs to that invocation');
+ assert.ok(c.totalAttemptWallSeconds>c.timing.wallSeconds);assert.match(c.attemptTotalScope,/not one continuous|not.*single|不是.*连续/);
+ assert.match(c.timing.scope,/earlier.*cold|earlier failed|之前.*冷/);
+ assert.equal(successful.driverSha256,c.sourceEvidence.find(source=>source.path==='integrations/regev_cpu_driver.py').sha256);
 });
 
 test('源码指纹、固定外部版本、复跑参数和时间缺口均可审计，安全JSON真实发布',async()=>{
