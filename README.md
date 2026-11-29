@@ -8,6 +8,8 @@ OmniCAS 的整数分解研究入口：算法机制与实现、竞赛题源、文
 
 ## 阅读与运行
 
+网站新增“全站目录册”和七章算法原理目录：31种分解/结构/研究方法与4种素性方法各有独立页面，包含数学关系、步骤、小例、正确性、复杂度、边界及相关方法；页内目录可直接定位。目录页可下载同源Excel，一张总目录加35张算法工作表。阅读入口见[原理手册说明](docs/algorithm-handbook.md)，维护数据为`content/handbook.json`、`content/algorithm-guides.json`及`content/primality-guides.json`。教学内容校对日期与文献快照分别展示；新讲解不改变实际实现/复现状态。
+
 ```sh
 # 网站：Node.js >= 22，npm lockfile 固定依赖
 npm ci

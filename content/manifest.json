@@ -5,6 +5,13 @@
   "title": "整数分解研究室",
   "reports": [
     {
+      "id": "algorithm-handbook",
+      "title": "怎样读算法原理目录册",
+      "path": "docs/algorithm-handbook.md",
+      "summary": "35个独立原理页与同源Excel：按七类问题进入，区分素性判定、一次拆分和完整素因数分解。",
+      "reviewedAt": "2026-11-28"
+    },
+    {
       "id": "algorithms",
       "title": "整数分解算法与前沿",
       "path": "docs/research/integer-factorization-algorithms.md",

@@ -1,0 +1,1805 @@
+[
+  {
+    "id": "trial-division",
+    "title": "小素数试除与完美幂/素性预处理",
+    "chapter": "preprocessing",
+    "kind": "factoring",
+    "intuition": "先用便宜的精确检查改变问题形状：除掉小素数、识别 N=a^k，并判断剩余块是否为素数。它是多数分解器的入口；一次素性判定给出“要不要继续拆”，本身不输出合数的因子。",
+    "math": [
+      {
+        "label": "试除的停止界",
+        "formula": "若合数 N=ab 且 1<a≤b，则 a≤√N。",
+        "explanation": "因此从2到 floor(√N)穷尽候选一定能找到非平凡除数；工程上通常只试小素数到预算界 B。"
+      },
+      {
+        "label": "完美幂归约",
+        "formula": "N=a^k ⇒ 若 a=∏pᵢ^eᵢ，则 N=∏pᵢ^(k eᵢ)。",
+        "explanation": "用精确整数开根和回乘判定完美幂；a 可以仍为合数，必须继续分解。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "规范化并剥离小因子",
+        "body": "检查 N≥2；对预算内小素数 p 重复整除，累计重数，并在每次除法后更新余数。"
+      },
+      {
+        "title": "检查幂与素性",
+        "body": "对可能的指数 k 做精确 k 次根测试；对余数调用注明保证范围的素性检测。概率素性结果应保留 probable 标签。"
+      },
+      {
+        "title": "输出分区或转交",
+        "body": "输出已验证因子和未完成余数。只有余数为1且所有最终块均已证素时，才称完全素因子分解。"
+      }
+    ],
+    "example": {
+      "input": "N=8051；先试小素数，随后按需延长试除界。",
+      "walkthrough": [
+        "2、3、5、7等小素数均不整除8051。",
+        "83 整除8051，商为97。",
+        "83与97分别试除到其平方根即可证素。"
+      ],
+      "result": "8051=83×97。",
+      "verification": "精确回乘83×97=8051；对83检查2、3、5、7，对97另检查同一组即足够。"
+    },
+    "correctness": "整除和精确回乘证明每个拆分成立；穷尽到平方根证明未找到除数的剩余整数为素数。小界内未找到因子仅说明该区间没有因子。",
+    "complexityNote": "令输入位数 n=⌈log₂N⌉。试除至√N需约 N^(1/2)次候选检查，按 n 看是指数级。完美幂识别与素性判定的复杂度不能据此混同为分解复杂度。",
+    "pitfalls": [
+      "浮点 sqrt 或 pow 可能把大整数根舍入错误；应整数开根后回乘。",
+      "检测到 N=a^k 并不证明 a 是素数；小素数试除失败也不证明 N 是素数。"
+    ],
+    "relatedIds": [
+      "pollard-rho",
+      "totient-reduction"
+    ],
+    "sourceUrls": [
+      "https://cacr.uwaterloo.ca/hac/about/chap3.pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "pollard-rho",
+    "title": "Pollard rho",
+    "chapter": "small-factor",
+    "kind": "factoring",
+    "intuition": "模未知素因子 p 观察同一条伪随机轨道，重复值往往比模 N 的重复更早出现。两条轨迹的差若只被 p 整除，取 GCD 就把 N 拆开。",
+    "math": [
+      {
+        "label": "轨道与碰撞",
+        "formula": "xᵢ₊₁=f(xᵢ) mod N，f(x)=x²+c；d=gcd(|xᵢ−xⱼ|,N)。",
+        "explanation": "模 p 碰撞意味着 p 整除差值；d 可能是1、非平凡因子或整个 N。"
+      },
+      {
+        "label": "生日尺度",
+        "formula": "约 √p 个近似随机模 p 状态后，碰撞概率达到常数量级。",
+        "explanation": "这是常用随机映射启发式，模迭代还带有 log N 位算术成本，不是已证明的任意轨道性能保证。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "选择轨道与种子",
+        "body": "先排除偶数、素数和完美幂等便宜情形；选择 c、起点和可复现随机种子。"
+      },
+      {
+        "title": "检测差值的GCD",
+        "body": "用 Floyd 双速轨道或 Brent 分块积减少 GCD 次数。每一步都受预算约束；分块结果为 N 时可回溯单项。"
+      },
+      {
+        "title": "验证并重启",
+        "body": "若1<d<N且 d|N，递归处理 d 与 N/d；若 d=N 或预算耗尽，更换轨道或把未解块原样返回。"
+      }
+    ],
+    "example": {
+      "input": "N=91，f(x)=x²+1，Floyd 两条轨迹从2出发。",
+      "walkthrough": [
+        "慢轨一步为5，快轨两步为26。",
+        "gcd(|5−26|,91)=gcd(21,91)=7。",
+        "商91/7=13；本例在第一次GCD就成功，不代表任意种子同样快。"
+      ],
+      "result": "91=7×13。",
+      "verification": "7与13为素数，7×13=91；每个轨道值均按模91精确计算。"
+    },
+    "correctness": "成功时正确性只依赖精确 GCD 与整除验证；随机性影响找到因子的时间，不影响已验证因子的真实性。",
+    "complexityNote": "常写启发式 O(√p)次模迭代，p 是待找到的小素因子；平衡半素数时约 N^(1/4)，对位数 n 仍非多项式。重启和有限预算允许无结果。",
+    "pitfalls": [
+      "d=N 通常表示轨道退化或差值同时被多个素因子整除，不能当作成功。",
+      "一步步用随机数替代量子振幅不是 rho；这里的随机性只是经典轨道选择。"
+    ],
+    "relatedIds": [
+      "ecm",
+      "pollard-p-minus-1"
+    ],
+    "sourceUrls": [
+      "https://pages.cs.wisc.edu/~cs812-1/pollardrho.pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "ecm",
+    "title": "ECM",
+    "chapter": "small-factor",
+    "kind": "factoring",
+    "intuition": "把 p−1 法的固定乘法群换成随机椭圆曲线群。对同一个未知 p，多换曲线会改变群阶；某条曲线的相关点阶足够光滑时，模 N 的点运算会遇到可揭示 p 的非单位分母。",
+    "math": [
+      {
+        "label": "群阶与光滑性",
+        "formula": "E/Fₚ：y²=x³+ax+b，#E(Fₚ)∈[p+1−2√p,p+1+2√p]。",
+        "explanation": "随机曲线改变落在 Hasse 区间内的群阶；阶段1期望所选点的阶被指数 M 吸收。"
+      },
+      {
+        "label": "失败的除法成为因子",
+        "formula": "λ=(3x²+a)/(2y)；若 1<gcd(2y,N)<N，则已分解 N。",
+        "explanation": "仿射公式便于解释；成熟 ECM 常用 Montgomery 等射影坐标，阶段末或批量取GCD。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "建曲线与点",
+        "body": "使用可复现种子生成曲线和已知点，检查判别式与 N 的GCD；判别式意外不互素也可能直接给出因子。"
+      },
+      {
+        "title": "执行阶段1及可选阶段2",
+        "body": "令 M 为界 B₁ 内素数幂的乘积并计算[M]P；阶段2扩展可处理的群阶形状。教学 stage1 与成熟两阶段实现须分开说明。"
+      },
+      {
+        "title": "分裂或换曲线",
+        "body": "对出现的非单位或阶段积取GCD，验证非平凡拆分。失败时换曲线、调整B₁/B₂或保留未解块。"
+      }
+    ],
+    "example": {
+      "input": "机制小例：N=35，E:y²=x³+x+25，P=(0,5)。",
+      "walkthrough": [
+        "P 满足曲线方程；4a³+27b²=16879，与35互素。",
+        "倍点所需分母2y=10不可逆，gcd(10,35)=5。",
+        "得到因子5和商7。这里演示一次点运算的分裂机制，并非完整ECM性能实验。"
+      ],
+      "result": "35=5×7。",
+      "verification": "25≡0³+0+25 mod35，gcd(16879,35)=1，5×7=35。"
+    },
+    "correctness": "模 N 运算在每个素因子域上投影成立；某个分母在一个域上为0而在另一个域上非0时，GCD 给出非平凡因子。找到因子仍须精确验证。",
+    "complexityNote": "找到素因子 p 的经典启发式时间为 L_p[1/2,√2]×poly(log N)，主要取决于因子大小，而非只取决于 N 位数。有限曲线数不保证成功；本站教学实现范围另见实践。",
+    "pitfalls": [
+      "曲线点阶光滑是成功条件之一；没有因子不代表 N 没有小因子。",
+      "教学仿射阶段1、生产Montgomery ECM及其B₂阶段的耗时不能混作同一实现。"
+    ],
+    "relatedIds": [
+      "pollard-p-minus-1",
+      "williams-p-plus-1"
+    ],
+    "sourceUrls": [
+      "https://pages.cs.wisc.edu/~cs812-1/Lenstra1987.pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "quadratic-sieve",
+    "title": "QS/MPQS/SIQS",
+    "chapter": "sieve",
+    "kind": "factoring",
+    "intuition": "收集靠近平方根的数 x，使 x²−N 可被一组小素数分解；若若干关系的指数总和全为偶数，就拼成两个模 N 同平方的整数，再由GCD提取因子。",
+    "math": [
+      {
+        "label": "筛值关系",
+        "formula": "Q(x)=x²−N=∏pⱼ^eⱼ；符号−1也作为一个指数坐标。",
+        "explanation": "只保留可完全分解到因子基的关系，或明确管理大素数变体。"
+      },
+      {
+        "label": "奇偶零空间",
+        "formula": "E v=0 over GF(2) ⇒ X²≡Y² mod N；d=gcd(X−Y,N)。",
+        "explanation": "E 的列记录各关系指数的奇偶。X 是对应 x 的乘积，Y 用总指数的一半构造。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "选因子基和多项式",
+        "body": "选适合的素数因子基，在√N附近筛 Q 值；MPQS/SIQS换用多项式降低值的大小和换多项式成本。"
+      },
+      {
+        "title": "收集并组合关系",
+        "body": "筛后精确试除验证光滑关系，记录完整指数与符号；构造GF(2)矩阵求依赖，而不是只靠低筛分数。"
+      },
+      {
+        "title": "恢复平方并取GCD",
+        "body": "按依赖构造X和Y，验证平方同余后取 gcd(X±Y,N)。若结果为1或N，换依赖；非平凡块继续分解。"
+      }
+    ],
+    "example": {
+      "input": "N=1649，取 x₁=41、x₂=43，因子基含2和5。",
+      "walkthrough": [
+        "41²−1649=32=2⁵；43²−1649=200=2³×5²。",
+        "两条关系相乘为6400=80²；X=41×43 mod1649=114。",
+        "gcd(114−80,1649)=gcd(34,1649)=17，商为97。"
+      ],
+      "result": "1649=17×97。",
+      "verification": "114² mod1649=80² mod1649=1453；17×97=1649。"
+    },
+    "correctness": "每条精确关系与指数奇偶依赖严格证明平方同余；取GCD的出口是确定的。关系足够多不保证每个依赖都非平凡，必须验证。",
+    "complexityNote": "QS/MPQS/SIQS的常用启发式为 L_N[1/2,1]。N=2^n 时为 exp((1+o(1))√(n ln2·ln(n ln2)))，不是位数多项式。本站简化QS不是成熟SIQS。",
+    "pitfalls": [
+      "忘记负号指数、丢掉大素数关系条件，会得到错误平方。",
+      "线性依赖可能只产生 X≡±Y mod N；需要其他依赖，不能把GCD=N计作因子。"
+    ],
+    "relatedIds": [
+      "gnfs",
+      "snfs"
+    ],
+    "sourceUrls": [
+      "https://github.com/bbuhrow/yafu"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "gnfs",
+    "title": "GNFS",
+    "chapter": "sieve",
+    "kind": "factoring",
+    "intuition": "一般数域筛在有理侧和代数数域侧同时收集小范数关系。通过两侧同态映射，把代数平方与有理平方映到同一个模 N 环，得到分裂所需的平方同余。",
+    "math": [
+      {
+        "label": "共同模根",
+        "formula": "f(m)≡0 mod N；α 是 f 的形式根，映射 φ:α↦m mod N。",
+        "explanation": "例如元素 a−bα 的代数范数可由 f 计算；另一侧的 a−bm 是有理整数。关系必须同时记录两侧。"
+      },
+      {
+        "label": "两侧平方出口",
+        "formula": "若 ∏(a−bα)=γ²，且 ∏(a−bm)=Y²，则 φ(γ)²≡Y² mod N。",
+        "explanation": "实际算法还需处理单位、理想与字符等约束，不能只让普通素数指数偶数就宣布代数侧是平方。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "选多项式并规划筛区",
+        "body": "针对给定一般 N 选择共享模根的多项式，优化系数、根性质与偏斜；多项式质量影响随后关系产率。"
+      },
+      {
+        "title": "筛选、过滤和稀疏线性代数",
+        "body": "用格筛收集两侧范数足够光滑的关系，过滤单例并形成稀疏GF(2)系统；求出的依赖需满足相应代数约束。"
+      },
+      {
+        "title": "数域平方根与验证",
+        "body": "在数域侧求平方根并映回模 N，与有理侧配对取GCD。确认乘积及素性；任何未解块都保留。"
+      }
+    ],
+    "example": {
+      "input": "既有CADO-NFS小例：N=10000000000111800000000033697。",
+      "walkthrough": [
+        "实践记录使用真实CADO流水线，包含多项式选择、筛、过滤、线性代数和平方根；本页不臆造该次内部关系。",
+        "运行输出两个因子100000000000031和100000000001087。",
+        "可独立检查两因子的精确乘积；完整运行命令和来源证据见实践记录。"
+      ],
+      "result": "N=100000000000031×100000000001087。",
+      "verification": "整数回乘等于10000000000111800000000033697；仅回乘验证不替代整条GNFS流水线或因子的素性证明。"
+    },
+    "correctness": "数学出口由两侧平方及同态保证，发现因子后可完全独立地验算；复杂度分析所需的光滑性分布等仍属启发式。",
+    "complexityNote": "主流一般大整数分解的启发式界为 L_N[1/3,(64/9)^(1/3)]≈L_N[1/3,1.9230]；按输入位数n仍为亚指数而非多项式。具体阈值与硬件、参数、实现有关。",
+    "pitfalls": [
+      "GNFS不等于“把N开三次方”；低指数来自关系尺寸和光滑性之间的整体平衡。",
+      "工程加速或一次分解纪录不证明其启发式复杂度，也不自动适合更大位数。"
+    ],
+    "relatedIds": [
+      "quadratic-sieve",
+      "gpu-nfs"
+    ],
+    "sourceUrls": [
+      "https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1993e/art.pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "snfs",
+    "title": "SNFS",
+    "chapter": "sieve",
+    "kind": "factoring",
+    "intuition": "当 N 有低次数、小系数的特殊表示时，可以直接得到更小的数域范数，使同样的双侧筛和平方根流水线收集关系更便宜。特殊形状是输入条件。",
+    "math": [
+      {
+        "label": "特殊多项式",
+        "formula": "f(m)=cN，且 f 低次数、小系数 ⇒ f(m)≡0 mod N。",
+        "explanation": "常见来源是 a^k±b 等表示；必须控制次数与系数，任意N都能写成多项式值并不意味着有SNFS优势。"
+      },
+      {
+        "label": "本例共同根",
+        "formula": "N=2^101−1；f(x)=2x⁵−1，m=2²⁰ ⇒ f(m)=N。",
+        "explanation": "有理多项式g(x)=x−m，与f在模N上共享根m；随后沿用NFS双侧关系。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "确认特殊表示",
+        "body": "从输入的已知构造导出小系数多项式，精确检查模N共同根；不从已经知道的因子倒造输入优势。"
+      },
+      {
+        "title": "用特殊多项式筛关系",
+        "body": "依据特殊多项式调整偏斜、筛区和大素数界，执行两侧筛、过滤和稀疏线性代数。"
+      },
+      {
+        "title": "求平方根和验因子",
+        "body": "执行数域平方根及GCD，检查结果；记录所用多项式，便于判断结果是否确属特殊形方法。"
+      }
+    ],
+    "example": {
+      "input": "既有CADO SNFS小例：N=2535301200456458802993406410751=2^101−1。",
+      "walkthrough": [
+        "取f(x)=2x⁵−1，g(x)=x−1048576，验证f(1048576)=N。",
+        "既有完整特殊形流水线输出341117531003194129和7432339208719。",
+        "回乘校验；这是特殊形输入的实际实践，不是随机同位数半素数的性能代表。"
+      ],
+      "result": "N=341117531003194129×7432339208719。",
+      "verification": "2×1048576⁵−1=N，两个输出因子的乘积也等于N。"
+    },
+    "correctness": "与GNFS相同，成功分裂的证书可严格验证；更好的渐近常数依赖可用特殊表示以及光滑性模型。",
+    "complexityNote": "适当特殊形输入的常用启发式界为 L_N[1/3,(32/9)^(1/3)]≈L_N[1/3,1.5263]。它不能作为没有该结构的一般RSA模数上界。",
+    "pitfalls": [
+      "仅有 N 的十进制值而无优良特殊表示时，不能假设获得SNFS常数。",
+      "低系数、次数和数值根大小必须一起看；随意写N=f(m)不等于高质量多项式。"
+    ],
+    "relatedIds": [
+      "gnfs",
+      "fan-factories"
+    ],
+    "sourceUrls": [
+      "https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1993e/art.pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "lenstra-pomerance",
+    "title": "Lenstra-Pomerance随机分解",
+    "chapter": "frontier",
+    "kind": "theory",
+    "intuition": "这是一条严格随机复杂度基线：利用负判别式二元二次型类群的关系和二阶结构提取分解，并证明完整算法的期望时间，而非用QS式光滑性启发式替代证明。",
+    "math": [
+      {
+        "label": "类群载体",
+        "formula": "Q(x,y)=ax²+bxy+cy²，Δ=b²−4ac<0，Δ≡0或1 mod4。",
+        "explanation": "本原正定型的SL₂(Z)等价类按Gauss复合形成有限交换群；二阶类（ambiguous forms）与判别式因子分裂相关。"
+      },
+      {
+        "label": "严格随机界",
+        "formula": "E[T(N)]≤L_N[1/2,1+o(1)]。",
+        "explanation": "这里L_N[α,c]=exp((c+o(1))(lnN)^α(lnlnN)^(1−α))；是按完整随机算法分析的渐近期望位运算界。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "构造判别式问题",
+        "body": "按论文规则从待分解整数构造负判别式及类群实例，完成其要求的预处理。这里不提供整个论文算法的可运行替代。"
+      },
+      {
+        "title": "生成并处理类群关系",
+        "body": "在二次型类群中执行论文的随机关系生成和群计算；其分布控制与分析是获得严格界的关键部分。"
+      },
+      {
+        "title": "从二阶结构提取分裂",
+        "body": "利用ambiguous form与判别式因子化之间的对应恢复因子，最后对原N精确验算。"
+      }
+    ],
+    "example": {
+      "input": "类群出口的给定证书：N=21，Δ=−84，二次型(a,b,c)=(3,0,7)。",
+      "walkthrough": [
+        "判别式0²−4×3×7=−84=−4N，且gcd(3,0,7)=1。",
+        "b=0使该型等于其逆型的代表；它展示与分裂相关的二阶结构。",
+        "本例直接核验gcd(a,N)=gcd(3,21)=3并得到7；未运行论文的随机类群搜索。"
+      ],
+      "result": "21=3×7；仅核验给定二次型证书。",
+      "verification": "判别式、本原性、3|21及3×7=21均可精确复算；不能据此声称已实现Lenstra–Pomerance算法。"
+    },
+    "correctness": "论文证明完整随机程序能完全分解任意正整数并满足期望界。这里的二次型例子只展示一种出口证书；没有实现和复现整个理论程序。",
+    "complexityNote": "严格期望 L_N[1/2,1+o(1)] 比许多实用法的启发式分析更强在保证类型，不能据指数相同就认为与QS是同一个算法，也不能据此预测常数或现实吞吐。",
+    "pitfalls": [
+      "类群关系构造和严格分布分析不能用普通平方关系筛替代。",
+      "给出一个已经含有因子的二次型是证书演示，不是从N自行找到该型的算法复现。"
+    ],
+    "relatedIds": [
+      "quadratic-sieve",
+      "harvey-hittmeir"
+    ],
+    "sourceUrls": [
+      "https://community.ams.org/journals/jams/1992-05-03/S0894-0347-1992-1137100-0/S0894-0347-1992-1137100-0.pdf",
+      "https://math.dartmouth.edu/~carlp/PDF/paper85.pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "fermat",
+    "title": "Fermat接近平方差",
+    "chapter": "preprocessing",
+    "kind": "factoring",
+    "intuition": "若两个奇因子很接近，N可以写成两个相近整数平方之差。从ceil(√N)开始寻找a，使a²−N恰为平方；距离越小，起点离答案越近。",
+    "math": [
+      {
+        "label": "平方差",
+        "formula": "N=pq=((p+q)/2)²−((q−p)/2)²。",
+        "explanation": "对奇数N的奇因子p、q，两项均为整数，成功位置a=(p+q)/2。"
+      },
+      {
+        "label": "循环距离",
+        "formula": "a*−√N=(q−p)²/[4(a*+√N)]≈(q−p)²/(8√N)。",
+        "explanation": "近似只在因子接近时使用；实际循环数是a*−ceil(√N)，还要计算每次整数平方检测成本。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "处理偶数并设起点",
+        "body": "偶数先除2；奇数N从a=ceil(√N)开始，用整数开根求起点。"
+      },
+      {
+        "title": "递增检查平方",
+        "body": "精确计算b²=a²−N，检查是否为非负完全平方；可用模小数筛掉明显不可能的值。严格设置步数或时间预算。"
+      },
+      {
+        "title": "恢复因子并检查",
+        "body": "找到b后取a−b和a+b，排除1与N的平凡分解；若只找到平凡表示或预算耗尽，报告未得非平凡因子。"
+      }
+    ],
+    "example": {
+      "input": "N=10403。",
+      "walkthrough": [
+        "ceil(√10403)=102。",
+        "102²−10403=1=1²，第一次平方检查即成功。",
+        "a−b=101，a+b=103。"
+      ],
+      "result": "10403=101×103。",
+      "verification": "101×103=10403，(101+103)/2=102；两因子为素数。"
+    },
+    "correctness": "平方差恒等式严格保证返回的乘积；对任意奇合数最终存在某个因子对，但可能走到非常远的a。",
+    "complexityNote": "循环次数由因子间距决定；当q−p=O(N^(1/4))时近似为常数量级。一般同位数随机RSA因子并不满足这一极接近条件，不能泛称“平衡因子就快”。",
+    "pitfalls": [
+      "“p和q位数相同”不等于差值只有N^(1/4)量级。",
+      "浮点平方根和近似平方相等会制造错误因子；必须精确整数复核。"
+    ],
+    "relatedIds": [
+      "trial-division",
+      "partial-prime-bits"
+    ],
+    "sourceUrls": [
+      "https://cacr.uwaterloo.ca/hac/about/chap3.pdf",
+      "https://arxiv.org/pdf/2611.10202"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "pollard-p-minus-1",
+    "title": "Pollard p−1",
+    "chapter": "small-factor",
+    "kind": "factoring",
+    "intuition": "若某个未知素因子p的乘法群阶p−1能被一个廉价构造的指数M整除，那么a^M会在模p下变成1；模N下取a^M−1的GCD即可尝试隔离p。",
+    "math": [
+      {
+        "label": "阶段1指数",
+        "formula": "M=lcm(1,2,…,B₁)=∏_{ℓ≤B₁且ℓ素} ℓ^⌊log_ℓB₁⌋。",
+        "explanation": "充分条件是p−1|M；只说p−1所有素因子≤B₁还不够，素数幂也必须由M覆盖。"
+      },
+      {
+        "label": "GCD出口",
+        "formula": "a^M≡1 mod p ⇒ p|gcd(a^M−1,N)。",
+        "explanation": "若对全部因子同时为1，则GCD=N；必须得到严格非平凡因子。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "选底数和界",
+        "body": "先计算gcd(a,N)，可能直接分裂；然后选择B₁、可选B₂与可复现底数。"
+      },
+      {
+        "title": "累积模幂并扩展",
+        "body": "阶段1逐个素数幂更新a^M modN，避免显式存储巨大M；阶段2寻找含一个较大素因子的阶结构。"
+      },
+      {
+        "title": "提取并验证",
+        "body": "按阶段或批量积取GCD，检查整除和非平凡性；失败可换底数、预算或其他算法。"
+      }
+    ],
+    "example": {
+      "input": "N=98843=97×1019，a=2，B₁=32。",
+      "walkthrough": [
+        "M=lcm(1,…,32)=144403552893600。",
+        "97−1=96整除M；2^M mod98843=68289。",
+        "gcd(68289−1,98843)=97，商为1019。"
+      ],
+      "result": "98843=97×1019。",
+      "verification": "精确模幂和GCD可独立复算；97×1019=98843。"
+    },
+    "correctness": "Fermat小定理解释充分条件；返回值的正确性由GCD保证。阶段1或2失败不反证任何因子存在。",
+    "complexityNote": "成本由B₁、B₂、模乘成本与p−1的结构决定；不是只按N位数的统一高成功率算法。网页演示的累积k!幂序列与Python/成熟ECM库的素数幂阶段1须区别记录。",
+    "pitfalls": [
+      "B₁-smooth与能整除阶段1指数M是相关但不同的条件。",
+      "扩大界可能使两个因子都被吸收，GCD反而变成N；不能把它计作完整分解。"
+    ],
+    "relatedIds": [
+      "williams-p-plus-1",
+      "ecm"
+    ],
+    "sourceUrls": [
+      "https://cacr.uwaterloo.ca/hac/about/chap3.pdf",
+      "https://people.csail.mit.edu/rivest/pubs/RS01.pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "williams-p-plus-1",
+    "title": "Williams p+1",
+    "chapter": "small-factor",
+    "kind": "factoring",
+    "intuition": "用Lucas序列代替普通模幂。当判别式在模p下为非平方时，相应元素位于二次扩域的范数1子群，其阶整除p+1，便能利用p+1的光滑性。",
+    "math": [
+      {
+        "label": "Lucas序列",
+        "formula": "V₀(P)=2，V₁(P)=P，Vₖ₊₁(P)=P Vₖ(P)−Vₖ₋₁(P)。",
+        "explanation": "取Q=1；若αβ=1且α+β=P，则Vₖ=αᵏ+βᵏ，可用二进制倍增高效求值。"
+      },
+      {
+        "label": "p+1出口",
+        "formula": "D=P²−4；若(D/p)=−1且元素阶|M，则V_M(P)≡2 mod p。",
+        "explanation": "此时gcd(V_M−2,N)可能隔离p；判别式为平方时群结构改成p−1方向，并非同一p+1条件。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "选参数并检查判别式",
+        "body": "选择P，先计算gcd(P²−4,N)等便宜GCD；记录参数，因为不同P的判别式和点阶会影响成功。"
+      },
+      {
+        "title": "累积Lucas指数",
+        "body": "用B₁内素数幂构造指数M并计算V_M modN；成熟实现还可做阶段2。"
+      },
+      {
+        "title": "提取或更换参数",
+        "body": "取gcd(V_M−2,N)，验证非平凡拆分；若为1或N，换P或其他方法，不把更换参数隐藏在单次耗时外。"
+      }
+    ],
+    "example": {
+      "input": "N=8051，P=3，B₁=10，阶段1指数M=2520。",
+      "walkthrough": [
+        "D=5在模83下为二次非剩余；83+1=84整除2520。",
+        "Lucas递推或矩阵快速幂给出V₂₅₂₀(3) mod8051=1496。",
+        "gcd(1496−2,8051)=83，商97。"
+      ],
+      "result": "8051=83×97。",
+      "verification": "可用矩阵T=[[3,−1],[1,0]]的M次幂之迹计算V_M；83×97=8051。"
+    },
+    "correctness": "Lucas序列的二次扩域解释给出充分条件，GCD与整除独立保证输出因子。随机参数影响成功率，不改变证书。",
+    "complexityNote": "受p+1光滑形状、参数P、阶段界和模算术成本共同控制；有限B₁和参数数目不能保证找出指定p。不得把一次幸运小例外推为通用大数复杂度。",
+    "pitfalls": [
+      "p+1光滑并不足以让任意P都成功；判别式与相关元素阶必须纳入。",
+      "V_M−2与a^M−1属于不同群模型，不能把p−1代码改名当作p+1实现。"
+    ],
+    "relatedIds": [
+      "pollard-p-minus-1",
+      "ecm"
+    ],
+    "sourceUrls": [
+      "https://people.csail.mit.edu/rivest/pubs/RS01.pdf",
+      "https://members.loria.fr/PZimmermann/records/Pplus1.html"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "batch-gcd",
+    "title": "共享素因子的两两/批量GCD",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "拿到多个RSA模数后，寻找随机数复用造成的共享素因子。两两GCD直接可做，乘积树与余数树则把大批模数间的公共因子检测集中起来。",
+    "math": [
+      {
+        "label": "两两共享因子",
+        "formula": "N₁=pq，N₂=pr，且q≠r ⇒ gcd(N₁,N₂)=p（通常情形）。",
+        "explanation": "这是跨输入的额外信息，不是只给一个N的一般分解法。"
+      },
+      {
+        "label": "批量余数",
+        "formula": "P=∏Nⱼ，rᵢ=P mod Nᵢ²；gᵢ=gcd(Nᵢ,rᵢ/Nᵢ)。",
+        "explanation": "rᵢ可被Nᵢ整除，且rᵢ/Nᵢ≡∏_{j≠i}Nⱼ modNᵢ。用树结构避免逐个形成全局除积。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "收集并规范化模数",
+        "body": "保留样本来源，处理重复模数与无效输入；重复本身不会自动给出非平凡因子。"
+      },
+      {
+        "title": "建立乘积和余数树",
+        "body": "自底向上构建乘积树，再自顶向下计算模Nᵢ²的余数，求每个gᵢ。"
+      },
+      {
+        "title": "解析退化与回验",
+        "body": "1<gᵢ<Nᵢ时拆分；gᵢ=Nᵢ时可能是重复或p、q分别被不同样本共享，要用去重或局部两两GCD进一步解析。"
+      }
+    ],
+    "example": {
+      "input": "模数组[77,91,143]。",
+      "walkthrough": [
+        "两两看：77=7×11，91=7×13，143=11×13。",
+        "全乘积1002001；对77的批量商余数对应91×143，gcd(77,91×143)=77。",
+        "整块GCD不是失败证据：回退两两GCD得到gcd(77,91)=7和gcd(77,143)=11。"
+      ],
+      "result": "可将三个模数分别拆为7×11、7×13、11×13。",
+      "verification": "1002001=77×91×143；每个输出块整除其原模数；全模数GCD不计作非平凡因子。"
+    },
+    "correctness": "完全基于整数乘法、余数和GCD；只要样本确实共享因子，就能精确验证拆分。批量式可能退化，需额外解析。",
+    "complexityNote": "用快速整数乘法的乘积树/余数树可近线性于总输入长度（含多对数因子）；它利用多模数关系，不能作为单个独立N的通用多项式分解结论。",
+    "pitfalls": [
+      "直接把gᵢ=Nᵢ当成“找到素因子”会错误。",
+      "没有共享素因子的模数集合不会因批量化就可分解；采集数据也是额外输入条件。"
+    ],
+    "relatedIds": [
+      "crt-signature-gcd",
+      "totient-reduction"
+    ],
+    "sourceUrls": [
+      "https://factorable.net/weakkeys12.extended.pdf",
+      "https://factorable.net/resources.html"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "coppersmith",
+    "title": "Coppersmith：已知模N的一元小根",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "利用“整数多项式在小整数处的绝对值不大”与“同一值被巨大模数整除”之间的冲突。格约化构造一个新多项式，使模意义的小根变成整数意义的根。",
+    "math": [
+      {
+        "label": "小根问题",
+        "formula": "给定首一f∈Z[x]，deg f=δ，寻找|r|<X且f(r)≡0 mod N。",
+        "explanation": "标准一元保证在有余量的X≤N^(1/δ−ε)范围；大于界的实例可能偶然成功，不获得同样定理保证。"
+      },
+      {
+        "label": "格的移位多项式",
+        "formula": "gᵢⱼ(x)=xʲ N^(m−i) f(x)^i；对系数用x↦Xx缩放。",
+        "explanation": "在根r处，各移位具有共同模N^m整除性；LLL短向量对应的整数多项式若足够小，便在r处精确为0。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "建立正确同余",
+        "body": "给出f、N、根界X和格参数m、t等。非首一时，只有首项系数在模N下可逆才可正规化；否则先取GCD。"
+      },
+      {
+        "title": "构造并约化格",
+        "body": "生成明确的移位集合、按X缩放系数，执行真正LLL，随后撤销缩放得到整数多项式。"
+      },
+      {
+        "title": "求整数根并回验",
+        "body": "对短向量多项式求整数根，逐个检查|r|<X与f(r) modN=0；只返回满足原问题的根。"
+      }
+    ],
+    "example": {
+      "input": "N=10001，f(x)=x³+10x²+5000x−222，X=10。",
+      "walkthrough": [
+        "已有教学实践以m=3、t=0构造9维格并执行LLL。",
+        "恢复小整数根r=4。",
+        "f(4)=64+160+20000−222=20002=2×10001。"
+      ],
+      "result": "模10001的小根4；该输出首先是小根，不是因子。",
+      "verification": "|4|<10，f(4) mod10001=0；f(4)并非整数0，说明不能只对原f求普通整数根。"
+    },
+    "correctness": "短向量长度条件把模整除升级为整数零点；最终直接代入原同余验证，LLL或根求解未给候选时允许无结果。",
+    "complexityNote": "固定δ与正ε时，有相应一元多项式时间理论；成本随格维数、系数位数与边界余量增长。它解决带结构的小根问题，不是任意N的直接多项式分解。",
+    "pitfalls": [
+      "把模根当作原多项式的整数根会漏解；本例f(4)=2N。",
+      "小根定理不提供如何从无泄露的一般RSA构造足够小根的免费步骤。"
+    ],
+    "relatedIds": [
+      "coppersmith-unknown-factor",
+      "rsa-message-recovery"
+    ],
+    "sourceUrls": [
+      "https://cr.yp.to/bib/2001/coppersmith.pdf",
+      "https://doc.sagemath.org/html/en/reference/polynomial_rings/sage/rings/polynomial/polynomial_modn_dense_ntl.html"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "coppersmith-unknown-factor",
+    "title": "Coppersmith/Howgrave-Graham/May：未知因子模数",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "把小根的模数从整个N改为它的未知大因子b。算法仍只输入N，但利用b至少有N^β这么大，构造在模b^m下消失且在整数上足够小的多项式。",
+    "math": [
+      {
+        "label": "未知因子问题",
+        "formula": "b|N，b≥N^β；f(r)≡0 mod b，deg f=δ。",
+        "explanation": "不知道b也能用N的倍数与f的移位构格。成功根通常通过gcd(f(r),N)转为因子。"
+      },
+      {
+        "label": "根界与验证",
+        "formula": "|r|<N^(β²/δ−ε)，d=gcd(f(r),N)。",
+        "explanation": "β同时限制因子大小和允许根大小；必须检查1<d<N及d满足输入的大小条件。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "确定保守β和X",
+        "body": "从结构条件给出因子大小下界，不把较小因子自动假定≥√N；对首项系数做可逆性检查。"
+      },
+      {
+        "title": "构格并运行LLL",
+        "body": "使用含N幂和f幂的单变量未知因子移位，按X缩放；由β、m、t等控制维数与长度条件。"
+      },
+      {
+        "title": "恢复根和未知因子",
+        "body": "求短多项式整数根，逐个取gcd(f(r),N)；非平凡且满足条件才算成功。"
+      }
+    ],
+    "example": {
+      "input": "N=1000000016000000063，f(x)=x+999999992，X=64，β=1/2。",
+      "walkthrough": [
+        "已知结构假设是N存在至少√N大小的因子；不将其数值传入算法。",
+        "已有LLL实践恢复r=17；f(17)=1000000009。",
+        "gcd(f(17),N)=1000000009，商1000000007；f(17)并不为0 modN。"
+      ],
+      "result": "N=1000000009×1000000007。",
+      "verification": "检查17<64，1000000009²≥N，两个因子乘积等于N。"
+    },
+    "correctness": "格长度条件以b≥N^β保证整数零点，最后以原N的精确GCD证实因子。有限参数未找根不否定有根。",
+    "complexityNote": "固定次数、β和正边界余量时有相应多项式时间小根结果；所需“结构使根小”仍是额外假设。具体有限格选择不能自动代表整个渐近可达范围。",
+    "pitfalls": [
+      "β=1/2对平衡半素数只自动适用于较大的那个因子；较小因子通常小于√N。",
+      "f(r) modN非0不表示失败：本题根的模数是未知因子b。"
+    ],
+    "relatedIds": [
+      "coppersmith",
+      "partial-prime-bits"
+    ],
+    "sourceUrls": [
+      "https://doc.sagemath.org/html/en/reference/polynomial_rings/sage/rings/polynomial/polynomial_modn_dense_ntl.html",
+      "https://cic.iacr.org/p/1/1/28/pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "partial-prime-bits",
+    "title": "已知p或q的一段连续高位/低位",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "若一个素因子的一段连续高位或低位已知，可把未知部分写成范围受限的整数r。于是因子就是一个线性多项式的值，转成未知因子模数下的一元小根。",
+    "math": [
+      {
+        "label": "已知高位",
+        "formula": "p=H·2ᵘ+r，0≤r<2ᵘ；f(x)=H·2ᵘ+x。",
+        "explanation": "H是已知高位，u是未知低位数量，因而X=2ᵘ；对f(r)取GCD可恢复p。"
+      },
+      {
+        "label": "已知低位",
+        "formula": "p=L+2ᵗr；f(x)=x+L·(2ᵗ)^(-1) mod N。",
+        "explanation": "N为奇数时2ᵗ可逆。对平衡因子的β≈1/2，未知部分需落在约N^(1/4)并留余量的范围。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "描述泄露及因子界",
+        "body": "明确是哪一因子的哪段连续比特、其总长度和未知位数；给出不高估的β。高位和低位使用不同归约。"
+      },
+      {
+        "title": "构造一元线性同余",
+        "body": "高位使用Hx移位的实际常数H·2ᵘ；低位乘逆元化为首一多项式，保留恢复p的原始公式。"
+      },
+      {
+        "title": "调用小根并验原比特",
+        "body": "经未知因子LLL恢复r，重建候选p；检查p|N、全部已知比特、未知区间及大小条件。"
+      }
+    ],
+    "example": {
+      "input": "N=1000000016000000063；已知某因子高位H=3906250，未知低8位，X=256。",
+      "walkthrough": [
+        "H·256=1000000000，所以p=1000000000+r。",
+        "该实例已有教学格实践在更紧界X=64下恢复r=9。",
+        "候选p=1000000009整除N，且p>>8=3906250。"
+      ],
+      "result": "N=1000000009×1000000007。",
+      "verification": "检查0≤9<64≤256、p的高位吻合、p×1000000007=N；未知低8位不曾作为输入答案。"
+    },
+    "correctness": "正确性由小根归约和最后的整除、比特一致性检查共同保证。这里是连续位；任意散布位模式不直接对应同一线性小根界。",
+    "complexityNote": "平衡RSA的经典连续位恢复阈值通常描述为已知约因子位数的一半（约N位数的四分之一），需给定具体假设和余量。不是“任何已知一半位”统一保证。",
+    "pitfalls": [
+      "散布位、p与q的不同长度、已知中间位等都需重新建模。",
+      "把完整因子数据库或历史答案注入“已知高位”会改变问题，不能与只给N的实验比较。"
+    ],
+    "relatedIds": [
+      "coppersmith-unknown-factor",
+      "random-private-bits"
+    ],
+    "sourceUrls": [
+      "https://cic.iacr.org/p/1/1/28/pdf",
+      "https://doc.sagemath.org/html/en/reference/polynomial_rings/sage/rings/polynomial/polynomial_modn_dense_ntl.html"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "partial-private-exponent",
+    "title": "部分私钥d的低位泄露",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "某些私钥d低位泄露可先约束p的低位，再交给一元小根。这里实现的是小固定公钥指数e下的明确归约，不是任意d比特泄露或全部部分私钥攻击。 本变体明确假设私钥按φ约定生成，即ed≡1 modφ(N)。",
+    "math": [
+      {
+        "label": "RSA密钥关系",
+        "formula": "ed−1=kφ(N)=k(N+1−p−q)，N=pq。",
+        "explanation": "本变体额外假设ed≡1 modφ(N)，从而存在整数k；若0<d<φ(N)，则1≤k<e。一般仅满足ed≡1 modλ(N)的有效RSA私钥不自动满足此φ等式。小固定e才便于枚举k。"
+      },
+      {
+        "label": "由d低位得到二次同余",
+        "formula": "k p²+(e d₀−1−k(N+1))p+kN≡0 mod2ᵗ。",
+        "explanation": "d₀=d mod2ᵗ；把q=N/p形式的关系乘以p即可消除除法。逐位2-adic提升得到p低位候选，再用未知因子小根。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "验证模型并枚举k",
+        "body": "输入N、e、d₀、t、因子长度界，并明确采用ed≡1 modφ(N)的密钥约定；仅在小e预算内枚举1≤k<e。"
+      },
+      {
+        "title": "逐位提升候选",
+        "body": "从模2解起逐位检验二次同余，保留满足d低位约束的p剩余类。候选数和分支增长受硬预算限制。"
+      },
+      {
+        "title": "用小根完成并验证",
+        "body": "将每个p低位候选归约为线性小根，恢复因子；最后求φ与d并复核ed≡1 modφ及泄露d₀。"
+      }
+    ],
+    "example": {
+      "input": "N=1000000104000000679，e=3，d₀=21547，t=20，因子约30 bit（二进制，约10位十进制）。",
+      "walkthrough": [
+        "枚举k=1,2；真实分支k=2使p低位707169满足二次同余。",
+        "该低位候选结合小根格恢复p=1000000097，商1000000007。",
+        "φ=1000000102000000576，d=666666734666667051，其低20位为21547。"
+      ],
+      "result": "恢复因子与符合泄露的d；已有有限小例实践。",
+      "verification": "3d−1=2φ；d mod1048576=21547；p×1000000007=N。"
+    },
+    "correctness": "二次同余是RSA关系的必要条件，不保证所有提升分支都对应真实因子。最终整除、d逆元关系和泄露一致性是完整验收条件。",
+    "complexityNote": "本教学变体的工作随e枚举数、2-adic候选数、格维数增长。只有泄露足够多且因子界合适时小根阶段才有相应保证；不宣称覆盖任意部分d。",
+    "pitfalls": [
+      "d、d_p、d_q是不同秘密量；高位和低位也不能互换定理。",
+      "枚举k<e适合小e，不能在大e下隐去枚举成本后声称多项式恢复。",
+      "该φ归约不能套任意λ有效私钥：N=187，φ=160，λ=80，e=3，d=27虽满足ed≡1 modλ，但ed−1=80不是φ的整数倍。"
+    ],
+    "relatedIds": [
+      "partial-prime-bits",
+      "boneh-durfee"
+    ],
+    "sourceUrls": [
+      "https://crypto.stanford.edu/~dabo/papers/bits_of_d.ps",
+      "https://cic.iacr.org/p/1/1/28/pdf",
+      "https://crypto.stanford.edu/~dabo/papers/RSA-survey.pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "random-private-bits",
+    "title": "随机私钥比特：分支剪枝恢复",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "Heninger–Shacham利用RSA五个私钥字段之间的冗余，从低位向高位同步恢复。已知散布位不断剪掉不满足乘积及指数等式的分支；它利用的是联合泄露模型。",
+    "math": [
+      {
+        "label": "五字段关系",
+        "formula": "N=pq；ed−1=k(p−1)(q−1)；e d_p−1=k_p(p−1)；e d_q−1=k_q(q−1)。",
+        "explanation": "原五字段恢复模型采用相应RSA密钥等式（这里d按模φ定义），同时恢复p、q、d、d_p、d_q；小公钥指数与乘数候选是重要条件。"
+      },
+      {
+        "label": "逐位约束",
+        "formula": "pq≡N mod2ʲ，且已知位要求 (v & mask_v)=known_v。",
+        "explanation": "从低位推进，乘法进位和RSA等式约束联合剪枝。mask位置、总长度及已知位比例必须记录。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "给出真实泄露模型",
+        "body": "输入N、e以及五字段各自的已知位掩码和值；计数分母是相应字段总位数，不能偷换成只对p的比例。"
+      },
+      {
+        "title": "同步分支与剪枝",
+        "body": "按原算法处理候选乘数并逐位扩展五字段，依据已知位、乘积和指数关系剪枝，记录节点数及预算。"
+      },
+      {
+        "title": "验证完整密钥",
+        "body": "检查p×q=N、d及CRT指数关系和全部泄露位；任何只满足部分掩码的候选都不算恢复成功。"
+      }
+    ],
+    "example": {
+      "input": "既有作者C++代码实践：255-bit N，e=17，五字段763个位位置中已知381位。",
+      "walkthrough": [
+        "已知比例381/763≈49.93%；实际掩码保存在可追溯实践证据中，本页不把完整答案作为搜索输入。",
+        "该次原作者五字段程序恢复p=170141183460469231731687303715884105727。",
+        "另因子q=340282366920938463463374607431768211297；本页复核乘积，不替代掩码逐位验收。"
+      ],
+      "result": "N=57896044618658097711785492504343953899242261795684735710927136105699223797919。",
+      "verification": "上述p×q等于N；实际实践另核五字段关系和381个泄露位。该实例不是约27%阈值的复现。"
+    },
+    "correctness": "完整候选可通过RSA等式与所有mask独立验证；搜索规模和成功阈值依赖泄露分布、字段及密钥参数。",
+    "complexityNote": "原论文约27%的讨论针对特定小e、随机散布的五字段泄露及其分析/实验，不是任意位置或单一p字段的通用保证。本站实际成功小例约50%五字段位。",
+    "pitfalls": [
+      "只恢复p/q的简化乘法剪枝不等于原五字段算法。",
+      "随机泄露比例的经验阈值不能解释为最坏情况保证；不应把本例近50%泄露写成27%实测成功。"
+    ],
+    "relatedIds": [
+      "partial-prime-bits",
+      "partial-private-exponent"
+    ],
+    "sourceUrls": [
+      "https://eprint.iacr.org/2008/510",
+      "https://cseweb.ucsd.edu/~nadiah/papers/rsa-recovery/rsa-presentation-crypto.pdf",
+      "https://cic.iacr.org/p/1/1/28/pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "wiener",
+    "title": "Wiener小私钥连分数",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "私钥指数d极小时，ed−kφ(N)=1使k/d非常接近e/N；连分数把这个近似转成很少的候选，而每个候选φ都能通过二次方程检验。",
+    "math": [
+      {
+        "label": "有理逼近",
+        "formula": "ed−kφ(N)=1，k/d≈e/N。",
+        "explanation": "这里采用ed≡1 modφ(N)的标准密钥约定；在Wiener的平衡因子与小d条件下，k/d必为e/N的连分数渐近分数。仅有模λ的私钥关系时不能直接假定同一个φ等式。"
+      },
+      {
+        "label": "从候选φ还原因子",
+        "formula": "φ=(ed−1)/k，S=N+1−φ；p,q=(S±√(S²−4N))/2。",
+        "explanation": "要求整除、非负平方判别式、奇偶一致及精确回乘；这些检查排除伪候选。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "展开连分数",
+        "body": "对e/N使用精确整数Euclid算法生成渐近分数k/d；不使用浮点近似。"
+      },
+      {
+        "title": "建立φ候选",
+        "body": "排除k=0；检查k整除ed−1，并按需检查d奇性和RSA基本条件。"
+      },
+      {
+        "title": "解二次并验密钥",
+        "body": "计算S和判别式，整数开根并回乘验证p、q；同时验证e与d的密钥关系。"
+      }
+    ],
+    "example": {
+      "input": "N=1022117，e=816077。",
+      "walkthrough": [
+        "e/N的渐近分数包含k/d=4/5。",
+        "φ=(816077×5−1)/4=1020096，S=2022。",
+        "S²−4N=16，故p=(2022−4)/2=1009，q=1013。"
+      ],
+      "result": "恢复d=5，N=1009×1013。",
+      "verification": "816077×5−1=4×1008×1012；1009×1013=1022117。"
+    },
+    "correctness": "定理在其平衡素因子、小d等假设下保证候选出现；无论是否在保证范围，返回候选都必须通过精确代数验证。",
+    "complexityNote": "经典充分条件包括q<p<2q、合适e范围以及d<(1/3)N^(1/4)。连分数步骤关于输入位数是多项式；它依赖弱私钥条件，不分解任意RSA。",
+    "pitfalls": [
+      "小d不同于小e；e=3本身不满足Wiener攻击前提。",
+      "越过N^(1/4)后偶然成功不扩展定理，也不能用Wiener实现冒称Boneh–Durfee。"
+    ],
+    "relatedIds": [
+      "boneh-durfee",
+      "totient-reduction"
+    ],
+    "sourceUrls": [
+      "https://crypto.stanford.edu/~dabo/papers/RSA-survey.pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "boneh-durfee",
+    "title": "Boneh–Durfee小私钥格攻击",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "将小私钥关系写为两个未知量的模e小根问题，用二维结构的格构造捕捉比连分数更宽的d范围。多个短多项式能否给出足够独立的整数方程，是正确解释保证边界的关键。",
+    "math": [
+      {
+        "label": "双变量根",
+        "formula": "A=(N+1)/2；f(x,y)=x(A+y)+1；x₀=2k，y₀=−(p+q)/2。",
+        "explanation": "本变体假设N为奇半素数、ed≡1 modφ(N)，故ed−1=kφ且φ=N+1−p−q，从而f(x₀,y₀)=ed≡0 mod e。仅有ed≡1 modλ(N)不足以给出这个整数k。"
+      },
+      {
+        "label": "Herrmann–May线性化",
+        "formula": "u=xy+1 ⇒ f=u+Ax；在商关系xy=u−1下生成并约化移位。",
+        "explanation": "有限实现使用x-shifts与y-shifts及X、Y、U=XY+1缩放，再恢复多项式、求resultant和精确根。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "确定界与移位集合",
+        "body": "先明确ed≡1 modφ(N)的密钥约定，再给出X、Y、m、t等，记录实际移位与维数；不要用某个d指数常数代替具体可检查的参数。"
+      },
+      {
+        "title": "LLL并恢复方程",
+        "body": "对线性化格做真正LLL，撤销缩放和u替换，从不同短向量构造整数多项式；检查是否给出可用的消元关系。"
+      },
+      {
+        "title": "消元恢复RSA因子",
+        "body": "求resultant与整数根，得到y后取φ=N+1+2y，解二次方程；再验证d和原模e同余。"
+      }
+    ],
+    "example": {
+      "input": "已有有限HM实践：N=1000000016000000063，e=248469097932315241，X=131072，Y=2³⁰，m=3，t=1。 该例d按模φ(N)的逆元约定。",
+      "walkthrough": [
+        "实际11维LLL、两多项式消元恢复d=40009。",
+        "k=(ed−1)/φ=9941，所以x₀=19882，y₀=−1000000008，落在给定界内。",
+        "φ=1000000014000000048，二次恢复1000000007与1000000009。"
+      ],
+      "result": "有限参数实例成功；不是完整渐近阈值复现。",
+      "verification": "检查ed−1=9941φ，f(19882,−1000000008)=ed；两因子乘积等于N。"
+    },
+    "correctness": "最后的密钥与因子验证严格；多变量短多项式足够独立等条件不能由“LLL返回短向量”自动推出。教学有限例的成功不证明所有边界内输入都成功。",
+    "complexityNote": "常引用d<N^0.292附近的攻击范围，须附多变量小根启发式/独立性条件及具体构造；原HM移位集的细化分析还有修正。本站只实现有限参数小例，不承诺阈值全覆盖。",
+    "pitfalls": [
+      "向量线性独立不等于多项式代数独立；resultant可能恒0或没有可用整数根。",
+      "用暴力枚举小d或Wiener替代格消元，会失去此方法的关键机制。",
+      "标准双变量归约使用φ等式；不能把任意满足模λ私钥关系的d直接代入。例N=187、e=3、d=27时ed−1=80不被φ=160整除。"
+    ],
+    "relatedIds": [
+      "wiener",
+      "partial-private-exponent"
+    ],
+    "sourceUrls": [
+      "https://crypto.stanford.edu/~dabo/papers/lowRSAexp.ps",
+      "https://staff.emu.edu.tr/alexanderchefranov/Documents/CMSE491/Fall2019/BonehIEEETIT2000%20Cryptanalysis%20of%20RSA.pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "roca",
+    "title": "ROCA等素数构造漏洞",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "有缺陷的素数生成器把候选素数限制在模一个primorial的很小乘法子群。攻击先利用这个窄结构枚举剩余类，再把剩下的未知商交给格小根，而非只根据RSA位数攻击。",
+    "math": [
+      {
+        "label": "受限素数形状",
+        "formula": "p=kM+r，r=65537^a mod M，M=∏_{ℓ≤B且ℓ素}ℓ。",
+        "explanation": "与均匀随机素数相比，r只落在生成元的子群；真实ROCA参数和教学小M不同。"
+      },
+      {
+        "label": "小根归约",
+        "formula": "f(x)=Mx+r；若p|N且p≥N^β，用未知因子小根恢复k。",
+        "explanation": "先检查gcd(M,N)；M可逆时可正规化。实际攻击还要降低剩余类枚举和选择合适M。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "识别结构与输入范围",
+        "body": "检查模数是否符合相关子群指纹；指纹只提示候选结构，不能单独证明来源或完成分解。"
+      },
+      {
+        "title": "枚举受限剩余类",
+        "body": "在有预算的子群内生成可能的r，利用N的约束缩小组合，构造Mx+r的未知因子小根实例。"
+      },
+      {
+        "title": "LLL恢复并检查",
+        "body": "对候选r执行真正小根格恢复k，验证p|N和p modM=r；保留未成功候选数和参数。"
+      }
+    ],
+    "example": {
+      "input": "自造44-bit教学实例N=10333826672731，M=30030，g=65537，子群阶12。",
+      "walkthrough": [
+        "群中r₁=g¹ modM=5477，r₂=g⁷ modM=11483。",
+        "有限候选枚举和LLL实践恢复p=30030×100+5477=3008477。",
+        "另因子q=30030×114+11483=3434903。"
+      ],
+      "result": "10333826672731=3008477×3434903。",
+      "verification": "两者的模M结构和精确乘积均可复算；这是自造小参数结构例，不是实际Infineon大密钥记录。"
+    },
+    "correctness": "最终整除与结构检查严格；攻击可行性依赖受限生成器泄露的熵和小根参数。",
+    "complexityNote": "不是统一按logN的无条件分解算法。真实ROCA的子群处理和格参数决定成本；小primorial教学例不能代表512/2048位攻击成本。",
+    "pitfalls": [
+      "ROCA指纹阳性不等于已分解，也不自动证明某硬件来源。",
+      "忽略剩余类枚举成本，或传入真实a/k当作已知，会夸大攻击。"
+    ],
+    "relatedIds": [
+      "coppersmith-unknown-factor",
+      "partial-prime-bits"
+    ],
+    "sourceUrls": [
+      "https://crocs.fi.muni.cz/public/papers/rsa_ccs17",
+      "https://crocs.fi.muni.cz/_media/public/papers/nemec_roca_ccs17_preprint.pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "crt-signature-gcd",
+    "title": "CRT签名分量泄露/故障后的GCD",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "CRT签名在一个素因子方向正确、另一个方向不正确时，公开验证等式只会在一个方向成立。把验证差值与N取GCD，便暴露那个方向的素因子。",
+    "math": [
+      {
+        "label": "单边正确的签名",
+        "formula": "s̃^e≡m mod p，s̃^e≢m mod q ⇒ gcd(s̃^e−m,N)=p。",
+        "explanation": "s̃可以是泄露的CRT分量或故障签名；m是RSA实际编码后的代表值。"
+      },
+      {
+        "label": "正确/故障对照",
+        "formula": "若s正确且s̃仅一侧正确，可考察gcd(s−s̃,N)。",
+        "explanation": "差值式需要符合具体故障模型；不能在两侧任意损坏时保证得到非平凡因子。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "明确泄露或故障模型",
+        "body": "拿到N、e、编码消息m和签名分量/故障签名；说明哪一同余被假定保留，不能凭普通公钥凭空得到分量。"
+      },
+      {
+        "title": "计算公开差值GCD",
+        "body": "用模幂计算r=s̃^e modN，求gcd(r−m,N)；无需构造巨大的s̃^e整数。"
+      },
+      {
+        "title": "验证拆分并定位结果",
+        "body": "确认1<g<N且g|N，输出g与N/g；GCD=1或N均不是非平凡成功。"
+      }
+    ],
+    "example": {
+      "input": "N=11413，e=17，编码代表m=42，泄露/故障值s̃=46。",
+      "walkthrough": [
+        "46¹⁷ mod11413=6910。",
+        "gcd(6910−42,11413)=gcd(6868,11413)=101。",
+        "商11413/101=113；验证差值模101为0、模113非0。"
+      ],
+      "result": "11413=101×113。",
+      "verification": "101×113=11413，6868=68×101，6868 mod113≠0。"
+    },
+    "correctness": "一侧正确、一侧错误的明确模型直接推出GCD等于相应素因子；对一般泄露形式必须重新检查条件。",
+    "complexityNote": "一旦具备有效泄露，模幂和GCD是输入位数多项式；获取这种额外信息不是算法自动完成的步骤，因此不解决仅给N的一般分解。",
+    "pitfalls": [
+      "实际签名的m包含填充和编码；把原始文本整数直接代入可能不符合签名等式。",
+      "完全正确签名给出GCD=N，不是攻击成功；两侧都错常给出1。"
+    ],
+    "relatedIds": [
+      "batch-gcd",
+      "totient-reduction"
+    ],
+    "sourceUrls": [
+      "https://nsucrypto.nsu.ru/archive/"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "rsa-message-recovery",
+    "title": "无需分解的RSA明文恢复",
+    "chapter": "structured",
+    "kind": "message",
+    "intuition": "某些RSA误用泄露的是消息而非因子：无填充的小消息、同模不同指数、或多接收方相同消息会产生能直接求整数根或组合的关系。应按恢复目标区别于整数分解。",
+    "math": [
+      {
+        "label": "无模回绕",
+        "formula": "c=m^e modN；若0≤m^e<N，则c=m^e，m=⌊c^(1/e)⌋。",
+        "explanation": "要求精确e次幂验证；低e并不自动保证消息小或无填充。"
+      },
+      {
+        "label": "共模与广播",
+        "formula": "gcd(e₁,e₂)=1，u e₁+v e₂=1 ⇒ m≡c₁^u c₂^v modN。",
+        "explanation": "负指数需要相应密文可逆。广播攻击则用互素模数CRT拼出m^e，需拼接值仍在足够的无回绕界内。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "识别消息关系",
+        "body": "明确是小消息、同消息共模还是广播；检查指数、互素性、编码和消息一致性。"
+      },
+      {
+        "title": "执行对应代数归约",
+        "body": "无回绕时精确开整数根；共模时用扩展Euclid和模逆；广播时先做互素CRT再开根。"
+      },
+      {
+        "title": "验证消息并标目标",
+        "body": "将候选重新加密或按各公钥验证，检查编码。只恢复明文时明确未得到p、q。"
+      }
+    ],
+    "example": {
+      "input": "无填充小消息：N=3233，e=3，c=1728。",
+      "walkthrough": [
+        "精确整数立方根为12，且12³=1728<3233。",
+        "因此m=12的加密余数恰为1728。",
+        "无须分解3233；本例输出只含消息12。"
+      ],
+      "result": "恢复m=12；不声称恢复因子。",
+      "verification": "pow(12,3,3233)=1728，且普通整数立方也是1728。"
+    },
+    "correctness": "每种分支有不同的代数前提；候选重新加密只是必要验收，还需原模型确保解释为目标消息。",
+    "complexityNote": "在前提满足时，整数开根、CRT和扩展Euclid均可高效完成。一般有随机填充的RSA不自动满足这些关系。",
+    "pitfalls": [
+      "明文恢复成功不等于整数分解或恢复私钥。",
+      "共模负指数遇到不可逆密文时须处理GCD，不能盲目取逆；不同编码也可能破坏“相同消息”前提。"
+    ],
+    "relatedIds": [
+      "coppersmith",
+      "crt-signature-gcd"
+    ],
+    "sourceUrls": [
+      "https://crypto.stanford.edu/~dabo/papers/RSA-survey.pdf",
+      "https://cr.yp.to/bib/2001/coppersmith.pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "totient-reduction",
+    "title": "完整d/φ(N)到分解的标准归约",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "φ(N)或完整私钥d含有比公开N更多的信息。对双素数RSA，φ给出因子之和；完整d则给出群阶的倍数，可随机寻找非平凡平方根1而拆分。",
+    "math": [
+      {
+        "label": "从φ解二次",
+        "formula": "N=pq，φ=(p−1)(q−1) ⇒ S=p+q=N+1−φ；Δ=S²−4N。",
+        "explanation": "若Δ为非负平方且奇偶正确，则p,q=(S±√Δ)/2。这里明确是不同素数的双素数模型。"
+      },
+      {
+        "label": "从d给出阶倍数",
+        "formula": "K=ed−1；λ(N)|K，写K=2ˢt（t奇）。",
+        "explanation": "随机选择与N互素的a，考察aᵗ,a^(2t),…；若遇到x²≡1而x≢±1，则gcd(x−1,N)分裂N。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "验证额外输入",
+        "body": "区分已知φ、λ的倍数、完整d；检查N模型。已知一个任意数不是已知正确群阶倍数。"
+      },
+      {
+        "title": "走二次或随机平方链",
+        "body": "已知φ时直接解二次；已知ed−1等倍数时随机选底数并沿2幂平方链定位非平凡平方根1。"
+      },
+      {
+        "title": "回乘并检查密钥关系",
+        "body": "验证因子，必要时继续分解；随机分支失败需重试且记录次数，不能把一次失败当作无因子。"
+      }
+    ],
+    "example": {
+      "input": "N=3233，已知φ=3120。",
+      "walkthrough": [
+        "S=3233+1−3120=114。",
+        "Δ=114²−4×3233=64=8²。",
+        "(114−8)/2=53，(114+8)/2=61。"
+      ],
+      "result": "3233=53×61。",
+      "verification": "(53−1)(61−1)=3120，53×61=3233；这些等式验证额外输入与输出相容。"
+    },
+    "correctness": "φ归约在双素数模型中由恒等式严格成立；正确阶倍数的随机归约有标准成功概率保证。ed−1通常是λ的倍数，不应强行说总是φ的倍数。",
+    "complexityNote": "给定正确额外信息时归约关于输入位数是多项式；从N本身获得φ、d或有用阶倍数仍是核心难题。",
+    "pitfalls": [
+      "多素数N的φ不能直接套用同一个二次方程。",
+      "把“存在阶倍数”当作“能由N高效构造阶倍数”是循环论证。"
+    ],
+    "relatedIds": [
+      "wiener",
+      "partial-private-exponent"
+    ],
+    "sourceUrls": [
+      "https://cacr.uwaterloo.ca/hac/about/chap3.pdf",
+      "https://cic.iacr.org/p/1/1/28/pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "cogentic-randomized",
+    "title": "Cogentic随机L[1/3]",
+    "chapter": "frontier",
+    "kind": "theory",
+    "intuition": "作者试图用有严格分布控制的采样、光滑下降与平方认证，获得一般整数分解的无条件L[1/3]期望界。这里讨论的是2026-11-25公开的理论声明；本站没有公开求解器可供复跑，也未独立核验完整证明。",
+    "math": [
+      {
+        "label": "作者声明的时间界",
+        "formula": "E[T(N)]≤L_N[1/3,105]；L_N[α,c]=exp((c+o(1))(lnN)^α(lnlnN)^(1−α))。",
+        "explanation": "声称对最坏输入的Las Vegas期望时间，不是平均随机输入时间；105是渐近上界常数，不是实测运行参数。"
+      },
+      {
+        "label": "作者声明的空间界",
+        "formula": "S(N)≤L_N[1/3,40]。",
+        "explanation": "空间保证与时间保证分开陈述；不能据L表达式直接给某个RSA位数换算秒数或字节数。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "核对声明与证明状态",
+        "body": "从官方README和论文定位定理、随机模型及依赖，区分作者称形式化完成与我们实际拿到并构建了形式化源码。"
+      },
+      {
+        "title": "理解公开构造链",
+        "body": "按论文追踪采样、光滑下降和平方认证如何连接到分裂；这些步骤的严格控制才是声称改进的核心。此处不补造未运行的实现。"
+      },
+      {
+        "title": "独立验证输出与后续证据",
+        "body": "任何未来求解器都应从N独立运行，输出可验的完整分解并记录资源；目前的小例只展示输出验收，不能代表执行上述构造。"
+      }
+    ],
+    "example": {
+      "input": "证书验收示例N=55；给定候选输出[5,11]。",
+      "walkthrough": [
+        "检查1<5,11<55且5与11都整除55。",
+        "对5和11分别穷尽到平方根试除，证实为素数。",
+        "5×11=55，因此这是正确完整分解；本例未运行Cogentic采样、下降或平方认证。"
+      ],
+      "result": "只核验55=5×11的输出证书，不是该新算法复现。",
+      "verification": "精确乘积与小素数证明可复算；它们不核验论文的期望时间或空间定理。"
+    },
+    "correctness": "若定理成立，作者所述Las Vegas算法返回正确完整分解，随机性只影响时间。现有档案状态仍为新理论声明待独立核验；公开README中的形式化完成陈述不是本站已验证的Lean构建结果。",
+    "complexityNote": "作者声称把严格随机指数由1/2改为1/3；实用GNFS的启发式常数约1.923与此严格上界105属于不同保证。二者同写L[1/3]不能推出新方法更快，亦不能把界当实际耗时。",
+    "pitfalls": [
+      "不得将作者声称的证明、未来形式化发布和已完成独立验证混为一项。",
+      "本页55的因子来自给定证书，仅检查验收接口，不说明新算法在55或RSA大数上运行过。"
+    ],
+    "relatedIds": [
+      "lenstra-pomerance",
+      "cogentic-deterministic"
+    ],
+    "sourceUrls": [
+      "https://github.com/google-research/google-research/tree/master/cogentic_research_papers/integer_factorization",
+      "https://raw.githubusercontent.com/google-research/google-research/master/cogentic_research_papers/integer_factorization/README.md"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "cogentic-deterministic",
+    "title": "Cogentic确定性亚指数",
+    "chapter": "frontier",
+    "kind": "theory",
+    "intuition": "作者研究无需随机选择的阶倍数构造与确定性分裂，声称给出一般整数分解的确定性亚指数界。关键不仅是有了阶倍数以后做GCD，还包括如何由N自身构造足够有用且成本受控的对象。",
+    "math": [
+      {
+        "label": "完整算法的作者声明",
+        "formula": "T(N)=O(exp(3(lnN)^(3/4)))。",
+        "explanation": "按输入位数n≈log₂N写为exp(O(n^(3/4)))，是亚指数，仍非多项式；该新声明尚待独立核验。"
+      },
+      {
+        "label": "分裂子程序的前提",
+        "formula": "N复合且非完美幂；M̃为偶数，且对每个素因子p|N均有p−1|M̃。",
+        "explanation": "官方algSplit在这些前提下声明exp(O(√lnN·lnlnN))·(lnM̃)(lnN)²的界。给定这样的M̃不是免费步骤。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "分清完整算法和子程序",
+        "body": "核对algFactor、指数/阶相关构造与algSplit的输入契约；素数及完美幂预处理不应漏掉。"
+      },
+      {
+        "title": "追踪阶倍数的构造成本",
+        "body": "按原文研究如何不借助已知因子取得M̃，以及二次域等结构的作用；不能拿答案构造M̃再声称解决了完整问题。"
+      },
+      {
+        "title": "确定性分裂并验因子",
+        "body": "在满足前提的构造上执行原分裂程序并验算。本站目前只给标准阶倍数出口演示，没有运行algExp/algSplit或全算法。"
+      }
+    ],
+    "example": {
+      "input": "给定子问题N=35、M̃=12；这不是完整算法的输入模型。",
+      "walkthrough": [
+        "4|12且6|12，故M̃覆盖素因子5、7的p−1。",
+        "2⁶ mod35=29，29² mod35=1。",
+        "gcd(29−1,35)=7，gcd(29+1,35)=5；本例只演示给定倍数后的平方根/GCD出口。"
+      ],
+      "result": "35=5×7；未展示如何从35无因子提示构造M̃，也未执行作者程序。",
+      "verification": "检查2¹² mod35=1、29≢±1 mod35、5×7=35。"
+    },
+    "correctness": "阶倍数上的普通算术出口可严格验证，但不等于验证完整确定性构造及其复杂度。公开状态与随机论文相同：作者新声明，完整独立审查和可运行实现待补。",
+    "complexityNote": "确定性最坏情形界与GNFS的随机启发式实际时间不同。O(exp(3(lnN)^(3/4)))即便成立，也不表示经典多项式分解已实现；不能据常数3外推实际秒数。",
+    "pitfalls": [
+      "把根据已知p、q写下lcm(p−1,q−1)当作算法由N求出的输入，会构成循环论证。",
+      "本页普通平方根出口不是Cogentic专属步骤，不能改名充当论文算法实现。"
+    ],
+    "relatedIds": [
+      "totient-reduction",
+      "harvey-hittmeir"
+    ],
+    "sourceUrls": [
+      "https://github.com/google-research/google-research/tree/master/cogentic_research_papers/deterministic_factoring_l34",
+      "https://raw.githubusercontent.com/google-research/google-research/master/cogentic_research_papers/deterministic_factoring_l34/README.md"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "fan-factories",
+    "title": "Fan Factories",
+    "chapter": "frontier",
+    "kind": "theory",
+    "intuition": "分解许多同规模目标时，能否把某些昂贵工作提前共享？Fan Factories在多重数域框架下研究这种预计算与每目标成本的交换；它的优势必须按整批摊销，而不是只摘取更小的边际常数。",
+    "math": [
+      {
+        "label": "预计算和边际成本",
+        "formula": "P=L_N[1/3,(64/9)^(1/3)]≈L_N[1/3,1.9230]；C=L_N[1/3,1.7929]。",
+        "explanation": "这是论文特定预计算预算下的启发式模型，P支付一次，C对每个后续目标支付，另有大表存储等资源。"
+      },
+      {
+        "label": "摊销总账",
+        "formula": "K个目标总成本约P+K·C，平均约P/K+C。",
+        "explanation": "与K次独立GNFS比较才有意义；低阶项、存储和通信均未被此简式自动计入。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "确定批量模型",
+        "body": "给出目标的规模范围、数量K、允许预计算和存储；区分先建工厂与没有预建工厂的批量模式。"
+      },
+      {
+        "title": "按论文构造共享对象",
+        "body": "研究多重数域的关系共享及参数平衡，保留光滑性等启发式假设；原文尚未实现fan factory，本站亦未实现。"
+      },
+      {
+        "title": "计算摊销并要求端到端证据",
+        "body": "将预计算、存储、通信、每目标后处理一起记账。只有实际构建与多目标实验才能给现实交叉点。"
+      }
+    ],
+    "example": {
+      "input": "渐近模型演算：取N的对数为1024 ln2，仅保留L表达式领先项。",
+      "walkthrough": [
+        "s=(lnN)^(1/3)(lnlnN)^(2/3)≈31.27494。",
+        "忽略全部低阶项，独立GNFS领先项与边际项的比值exp((1.922999427−1.7929)s)≈58.49。",
+        "该比值未计P、存储或通信，不能标作实测加速；实际比较仍需K和完整总账。"
+      ],
+      "result": "仅演示渐近领先项的代数差异，未分解任何数、未实现工厂。",
+      "verification": "用自然对数复算s和exp即可；这只能验证演算，不能验证启发式或有限规模收益。"
+    },
+    "correctness": "论文参数优化中的代数验证不消除光滑性等启发式。本站没有复现共享工厂，不能将模型常数当作完成的实用求解器证据。",
+    "complexityNote": "特定设置一次L[1/3,1.9230]预计算后每目标L[1/3,1.7929]；仍为亚指数。原论文给出的1024-bit领先项存储规模约2^75对记录，现实可行性与交叉点未知。",
+    "pitfalls": [
+      "把1.7929替代单个孤立N的GNFS常数会漏掉预计算。",
+      "将形式化参数代数或领先项比值写成已测加速，忽略了启发式、低阶项和大规模存储。"
+    ],
+    "relatedIds": [
+      "gnfs",
+      "snfs"
+    ],
+    "sourceUrls": [
+      "https://storage.googleapis.com/deepmind-media/papers/Fan_Factories_Multiple_Number_Fields_in_Factorization_Factories_and_Batch_NFS.pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "shor",
+    "title": "Shor与容错算术优化",
+    "chapter": "quantum",
+    "kind": "quantum",
+    "intuition": "分解可归约为求a在模N乘法群中的阶。量子电路通过相干模幂与傅里叶采样提取周期信息，经典连分数和GCD完成因子恢复；速度来自振幅干涉，不是多抽几条随机经典路径。",
+    "math": [
+      {
+        "label": "求阶后的出口",
+        "formula": "r=ord_N(a)，若r为偶数且a^(r/2)≢−1 modN，则gcd(a^(r/2)±1,N)可给非平凡因子。",
+        "explanation": "先取gcd(a,N)；底数不互素时已直接分裂。还需处理失败底数、奇数阶等情形。"
+      },
+      {
+        "label": "傅里叶采样与干涉",
+        "formula": "Q=2ᵐ，测得y时y/Q≈s/r；振幅概率为|Σ_path A_path|²。",
+        "explanation": "连分数从近似分数恢复阶的候选并用模幂检验；概率要先加复振幅再取模平方，不能逐路径加经典概率。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "选择底数并搭建可逆模幂",
+        "body": "先做经典预处理，选互素a；准备控制寄存器并相干计算a^x modN，必须保留相位信息。"
+      },
+      {
+        "title": "量子傅里叶采样和经典恢复",
+        "body": "应用相应QFT/半经典版本，测量并用连分数等重建候选阶；多次采样、候选验证和重试均计入。"
+      },
+      {
+        "title": "提取因子并区分资源层次",
+        "body": "对合法阶做GCD并回验；分别报告算法/逻辑量子位、纠错后的物理量子位和架构时间，不把资源预测当硬件记录。"
+      }
+    ],
+    "example": {
+      "input": "求阶出口小例：N=15，a=2。",
+      "walkthrough": [
+        "精确模幂可核2、4、8、1，故r=4。",
+        "x=a^(r/2)=4不是±1 mod15。",
+        "gcd(4−1,15)=3，gcd(4+1,15)=5；本页只复算经典出口，未运行量子硬件。"
+      ],
+      "result": "15=3×5。",
+      "verification": "2⁴ mod15=1，较小正指数1、2、3均非1；3×5=15。"
+    },
+    "correctness": "Shor提供输入位数上的量子多项式时间分解，包含有成功概率保证的采样与经典后处理。输出因子仍以经典精确算术验收。",
+    "complexityNote": "理论量子多项式不等于可在经典机多项式模拟；朴素q位状态向量需2^q复振幅，这只是通用朴素模拟成本，不是所有经典算法的下界。Google2025的RSA-2048资源估计是少于100万物理量子位、少于一周的架构投影，非实际完成分解。",
+    "pitfalls": [
+      "算法寄存器量子位、纠错逻辑位和物理位不是可直接互换的计数。",
+      "H再H回到0说明相位不可丢；这个小电路本身容易经典模拟，不能用它证明BPP≠BQP或所有经典随机法不可能。"
+    ],
+    "relatedIds": [
+      "regev",
+      "totient-reduction"
+    ],
+    "sourceUrls": [
+      "https://arxiv.org/abs/quant-ph/9508027",
+      "https://arxiv.org/abs/2505.15917",
+      "https://arxiv.org/abs/1905.09749"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "regev",
+    "title": "Regev及Streaming Regev",
+    "chapter": "quantum",
+    "kind": "quantum",
+    "intuition": "把一维求阶换成多维乘法关系的量子采样，再用格后处理恢复有用关系。单次电路更短但要执行多次；Streaming版本主要进一步降低算法寄存器空间。",
+    "math": [
+      {
+        "label": "多维关系格",
+        "formula": "aᵢ=bᵢ² modN；L={z∈Zᵈ:∏aᵢ^zᵢ≡1 modN}。",
+        "explanation": "若采样与格后处理得到合适z，则x=∏bᵢ^zᵢ满足x²≡1 modN；需排除x≡±1。"
+      },
+      {
+        "label": "调用数与空间",
+        "formula": "单次O(n^(3/2)log³n)门，O(√n)次调用；Streaming Q=n+M(n)+O(√n)。",
+        "explanation": "n为N的二进制位长；M(n)是所选原地乘法器按论文约定的算法量子位空间占用，不是时间。前两项指Pilatte修改版定理；Streaming代入特定乘法器后Q=4n+O(√n)，均不含物理纠错。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "构造多维量子采样问题",
+        "body": "从与N互素的基数及平方构造乘法关系，配置维度、采样范围和电路；不能省掉所需量子采样而直接输入关系答案。"
+      },
+      {
+        "title": "多次采样并作格后处理",
+        "body": "运行所需数量的采样电路，用公开格恢复方法获得关系；计算总门数时要乘调用数，并纳入经典处理。"
+      },
+      {
+        "title": "由平方根1分裂",
+        "body": "用关系构造x，检查原模关系和GCD。实现应标原始/修改/Streaming版本及是硬件、经典态向量还是仅经典证书。"
+      }
+    ],
+    "example": {
+      "input": "复算既有N=15研究者CPU模拟实践的经典证书：b=(2,7)，a=(4,49)，z=(1,−1)。",
+      "walkthrough": [
+        "4×49^(-1)≡1 mod15，故z确为平方基的模乘关系。",
+        "x=2×7^(-1) mod15=11，且11² mod15=1。",
+        "gcd(11−1,15)=5，gcd(11+1,15)=3。该复算不是Streaming电路或渐近定理复现。"
+      ],
+      "result": "15=3×5；已有研究者经典态向量小例另见实践。",
+      "verification": "7^(-1) mod15=13，49^(-1) mod15=4；4×4 mod15=1，2×13 mod15=11。"
+    },
+    "correctness": "Pilatte对略修改版本证明了无条件正确性，不能笼统将整条路线说成只有猜想。有限CPU模拟的成功不验证渐近门数、物理资源或RSA规模性能。",
+    "complexityNote": "单次门数与约√n次总调用必须分列；4n+O(√n)是特定乘法器下算法空间。经典态向量模拟通常指数增长，不把小例CPU计时与成熟经典分解器排成通用性能榜。",
+    "pitfalls": [
+      "把单次n^1.5多对数门数写成总成本，会漏掉所需采样次数。",
+      "研究者N=15态向量实现不等于原作者官方实现、Streaming复现或真实量子硬件记录。"
+    ],
+    "relatedIds": [
+      "shor",
+      "coppersmith"
+    ],
+    "sourceUrls": [
+      "https://arxiv.org/abs/2404.16450",
+      "https://arxiv.org/abs/2610.06733",
+      "https://arxiv.org/abs/2308.06572",
+      "https://arxiv.org/html/2404.16450v2"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "gpu-nfs",
+    "title": "AI辅助GPU NFS",
+    "chapter": "frontier",
+    "kind": "factoring",
+    "intuition": "AI辅助工程把成熟NFS的热点移植并优化到GPU：关系筛、余因子处理或稀疏线性代数都可能受益。其数学骨架仍是NFS，改进对象是实现和资源使用而非通用复杂度类别。",
+    "math": [
+      {
+        "label": "关系依赖",
+        "formula": "M v=0 over GF(2)。",
+        "explanation": "矩阵编码光滑关系指数的奇偶，GPU可优化筛选或矩阵核；仍须满足有理与代数侧的真实约束。"
+      },
+      {
+        "label": "最终算术出口",
+        "formula": "X²≡Y² modN ⇒ (X−Y)(X+Y)≡0 modN。",
+        "explanation": "尝试gcd(X±Y,N)，严格验证1<d<N。一个核函数的加速不自动传递为端到端加速。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "固定公开实现与设备",
+        "body": "选定作者实际纪录commit及构建参数，核对CUDA、GPU架构、整数路径和CPU依赖；没有合适设备应明确未运行。"
+      },
+      {
+        "title": "度量真实NFS流水线",
+        "body": "保持同输入和参数基线，分别统计多项式选择、筛、余因子分解、过滤、线性代数和平方根；保留数据传输、显存、费用与人工调参。"
+      },
+      {
+        "title": "验证结果和整体收益",
+        "body": "回验因子与原N，报告完整端到端时间和硬件。作者纪录、独立运行、单核微基准须分开标记。"
+      }
+    ],
+    "example": {
+      "input": "只演示NFS共有出口：N=77，给定X=20、Y=13。",
+      "walkthrough": [
+        "20² mod77=15，13² mod77=15。",
+        "gcd(20−13,77)=7；gcd(20+13,77)=11。",
+        "本例没有生成NFS关系、运行GPU或测量加速，不能充当该GPU实现的实践。"
+      ],
+      "result": "77=7×11；仅核最终平方同余证书。",
+      "verification": "400−169=231=3×77，7×11=77。"
+    },
+    "correctness": "与NFS相同，输出可由独立整数算术验证；作者2026纪录及速度/费用仍按首发硬件和测量范围解释，本站未独立复跑GPU纪录。",
+    "complexityNote": "仍沿用NFS的启发式渐近类别；AI生成代码或GPU并行并未证明经典多项式分解。纪录版GPU README要求CUDA≥12.4、compute capability≥9.0，不能在不兼容GPU上以CPU回退冒称同后端。",
+    "pitfalls": [
+      "作者公布的工程加速与我们独立复现是不同证据状态。",
+      "GPU筛核更快后，内存、过滤、矩阵或通信可能成为瓶颈；不要隐藏其他阶段。"
+    ],
+    "relatedIds": [
+      "gnfs",
+      "quadratic-sieve"
+    ],
+    "sourceUrls": [
+      "https://cognition.com/blog/factoring-rsa-260",
+      "https://github.com/cognition-research/cado-nfs-public",
+      "https://raw.githubusercontent.com/cognition-research/cado-nfs-public/60b0498049af500be42eae933bf3d57d05593b24/gpu-siever/README.md"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "tensor-network-sieve",
+    "title": "张量网络Schnorr sieving",
+    "chapter": "frontier",
+    "kind": "factoring",
+    "intuition": "将Schnorr格筛中寻找近向量的局部修正编码为二元优化能量，用经典张量网络搜索候选，再检查是否产生足够的光滑关系。优化目标低不等于已经分解N。",
+    "math": [
+      {
+        "label": "近向量能量",
+        "formula": "H(z)=‖t−b_cl−Σⱼ sⱼdⱼzⱼ‖₂²，zⱼ∈{0,1}，sⱼ=sign(μⱼ−cⱼ)。",
+        "explanation": "这是论文Eq.(1)的写法：围绕经典近向量解b_cl，用格基方向dⱼ和二元修正搜索较近向量。"
+      },
+      {
+        "label": "关系到分裂",
+        "formula": "Eτ=0 mod2 ⇒ X²≡Y² modN，再取gcd(X−Y,N)。",
+        "explanation": "张量网络候选还须通过精确平滑性检查；足够关系、矩阵依赖和非平凡GCD每一层都不可省略。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "按论文搭建格和能量",
+        "body": "固定格秩、缩放与经典近似参数，保留原能量定义，不用普通乘法QUBO冒充该格筛方案。"
+      },
+      {
+        "title": "经典张量网络采样候选",
+        "body": "运行论文的张量网络/OPES等具体方法，记录收缩或近似的资源、误差、次数与实际硬件。"
+      },
+      {
+        "title": "验关系并尝试完成分解",
+        "body": "把候选还原为整数关系，精确检验、收集、线性代数和GCD；报告完整分解与仅资源研究的不同范围。"
+      }
+    ],
+    "example": {
+      "input": "公开论文Appendix A5：N=791339171587617359026543582309。",
+      "walkthrough": [
+        "作者给出p=428949705601033、q=1844829734709373。",
+        "本页精确检查p×q=N且N为100-bit；论文该例格秩64、γ=2。",
+        "这只核公开因子乘积，未复现TTN、OPES、关系收集或作者耗时。"
+      ],
+      "result": "100-bit公开结果的算术核验；本站没有运行该搜索。",
+      "verification": "428949705601033×1844829734709373=791339171587617359026543582309；bit_length(N)=100。"
+    },
+    "correctness": "能量与格的归约可核，成功分解仍靠精确证书。论文报告的有限尺寸数值行为不是对任意N的复杂度证明。",
+    "complexityNote": "来源报告完整分解到100-bit、资源研究到130-bit，并给多项式增长的数值证据；不是通用多项式时间证明，也不证明RSA-2048可行。该算法运行在经典计算机，不是256真实量子位硬件记录。",
+    "pitfalls": [
+      "把张量网络中的二元变量数称为已运行的物理量子位数，会改变实验事实。",
+      "低能近向量可能不产生足够平滑关系；不能只证明优化器找到低能态就宣称分解完成。"
+    ],
+    "relatedIds": [
+      "quadratic-sieve",
+      "neural-factor-candidates"
+    ],
+    "sourceUrls": [
+      "https://journals.aps.org/pra/abstract/10.1103/d9dl-ctt4",
+      "https://journals.aps.org/pra/pdf/10.1103/d9dl-ctt4"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "neural-factor-candidates",
+    "title": "直接神经因子候选+小根收尾",
+    "chapter": "frontier",
+    "kind": "factoring",
+    "intuition": "把因子表示成比特序列，模型生成候选，beam search用乘法一致性剪枝；若预测到足够正确的连续位，可让Coppersmith补完。学习候选与严格算术验证承担不同角色。",
+    "math": [
+      {
+        "label": "乘积区间剪枝",
+        "formula": "p_min q_min≤N≤p_max q_max。",
+        "explanation": "在正整数候选前缀形成的区间内，若乘积范围已不含N，该分支不可能正确；最终仍要求p̂q̂=N。"
+      },
+      {
+        "label": "小根后处理门槛",
+        "formula": "论文k=34实验：需⌊k/2⌋+1=18个正确高位，剩余16位。",
+        "explanation": "这是作者68-bit实验的具体设置，不是模型能可靠猜中18位的保证，也不是任意散布位的小根定理。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "严格分离训练与测试",
+        "body": "固定合数生成分布和训练/开发/留出集，避免因子数据库、重叠实例或已知答案泄露。"
+      },
+      {
+        "title": "生成候选并做合法剪枝",
+        "body": "运行离散扩散和beam搜索等原方法，记录模型大小、候选数、推理成本与乘积剪枝；不得让评价器借用隐藏p/q。"
+      },
+      {
+        "title": "可选小根并精确验收",
+        "body": "只把实际预测的连续位传入小根后处理，统计独立采样与混合策略各自成功率、失败预算及完整成本。"
+      }
+    ],
+    "example": {
+      "input": "公开68-bit例N=182990651592147505079。",
+      "walkthrough": [
+        "作者给出的因子为15850613929和11544704351，精确乘积等于N。",
+        "论文严格68-bit留出集15523例中，经Coppersmith后处理成功1例；独立采样直接成功0例。",
+        "本页只核公开因子和位数，没有运行12B模型或这次小根搜索；也不把单个成功当成可靠求解器。"
+      ],
+      "result": "公开成功例的乘积证书，不是本站模型推理实践。",
+      "verification": "15850613929×11544704351=182990651592147505079；bit_length(N)=68。"
+    },
+    "correctness": "候选是否为因子可以严格验证；模型预测分数不证明整除，更不证明素性。公开成功率只评价该模型、训练和测试设置。",
+    "complexityNote": "作者的计算扩展实验未显示超过经典算法的可扩展优势；成功1/15523≈0.0064%不构成通用多项式算法。也不能由这一负面结果证明所有未来学习方法不可能。",
+    "pitfalls": [
+      "把Coppersmith成功归因于模型“直接分解”会漏掉关键后处理及其成本。",
+      "训练/测试混合或从历史因子提取所谓预测位，会使成功率失去解释。"
+    ],
+    "relatedIds": [
+      "coppersmith-unknown-factor",
+      "tensor-network-sieve"
+    ],
+    "sourceUrls": [
+      "https://arxiv.org/abs/2611.10202",
+      "https://arxiv.org/html/2611.10202v1"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "harvey-hittmeir",
+    "title": "Harvey/Hittmeir指数五分之一确定性分解",
+    "chapter": "frontier",
+    "kind": "theory",
+    "intuition": "用二维格短向量把未知因子的区间/剩余类信息变成受控的线性组合搜索，再用特定baby/giant构造与快速批量碰撞检测分裂。完整论文给严格确定性界；本站仅复现其中有限主搜索核心。",
+    "math": [
+      {
+        "label": "严格理论界",
+        "formula": "T(N)=O(N^(1/5)·(logN)^(16/5)/(loglogN)^(3/5))。",
+        "explanation": "这是完整论文算法的位运算界；对n-bit输入仍约2^(n/5)乘多项式，不是多项式时间。"
+      },
+      {
+        "label": "短向量约束",
+        "formula": "γ=Nσ^(−2) mod m；b≡γa mod m。",
+        "explanation": "Prop.3.3以实际Gauss约化找到满足特定大小界的(a,b)，用公开区间起点σ₀及剩余类σ覆盖未知p，不使用已知p/q。"
+      },
+      {
+        "label": "批量碰撞",
+        "formula": "F(x)=∏ₕ(x−vₕ) modN；求F(αⁱ)并计算gcd(F(αⁱ),N)。",
+        "explanation": "Algorithm4.1用product tree构造F、Bluestein卷积在几何级数点求值，GCD=N还需逐项回退解析。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "验证有限核心的公开条件",
+        "body": "指定m、m₀、β等，检查互素与所需阶下界；本站用公开N的幂序列核有限阶条件，不声称完成高阶元素构造。"
+      },
+      {
+        "title": "Gauss约化与区间覆盖",
+        "body": "按Prop.3.3得到真实二维格短向量，在Algorithm4.3的区间与剩余类上构造特定giant steps；完整模N碰撞可直接恢复线性组合。"
+      },
+      {
+        "title": "执行快速批量分裂",
+        "body": "对剩余候选执行product tree及Bluestein求值，逐点GCD并验证。未找到因子只说明该有限搜索未成功，不给一般素性证书。"
+      }
+    ],
+    "example": {
+      "input": "既有有限核心实践：N=1010707，m=6，m₀=30，β=2。",
+      "walkthrough": [
+        "α=β^(m²) modN=2³⁶ mod1010707=497099；阶条件由公开幂序列验证。",
+        "实际主搜索走到bulk路径，product tree构造F并用Bluestein卷积；记录中F(1)=173417。",
+        "gcd(173417,1010707)=101，另因子为10007。这不是试除、普通离散对数BSGS或已知因子替代。"
+      ],
+      "result": "1010707=101×10007；实际有限核心成功。",
+      "verification": "pow(2,36,1010707)=497099，gcd(173417,1010707)=101，101×10007=1010707；完整F系数和求值证据见实践。"
+    },
+    "correctness": "有限核心每个输出由整除和回乘验证，格成员、范数界与批量求值有可核证据。完整复杂度还依赖未复现的全局算法，不能从小例成功推得本代码实现了该理论界。",
+    "complexityNote": "实践范围严格为Prop.3.3/Algorithms4.3与4.1的有限主搜索核心。完整Algorithm4.6、H18高阶元素构造、一般输入预处理和渐近参数日程尚未完成，因此不是完整N^(1/5)求解器。",
+    "pitfalls": [
+      "用Lehman、试除或普通BSGS套相同名字，不能替代关键格与批量搜索机制。",
+      "有限参数返回None不是素性证明；论文严格界也不能标到尚缺完整Algorithm4.6的教学代码上。"
+    ],
+    "relatedIds": [
+      "lenstra-pomerance",
+      "cogentic-deterministic"
+    ],
+    "sourceUrls": [
+      "https://arxiv.org/abs/2010.05450",
+      "https://arxiv.org/abs/2105.11105",
+      "https://arxiv.org/html/2105.11105v1"
+    ],
+    "reviewedAt": "2026-11-28"
+  }
+]

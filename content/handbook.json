@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-28",
+  "title": "整数算法原理目录册",
+  "chapters": [
+    {
+      "id": "primality",
+      "number": "01",
+      "title": "素性与属性判定",
+      "question": "它是素数吗？能拿到什么证据？",
+      "description": "从完整试除到概率见证、多项式同余和可验证证书，区分判定与构造。"
+    },
+    {
+      "id": "preprocessing",
+      "number": "02",
+      "title": "预处理与基础分解",
+      "question": "有没有便宜、可以先做的检查？",
+      "description": "试除、完全幂与平方差：先排查简单结构，再选择后续搜索方法。"
+    },
+    {
+      "id": "small-factor",
+      "number": "03",
+      "title": "寻找较小因子",
+      "question": "不知道p，怎样利用模p的结构？",
+      "description": "碰撞、光滑群阶与随机椭圆曲线，理解复杂度为何与因子规模有关。"
+    },
+    {
+      "id": "sieve",
+      "number": "04",
+      "title": "筛法与一般整数",
+      "question": "怎样把许多关系合成一个因子？",
+      "description": "光滑关系、线性代数和平方同余；比较QS、GNFS及特殊形式SNFS。"
+    },
+    {
+      "id": "structured",
+      "number": "05",
+      "title": "RSA结构与额外信息",
+      "question": "密钥、泄露或多份输入提供了什么？",
+      "description": "共享因子、小根、连分数、CRT和密钥归约；明确额外条件与真正的输出类型。"
+    },
+    {
+      "id": "quantum",
+      "number": "06",
+      "title": "量子求阶与格后处理",
+      "question": "量子计算提供了怎样的结构信息？",
+      "description": "Shor与Regev的数学链路、计算模型及经典模拟的成本边界。"
+    },
+    {
+      "id": "frontier",
+      "number": "07",
+      "title": "严格理论与研究前沿",
+      "question": "新结论证明了什么，复现到哪一步？",
+      "description": "确定性界、随机严格界、新理论及学习方法，保留证据等级和缺口。"
+    }
+  ],
+  "readingGroups": [
+    {
+      "id": "foundations",
+      "title": "原理与复杂度",
+      "description": "理解算法的数学出口与计算模型。",
+      "articleIds": [
+        "algorithm-handbook",
+        "mechanisms",
+        "algorithms",
+        "polynomial-entrypoints",
+        "quantum-simulation"
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "代码与实践",
+      "description": "找到实现、依赖、适用输入和真实的小例。",
+      "articleIds": [
+        "implementations",
+        "algorithm-practices",
+        "implementation-coverage",
+        "mature-tools",
+        "mature-backend-adapters",
+        "practice-protocol"
+      ]
+    },
+    {
+      "id": "experiments",
+      "title": "原题实验与计时",
+      "description": "沿同一输入核对进展，理解完整与未完成的差别。",
+      "articleIds": [
+        "benchmark-2018-comparison",
+        "cmsecc-2018-02",
+        "benchmark-protocol",
+        "experiment-protocol"
+      ]
+    },
+    {
+      "id": "problems",
+      "title": "竞赛与题源",
+      "description": "先确认题面、输入、公开解答和来源缺口。",
+      "articleIds": [
+        "competitions",
+        "source-readiness"
+      ]
+    },
+    {
+      "id": "discovery",
+      "title": "AI与算法研究",
+      "description": "区分发现、精确检查、工程优化与研究设想。",
+      "articleIds": [
+        "ai-discovery",
+        "ai-roadmap",
+        "certificate-checks"
+      ]
+    },
+    {
+      "id": "evidence",
+      "title": "来源与核查规则",
+      "description": "读懂日期、证明、作者报告和独立复现。",
+      "articleIds": [
+        "source-policy"
+      ]
+    }
+  ]
+}

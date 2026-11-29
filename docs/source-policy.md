@@ -6,6 +6,7 @@
 
 - `docs/research/`：自有报告、解释与研究路线。
 - `content/algorithms.json`：方法机制、输入条件、复杂度性质、成熟度与实现入口。
+- `content/algorithm-guides.json`、`content/primality-guides.json`：自有逐算法教学解释、数学小例及边界；`content/handbook.json`维护主题目录。同源Excel仅包含自有讲解和外部链接。教学校对日期单列，不更新全站文献快照。
 - `content/competitions.json`：国内 36 题、NSUCRYPTO 6 项及其他 11 项赛事或挑战记录。
 - `content/problem-library.json`：赛事专题的本轮状态核查、历年覆盖、原题与附件链接，以及逐项核验的数学输入。数值可载入、原题可读和本站已运行分别标记；公开参考分解不会作为搜索提示。
 - `content/sources.json`：公开出处、原来源 ID、核查与归档状态。
