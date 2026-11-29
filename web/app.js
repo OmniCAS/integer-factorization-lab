@@ -24,6 +24,21 @@ function coverageFor(id){return data.implementationCoverage?.rows?.find(x=>x.id=
 function comparisonArticle(){return data.articles?.find(x=>x.id==='benchmark-2018-comparison');}
 function comparisonLink(cls='text-link'){return comparisonArticle()?link('#/read/benchmark-2018-comparison','2018原题统一对比 →',cls):'';}
 function comparisonFeature(){const combined=data.benchmarkComparison?.combinedProgress;return comparisonArticle()?`<section class="callout"><p class="eyebrow">同一个输入，分开记账</p><h2>2018原题统一对比</h2><p>查看各方法的实际后端、输入条件、预算、分解进展和耗时。未运行、缺少条件与预算内未完成分别记录。</p>${combined?`<p>新一轮跨方法事后合并可确认 ${e(combined.factors.length)} 个不同素因子，剩余 ${e(combined.residual_digits)} 位合数。这是独立运行结束后的算术合并，没有组合实测耗时。</p>`:''}${comparisonLink('button secondary')}</section>`:'';}
+function practiceArticle(){return data.practiceCatalog&&data.articles?.find(article=>article.id==='algorithm-practices');}
+function practiceFor(id){return practiceArticle()&&data.practiceCatalog.methods.find(method=>method.id===id);}
+function practiceLink(id,cls='text-link'){
+ const method=practiceFor(id);return method?link(url('/read/algorithm-practices',{section:`s-${id}`}),method.status==='scoped-practice-verified'?'查看代码、样例与实际结果 →':'查看未复现原因与来源 →',cls):'';
+}
+function practiceFeature(){
+ if(!practiceArticle())return '';
+ const methods=data.practiceCatalog.methods,verified=methods.filter(method=>method.status==='scoped-practice-verified').length;
+ return `<section class="callout" data-practice-catalog><p class="eyebrow">代码、条件、实际效果</p><h2>每种方法的实践，做到哪一步？</h2><p>${e(methods.length)} 种方法逐项登记；${e(verified)} 种已有范围明确的验证实践，${e(methods.length-verified)} 种仍保留未复现原因。查看实际源码、样例输入、精确输出、验证与复跑命令。</p><p class="quiet">小数格恢复、量子经典模拟和成熟后端小例各有边界，不表示已经完成2018原题或复现论文的全部能力。</p>${link('#/read/algorithm-practices','阅读逐方法实践与缺口 →','button secondary')}</section>`;
+}
+function practiceSection(a){
+ const method=practiceFor(a.id);if(!method)return '';
+ const verified=method.status==='scoped-practice-verified';
+ return `<section class="detail-section" data-algorithm-practice="${e(a.id)}"><h2>实际实践与效果</h2><div class="tag-row">${tag(verified?'已有范围明确的验证实践':'尚未复现',verified?'measured':'unavailable')}</div><p>${e(method.scope)}</p><dl class="facts">${field('通过独立验证的案例',String(method.completedCaseCount))}${field('对2018原题的适用性',coverageFor(a.id)?.applicabilityLabel||method.originalInputApplicability)}</dl>${method.gap?`<h3>尚待补充</h3><p class="note">${e(method.gap)}</p>`:''}<div class="actions">${practiceLink(a.id,'button secondary')}</div><p class="quiet">实践核查 ${e(data.practiceCatalog.observedAt)}；文献快照 ${e(data.manifest.checkedAt)}。阅读结果和复跑说明不会启动计算。</p></section>`;
+}
 function browserMethodLink(a){const method={'pollard-rho':'rho','fermat':'fermat','pollard-p-minus-1':'pminus1','trial-division':'trial'}[a.id];return method?link(url('/lab',{method}),'在浏览器中试一次','text-link'):'';}
 function implementationSection(a){
  const coverage=coverageFor(a.id);
@@ -44,6 +59,7 @@ function exampleFeature(){const x=workedExample();return x?`<section class="call
 function home(){return `<section class="hero"><div><p class="eyebrow">OmniCAS / Research handbook 01</p><h1>从一个整数，<br>走进算法的内部。</h1><p class="hero-lead">为什么有些大数很容易分解，另一些很难？沿着输入结构、计算机制与证据，读懂整数分解，也亲手运行一个小实验。</p><div class="actions">${link('#/algorithms','选择一种方法 →','button')}${link('#/lab','打开整数实验','button secondary')}</div><p class="quiet">成熟算法、特殊条件与新理论分开比较。</p></div><figure class="number-figure"><figcaption><span>一条可复算的路径</span><b>1649</b></figcaption><div class="relation-pair"><span>41² − N = 32</span><span>43² − N = 200</span></div><div class="diagram-arrow">相乘，指数奇偶相消 ↓</div><div class="relation-result">114² ≡ 80² <small>(mod 1649)</small></div><div class="diagram-arrow">求最大公因数 ↓</div><div class="split-result"><span>gcd(114 − 80, 1649) =</span><strong>17</strong><small>1649 = 17 × 97</small></div><p>关系 → GF(2) 依赖 → 平方同余 → 因子</p></figure></section>
 ${exampleFeature()}
 ${comparisonFeature()}
+${practiceFeature()}
 <section class="section"><div class="section-title"><div><p class="eyebrow">从问题出发</p><h2>先看结构，再选算法</h2></div>${link('#/read/mechanisms','读机制与成本 →','text-link')}</div><div class="method-map">${[
 ['01','有小因子','ρ / p±1 / ECM','代价主要随未知因子增长。','pollard-rho'],
 ['02','一般大合数','QS / GNFS','关系收集、过滤、矩阵与平方根。','gnfs'],
@@ -58,7 +74,7 @@ function algorithms(p){
 }
 function algorithm(id){
  const a=data.algorithms.find(x=>x.id===id);if(!a)return notFound();
- return `<div class="breadcrumb">${link('#/algorithms','← 所有方法')}</div>`+heading(a.family,a.title,a.summary)+`<div class="tag-row">${algTags(a)}</div><div class="detail-grid"><article><section class="detail-section"><h2>怎样得到因子</h2><p class="body-lead">${e(a.mechanism)}</p></section><section class="detail-section"><h2>适用于什么输入</h2><p>${e(a.inputConditions)}</p><dl class="facts">${field('输入',a.input)}${field('输出',a.output)}${field('复杂度／成本',a.complexity)}</dl></section><section class="detail-section"><h2>边界与成熟度</h2><p>${e(a.caveat)}</p><p class="note">${e(a.maturity)}</p></section>${implementationSection(a)}<section class="detail-section"><h2>出处</h2>${sourceLinks(a)}<p class="quiet">核查截止 ${e(a.checkedAt)}；原文归档与本站内容分开保存。</p></section></article><aside class="side-note"><p class="eyebrow">研究时同时问</p><ol><li>它利用了哪些输入条件？</li><li>时间由N还是因子p决定？</li><li>保证是严格、启发式还是数值实验？</li><li>预计算和失败是否计入成本？</li></ol>${link('#/read/experiment-protocol','查看实验约定 →','text-link')}</aside></div>`;
+ return `<div class="breadcrumb">${link('#/algorithms','← 所有方法')}</div>`+heading(a.family,a.title,a.summary)+`<div class="tag-row">${algTags(a)}</div><div class="detail-grid"><article><section class="detail-section"><h2>怎样得到因子</h2><p class="body-lead">${e(a.mechanism)}</p></section><section class="detail-section"><h2>适用于什么输入</h2><p>${e(a.inputConditions)}</p><dl class="facts">${field('输入',a.input)}${field('输出',a.output)}${field('复杂度／成本',a.complexity)}</dl></section><section class="detail-section"><h2>边界与成熟度</h2><p>${e(a.caveat)}</p><p class="note">${e(a.maturity)}</p></section>${implementationSection(a)}${practiceSection(a)}<section class="detail-section"><h2>出处</h2>${sourceLinks(a)}<p class="quiet">核查截止 ${e(a.checkedAt)}；原文归档与本站内容分开保存。</p></section></article><aside class="side-note"><p class="eyebrow">研究时同时问</p><ol><li>它利用了哪些输入条件？</li><li>时间由N还是因子p决定？</li><li>保证是严格、启发式还是数值实验？</li><li>预计算和失败是否计入成本？</li></ol>${link('#/read/experiment-protocol','查看实验约定 →','text-link')}</aside></div>`;
 }
 function readings(){return heading('研究手册','沿一条线，读完整个问题','机制、题源、前沿与实验路线彼此连接。')+articleList()+`<section class="section"><h2>实现、工具与证据</h2>${articleList(data.articles.filter(x=>!data.manifest.reports.some(r=>r.id===x.id)).map(x=>({...x,summary:x.id==='implementations'?'Python接口、预算与素性状态':x.id==='mature-tools'?'GMP-ECM、YAFU 与 CADO-NFS':x.id==='source-policy'?'来源、时间与原文保存范围':'正确性、成本与复算约定'})))}</section>`;}
 function readArticle(id,p){
@@ -66,7 +82,7 @@ function readArticle(id,p){
  const toc=r.toc.filter(x=>x.level>1&&x.level<4);
  const example=workedExample(),isExample=example?.id===id;
  const html=isExample?r.html.replace('</h1>','</h1>'+exampleActions(example)).replace('<h2 id="s-这一次实验的完整过程">这一次实验的完整过程</h2>',`<h2 id="s-这一次实验的完整过程">这一次实验的完整过程</h2>${renderExperimentRecord(example)}`):r.html;
- const dateLabel=id==='benchmark-2018-comparison'?`实测 ${e(r.observedAt)} · 文献快照 ${e(data.manifest.checkedAt)}`:r.reviewedAt?`实现盘点 ${e(r.reviewedAt)} · 文献快照 ${e(data.manifest.checkedAt)}`:r.observedAt?`实测记录 ${e(r.observedAt)}`:`研究核查 ${e(data.manifest.checkedAt)}`;
+ const dateLabel=['benchmark-2018-comparison','algorithm-practices'].includes(id)?`实测 ${e(r.observedAt)} · 文献快照 ${e(data.manifest.checkedAt)}`:r.reviewedAt?`实现盘点 ${e(r.reviewedAt)} · 文献快照 ${e(data.manifest.checkedAt)}`:r.observedAt?`实测记录 ${e(r.observedAt)}`:`研究核查 ${e(data.manifest.checkedAt)}`;
  return `<div class="reader-bar">${link('#/read','← 研究手册')}<span>${dateLabel}</span><button class="text-button" data-print>打印文章</button></div><div class="reader-grid"><aside class="reader-sidebar"><details class="toc" open><summary>本篇目录</summary><nav aria-label="文章目录">${toc.map(t=>link(url(`/read/${id}`,{section:t.id}),e(t.title),`toc-level-${t.level} ${p.get('section')===t.id?'current':''}`)).join('')}</nav></details></aside><article class="prose${isExample?' experiment-example':''}">${html}</article></div>`;
 }
 function competitionList(p){

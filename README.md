@@ -55,6 +55,23 @@ python3 -m benchmarks --case 8051 --method gmp:ecm --ecm-binary "$ECM_BIN" \
 
 [2018 原题统一对照](docs/benchmark-2018-comparison.md)按同一原 N 独立起跑，展示实际分区、严格素因子、未解块、参数与时间。默认搜索硬墙钟60秒，独立素性分类另限5秒；真实连续总墙钟、后端 CPU、观察器 CPU 和分类成本分别保留。计算 worker 固定一个逻辑 CPU，机器共享，观察器也消耗资源；未完成分解不计算完整分解速度比。可复算命令、资源限制、进程组回收与精确 checkpoint 见[统一实验协议](docs/benchmark-protocol.md)，输出 JSON／CSV 保留十进制大整数。
 
+## 逐方法实践库
+
+[逐算法实践目录](docs/algorithm-practices.md)把31种方法逐项对应到源码、可复跑命令、实际输入/输出与独立校验；[机器可读结果](content/algorithm-practices.json)保留每例计时范围、依赖版本和源码SHA。覆盖数量由该JSON生成；尚未复现的理论、模型或资源条目明确列出缺口，不计为已实现。
+
+标准库实践含试除、ρ、Fermat、p−1、ECM stage1、QS、乘积/余数树GCD、Wiener、阶/私钥归约、CRT签名和三种消息恢复。可选格实践包括真正的Coppersmith构格、连续因子位/小e部分d恢复、Boneh–Durfee/Herrmann–May有限格及ROCA风格小primorial模型。Shor实践实际演化经典statevector，明确指数内存；HS09按作者五字段算法重建合成泄露密钥；SNFS导入显式特殊多项式完成真实流水线。这些实践的精确范围不同，不能把小例成功写成原题已完成或完整论文性能已复现。
+
+```sh
+python3.12 -m practices --all --seconds 5 --output "$EXPERIMENT_DIR/standard.json"
+# 可选依赖建议安装到独立venv，版本固定
+python3.12 -m pip install -r algorithms/coppersmith-requirements.txt
+python3.12 -m practices --plugin algorithms.coppersmith_practices \
+  --case coppersmith-modn --case boneh-durfee-hm --seconds 5 --json
+python3.12 -m practices --plugin algorithms.roca_practices --case roca-small-primorial --seconds 5 --json
+```
+
+HS09与SNFS的构建和独立命令见[成熟后端接口](integrations/README.md)及各方法实践。所有例子使用合成输入；泄露、特殊多项式、消息或量子寄存器条件不会被偷偷传给2018原N实验。不同平台和计时范围的小例不用于算法速度排名。
+
 ## 仓库地图
 
 | 路径 | 内容 |
@@ -64,6 +81,7 @@ python3 -m benchmarks --case 8051 --method gmp:ecm --ecm-binary "$ECM_BIN" \
 | `content/sources.json`、`content/data/` | 可检索来源登记与原始整理表 |
 | `content/manifest.json`、`docs/research/` | 连续阅读目录、完整调研与后续思想 |
 | `algorithms/`、`tests/` | 纯 Python 教学实现与正确性检查 |
+| `practices/`、`docs/algorithm-practices.md` | 独立子进程的小例、精确校验、逐方法实践与未复现缺口 |
 | `benchmarks/` | 独立进程基准 runner、精确分区协议、资源控制与分时素性分类 |
 | `integrations/` | 成熟 CLI 后端登记、YAFU／CADO 适配与验证；不包含第三方二进制 |
 | `server/` | Recall 原生引擎、认证作业、进程控制及集成测试；依赖在 `server/requirements.txt` |

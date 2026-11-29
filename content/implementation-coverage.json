@@ -292,17 +292,17 @@
     {
       "id": "snfs",
       "title": "SNFS",
-      "implementationStatus": "upstream-built-snfsmode-not-adapted",
+      "implementationStatus": "scoped-practice-verified",
       "requiredInputs": [
         "N",
         "可证明有利的低系数代数表示/多项式"
       ],
       "applicableTo2018": "needs-extra-structure",
-      "reason": "原题没有提供有利特殊形。不能把GNFS自动选的一般多项式改名SNFS；若另外发现并证明结构，应新建有条件实验。",
+      "reason": "自造2^101−1，显式f=2x^5−1、g=x−2^20；导入特殊多项式并完成筛选到平方根。原题未发现该特殊形，不能将GNFS改名SNFS。",
       "validationCase": {
-        "status": "not-run-missing-structure",
-        "description": "已验的是CADO的GNFS流程，不是SNFS；仍待合法特殊多项式、SNFS适配与对应小例。",
-        "test": "docs/mature-tools.md"
+        "status": "synthetic-practice-verified",
+        "description": "自造2^101−1，显式f=2x^5−1、g=x−2^20；导入特殊多项式并完成筛选到平方根。原题未发现该特殊形，不能将GNFS改名SNFS。",
+        "test": "integrations/test_snfs_example.py"
       },
       "sources": [
         "https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1993e/art.pdf",
@@ -311,19 +311,22 @@
       "benchmarkMethods": [],
       "routes": [
         {
-          "kind": "external-source",
-          "label": "CADO-NFS上游SNFS模式",
-          "url": "https://github.com/cado-nfs/cado-nfs/tree/2acb184f417f8629946a0ca2db36dbdbd1741d11",
-          "state": "CADO2.3二进制已构建并通过GNFS小例；这不等于本站SNFS特殊多项式模式已适配，原题也未给有利结构"
+          "kind": "owned-source",
+          "path": "integrations/snfs_example.py",
+          "label": "integrations/snfs_example.py",
+          "state": "显式特殊多项式SNFS · 完整小例已验"
         }
       ],
-      "implementationLabel": "上游已构建；SNFS缺少特殊结构与适配",
+      "implementationLabel": "显式特殊多项式SNFS · 完整小例已验",
       "applicabilityLabel": "原题未给所需特殊结构",
-      "validationFiles": [],
-      "backend": [
-        "external:CADO-NFS2.3.0 SNFS source (binary built; no repository special-polynomial adapter)"
+      "validationFiles": [
+        "integrations/test_snfs_example.py"
       ],
-      "runtimeStatus": "upstream-binary-built-snfsmode-not-tested"
+      "backend": [
+        "integrations/snfs_example.py"
+      ],
+      "runtimeStatus": "upstream-binary-built-snfsmode-not-tested",
+      "integrationNote": "已提供离线可复跑实践；未新增生产网站作业引擎。具体代码、输入、测量与边界见逐算法实践。"
     },
     {
       "id": "lenstra-pomerance",
@@ -567,18 +570,18 @@
     {
       "id": "coppersmith",
       "title": "Coppersmith：已知模N的一元小根",
-      "implementationStatus": "mature-sage-entry-not-integrated",
+      "implementationStatus": "scoped-practice-verified",
       "requiredInputs": [
         "已知N",
         "首一f(x)",
         "根大小X及对应消息/代数结构"
       ],
       "applicableTo2018": "needs-extra-input",
-      "reason": "只有N不足以指定有用的小根方程；构造x=0等平凡根不分解N。Sage已有原语入口，但未在本仓库安装或接适配；fpylll只是LLL基础设施。",
+      "reason": "真正构造HG/May格、FLINT LLL、精确整数根；不是枚举根区间。需方程及小根模型，仅N不够。",
       "validationCase": {
-        "status": "not-run-missing-input-and-adapter",
-        "description": "应给满足模N根界的带结构小例，精确代回检验；本轮未运行Sage。",
-        "test": null
+        "status": "synthetic-practice-verified",
+        "description": "真正构造HG/May格、FLINT LLL、精确整数根；不是枚举根区间。需方程及小根模型，仅N不够。",
+        "test": "tests/test_coppersmith.py"
       },
       "sources": [
         "https://cr.yp.to/bib/2001/coppersmith.pdf",
@@ -587,23 +590,33 @@
       "benchmarkMethods": [],
       "routes": [
         {
-          "kind": "external-reference",
-          "label": "SageMath polynomial_modn.small_roots",
-          "url": "https://doc.sagemath.org/html/en/reference/polynomial_rings/sage/rings/polynomial/polynomial_modn_dense_ntl.html",
-          "state": "公开方法或API；尚无已验的本站攻击适配器"
+          "kind": "owned-source",
+          "path": "algorithms/coppersmith.py",
+          "label": "algorithms/coppersmith.py",
+          "state": "自有格实现 · 模N小例已验"
+        },
+        {
+          "kind": "owned-source",
+          "path": "algorithms/coppersmith_practices.py",
+          "label": "algorithms/coppersmith_practices.py",
+          "state": "自有格实现 · 模N小例已验"
         }
       ],
-      "implementationLabel": "公开Sage入口；本站未接入",
+      "implementationLabel": "自有格实现 · 模N小例已验",
       "applicabilityLabel": "原题缺少必需的额外输入",
-      "validationFiles": [],
+      "validationFiles": [
+        "tests/test_coppersmith.py"
+      ],
       "backend": [
-        "external:SageMath polynomial_modn.small_roots"
-      ]
+        "algorithms/coppersmith.py",
+        "algorithms/coppersmith_practices.py"
+      ],
+      "integrationNote": "已提供离线可复跑实践；未新增生产网站作业引擎。具体代码、输入、测量与边界见逐算法实践。"
     },
     {
       "id": "coppersmith-unknown-factor",
       "title": "Coppersmith/Howgrave-Graham/May：未知因子模数",
-      "implementationStatus": "mature-sage-entry-not-integrated",
+      "implementationStatus": "scoped-practice-verified",
       "requiredInputs": [
         "N",
         "未知因子大小可靠下界b≥N^β",
@@ -611,11 +624,11 @@
         "X/epsilon"
       ],
       "applicableTo2018": "needs-extra-input",
-      "reason": "原题未给构造小根所需的泄露，也未声明半素数或可用β=1/2。模b的N^(β²/δ−epsilon)界不能偷换为模N界。",
+      "reason": "未知因子beta模型，精确验证LLL变换和gcd阈值；beta和根界按案例给定，不把模因子界写成模N界。",
       "validationCase": {
-        "status": "not-run-missing-input-and-adapter",
-        "description": "需有可验证泄露模型和因子下界的小例；未运行Sage。",
-        "test": null
+        "status": "synthetic-practice-verified",
+        "description": "未知因子beta模型，精确验证LLL变换和gcd阈值；beta和根界按案例给定，不把模因子界写成模N界。",
+        "test": "tests/test_coppersmith.py"
       },
       "sources": [
         "https://doc.sagemath.org/html/en/reference/polynomial_rings/sage/rings/polynomial/polynomial_modn_dense_ntl.html",
@@ -624,34 +637,44 @@
       "benchmarkMethods": [],
       "routes": [
         {
-          "kind": "external-reference",
-          "label": "SageMath small_roots(beta=...)",
-          "url": "https://doc.sagemath.org/html/en/reference/polynomial_rings/sage/rings/polynomial/polynomial_modn_dense_ntl.html",
-          "state": "公开方法或API；尚无已验的本站攻击适配器"
+          "kind": "owned-source",
+          "path": "algorithms/coppersmith.py",
+          "label": "algorithms/coppersmith.py",
+          "state": "自有格实现 · 未知因子模小例已验"
+        },
+        {
+          "kind": "owned-source",
+          "path": "algorithms/coppersmith_practices.py",
+          "label": "algorithms/coppersmith_practices.py",
+          "state": "自有格实现 · 未知因子模小例已验"
         }
       ],
-      "implementationLabel": "公开Sage入口；本站未接入",
+      "implementationLabel": "自有格实现 · 未知因子模小例已验",
       "applicabilityLabel": "原题缺少必需的额外输入",
-      "validationFiles": [],
+      "validationFiles": [
+        "tests/test_coppersmith.py"
+      ],
       "backend": [
-        "external:SageMath small_roots(beta=...)"
-      ]
+        "algorithms/coppersmith.py",
+        "algorithms/coppersmith_practices.py"
+      ],
+      "integrationNote": "已提供离线可复跑实践；未新增生产网站作业引擎。具体代码、输入、测量与边界见逐算法实践。"
     },
     {
       "id": "partial-prime-bits",
       "title": "已知p或q的一段连续高位/低位",
-      "implementationStatus": "requires-model-and-sage-adapter",
+      "implementationStatus": "scoped-practice-verified",
       "requiredInputs": [
         "N",
         "p或q的已知连续位及位置",
         "未知误差范围与因子大小下界"
       ],
       "applicableTo2018": "needs-extra-input",
-      "reason": "原题没有给任何因子位段。连续高/低位与随机散布位模型不同，不能凭空配置已知位或把约n/4阈值用于未知因子分布。",
+      "reason": "高位/低位已知部分分别归约到真实未知因子小根。原题未提供这些连续位，不可从N凭空构造泄露。",
       "validationCase": {
-        "status": "not-run-missing-input",
-        "description": "构造高位或低位泄露的小RSA后验证恢复；本轮未接适配器。",
-        "test": null
+        "status": "synthetic-practice-verified",
+        "description": "高位/低位已知部分分别归约到真实未知因子小根。原题未提供这些连续位，不可从N凭空构造泄露。",
+        "test": "tests/test_coppersmith.py"
       },
       "sources": [
         "https://cic.iacr.org/p/1/1/28/pdf",
@@ -660,23 +683,33 @@
       "benchmarkMethods": [],
       "routes": [
         {
-          "kind": "external-reference",
-          "label": "SageMath small_roots; explicit leak model required",
-          "url": "https://doc.sagemath.org/html/en/reference/polynomial_rings/sage/rings/polynomial/polynomial_modn_dense_ntl.html",
-          "state": "公开方法或API；尚无已验的本站攻击适配器"
+          "kind": "owned-source",
+          "path": "algorithms/coppersmith.py",
+          "label": "algorithms/coppersmith.py",
+          "state": "连续高/低位格恢复 · 小例已验"
+        },
+        {
+          "kind": "owned-source",
+          "path": "algorithms/coppersmith_practices.py",
+          "label": "algorithms/coppersmith_practices.py",
+          "state": "连续高/低位格恢复 · 小例已验"
         }
       ],
-      "implementationLabel": "需泄露模型与专门适配",
+      "implementationLabel": "连续高/低位格恢复 · 小例已验",
       "applicabilityLabel": "原题缺少必需的额外输入",
-      "validationFiles": [],
+      "validationFiles": [
+        "tests/test_coppersmith.py"
+      ],
       "backend": [
-        "external:SageMath small_roots; explicit leak model required"
-      ]
+        "algorithms/coppersmith.py",
+        "algorithms/coppersmith_practices.py"
+      ],
+      "integrationNote": "已提供离线可复跑实践；未新增生产网站作业引擎。具体代码、输入、测量与边界见逐算法实践。"
     },
     {
       "id": "partial-private-exponent",
       "title": "部分私钥d的低位泄露",
-      "implementationStatus": "published-method-no-vetted-adapter",
+      "implementationStatus": "scoped-practice-verified",
       "requiredInputs": [
         "N",
         "公开e",
@@ -684,11 +717,11 @@
         "低e等定理条件"
       ],
       "applicableTo2018": "needs-extra-input",
-      "reason": "原题仅N，不含e或d位。普通LLL库不自动构成此攻击的已验证实现；不能用完整d归约冒充部分d攻击。",
+      "reason": "明确小e=3、连续d低位：枚举k<e、二次同余2-adic提升，再执行未知因子Coppersmith；不覆盖任意e或随机散布d位。",
       "validationCase": {
-        "status": "not-run-missing-input",
-        "description": "需已知生成私钥的独立泄露小例；本轮未实现该恢复器。",
-        "test": null
+        "status": "synthetic-practice-verified",
+        "description": "明确小e=3、连续d低位：枚举k<e、二次同余2-adic提升，再执行未知因子Coppersmith；不覆盖任意e或随机散布d位。",
+        "test": "tests/test_coppersmith.py"
       },
       "sources": [
         "https://crypto.stanford.edu/~dabo/papers/bits_of_d.ps",
@@ -698,23 +731,33 @@
       "benchmarkMethods": [],
       "routes": [
         {
-          "kind": "external-reference",
-          "label": "Boneh-Durfee-Frankel; no standalone repository implementation",
-          "url": "https://crypto.stanford.edu/~dabo/papers/bits_of_d.ps",
-          "state": "公开方法或API；尚无已验的本站攻击适配器"
+          "kind": "owned-source",
+          "path": "algorithms/coppersmith.py",
+          "label": "algorithms/coppersmith.py",
+          "state": "小e的d低位恢复 · 小例已验"
+        },
+        {
+          "kind": "owned-source",
+          "path": "algorithms/coppersmith_practices.py",
+          "label": "algorithms/coppersmith_practices.py",
+          "state": "小e的d低位恢复 · 小例已验"
         }
       ],
-      "implementationLabel": "论文方法；无已验适配器",
+      "implementationLabel": "小e的d低位恢复 · 小例已验",
       "applicabilityLabel": "原题缺少必需的额外输入",
-      "validationFiles": [],
+      "validationFiles": [
+        "tests/test_coppersmith.py"
+      ],
       "backend": [
-        "paper:Boneh-Durfee-Frankel; no standalone repository implementation"
-      ]
+        "algorithms/coppersmith.py",
+        "algorithms/coppersmith_practices.py"
+      ],
+      "integrationNote": "已提供离线可复跑实践；未新增生产网站作业引擎。具体代码、输入、测量与边界见逐算法实践。"
     },
     {
       "id": "random-private-bits",
       "title": "随机私钥比特：分支剪枝恢复",
-      "implementationStatus": "published-method-no-vetted-adapter",
+      "implementationStatus": "scoped-practice-verified",
       "requiredInputs": [
         "N/e",
         "字段p/q/d/dp/dq范围",
@@ -722,10 +765,10 @@
         "随机泄露分布模型"
       ],
       "applicableTo2018": "needs-extra-input",
-      "reason": "无已知比特与字段冗余输入。27%是特定多字段/小e模型的实验或启发式阈值，不能迁移到只给N。",
+      "reason": "作者HS09代码固定包与NTL版本，255bit合成模数、五字段请求半数已知位。输出掩码/固定seed/终端整除验证补丁，不复现27%边界性能。原题没有该泄露。",
       "validationCase": {
-        "status": "not-run-missing-input",
-        "description": "需重新生成带位置的私钥比特数据并检查泛化；本轮未实现。",
+        "status": "synthetic-practice-verified",
+        "description": "作者HS09代码固定包与NTL版本，255bit合成模数、五字段请求半数已知位。输出掩码/固定seed/终端整除验证补丁，不复现27%边界性能。原题没有该泄露。",
         "test": null
       },
       "sources": [
@@ -736,18 +779,26 @@
       "benchmarkMethods": [],
       "routes": [
         {
-          "kind": "external-reference",
-          "label": "Heninger-Shacham branch-and-prune",
-          "url": "https://eprint.iacr.org/2008/510",
-          "state": "公开方法或API；尚无已验的本站攻击适配器"
+          "kind": "owned-source",
+          "path": "integrations/hs09.py",
+          "label": "integrations/hs09.py",
+          "state": "作者C++五字段重建 · 合成例已验"
+        },
+        {
+          "kind": "owned-source",
+          "path": "integrations/build_hs09.py",
+          "label": "integrations/build_hs09.py",
+          "state": "作者C++五字段重建 · 合成例已验"
         }
       ],
-      "implementationLabel": "论文方法；无已验适配器",
+      "implementationLabel": "作者C++五字段重建 · 合成例已验",
       "applicabilityLabel": "原题缺少必需的额外输入",
       "validationFiles": [],
       "backend": [
-        "paper:Heninger-Shacham branch-and-prune"
-      ]
+        "integrations/hs09.py",
+        "integrations/build_hs09.py"
+      ],
+      "integrationNote": "已提供离线可复跑实践；未新增生产网站作业引擎。具体代码、输入、测量与边界见逐算法实践。"
     },
     {
       "id": "wiener",
@@ -791,18 +842,18 @@
     {
       "id": "boneh-durfee",
       "title": "Boneh–Durfee小私钥格攻击",
-      "implementationStatus": "requires-explicit-sage-lll-attack-adapter",
+      "implementationStatus": "scoped-practice-verified",
       "requiredInputs": [
         "N",
         "公开e",
         "小d/平衡模型及格参数"
       ],
       "applicableTo2018": "needs-extra-input",
-      "reason": "原题无e和相关模型；0.292界不能视为任意参数必成功。只注册LLL原语不能声称攻击实现完成。",
+      "reason": "u=xy+1线性化、x/y shifts、FLINT LLL、resultant和精确phi/因子校验。有限维成功不构成0.292界的普遍保证，原题没有e。",
       "validationCase": {
-        "status": "not-run-missing-input",
-        "description": "需小私钥RSA例、失败例、代数独立性与根验证；本轮未实现。",
-        "test": null
+        "status": "synthetic-practice-verified",
+        "description": "u=xy+1线性化、x/y shifts、FLINT LLL、resultant和精确phi/因子校验。有限维成功不构成0.292界的普遍保证，原题没有e。",
+        "test": "tests/test_boneh_durfee.py"
       },
       "sources": [
         "https://crypto.stanford.edu/~dabo/papers/lowRSAexp.ps",
@@ -811,34 +862,44 @@
       "benchmarkMethods": [],
       "routes": [
         {
-          "kind": "external-reference",
-          "label": "SageMath/fpylll arithmetic primitives only; no vetted attack adapter",
-          "url": "https://crypto.stanford.edu/~dabo/papers/lowRSAexp.ps",
-          "state": "公开方法或API；尚无已验的本站攻击适配器"
+          "kind": "owned-source",
+          "path": "algorithms/boneh_durfee.py",
+          "label": "algorithms/boneh_durfee.py",
+          "state": "BD/HM有限维格实现 · 小例已验"
+        },
+        {
+          "kind": "owned-source",
+          "path": "algorithms/coppersmith_practices.py",
+          "label": "algorithms/coppersmith_practices.py",
+          "state": "BD/HM有限维格实现 · 小例已验"
         }
       ],
-      "implementationLabel": "需专门攻击适配器",
+      "implementationLabel": "BD/HM有限维格实现 · 小例已验",
       "applicabilityLabel": "原题缺少必需的额外输入",
-      "validationFiles": [],
+      "validationFiles": [
+        "tests/test_boneh_durfee.py"
+      ],
       "backend": [
-        "external:SageMath/fpylll arithmetic primitives only; no vetted attack adapter"
-      ]
+        "algorithms/boneh_durfee.py",
+        "algorithms/coppersmith_practices.py"
+      ],
+      "integrationNote": "已提供离线可复跑实践；未新增生产网站作业引擎。具体代码、输入、测量与边界见逐算法实践。"
     },
     {
       "id": "roca",
       "title": "ROCA等素数构造漏洞",
-      "implementationStatus": "detector-reference-not-factor-recovery",
+      "implementationStatus": "scoped-practice-verified",
       "requiredInputs": [
         "N",
         "确认的脆弱素数生成器结构",
         "恢复器参数"
       ],
       "applicableTo2018": "needs-extra-structure",
-      "reason": "指纹可针对N检测，但指纹检测不是分解。原题未给该生成器来源；未取得并核验恢复程序，不能以检测命中或同位长替代因子。",
+      "reason": "自造44bit结构数，M30030、65537生成子群的实际阶12；枚举群剩余后真正调用未知因子格恢复。不是Infineon真密钥或生产ROCA优化攻击。",
       "validationCase": {
-        "status": "not-run-unconfirmed-structure",
-        "description": "检测与因子恢复应分别设例；本轮没有ROCA恢复实验。",
-        "test": null
+        "status": "synthetic-practice-verified",
+        "description": "自造44bit结构数，M30030、65537生成子群的实际阶12；枚举群剩余后真正调用未知因子格恢复。不是Infineon真密钥或生产ROCA优化攻击。",
+        "test": "tests/test_roca_toy.py"
       },
       "sources": [
         "https://crocs.fi.muni.cz/public/papers/rsa_ccs17",
@@ -847,18 +908,28 @@
       "benchmarkMethods": [],
       "routes": [
         {
-          "kind": "external-reference",
-          "label": "ROCA project entry; no repository recovery solver",
-          "url": "https://crocs.fi.muni.cz/public/papers/rsa_ccs17",
-          "state": "原论文与公开材料；本站无该方法执行器"
+          "kind": "owned-source",
+          "path": "algorithms/roca_toy.py",
+          "label": "algorithms/roca_toy.py",
+          "state": "ROCA风格小primorial模型 · 格恢复已验"
+        },
+        {
+          "kind": "owned-source",
+          "path": "algorithms/roca_practices.py",
+          "label": "algorithms/roca_practices.py",
+          "state": "ROCA风格小primorial模型 · 格恢复已验"
         }
       ],
-      "implementationLabel": "检测入口不等于因子恢复",
+      "implementationLabel": "ROCA风格小primorial模型 · 格恢复已验",
       "applicabilityLabel": "原题未给所需特殊结构",
-      "validationFiles": [],
+      "validationFiles": [
+        "tests/test_roca_toy.py"
+      ],
       "backend": [
-        "official:ROCA project entry; no repository recovery solver"
-      ]
+        "algorithms/roca_toy.py",
+        "algorithms/roca_practices.py"
+      ],
+      "integrationNote": "已提供离线可复跑实践；未新增生产网站作业引擎。具体代码、输入、测量与边界见逐算法实践。"
     },
     {
       "id": "crt-signature-gcd",
@@ -902,17 +973,17 @@
     {
       "id": "rsa-message-recovery",
       "title": "无需分解的RSA明文恢复",
-      "implementationStatus": "not-a-factorization-output",
+      "implementationStatus": "scoped-practice-verified",
       "requiredInputs": [
         "e与密文",
         "同消息/同模或广播/填充等具体关系"
       ],
       "applicableTo2018": "not-comparable-output",
-      "reason": "缺少RSA消息输入；即使恢复明文也不自动得到p/q，不能计作整数分解程度。",
+      "reason": "无回绕整数根、同消息广播CRT+根、同模互素指数Bezout，分别回验。输出是消息，不能当作原题因子分解。",
       "validationCase": {
-        "status": "not-run-different-output",
-        "description": "若另做解密实验，独立核对消息再加密；不进入本轮因子速度排名。",
-        "test": null
+        "status": "synthetic-practice-verified",
+        "description": "无回绕整数根、同消息广播CRT+根、同模互素指数Bezout，分别回验。输出是消息，不能当作原题因子分解。",
+        "test": "tests/test_practices.py"
       },
       "sources": [
         "https://crypto.stanford.edu/~dabo/papers/RSA-survey.pdf",
@@ -921,18 +992,28 @@
       "benchmarkMethods": [],
       "routes": [
         {
-          "kind": "external-reference",
-          "label": " root, CRT, Bezout; no added adapter",
-          "url": "https://crypto.stanford.edu/~dabo/papers/RSA-survey.pdf",
-          "state": "原论文与公开材料；本站无该方法执行器"
+          "kind": "owned-source",
+          "path": "algorithms/rsa_messages.py",
+          "label": "algorithms/rsa_messages.py",
+          "state": "三种消息恢复实现 · 小例已验"
+        },
+        {
+          "kind": "owned-source",
+          "path": "practices/cases.py",
+          "label": "practices/cases.py",
+          "state": "三种消息恢复实现 · 小例已验"
         }
       ],
-      "implementationLabel": "主要恢复消息，非因子输出",
+      "implementationLabel": "三种消息恢复实现 · 小例已验",
       "applicabilityLabel": "输出不是因子，不作分解速度比较",
-      "validationFiles": [],
+      "validationFiles": [
+        "tests/test_practices.py"
+      ],
       "backend": [
-        "paper/standard arithmetic: root, CRT, Bezout; no added adapter"
-      ]
+        "algorithms/rsa_messages.py",
+        "practices/cases.py"
+      ],
+      "integrationNote": "已提供离线可复跑实践；未新增生产网站作业引擎。具体代码、输入、测量与边界见逐算法实践。"
     },
     {
       "id": "totient-reduction",
@@ -1092,17 +1173,17 @@
     {
       "id": "shor",
       "title": "Shor与容错算术优化",
-      "implementationStatus": "quantum-model-no-target-backend",
+      "implementationStatus": "scoped-practice-verified",
       "requiredInputs": [
         "N",
         "足够规模的容错量子电路与硬件模型"
       ],
       "applicableTo2018": "quantum-resource-required",
-      "reason": "没有相应量子执行资源；经典全态模拟成本不能被省略。已有理论算法不等于Recall上有多项式经典分解器。",
+      "reason": "实际演化H、受控模乘、逆QFT和采样后CF/gcd；15/21小例成功，没有用经典求阶伪造分布。经典幅度内存指数增长，不是1434bit目标的经典多项式实现。",
       "validationCase": {
-        "status": "not-run-resource-model",
-        "description": "小电路可核逻辑，但不是1434bit原题的实测分解；本轮未运行量子电路。",
-        "test": null
+        "status": "synthetic-practice-verified",
+        "description": "实际演化H、受控模乘、逆QFT和采样后CF/gcd；15/21小例成功，没有用经典求阶伪造分布。经典幅度内存指数增长，不是1434bit目标的经典多项式实现。",
+        "test": "tests/test_quantum_toy.py"
       },
       "sources": [
         "https://arxiv.org/abs/quant-ph/9508027",
@@ -1111,18 +1192,21 @@
       "benchmarkMethods": [],
       "routes": [
         {
-          "kind": "external-reference",
-          "label": "Shor; no configured target quantum implementation",
-          "url": "https://arxiv.org/abs/quant-ph/9508027",
-          "state": "原论文与公开材料；本站无该方法执行器"
+          "kind": "owned-source",
+          "path": "algorithms/quantum_toy.py",
+          "label": "algorithms/quantum_toy.py",
+          "state": "真实态向量小电路模拟 · 已验"
         }
       ],
-      "implementationLabel": "量子算法；无本题执行后端",
+      "implementationLabel": "真实态向量小电路模拟 · 已验",
       "applicabilityLabel": "缺少所需量子执行资源",
-      "validationFiles": [],
+      "validationFiles": [
+        "tests/test_quantum_toy.py"
+      ],
       "backend": [
-        "paper:Shor; no configured target quantum implementation"
-      ]
+        "algorithms/quantum_toy.py"
+      ],
+      "integrationNote": "已提供离线可复跑实践；未新增生产网站作业引擎。具体代码、输入、测量与边界见逐算法实践。"
     },
     {
       "id": "regev",

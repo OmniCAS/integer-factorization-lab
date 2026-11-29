@@ -90,6 +90,19 @@
       "path": "docs/benchmark-2018-comparison.md",
       "observedAt": "2026-11-28",
       "summary": "同原数、受限worker与明确预算的真实分解进展和计时；附精确结果与实现条件。"
+    },
+    {
+      "id": "practice-protocol",
+      "title": "小例执行器与结果规范",
+      "path": "practices/SCHEMA.md",
+      "summary": "独立子进程、硬墙钟、精确输入与输出验证、状态与时间范围。"
+    },
+    {
+      "id": "algorithm-practices",
+      "title": "逐算法实践：源码与真实小例",
+      "path": "docs/algorithm-practices.md",
+      "observedAt": "2026-11-28",
+      "summary": "按方法列出可复跑命令、实际输入输出、验证与尚未复现的缺口。"
     }
   ],
   "counts": {

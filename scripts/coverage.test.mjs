@@ -67,7 +67,11 @@ test('31条公开覆盖逐项对应方法，源文件存在且不把构建中/�
  }
  const gnfs=coverage.rows.find(x=>x.id==='gnfs');
  if(gnfs.implementationStatus.includes('build-pending'))assert.match(gnfs.implementationLabel,/构建中/);
- const snfs=coverage.rows.find(x=>x.id==='snfs');assert.ok(snfs.routes.every(x=>!x.path),'GNFS adapter is not an implemented SNFS adapter');
+ const snfs=coverage.rows.find(x=>x.id==='snfs');
+ assert.ok(snfs.routes.some(x=>x.path==='integrations/snfs_example.py'),'SNFS needs its explicit special-polynomial wrapper, not a relabeled GNFS adapter');
+ assert.match(snfs.reason,/特殊|结构/,'The original input still has no supplied useful special form');
+ const snfsSource=await fs.readFile(path.join(root,'dist/code/integrations/snfs_example.py'),'utf8');
+ assert.match(snfsSource,/tasks\.polyselect\.import=/);assert.match(snfsSource,/tasks\.polyselect\.admin=0/);assert.match(snfsSource,/2\*x\^5-1/);
  for(const id of ['cogentic-randomized','cogentic-deterministic','fan-factories'])assert.ok(coverage.rows.find(x=>x.id===id).routes.every(x=>!x.path),`${id}: no invented executable`);
  const published=JSON.parse(await fs.readFile(path.join(root,'dist/resources/content/implementation-coverage.json'),'utf8'));assert.deepEqual(published,coverage);
 });
@@ -82,13 +86,21 @@ test('新结构实现详情提供具体源码/测试与缺失的e，不沿用旧
  }finally{f.close();}
 });
 
-test('理论与未接入方法明确无执行后端，外部来源不伪装成本地实现',async()=>{
- for(const id of ['cogentic-randomized','coppersmith','snfs']){
+test('未复现理论保留缺口，实际小例提供对应源码且不混用GNFS/SNFS',async()=>{
+ for(const id of ['cogentic-randomized','cogentic-deterministic','fan-factories']){
   const f=await browser(`#/algorithm/${id}`);
   try{
    const section=f.document.querySelector('[data-implementation-coverage]');assert.ok(section);
    assert.equal(codeLinks(section).length,0);assert.ok(section.querySelector('a[href^="https://"]'));
-   assert.match(section.textContent,id==='cogentic-randomized'?/无仓库执行器/:id==='coppersmith'?/未接入/:/缺少特殊结构/);idle(f);
+   assert.match(section.textContent,/无.*执行|未实现|未复现|无仓库/);idle(f);
+  }finally{f.close();}
+ }
+ for(const [id,source]of [['coppersmith','algorithms/coppersmith.py'],['snfs','integrations/snfs_example.py']]){
+  const f=await browser(`#/algorithm/${id}`);
+  try{
+   const section=f.document.querySelector('[data-implementation-coverage]');assert.ok(section);
+   assert.ok(codeLinks(section).includes(source),`${id}: its own implementation source`);
+   assert.match(section.textContent,/小例|实践/);assert.match(section.textContent,/原题|输入/);idle(f);
   }finally{f.close();}
  }
 });

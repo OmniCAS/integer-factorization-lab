@@ -70,3 +70,17 @@ GNFS 流程包含多项式选择、关系筛选、过滤、线性代数和平方
 适配器强制后端单线程并继承父进程组。它不会设置独立 session、启动守护服务或更改服务配置。YAFU 仅解析 `P/PRP/C数字 = 整数` 的明确因子行；CADO 仅在成功退出后检查其最终 stdout 因子列表。每次 checkpoint 都经过严格的乘积检查，素性状态由外层控制器独立复核。原始 stdout/stderr 写入 `job_dir`，正常结束时登记其 SHA256。硬超时可能中止最终哈希记录，但已写日志仍保留。
 
 CADO 参数缺口在启动算法前检测，返回 `status=unsupported_input_size`、`algorithm_started=false`、`algorithm_wall_seconds=null`，仅记录准备耗时。控制器据此单列未启动的运行。YAFU 的 `parameters.sieve_seconds` 可设局部筛时间；整作业墙钟、CPU、内存和最终进程树回收由 runner 负责。适配器没有验证 CADO 随机数种子选项，不能把外层种子说成已控制其全部随机性。
+
+## HS09：五字段随机私钥位重建实践
+
+[作者公开代码](https://hovav.net/ucsd/papers/hs09.html)固定为rsabits-1.0源码包，SHA256 `ff2e0ace12856611d9892fad796b7c0e8a8258c8bb28beb07ca744f479a7361d`。原代码为BSD-3-Clause，NTL11.6.0为LGPL-2.1-or-later，GMP许可另保留；第三方源文件留在调用者的构建目录，不随静态网站分发。构建器需要Python3.12、g++、make及GMP开发头文件，只使用用户目录：
+
+```sh
+python3.12 -m integrations.build_hs09 --work-dir "$EXPERIMENT_DIR/hs09-source" \
+  --prefix "$HS09_PREFIX" --jobs 2 --cpu 0,1
+python3.12 -m integrations.hs09 --binary "$HS09_PREFIX/rsa-fixed" \
+  --work-dir "$EXPERIMENT_DIR/hs09-run" --cpu 3 --seconds 10 \
+  --output "$EXPERIMENT_DIR/hs09.json"
+```
+
+样例使用公开合成的255bit模数、小公钥e=17，五字段p、q、d、dp、dq的随机已知位请求比例0.5。作者原程序负责生成泄露掩码并按约束分支剪枝；补丁固定NTL seed1、输出掩码，并将末端按真实p相等挑选改为只用公开N整除检查。实际输出因子独立精确相乘，并回验五字段所有已知位及严格素性。原始完整fixture只用于生成合成泄露/验证，不能把这类额外信息实践当成只给N的通用分解。它也没有验证27%边界的成功率或复现论文大规模性能图。
