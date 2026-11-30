@@ -7,9 +7,21 @@
       "title": "问题",
       "intro": "要求的是什么，答案怎样验证，难度由什么决定，以及拿到一个数之后按什么次序动手。后面各章都是这三章里某一步的展开。",
       "chapters": [
-        {"kind": "article", "ref": "problem", "title": "整数分解问题"},
-        {"kind": "article", "ref": "difficulty", "title": "难度由什么决定"},
-        {"kind": "article", "ref": "strategy", "title": "拿到一个数先做什么"}
+        {
+          "kind": "article",
+          "ref": "problem",
+          "title": "整数分解问题"
+        },
+        {
+          "kind": "article",
+          "ref": "difficulty",
+          "title": "难度由什么决定"
+        },
+        {
+          "kind": "article",
+          "ref": "strategy",
+          "title": "拿到一个数先做什么"
+        }
       ]
     },
     {
@@ -17,10 +29,26 @@
       "title": "素性",
       "intro": "判断一个数是不是素数比分解它容易得多，而分解的每一步都要用到它：余下的一块是素数，这一支才算结束。四种方法给出的保证不同，从概率检验到可以独立核对的证书。",
       "chapters": [
-        {"kind": "guide", "ref": "trial-prime", "title": "试除判素"},
-        {"kind": "guide", "ref": "primality", "title": "Miller–Rabin"},
-        {"kind": "guide", "ref": "pocklington", "title": "Pocklington 证书"},
-        {"kind": "guide", "ref": "aks", "title": "AKS"}
+        {
+          "kind": "guide",
+          "ref": "trial-prime",
+          "title": "试除判素"
+        },
+        {
+          "kind": "guide",
+          "ref": "primality",
+          "title": "Miller–Rabin"
+        },
+        {
+          "kind": "guide",
+          "ref": "pocklington",
+          "title": "Pocklington 证书"
+        },
+        {
+          "kind": "guide",
+          "ref": "aks",
+          "title": "AKS"
+        }
       ]
     },
     {
@@ -28,12 +56,36 @@
       "title": "小因子与特殊形状",
       "intro": "这一组方法的代价取决于要找的因子 p，而不是 N 的长度：ρ 约需 √p 步，p−1、p+1 与椭圆曲线法靠某个群的阶恰好光滑，Fermat 靠两个因子接近。一个很长的数只要有较小的因子，就先由它们处理。",
       "chapters": [
-        {"kind": "guide", "ref": "trial-division", "title": "试除与完全幂"},
-        {"kind": "guide", "ref": "pollard-rho", "title": "Pollard ρ"},
-        {"kind": "guide", "ref": "pollard-p-minus-1", "title": "Pollard p−1"},
-        {"kind": "guide", "ref": "williams-p-plus-1", "title": "Williams p+1"},
-        {"kind": "guide", "ref": "ecm", "title": "椭圆曲线法 ECM"},
-        {"kind": "guide", "ref": "fermat", "title": "Fermat 平方差"}
+        {
+          "kind": "guide",
+          "ref": "trial-division",
+          "title": "试除与完全幂"
+        },
+        {
+          "kind": "guide",
+          "ref": "pollard-rho",
+          "title": "Pollard ρ"
+        },
+        {
+          "kind": "guide",
+          "ref": "pollard-p-minus-1",
+          "title": "Pollard p−1"
+        },
+        {
+          "kind": "guide",
+          "ref": "williams-p-plus-1",
+          "title": "Williams p+1"
+        },
+        {
+          "kind": "guide",
+          "ref": "ecm",
+          "title": "椭圆曲线法 ECM"
+        },
+        {
+          "kind": "guide",
+          "ref": "fermat",
+          "title": "Fermat 平方差"
+        }
       ]
     },
     {
@@ -41,9 +93,21 @@
       "title": "筛法",
       "intro": "没有小因子、没有特殊结构的数由筛法处理：收集许多在小素数上分解的关系，用 GF(2) 上的线性代数拼出 x² ≡ y² (mod N)，再取 gcd。代价只取决于 N 的大小。",
       "chapters": [
-        {"kind": "guide", "ref": "quadratic-sieve", "title": "二次筛 QS"},
-        {"kind": "guide", "ref": "gnfs", "title": "数域筛 GNFS"},
-        {"kind": "guide", "ref": "snfs", "title": "特殊数域筛 SNFS"}
+        {
+          "kind": "guide",
+          "ref": "quadratic-sieve",
+          "title": "二次筛 QS"
+        },
+        {
+          "kind": "guide",
+          "ref": "gnfs",
+          "title": "数域筛 GNFS"
+        },
+        {
+          "kind": "guide",
+          "ref": "snfs",
+          "title": "特殊数域筛 SNFS"
+        }
       ]
     },
     {
@@ -51,18 +115,66 @@
       "title": "RSA 与额外信息",
       "intro": "实际遇到的 RSA 模数常带着 N 以外的信息：几个模数共用一个素数，私钥指数太小，泄露了一部分比特，或者签名时出了错。这时不必做一般的分解，每种信息对应一种方法和一个明确的成立条件。",
       "chapters": [
-        {"kind": "guide", "ref": "batch-gcd", "title": "共享素因子：批量 gcd"},
-        {"kind": "guide", "ref": "wiener", "title": "Wiener：小私钥与连分数"},
-        {"kind": "guide", "ref": "boneh-durfee", "title": "Boneh–Durfee：小私钥的格方法"},
-        {"kind": "guide", "ref": "coppersmith", "title": "Coppersmith 小根"},
-        {"kind": "guide", "ref": "coppersmith-unknown-factor", "title": "模未知因子的小根"},
-        {"kind": "guide", "ref": "partial-prime-bits", "title": "已知 p 的一段比特"},
-        {"kind": "guide", "ref": "partial-private-exponent", "title": "已知 d 的低位"},
-        {"kind": "guide", "ref": "random-private-bits", "title": "随机泄露的私钥比特"},
-        {"kind": "guide", "ref": "roca", "title": "ROCA：有结构的素数"},
-        {"kind": "guide", "ref": "crt-signature-gcd", "title": "CRT 签名出错"},
-        {"kind": "guide", "ref": "totient-reduction", "title": "由 d 或 φ(N) 分解 N"},
-        {"kind": "guide", "ref": "rsa-message-recovery", "title": "不分解也能恢复明文"}
+        {
+          "kind": "guide",
+          "ref": "batch-gcd",
+          "title": "共享素因子：批量 gcd"
+        },
+        {
+          "kind": "guide",
+          "ref": "wiener",
+          "title": "Wiener：小私钥与连分数"
+        },
+        {
+          "kind": "guide",
+          "ref": "boneh-durfee",
+          "title": "Boneh–Durfee：小私钥的格方法"
+        },
+        {
+          "kind": "guide",
+          "ref": "coppersmith",
+          "title": "Coppersmith 小根"
+        },
+        {
+          "kind": "guide",
+          "ref": "coppersmith-unknown-factor",
+          "title": "模未知因子的小根"
+        },
+        {
+          "kind": "guide",
+          "ref": "partial-prime-bits",
+          "title": "已知 p 的一段比特"
+        },
+        {
+          "kind": "guide",
+          "ref": "partial-private-exponent",
+          "title": "已知 d 的低位"
+        },
+        {
+          "kind": "guide",
+          "ref": "random-private-bits",
+          "title": "随机泄露的私钥比特"
+        },
+        {
+          "kind": "guide",
+          "ref": "roca",
+          "title": "ROCA：有结构的素数"
+        },
+        {
+          "kind": "guide",
+          "ref": "crt-signature-gcd",
+          "title": "CRT 签名出错"
+        },
+        {
+          "kind": "guide",
+          "ref": "totient-reduction",
+          "title": "由 d 或 φ(N) 分解 N"
+        },
+        {
+          "kind": "guide",
+          "ref": "rsa-message-recovery",
+          "title": "不分解也能恢复明文"
+        }
       ]
     },
     {
@@ -70,27 +182,88 @@
       "title": "量子",
       "intro": "在量子计算机上，分解归结为求阶，所需的门数是输入长度的多项式。这里讲 Shor 与 Regev 的算法各需要什么，现有的资源估计是多少，以及为什么经典的随机模拟替代不了它。",
       "chapters": [
-        {"kind": "guide", "ref": "shor", "title": "Shor"},
-        {"kind": "guide", "ref": "regev", "title": "Regev"},
-        {"kind": "article", "ref": "quantum-simulation", "title": "经典模拟为什么替代不了量子"}
+        {
+          "kind": "guide",
+          "ref": "shor",
+          "title": "Shor"
+        },
+        {
+          "kind": "guide",
+          "ref": "regev",
+          "title": "Regev"
+        },
+        {
+          "kind": "article",
+          "ref": "quantum-simulation",
+          "title": "经典模拟为什么替代不了量子"
+        }
       ]
     },
     {
       "id": "frontier",
       "title": "理论上界与新结果",
-      "intro": "实用算法的代价估计依赖未证明的假设，能严格证明的上界要弱得多。这一部分讲已有的严格结果，2026 年公布的两条新定理和它们的形式化，以及批量数域筛、GPU 纪录和几种没有成功的路线。",
+      "intro": "实用算法的代价估计依赖未证明的假设，能严格证明的上界要弱得多。这一部分讲已有的严格结果，2026 年公布的两条新定理和它们的形式化，黎曼猜想在这些定理里起什么作用，以及批量数域筛、GPU 纪录和几种没有成功的路线。",
       "chapters": [
-        {"kind": "guide", "ref": "lenstra-pomerance", "title": "Lenstra–Pomerance：严格的 L[1/2]"},
-        {"kind": "guide", "ref": "harvey-hittmeir", "title": "Harvey–Hittmeir：确定性的 N^(1/5)"},
-        {"kind": "guide", "ref": "cogentic-randomized", "title": "Cogentic：无条件的 L[1/3]"},
-        {"kind": "guide", "ref": "cogentic-deterministic", "title": "Cogentic：确定性亚指数"},
-        {"kind": "article", "ref": "formalization", "title": "形式化：机器检查了什么"},
-        {"kind": "guide", "ref": "fan-factories", "title": "Fan Factories：批量数域筛"},
-        {"kind": "guide", "ref": "gpu-nfs", "title": "GPU 上的数域筛"},
-        {"kind": "guide", "ref": "tensor-network-sieve", "title": "张量网络与 Schnorr 筛"},
-        {"kind": "guide", "ref": "neural-factor-candidates", "title": "神经网络直接猜因子"},
-        {"kind": "article", "ref": "polynomial-entrypoints", "title": "多项式时间分解的可能入口"},
-        {"kind": "article", "ref": "ai-discovery", "title": "AI 发现算法：有哪些证据"}
+        {
+          "kind": "guide",
+          "ref": "lenstra-pomerance",
+          "title": "Lenstra–Pomerance：严格的 L[1/2]"
+        },
+        {
+          "kind": "guide",
+          "ref": "harvey-hittmeir",
+          "title": "Harvey–Hittmeir：确定性的 N^(1/5)"
+        },
+        {
+          "kind": "guide",
+          "ref": "cogentic-randomized",
+          "title": "Cogentic：无条件的 L[1/3]"
+        },
+        {
+          "kind": "guide",
+          "ref": "cogentic-deterministic",
+          "title": "Cogentic：确定性亚指数"
+        },
+        {
+          "kind": "article",
+          "ref": "formalization",
+          "title": "形式化：机器检查了什么"
+        },
+        {
+          "kind": "article",
+          "ref": "rh-and-factoring",
+          "title": "黎曼猜想在分解里起什么作用"
+        },
+        {
+          "kind": "guide",
+          "ref": "fan-factories",
+          "title": "Fan Factories：批量数域筛"
+        },
+        {
+          "kind": "guide",
+          "ref": "gpu-nfs",
+          "title": "GPU 上的数域筛"
+        },
+        {
+          "kind": "guide",
+          "ref": "tensor-network-sieve",
+          "title": "张量网络与 Schnorr 筛"
+        },
+        {
+          "kind": "guide",
+          "ref": "neural-factor-candidates",
+          "title": "神经网络直接猜因子"
+        },
+        {
+          "kind": "article",
+          "ref": "polynomial-entrypoints",
+          "title": "多项式时间分解的可能入口"
+        },
+        {
+          "kind": "article",
+          "ref": "ai-discovery",
+          "title": "AI 发现算法：有哪些证据"
+        }
       ]
     },
     {
@@ -98,9 +271,21 @@
       "title": "实际计算",
       "intro": "真正要分解一个数时用什么程序，本书自带的实现能做到哪里，以及一个可以直接输入整数的实验页。",
       "chapters": [
-        {"kind": "article", "ref": "mature-tools", "title": "成熟工具：GMP-ECM、YAFU、CADO-NFS"},
-        {"kind": "article", "ref": "implementations", "title": "本书的实现"},
-        {"kind": "lab", "ref": "lab", "title": "在线实验"}
+        {
+          "kind": "article",
+          "ref": "mature-tools",
+          "title": "成熟工具：GMP-ECM、YAFU、CADO-NFS"
+        },
+        {
+          "kind": "article",
+          "ref": "implementations",
+          "title": "本书的实现"
+        },
+        {
+          "kind": "lab",
+          "ref": "lab",
+          "title": "在线实验"
+        }
       ]
     },
     {
@@ -108,7 +293,11 @@
       "title": "一个完整的例子",
       "intro": "一个 432 位的竞赛整数，从拿到手到现在：每种方法找到了哪些因子、用了多久，余下的 289 位为什么还没有分解。",
       "chapters": [
-        {"kind": "article", "ref": "case-2018", "title": "432 位整数的分解"}
+        {
+          "kind": "article",
+          "ref": "case-2018",
+          "title": "432 位整数的分解"
+        }
       ]
     },
     {
@@ -116,7 +305,11 @@
       "title": "题目",
       "intro": "公开的分解题目与竞赛：哪些题是真正的整数分解，哪些附带了额外条件，以及可以直接载入实验页的整数。",
       "chapters": [
-        {"kind": "problems", "ref": "competitions", "title": "题库与竞赛"}
+        {
+          "kind": "problems",
+          "ref": "competitions",
+          "title": "题库与竞赛"
+        }
       ]
     },
     {
@@ -125,25 +318,69 @@
       "appendix": true,
       "intro": "按条件筛选方法的索引、全部出处和本书实现的源码。",
       "chapters": [
-        {"kind": "index", "ref": "algorithms", "title": "方法索引"},
-        {"kind": "sources", "ref": "sources", "title": "出处"},
-        {"kind": "code", "ref": "code", "title": "源码"}
+        {
+          "kind": "index",
+          "ref": "algorithms",
+          "title": "方法索引"
+        },
+        {
+          "kind": "sources",
+          "ref": "sources",
+          "title": "出处"
+        },
+        {
+          "kind": "code",
+          "ref": "code",
+          "title": "源码"
+        }
       ]
     },
     {
       "id": "appendix-records",
       "title": "附录：记录与数据",
       "appendix": true,
-      "intro": "第 43–46 章所依据的原始记录：432 位整数的逐步操作与统一对照的完整数据，逐方法的小例，以及实验的计时与验证约定。",
+      "intro": "第八、九部分所依据的原始记录：432 位整数的逐步操作与统一对照的完整数据，逐方法的小例，以及实验的计时与验证约定。",
       "chapters": [
-        {"kind": "article", "ref": "cmsecc-2018-02", "title": "432 位整数：逐步记录"},
-        {"kind": "article", "ref": "benchmark-2018-comparison", "title": "432 位整数：统一对照的数据"},
-        {"kind": "article", "ref": "algorithm-practices", "title": "逐方法的小例"},
-        {"kind": "article", "ref": "implementation-coverage", "title": "实现覆盖表"},
-        {"kind": "article", "ref": "benchmark-protocol", "title": "对照实验的计时约定"},
-        {"kind": "article", "ref": "practice-protocol", "title": "小例的执行与结果格式"},
-        {"kind": "article", "ref": "experiment-protocol", "title": "实验与验证约定"},
-        {"kind": "article", "ref": "mature-backend-adapters", "title": "外部工具的构建与接口"}
+        {
+          "kind": "article",
+          "ref": "cmsecc-2018-02",
+          "title": "432 位整数：逐步记录"
+        },
+        {
+          "kind": "article",
+          "ref": "benchmark-2018-comparison",
+          "title": "432 位整数：统一对照的数据"
+        },
+        {
+          "kind": "article",
+          "ref": "algorithm-practices",
+          "title": "逐方法的小例"
+        },
+        {
+          "kind": "article",
+          "ref": "implementation-coverage",
+          "title": "实现覆盖表"
+        },
+        {
+          "kind": "article",
+          "ref": "benchmark-protocol",
+          "title": "对照实验的计时约定"
+        },
+        {
+          "kind": "article",
+          "ref": "practice-protocol",
+          "title": "小例的执行与结果格式"
+        },
+        {
+          "kind": "article",
+          "ref": "experiment-protocol",
+          "title": "实验与验证约定"
+        },
+        {
+          "kind": "article",
+          "ref": "mature-backend-adapters",
+          "title": "外部工具的构建与接口"
+        }
       ]
     },
     {
@@ -152,13 +389,41 @@
       "appendix": true,
       "intro": "2026 年 11 月 26 日为止的调研笔记，按当时的写法保留：算法综述、竞赛调查、AI 与数论的实验设想，以及出处的记录规则。",
       "chapters": [
-        {"kind": "article", "ref": "algorithms", "title": "算法与前沿综述"},
-        {"kind": "article", "ref": "mechanisms", "title": "主流算法的机制与成本"},
-        {"kind": "article", "ref": "competitions", "title": "竞赛与挑战的调查"},
-        {"kind": "article", "ref": "source-readiness", "title": "各题源的资料状况"},
-        {"kind": "article", "ref": "ai-roadmap", "title": "AI 与数论的实验设想"},
-        {"kind": "article", "ref": "certificate-checks", "title": "两项证书的独立核验"},
-        {"kind": "article", "ref": "source-policy", "title": "出处的记录规则"}
+        {
+          "kind": "article",
+          "ref": "algorithms",
+          "title": "算法与前沿综述"
+        },
+        {
+          "kind": "article",
+          "ref": "mechanisms",
+          "title": "主流算法的机制与成本"
+        },
+        {
+          "kind": "article",
+          "ref": "competitions",
+          "title": "竞赛与挑战的调查"
+        },
+        {
+          "kind": "article",
+          "ref": "source-readiness",
+          "title": "各题源的资料状况"
+        },
+        {
+          "kind": "article",
+          "ref": "ai-roadmap",
+          "title": "AI 与数论的实验设想"
+        },
+        {
+          "kind": "article",
+          "ref": "certificate-checks",
+          "title": "两项证书的独立核验"
+        },
+        {
+          "kind": "article",
+          "ref": "source-policy",
+          "title": "出处的记录规则"
+        }
       ]
     }
   ]

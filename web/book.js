@@ -47,6 +47,28 @@ export function bookModel(data) {
   };
 }
 
+const pathOf = href => String(href).replace(/^#/, '').split('?')[0];
+/** The chapter a site link points to, if it is a chapter of the book. */
+export function chapterAt(model, href) {
+  const path = pathOf(href);
+  return model.chapters.find(chapter => pathOf(chapter.href) === path) ?? null;
+}
+/** Chapter numbers are written in the text as links "[第 N 章](#/…)"; the number shown is the
+ *  chapter's current one, so inserting a chapter never leaves a stale number behind. */
+export function renumberLinks(model, html) {
+  return html.replace(/(<a\b[^>]*\bhref="(#\/[^"]*)"[^>]*>)(第 ?\d+ ?章|附录 ?[A-Z])(<\/a>)/g, (whole, open, href, text, close) => {
+    const chapter = chapterAt(model, href.replaceAll('&amp;', '&'));
+    return chapter ? `${open}${chapter.label}${close}` : whole;
+  });
+}
+/** "第 a–b 章" for the chapters a door or a list refers to, given as "kind:ref". */
+export function rangeLabel(model, refs) {
+  const found = refs.map(item => { const [kind, ref] = item.split(':'); return model.chapter(kind, ref); }).filter(Boolean);
+  if (!found.length) return '';
+  const first = found[0], last = found.at(-1);
+  if (first === last) return first.label;
+  return first.appendix ? `附录 ${first.number}–${last.number}` : `第 ${first.number}–${last.number} 章`;
+}
 const numbered = chapter => `<span class="book-num">${e(chapter.number)}</span><span>${e(chapter.title)}</span>`;
 export const chapterLink = (chapter, text = `${chapter.label}`) => `<a href="${e(chapter.href)}">${e(text)}</a>`;
 
@@ -92,7 +114,8 @@ const outline = (title, items) => items.length ? `<section><h4>${e(title)}</h4><
 export function homeHTML(model, data) {
   const home = data.home;
   const block = text => String(text ?? '').split(/\n\n+/).map(paragraph => paragraph.startsWith('$$') ? inlineHTML(paragraph) : `<p>${inlineHTML(paragraph)}</p>`).join('');
-  const doors = home.doors.map(door => `<a class="home-door" href="${e(door.href)}"><span class="home-door-label">${e(door.label)}</span><strong>${inlineHTML(door.title)}</strong><span class="home-door-text">${inlineHTML(door.text)}</span></a>`).join('');
+  const doorLabel = door => door.chapters ? rangeLabel(model, door.chapters) : (chapterAt(model, door.href)?.label ?? model.part(pathOf(door.href).split('/')[2] ?? '')?.range ?? door.label ?? '');
+  const doors = home.doors.map(door => `<a class="home-door" href="${e(door.href)}"><span class="home-door-label">${e(doorLabel(door))}</span><strong>${inlineHTML(door.title)}</strong><span class="home-door-text">${inlineHTML(door.text)}</span></a>`).join('');
   const steps = home.steps.map((step, index) => {
     const chapter = model.chapter('guide', step.ref);
     return `<li class="home-step"><span class="home-step-num">${index + 1}</span><div class="home-step-body"><h3>${inlineHTML(step.title)}</h3><div class="home-step-text">${inlineHTML(step.text)}</div><p class="home-step-meta">${chapter ? `<a href="${e(chapter.href)}">${e(chapter.label)} · ${e(chapter.title)}</a>` : ''}<span>${e(step.meta)}</span></p></div></li>`;

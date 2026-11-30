@@ -4,7 +4,7 @@ import {lifecycleLabels,taskModelLabels,runLabels,problemInstances,filterProblem
 import {renderExperimentRecord,bindExperimentRecord} from './experiment-record.js';
 import {bindNative,nativeEngineLabels,challenge2018} from './native.js';
 import {escapeHTML as e,routeURL,parseRoute,searchMatch,relationship,relationshipLabels,evidenceTags,evidenceLabels,sourceState,sourceStateLabels,filterCompetitions,filterSources,verifiedSplit} from './lib.js';
-import {bookModel,frame,homeHTML,contentsHTML,partHTML,guideHTML,articleHTML,renderFigures,guideKinds} from './book.js';
+import {bookModel,frame,homeHTML,contentsHTML,partHTML,guideHTML,articleHTML,renderFigures,guideKinds,renumberLinks} from './book.js';
 const main=document.querySelector('#main');
 let data,book,activeWorker,lastHash,pendingFilterTimer,labClock,labRunStarted,lastProgress,activeNativeView;
 const url=routeURL;
@@ -101,7 +101,7 @@ function lab(p){
  const isPrime=primalityMethods.includes(method),n=p.get('n')||selectedInstance?.n||presetN||(method==='aks'?'31':method==='pocklington'?'2497142311551545653175809':isPrime?'91214411111':'8051');
  const continuous=p.get('mode')!=='bounded';
  return heading(book.chapter('lab','lab').label,'在线实验','输入一个整数，选一种方法运行。浏览器里的实现适合几十位以内的数；服务器上的引擎可以处理更大的数，需要登录。')+`<h2 id="lab-algorithm-title">${e(execution==='recall'?nativeEngineLabels[method]:primalityNames[method]||'整数分解实验')}</h2><div id="lab-problem-context">${renderLabProblemNotice(selectedContext)}</div><div class="lab-grid"><section class="lab-input"><form id="lab-form">${renderLabInstancePicker(data.problemLibrary,selectedContext?.id)}
- <label>整数 N<textarea id="lab-n" name="n" inputmode="numeric" rows="2" wrap="soft" spellcheck="false" required aria-describedby="lab-limit">${e(n)}</textarea><small id="lab-limit"></small></label><div class="lab-challenge"><button class="text-button" type="button" id="lab-load-challenge">载入2018题目数据</button><a class="text-link" href="https://github.com/ismdeep/cmsecc-problems/blob/main/2018/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6.txt" target="_blank" rel="noopener noreferrer">查看数据来源 ↗</a><a class="text-link" href="#/read/case-2018">这个数的分解过程（第 46 章）→</a><button class="text-button" type="button" id="lab-load-remainder">载入 327 位余数</button><small>载入只填入整数，不会自动运行。</small></div>
+ <label>整数 N<textarea id="lab-n" name="n" inputmode="numeric" rows="2" wrap="soft" spellcheck="false" required aria-describedby="lab-limit">${e(n)}</textarea><small id="lab-limit"></small></label><div class="lab-challenge"><button class="text-button" type="button" id="lab-load-challenge">载入2018题目数据</button><a class="text-link" href="https://github.com/ismdeep/cmsecc-problems/blob/main/2018/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6.txt" target="_blank" rel="noopener noreferrer">查看数据来源 ↗</a><a class="text-link" href="#/read/case-2018">这个数的分解过程（${e(book.chapter('article','case-2018')?.label??'')}）→</a><button class="text-button" type="button" id="lab-load-remainder">载入 327 位余数</button><small>载入只填入整数，不会自动运行。</small></div>
  <label>执行位置<select name="execution" id="lab-execution"><option value="browser" ${execution==='browser'?'selected':''}>本机浏览器 · 教学与机制验证</option><option value="recall" ${execution==='recall'?'selected':''}>Recall原生 · 多核与真实分解验证</option></select></label>
  <label>算法<select name="method" id="lab-method">${execution==='recall'?nativeAlgorithmOptions(method):browserAlgorithmOptions(method)}</select></label>
  <p class="quiet" id="lab-method-note"></p>
@@ -110,7 +110,7 @@ function lab(p){
  <div class="actions"><button class="button" id="run-factor" type="submit">运行实验 →</button><button class="button secondary" id="stop-factor" type="button" disabled>停止</button></div></form><div id="native-panel" hidden></div>
 </section>
  <section class="lab-output" aria-labelledby="lab-result-title"><p class="eyebrow">计算记录</p><h2 id="lab-result-title">等待一个输入</h2><div id="lab-result" role="status" aria-live="polite"><p>运行后查看所选算法、精确整数、判定依据与工作量。</p></div></section></div>
- <section class="section"><h2>结果里的三种说法</h2><div class="explain-grid"><div><b>严格判定与可能素数</b><p>AKS与完整试除在必要步骤完成后给出确定性结论；Pocklington在证明条件成立后给出严格证书。Miller–Rabin在N小于2⁶⁴时也能确定判定；超过该范围时，本实验只报告有限轮通过，不能当作素数证明。</p></div><div><b>合数证据与分解</b><p>完全幂、非平凡因子、失败的多项式同余或Miller–Rabin见证都可给出合数证据。见证不一定是因子；分解结果也需要另查素性。</p></div><div><b>未完成就是未完成</b><p>默认不设步数、时间或AKS阶参数的人为上限；也可在计算设置中自行指定。手动停止、自设上限或真实平台资源不足时不提供完成结论。0与1既不是素数，也不是合数。</p></div></div>${link('#/read/implementations','各实现的范围（第 44 章）→','text-link')}</section>`;
+ <section class="section"><h2>结果里的三种说法</h2><div class="explain-grid"><div><b>严格判定与可能素数</b><p>AKS与完整试除在必要步骤完成后给出确定性结论；Pocklington在证明条件成立后给出严格证书。Miller–Rabin在N小于2⁶⁴时也能确定判定；超过该范围时，本实验只报告有限轮通过，不能当作素数证明。</p></div><div><b>合数证据与分解</b><p>完全幂、非平凡因子、失败的多项式同余或Miller–Rabin见证都可给出合数证据。见证不一定是因子；分解结果也需要另查素性。</p></div><div><b>未完成就是未完成</b><p>默认不设步数、时间或AKS阶参数的人为上限；也可在计算设置中自行指定。手动停止、自设上限或真实平台资源不足时不提供完成结论。0与1既不是素数，也不是合数。</p></div></div>${link('#/read/implementations',`各实现的范围（${e(book.chapter('article','implementations')?.label??'')}）→`,'text-link')}</section>`;
 }
 function search(p){
  const q=p.get('q')||'';
@@ -271,7 +271,7 @@ async function render(){
  stopWorker();const {path,params}=parseRoute(location.hash);
  if(path==='/read'){navigate('/contents',{},true);return;}
  const view=page(path,params)||{html:notFound(),title:'没有这一页',wide:true};
- main.innerHTML=view.home?view.html:frame(book,view.current??null,view.html,{aside:view.aside,wide:view.wide});
+ main.innerHTML=renumberLinks(book,view.home?view.html:frame(book,view.current??null,view.html,{aside:view.aside,wide:view.wide}));
  if(view.cls)main.querySelector('article.prose')?.classList.add(view.cls);
  document.title=view.title?`${view.title} · 整数分解`:'整数分解';
  const key=navKey(path,view);

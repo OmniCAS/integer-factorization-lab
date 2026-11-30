@@ -33,6 +33,13 @@
       "reviewedAt": "2026-11-30"
     },
     {
+      "id": "rh-and-factoring",
+      "title": "黎曼猜想在分解里起什么作用",
+      "path": "docs/book/rh-and-factoring.md",
+      "summary": "GRH 用在哪一步：小的非剩余与见证、确定性判素、由 φ(N) 的倍数分解、类群方法；它管不到的启发式；与 2026 年两条新定理的关系。",
+      "reviewedAt": "2026-11-30"
+    },
+    {
       "id": "case-2018",
       "title": "432 位整数的分解",
       "path": "docs/book/case-2018.md",

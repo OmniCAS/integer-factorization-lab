@@ -54,6 +54,17 @@ const routeExists=href=>{
 };
 for(const article of data.articles)for(const match of article.html.matchAll(/href="(#\/[^"]*)"/g))assert.ok(routeExists(match[1].replaceAll('&amp;','&')),`${article.id}: no such page ${match[1]}`);
 for(const match of JSON.stringify(data.home).matchAll(/#\/[A-Za-z0-9\/_-]+/g))assert.ok(routeExists(match[0]),`home: no such page ${match[0]}`);
+// Chapter numbers in the main text are links, renumbered when the page is drawn; a number written
+// as plain text would go stale when a chapter is inserted.
+const mainRefs=new Set(data.book.parts.filter(part=>!part.appendix).flatMap(part=>part.chapters).filter(chapter=>chapter.kind==='article').map(chapter=>chapter.ref));
+const chapterHref=href=>{const [,head,id]=href.replace(/^#/,'').split('?')[0].split('/');return placed.some(chapter=>(chapter.kind==='guide'&&head==='algorithm'||chapter.kind==='article'&&head==='read')&&chapter.ref===id);};
+for(const article of data.articles.filter(article=>mainRefs.has(article.id))){
+ for(const match of article.html.matchAll(/<a\b[^>]*href="(#\/[^"]*)"[^>]*>(第 ?\d+ ?章)<\/a>/g))assert.ok(chapterHref(match[1].replaceAll('&amp;','&')),`${article.id}: "${match[2]}" links to ${match[1]}, which is not a chapter`);
+ const plain=article.html.replace(/<a\b[^>]*>[\s\S]*?<\/a>/g,'').replace(/<pre[\s\S]*?<\/pre>/g,'');
+ const stray=plain.match(/第 ?\d+(?:[–、-]\d+)? ?章/);
+ assert.ok(!stray,`${article.id}: chapter number "${stray?.[0]}" written as plain text; link it to the chapter`);
+}
+assert.ok(!/第 ?\d+(?:[–、-]\d+)? ?章/.test(JSON.stringify({...data.home,actions:[]})),'home: chapter numbers are computed, not written');
 for(const step of data.home.steps)assert.ok(data.guides.some(guide=>guide.id===step.ref),`home: unknown step chapter ${step.ref}`);
 async function* walk(dir){for(const x of await fs.readdir(dir,{withFileTypes:true})){const p=path.join(dir,x.name);if(x.isDirectory())yield* walk(p);else yield p;}}
 for await(const f of walk('dist')){

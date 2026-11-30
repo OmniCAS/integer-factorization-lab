@@ -65,10 +65,17 @@ export function verifiedSplit(value,divisor){
 
 // Formulas are written as plain text with ^{…} and _{…} (or ^x, _x for one character) and are set
 // in the serif face; single Latin letters are italic. No TeX engine is involved.
+const MACROS=[[/\\mathbb\s*Z/g,'ℤ'],[/\\mathbb\s*Q/g,'ℚ'],[/\\mathbb\s*R/g,'ℝ'],[/\\mathbb\s*C/g,'ℂ'],[/\\mathbb\s*F/g,'𝔽'],[/\\mathbb\s*N/g,'ℕ'],
+ [/\s*\\pmod\s*\{([^{}]*)\}/g,' (mod $1)'],[/\s*\\pmod\s+(\S+)/g,' (mod $1)'],[/\\sqrt\s*\{([^{}]{2,})\}/g,'√($1)'],[/\\sqrt\s*\{([^{}])\}/g,'√$1'],[/\\sqrt\s*(\S)/g,'√$1'],
+ [/\\tilde\s*O/g,'Õ'],[/\\sum/g,'∑'],[/\\prod/g,'∏'],[/\\(gcd|lcm|ln|log|exp|deg|ord|mod)\b/g,'$1'],[/\\sim/g,'∼'],[/\\mid/g,'∣'],[/\\nmid/g,'∤'],
+ [/\\le(?:q)?\b/g,'≤'],[/\\ge(?:q)?\b/g,'≥'],[/\\ne(?:q)?\b/g,'≠'],[/\\cdot/g,'·'],[/\\times/g,'×'],[/\\to\b/g,'→'],[/\\in\b/g,'∈'],[/\\infty/g,'∞'],
+ [/\\equiv/g,'≡'],[/\\approx/g,'≈'],[/\\ll/g,'≪'],[/\\gg/g,'≫'],[/\\[,;! ]/g,' '],[/\\\{/g,'{'],[/\\\}/g,'}']];
 export function mathHTML(source){
- let s=escapeHTML(String(source??'').trim());
+ let s=String(source??'').trim();
+ for(const [pattern,replacement] of MACROS)s=s.replace(pattern,replacement);
+ s=escapeHTML(s);
  for(let previous;previous!==s;){previous=s;s=s.replace(/\^\{([^{}]*)\}/g,'<sup>$1</sup>').replace(/_\{([^{}]*)\}/g,'<sub>$1</sub>');}
- s=s.replace(/\^([A-Za-z0-9α-ω∞])/g,'<sup>$1</sup>').replace(/_([A-Za-z0-9α-ω])/g,'<sub>$1</sub>');
+ s=s.replace(/\^([A-Za-z0-9α-ω∞×*+−′])/g,'<sup>$1</sup>').replace(/_([A-Za-z0-9α-ω])/g,'<sub>$1</sub>');
  return s.split(/(<[^>]+>)/).map(part=>part.startsWith('<')?part:part.replace(/(?<![A-Za-z&])([A-Za-z])(?![A-Za-z;])/g,'<i>$1</i>')).join('');
 }
 // Short texts kept in JSON: $formula$, [text](#/route or https://…), **strong**; everything else is escaped.
