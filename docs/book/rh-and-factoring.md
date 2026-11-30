@@ -22,7 +22,7 @@ $$S(ψ) = \sum_{n<x} Λ(n) ψ(n) (x - n)$$
 
 其中 $ψ$ 取 $χ$ 与主特征 $χ_0$。按假设，两者只在 $\gcd(n, m) > 1$ 的项上不同，相差 $O(x \ln m)$。由显式公式，$S(χ_0) = x^2/2 + O(x \ln m)$；而 $S(χ)$ 等于对 $L(s, χ)$ 的零点 $ρ$ 求和 $−\sum_ρ x^{ρ+1}/(ρ(ρ+1))$ 加上 $O(x \ln m)$。GRH 说每个 $ρ$ 的实部是 $1/2$，又 $\sum_ρ 1/|ρ(ρ+1)| ≪ \ln m$，所以 $S(χ) = O(x^{3/2} \ln m)$。于是 $x^2 ≪ x^{3/2} \ln m$，即 $x ≪ (\ln m)^2$。Bach 把常数算到 2。
 
-不假设 GRH，最好的结论要弱得多。对素数 $p$，最小的二次非剩余不超过 $p^{1/(4\sqrt e) + ε} ≈ p^{0.152}$（Burgess 的特征和估计加上 Vinogradov 的技巧）。这是 $p$ 的幂，关于位长是指数的。
+不假设 GRH，最好的结论要弱得多。对素数 $p$，最小的二次非剩余不超过 $p^{1/(4\sqrt e) + ε} ≈ p^{0.152}$（Burgess 的特征和估计加上 Vinogradov 的技巧）。这是 $p$ 的幂，关于位长是指数的。对奇合数 $N$ 的最小强见证，Burthe 1997 无条件地证明了 $O_ε(N^{1/(6\sqrt e)+ε})$。
 
 ## 由它得到的三条结论
 
@@ -54,7 +54,7 @@ $ψ_{12}$ 对 37 以内的全部素数底数都是强伪素数，最小强见证
 
 ## 类群方法：GRH 先给出界，后来被去掉
 
-二次型类群方法是 GRH 真正把“估计”变成“定理”的地方。假设 GRH，判别式 $Δ$ 的类群由范数不超过 $c(\ln |Δ|)^2$ 的素型生成，这样算法只需要在很小的一组生成元上找关系。
+二次型类群方法是 GRH 真正把“估计”变成“定理”的地方。假设 GRH，判别式 $Δ$ 的类群由范数小于 $12(\ln |Δ|)^2$ 的素型生成（Bach 1990），这样算法只需要在很小的一组生成元上找关系。
 
 | 结论 | 假设 | 后来的无条件结果 |
 |---|---|---|
@@ -62,7 +62,9 @@ $ψ_{12}$ 对 37 以内的全部素数底数都是强伪素数，最小强见证
 | Seysen 1987：随机 $L_N[1/2, \sqrt{5/4}]$ | GRH | |
 | A. K. Lenstra 1988：随机 $L_N[1/2, 1]$ | GRH | Lenstra 与 Pomerance 1992：随机 $L_N[1/2, 1 + o(1)]$（[第 32 章](#/algorithm/lenstra-pomerance)） |
 
-GRH 在这里用来控制所有二次特征；不假设它时，可能出问题的只有带“例外零点”（Siegel 零点）的那些特征，而 Landau–Page 定理说一定范围内至多有一个。Lenstra 与 Pomerance 的论证，要点是把这个可能的例外单独处理掉，使分析对其余情形无条件成立。
+按 Lenstra 与 Pomerance 论文引言的说法，GRH 在 Seysen 与 A. K. Lenstra 的分析里用了两次。一是保证类群里有足够多的光滑型，归结为两个关键区间里有足够多满足 $(Δ/p) = 1$ 的素数 $p$；二是保证范数不超过 $c_0(\ln|Δ|)^2$ 的素型生成类群。他们的办法是同时用四个判别式 $Δ = −dN$，$d$ 取四个固定的乘子（$N ≡ 1 \pmod 4$ 时取 $3, 4, 7, 8$）。每个区间至多让一个乘子失败，牺牲至多两个之后，至少还剩一个乘子两处都好。生成元则改为随机取 $(\ln|Δ|)^{O(1)}$ 个素型，素数取到 $\exp(c_4(\ln|Δ|)^2)$ 这样大的范围；这时唯一的障碍是可能存在的例外零点，而论文指出，例外零点反而让随机素型更容易生成整个类群。
+
+同一篇论文还说明，Schnorr 与 Lenstra 的随机类群法（SPAR）原先猜测的 $L_N[1/2, 1]$ 必须撤回：有一个相当稠密的整数序列，使它的分析所依赖的假设不成立。
 
 ## GRH 管不到的地方
 
@@ -72,7 +74,9 @@ GRH 在这里用来控制所有二次特征；不假设它时，可能出问题�
 - 椭圆曲线法：$p + 1 − 2\sqrt p$ 到 $p + 1 + 2\sqrt p$ 这个短区间里有足够多光滑数；
 - Pollard ρ：迭代像随机映射。
 
-这些都不是 GRH 的推论，假设 GRH 也证不出来。GRH 对光滑数的分布确实有话说：记 $Ψ(x, y)$ 为不超过 $x$、素因子都不超过 $y$ 的整数个数，$u = \ln x / \ln y$，$ρ$ 为 Dickman 函数。Hildebrand 1984 证明，RH 等价于在 $y ≥ (\log x)^{2+ε}$ 的整个范围内 $Ψ(x, y) = x ρ(u) · exp(O(\log(u+1)/\log y))$。但分解用到的光滑界 $y$ 是 $L_x[1/2]$ 或 $L_x[1/3]$ 的量级，远在已经无条件证明的范围之内，RH 加不了任何东西。难的不是“光滑数有多少”，而是“这些特定的数是不是光滑”。
+这些都不是 GRH 的推论，假设 GRH 也证不出来。GRH 对光滑数的分布确实有话说：记 $Ψ(x, y)$ 为不超过 $x$、素因子都不超过 $y$ 的整数个数，$u = \ln x / \ln y$，$ρ$ 为 Dickman 函数。Hildebrand 1984 证明，RH 等价于在 $y ≥ (\log x)^{2+ε}$ 的整个范围内 $Ψ(x, y) = x ρ(u) · exp(O(\log(u+1)/\log y))$。但分解用到的光滑界 $y$ 是 $L_x[1/2]$ 或 $L_x[1/3]$ 的量级，远在已经无条件证明的范围之内，RH 在这里加不了任何东西。难的不是“光滑数有多少”，而是“这些特定的数是不是光滑”。
+
+RH 离椭圆曲线法最近的一步是 Soundararajan 2010：假设 RH，对每个 $ε > 0$，区间 $[x, x + C(ε)\sqrt x]$ 里有一个素因子都小于 $x^ε$ 的整数。椭圆曲线法要的是这样长的区间里有足够多 $\exp(\sqrt{\ln x \ln\ln x})$-光滑数，作者在文中说明这一结果还不够用。2015 年 Matomäki 与 Radziwiłł 无条件地证明了同样的存在性。
 
 ## 2026 年的两条新结论与 GRH
 
@@ -101,5 +105,8 @@ GRH 在这里用来控制所有二次特征；不假设它时，可能出问题�
 - F. Morain, G. Renault, B. Smith, Deterministic factoring with oracles, *AAECC* 34 (2023), 663–690。[arXiv:1802.08444](https://arxiv.org/abs/1802.08444)
 - H. W. Lenstra, Jr., C. Pomerance, A rigorous time bound for factoring integers, *J. Amer. Math. Soc.* 5 (1992), 483–516。[AMS](https://www.ams.org/jams/1992-05-03/S0894-0347-1992-1137100-0/)
 - D. Harvey, An exponent one-fifth algorithm for deterministic integer factorisation, *Math. Comp.* 90 (2021)。[arXiv:2010.05450](https://arxiv.org/abs/2010.05450)
-- A. Hildebrand, Integers free of large prime factors and the Riemann hypothesis, *Mathematika* 31 (1984), 258–271。[doi](https://doi.org/10.1112/s0025579300012481)
+- R. J. Burthe Jr., Upper bounds for least witnesses and generating sets, *Acta Arith.* 80 (1997), 311–326。[PDF](http://matwbn.icm.edu.pl/ksiazki/aa/aa80/aa8042.pdf)
+- K. Soundararajan, Smooth numbers in short intervals, 2010。[arXiv:1009.1591](https://arxiv.org/abs/1009.1591)
+- K. Matomäki, M. Radziwiłł, Multiplicative functions in short intervals, *Ann. of Math.* 183 (2016)。[arXiv:1501.04585](https://arxiv.org/abs/1501.04585)
+- A. Hildebrand, Integers free of large prime factors and the Riemann hypothesis, *Mathematika* 31 (1984), 258–271。[doi](https://doi.org/10.1112/s0025579300012481)。等价式的范围以 Hildebrand 与 Tenenbaum 的综述 [Integers without large prime factors](https://jtnb.centre-mersenne.org/item/10.5802/jtnb.101.pdf)（*J. Théor. Nombres Bordeaux* 5, 1993）第 1 节的表述为准：在 $y ≥ 2$，$1 ≤ u ≤ y^{1/2−ε}$ 上一致成立。
 - Cogentic 的两篇论文：[google-research 提交 3f540f4](https://github.com/google-research/google-research/tree/3f540f420bfae7e6ce48365a68d0ae003feb2f87/cogentic_research_papers)
