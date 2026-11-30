@@ -1,0 +1,29 @@
+name = "CogenticLean"
+defaultTargets = ["CogenticLean", "Challenge", "Solution"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "CogenticLean"
+
+# The statements checked by comparator, with `sorry` (Challenge/) and proved (Solution/).
+[[lean_lib]]
+name = "Challenge"
+globs = ["Challenge.+"]
+
+[[lean_lib]]
+name = "Solution"
+globs = ["Solution.+"]
+
+# The independent formalization of the randomized paper (for the two classical inputs proved here).
+[[require]]
+name = "IntegerFactorization"
+git = "https://github.com/jhparkerb/integer_factorization"
+rev = "ffa3ee26ed37c86f1a654211eb4306a4bac30747"

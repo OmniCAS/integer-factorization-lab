@@ -74,7 +74,7 @@ theorem Cogentic.CI.absDiscrPowLe : IntegerFactorization.AbsDiscrPowLe
 
 确定性论文的证明分两半。第一部分（§2–§6）证明 Theorem 1.2：已知一个被所有 $p − 1$ 整除的偶数 $M̃$，就能确定地拆开 $N$。它的核心是分析的：在 $2^K − 1$ 个二次域和它们两两的复合域里枚举单位与短的主理想生成元，用 Walsh–Hadamard 正性和二次域上的 Burgess 型估计，证明其中一定有让“活跃特征” $χ$ 取 $−1$ 的元素。第二部分（§7–§11）证明 Theorem 1.3：确定地造出这样的 $M̃$，核心是基 $m$ 多项式对、零点密度估计和 Gram 矩阵的正定性。
 
-把这两个核心接成算法的那一层是初等的，不用任何经典解析结果。这一层写成了 Lean 4 证明（Lean v4.36.0，Mathlib），12 条陈述由 comparator 检查：陈述与证明分开存放，证明只依赖 `propext`、`Classical.choice`、`Quot.sound`。算法写成 Lean 函数，证明的是它们的正确性。
+把这两个核心接成算法的那一层是初等的，不用任何经典解析结果。这一层写成了 Lean 4 证明（Lean v4.36.0，Mathlib；本书仓库的 [`lean/`](https://github.com/OmniCAS/integer-factorization-lab/tree/main/lean) 目录），12 条陈述由 comparator 检查：陈述与证明分开存放，证明只依赖 `propext`、`Classical.choice`、`Quot.sound`。算法写成 Lean 函数，证明的是它们的正确性。
 
 ### Miller 的阶测试
 
@@ -166,6 +166,6 @@ Theorem 1.2(a) 与 Theorem 1.3 本身：第一部分 §4–§6（单位与主理
 
 - Google Research，`cogentic_research_papers`，[提交 3f540f4](https://github.com/google-research/google-research/tree/3f540f420bfae7e6ce48365a68d0ae003feb2f87/cogentic_research_papers)：[随机算法](https://github.com/google-research/google-research/tree/3f540f420bfae7e6ce48365a68d0ae003feb2f87/cogentic_research_papers/integer_factorization)、[确定性算法](https://github.com/google-research/google-research/tree/3f540f420bfae7e6ce48365a68d0ae003feb2f87/cogentic_research_papers/deterministic_factoring_l34)、[离散对数](https://github.com/google-research/google-research/tree/3f540f420bfae7e6ce48365a68d0ae003feb2f87/cogentic_research_papers/discrete_logarithm)。论文按 CC-BY-4.0 发布，目录其余内容按 Apache-2.0。
 - Jason Parker 与 Claude，`integer_factorization`，[提交 ffa3ee2](https://github.com/jhparkerb/integer_factorization/tree/ffa3ee26ed37c86f1a654211eb4306a4bac30747)：定理陈述在 `IntegerFactorization/Statement.lean`，证明在 `IntegerFactorization/Main.lean`，假设在 `ClassicalInputs.lean` 与 `CostModel.lean`，记账的步骤在 `docs/costs.md`，与论文的差别在 `docs/DEVIATIONS.md`。Apache-2.0。
-- 确定性论文初等部分的 Lean 证明，以及 C12、C17 的证明：Lean 4 v4.36.0 与 Mathlib v4.36.0；陈述在 `Challenge/Deterministic.lean`、`Challenge/ClassicalInputs.lean`，证明在 `CogenticLean/`，comparator 配置在 `comparator/`（两组共 15 条陈述）。Apache-2.0。
+- 确定性论文初等部分的 Lean 证明，以及 C12、C17 的证明：本书仓库的 [`lean/`](https://github.com/OmniCAS/integer-factorization-lab/tree/main/lean) 目录，Lean 4 v4.36.0 与 Mathlib v4.36.0。陈述在 `lean/Challenge/Deterministic.lean`、`lean/Challenge/ClassicalInputs.lean`，证明在 `lean/CogenticLean/`，comparator 配置在 `lean/comparator/`（两组共 15 条陈述），对应的自然语言证明在 `lean/docs/proofs.md`。
 - Google DeepMind，`formal-quantum-computation`，[提交 489edc7](https://github.com/google-deepmind/formal-quantum-computation/tree/489edc7039aa4cdded53724b39ea90e33d2c88b4)：`QuantumComputation/Algorithms/QFT/Verification.lean`。Apache-2.0。对应的论文是 [arXiv:2611.09822](https://arxiv.org/abs/2611.09822)。
 - Cogentic 系统本身：[arXiv:2609.40324](https://arxiv.org/abs/2609.40324)。

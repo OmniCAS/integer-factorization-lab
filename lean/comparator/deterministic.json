@@ -1,0 +1,24 @@
+{
+    "challenge_module": "Challenge.Deterministic",
+    "solution_module": "Solution.Deterministic",
+    "theorem_names": [
+        "Cogentic.Det.v2_spec",
+        "Cogentic.Det.lemma_3_1_1",
+        "Cogentic.Det.lemma_3_1_2_general",
+        "Cogentic.Det.lemma_3_1_2",
+        "Cogentic.Det.activeModulus_spec",
+        "Cogentic.Det.lemma_3_1_3",
+        "Cogentic.Det.lemma_11_1",
+        "Cogentic.Det.theorem_1_1_correct",
+        "Cogentic.Det.theorem_1_1_cost",
+        "Cogentic.Det.theorem_1_1_littleO",
+        "Cogentic.Det.specs_satisfiable",
+        "Cogentic.Det.theorem_1_2b_check"
+    ],
+    "permitted_axioms": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+    ],
+    "enable_nanoda": false
+}

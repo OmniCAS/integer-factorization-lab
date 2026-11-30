@@ -1,0 +1,15 @@
+{
+    "challenge_module": "Challenge.ClassicalInputs",
+    "solution_module": "Solution.ClassicalInputs",
+    "theorem_names": [
+        "Cogentic.CI.discIndexFormula",
+        "Cogentic.CI.absDiscrPowLe",
+        "Cogentic.CI.theorem_1_1_of_fifteen"
+    ],
+    "permitted_axioms": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+    ],
+    "enable_nanoda": false
+}
