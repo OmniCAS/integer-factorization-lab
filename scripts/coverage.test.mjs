@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import * as lib from '../web/lib.js';
+import * as bookModule from '../web/book.js';
 import * as native from '../web/native.js';
 import * as records from '../web/experiment-record.js';
 import * as problems from '../web/problem-library.js';
@@ -22,7 +23,7 @@ async function browser(hash,fixture=data){
  const console=new VirtualConsole();console.on('jsdomError',error=>errors.push(error));
  const dom=new JSDOM(markup,{url:`https://int-fac.lookeng.cn/${hash}`,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:console});
  const {window}=dom;window.scrollTo=()=>{};window.HTMLElement.prototype.scrollIntoView=()=>{};
- Object.assign(window,lib,native,records,problems,{e:lib.escapeHTML});
+ Object.assign(window,lib,native,records,problems,bookModule,{e:lib.escapeHTML});
  window.Worker=class{constructor(...args){workers.push(args);throw Error('Reading coverage must not start computation');}};
  const fetch=async(input,options={})=>{
   const u=new URL(String(input),window.document.baseURI);calls.push({path:u.pathname,method:options.method||'GET'});
@@ -76,39 +77,44 @@ test('31条公开覆盖逐项对应方法，源文件存在且不把构建中/�
  const published=JSON.parse(await fs.readFile(path.join(root,'dist/resources/content/implementation-coverage.json'),'utf8'));assert.deepEqual(published,coverage);
 });
 
-test('新结构实现详情提供具体源码/测试与缺失的e，不沿用旧的无实现占位',async()=>{
+test('算法章的“实现与运行”列出实际的源码与测试，不带盘点用语',async()=>{
  const f=await browser('#/algorithm/wiener');
  try{
-  const section=f.document.querySelector('[data-implementation-coverage="wiener"]');assert.ok(section);
-  assert.match(section.textContent,/结构实现.*小例已验/);assert.match(section.textContent,/公开e|原题没有e/);assert.match(section.textContent,/尚未加入既有factor/);
+  const section=f.document.querySelector('[data-implementation="wiener"]');assert.ok(section);
   assert.ok(codeLinks(section).includes('algorithms/structured.py'));assert.ok(codeLinks(section).includes('tests/test_structured.py'));
-  assert.doesNotMatch(section.textContent,/本站未附此方法的可运行实现/);assert.match(section.textContent,/实现盘点 2026-11-28/);assert.match(section.textContent,/文献快照 2026-11-26/);idle(f);
+  assert.doesNotMatch(section.textContent,/实现盘点|文献快照|小例已验|本站/);idle(f);
  }finally{f.close();}
+ const ecm=await browser('#/algorithm/ecm');
+ try{
+  const paths=codeLinks(ecm.document.querySelector('[data-implementation="ecm"]'));
+  for(const expected of ['algorithms/ecm.py','algorithms/ecm_montgomery.py'])assert.ok(paths.includes(expected),expected);
+  assert.ok(ecm.document.querySelector('[data-implementation="ecm"] a[href^="#/lab?"]'));idle(ecm);
+ }finally{ecm.close();}
 });
 
-test('未复现理论保留缺口，实际小例提供对应源码且不混用GNFS/SNFS',async()=>{
+test('没有实现的理论结果写明没有实现并给出原文，有小例的方法给出自己的源码',async()=>{
  for(const id of ['cogentic-randomized','cogentic-deterministic','fan-factories']){
   const f=await browser(`#/algorithm/${id}`);
   try{
-   const section=f.document.querySelector('[data-implementation-coverage]');assert.ok(section);
+   const section=f.document.querySelector('[data-implementation]');assert.ok(section);
    assert.equal(codeLinks(section).length,0);assert.ok(section.querySelector('a[href^="https://"]'));
-   assert.match(section.textContent,/无.*执行|未实现|未复现|无仓库/);idle(f);
+   assert.match(section.textContent,/没有实现/);idle(f);
   }finally{f.close();}
  }
  for(const [id,source]of [['coppersmith','algorithms/coppersmith.py'],['snfs','integrations/snfs_example.py']]){
   const f=await browser(`#/algorithm/${id}`);
   try{
-   const section=f.document.querySelector('[data-implementation-coverage]');assert.ok(section);
+   const section=f.document.querySelector('[data-implementation]');assert.ok(section);
    assert.ok(codeLinks(section).includes(source),`${id}: its own implementation source`);
-   assert.match(section.textContent,/小例|实践/);assert.match(section.textContent,/原题|输入/);idle(f);
+   assert.match(section.textContent,/小例/);idle(f);
   }finally{f.close();}
  }
 });
 
-test('覆盖文章有独立盘点日期且源码/测试/JSON链接均落在实际发布内容',async()=>{
+test('实现覆盖表在附录里，其中的源码、测试与JSON链接均落在实际发布内容',async()=>{
  const f=await browser('#/read/implementation-coverage');
  try{
-  assert.match(f.document.querySelector('.reader-bar').textContent,/实现盘点 2026-11-28.*文献快照 2026-11-26/);
+  assert.match(f.document.querySelector('.chapter-head h1').textContent,/^附录 [A-Z]/);
   const paths=codeLinks(f.document.querySelector('.prose'));
   for(const expected of ['algorithms/structured.py','algorithms/perfect_power.py','tests/test_structured.py','benchmarks/runner.py','benchmarks/worker.py','integrations/adapter.py'])assert.ok(paths.includes(expected),expected);
   assert.ok(f.document.querySelector('a[href="resources/content/implementation-coverage.json"]'));idle(f);
@@ -127,15 +133,15 @@ test('自有执行器源码可查看，第三方程序/凭据加载器不进入�
  }finally{f.close();}
 });
 
-test('统一对比入口仅在文章存在时显示，阅读和选择方法均不发起计算',async()=>{
+test('对照数据一篇不存在时目录里不出现它，阅读不发起计算',async()=>{
  const absent=structuredClone(data);absent.articles=absent.articles.filter(x=>x.id!=='benchmark-2018-comparison');absent.manifest.reports=absent.manifest.reports.filter(x=>x.id!=='benchmark-2018-comparison');
- for(const hash of ['#/','#/algorithm/ecm']){
-  const f=await browser(hash,absent);try{assert.equal(f.document.querySelector('a[href="#/read/benchmark-2018-comparison"]'),null);idle(f);}finally{f.close();}
+ for(const hash of ['#/contents','#/algorithm/ecm','#/lab?execution=browser']){
+  const f=await browser(hash,absent);try{assert.equal(f.document.querySelector('.book-toc a[href="#/read/benchmark-2018-comparison"], .lab-challenge a[href="#/read/benchmark-2018-comparison"]'),null);idle(f);}finally{f.close();}
  }
  const present=structuredClone(absent);
  // In-memory DOM fixture only: never create a placeholder publication/file.
  present.articles.push({id:'benchmark-2018-comparison',title:'2018原题统一对比',path:'docs/benchmark-2018-comparison.md',summary:'隔离测试',html:'<h1>隔离测试</h1>',toc:[],text:'隔离测试'});
- for(const hash of ['#/','#/algorithm/ecm']){
-  const f=await browser(hash,present);try{assert.match(f.document.querySelector('a[href="#/read/benchmark-2018-comparison"]').textContent,/2018原题统一对比/);idle(f);}finally{f.close();}
+ for(const hash of ['#/contents','#/algorithm/ecm']){
+  const f=await browser(hash,present);try{assert.match(f.document.querySelector('.book-toc a[href="#/read/benchmark-2018-comparison"]').textContent,/统一对照/);idle(f);}finally{f.close();}
  }
 });

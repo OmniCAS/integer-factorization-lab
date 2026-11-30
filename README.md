@@ -8,7 +8,24 @@ OmniCAS 的整数分解研究入口：算法机制与实现、竞赛题源、文
 
 ## 阅读与运行
 
-网站新增“全站目录册”和七章算法原理目录：31种分解/结构/研究方法与4种素性方法各有独立页面，包含数学关系、步骤、小例、正确性、复杂度、边界及相关方法；页内目录可直接定位。目录页可下载同源Excel，一张总目录加35张算法工作表。阅读入口见[原理手册说明](docs/algorithm-handbook.md)，维护数据为`content/handbook.json`、`content/algorithm-guides.json`及`content/primality-guides.json`。教学内容校对日期与文献快照分别展示；新讲解不改变实际实现/复现状态。
+网站是一本书：首页给出问题的陈述、现在能做到哪里、从哪里读起；正文 47 章分十个部分，章连续编号，左侧是全书目录。
+
+| 部分 | 章 | 内容 |
+|---|---|---|
+| 问题 | 1–3 | 问题本身，难度由什么决定，拿到一个数先做什么 |
+| 素性 | 4–7 | 试除、Miller–Rabin、Pocklington、AKS |
+| 小因子与特殊形状 | 8–13 | 试除与完全幂、ρ、p−1、p+1、椭圆曲线法、Fermat |
+| 筛法 | 14–16 | 二次筛、数域筛、特殊数域筛 |
+| RSA 与额外信息 | 17–28 | 批量 gcd、小私钥、小根、部分泄露、签名出错等 |
+| 量子 | 29–31 | Shor、Regev、经典模拟 |
+| 理论上界与新结果 | 32–42 | 严格上界、2026 年的两条定理与它们的形式化、GPU 纪录等 |
+| 实际计算 | 43–45 | 成熟工具、本书的实现、在线实验 |
+| 一个完整的例子 | 46 | 432 位整数的分解 |
+| 题目 | 47 | 题库与竞赛 |
+
+附录是方法索引、出处、源码、实验的原始记录和 2026-11-26 的调研笔记。
+
+书的结构在 `content/book.json`（部分与章），首页文字在 `content/home.json`；新写的章在 `docs/book/`，其中公式写成 `$…$`，图写成 ```` ```figure <名字>``` ````，由 `web/book.js` 用站内数据画出。35 个算法章的文字在 `content/algorithm-guides.json` 与 `content/primality-guides.json`，同一份数据也导出为 Excel（附录 A 可下载）。`web/book.js` 负责目录、首页与章页，`web/app.js` 负责路由和实验、题库、出处、源码等交互页；样式的设计变量在 `web/style.css` 开头。
 
 ```sh
 # 网站：Node.js >= 22，npm lockfile 固定依赖
@@ -81,13 +98,15 @@ HS09与SNFS的构建和独立命令见[成熟后端接口](integrations/README.m
 | `content/algorithms.json` | 算法机制、条件、复杂度、实现与原始来源 |
 | `content/competitions.json` | 竞赛及题目、整数分解相关程度、题源缺口 |
 | `content/sources.json`、`content/data/` | 可检索来源登记与原始整理表 |
-| `content/manifest.json`、`docs/research/` | 连续阅读目录、完整调研与后续思想 |
+| `content/book.json`、`content/home.json`、`docs/book/` | 书的结构（部分与章）、首页文字、新写的章 |
+| `content/manifest.json`、`docs/research/` | 文章清单；2026-11-26 的调研笔记与由它改写的几章 |
 | `algorithms/`、`tests/` | 纯 Python 教学实现与正确性检查 |
 | `practices/`、`docs/algorithm-practices.md` | 独立子进程的小例、精确校验、逐方法实践与未复现缺口 |
 | `benchmarks/` | 独立进程基准 runner、精确分区协议、资源控制与分时素性分类 |
 | `integrations/` | 成熟 CLI 后端登记、YAFU／CADO 适配与验证；不包含第三方二进制 |
 | `server/` | Recall 原生引擎、认证作业、进程控制及集成测试；依赖在 `server/requirements.txt` |
-| `web/`、`scripts/` | 网站界面、构建与内容验证 |
+| `web/book.js`、`web/app.js`、`web/style.css` | 书的目录、首页与章页；路由与交互页；设计变量与版式 |
+| `scripts/` | 构建、内容检查与页面测试 |
 | `docs/implementations.md` | API、CLI、预算与素性状态说明 |
 | `docs/experiment-protocol.md` | 可复算实验、计时和 AI 优化的验收约定 |
 | `docs/implementation-coverage.md`、`docs/benchmark-2018-comparison.md` | 31 方法输入条件与本轮原题统一实测对照 |
@@ -110,7 +129,7 @@ HS09与SNFS的构建和独立命令见[成熟后端接口](integrations/README.m
 
 原生实验现在支持逐因子发现后分别证明、搜索/证明分时记录及同任务切算法续算；用户可设置本轮秒数和受支持算法的操作预算，默认0不限。实验页的2018题目按钮可完整载入432位样例。
 
-[432位整数的实测案例](docs/cmsecc-2018-02-example.md)公开逐因子搜索、素性验证、ρ并发与ECM/SIQS对照时间。该案例目前得到7个已证素因子及327位合数余数，尚未完成全部分解；完整数值与经审阅的测量数据可在站内读取。
+[432 位整数的分解](docs/book/case-2018.md)是书的第 46 章：已找到 8 个素因子，余下 289 位的合数没有分解。[逐步记录](docs/cmsecc-2018-02-example.md)（附录）保留 2026-11-28 那一轮的完整操作，当时的状态是 7 个素因子与 327 位余数。
 
 该案例的网页过程记录还可逐步展开实际操作、输入与前处理、运行参数、起止与耗时、结束及清理，并分页查看全部225条ECM曲线。各组计时单独核对；未记录完整连续总时钟时明确保留缺口。
 

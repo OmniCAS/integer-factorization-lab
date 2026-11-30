@@ -34,11 +34,32 @@ for(const article of data.articles){
   else if(!/^(?:https?:|#\/)/.test(href))throw Error(`${article.id}: unresolved link ${href}`);
  }
 }
+// The book: every algorithm page and article is a chapter exactly once, and every link written by
+// hand in a chapter or on the home page leads to a page that exists.
+const placed=data.book.parts.flatMap(part=>part.chapters),partIds=new Set(data.book.parts.map(part=>part.id));
+for(const [kind,items] of [['guide',data.guides],['article',data.articles]]){
+ const refs=placed.filter(chapter=>chapter.kind===kind).map(chapter=>chapter.ref);
+ assert.equal(new Set(refs).size,refs.length,`book: a ${kind} appears twice`);
+ for(const item of items)assert.ok(refs.includes(item.id),`book: ${kind} ${item.id} is not in any part`);
+ for(const ref of refs)assert.ok(items.some(item=>item.id===ref),`book: unknown ${kind} ${ref}`);
+}
+const routeExists=href=>{
+ const [route]=href.replace(/^#/,'').split('?'),[,head,id]=route.split('/');
+ if(['contents','lab','competitions','algorithms','sources','code','search'].includes(head)&&!id)return true;
+ if(head==='algorithm')return data.guides.some(guide=>guide.id===id);
+ if(head==='read')return data.articles.some(article=>article.id===id);
+ if(head==='part')return partIds.has(id);
+ if(head==='competition')return data.competitions.some(item=>item.id===id);
+ return false;
+};
+for(const article of data.articles)for(const match of article.html.matchAll(/href="(#\/[^"]*)"/g))assert.ok(routeExists(match[1].replaceAll('&amp;','&')),`${article.id}: no such page ${match[1]}`);
+for(const match of JSON.stringify(data.home).matchAll(/#\/[A-Za-z0-9\/_-]+/g))assert.ok(routeExists(match[0]),`home: no such page ${match[0]}`);
+for(const step of data.home.steps)assert.ok(data.guides.some(guide=>guide.id===step.ref),`home: unknown step chapter ${step.ref}`);
 async function* walk(dir){for(const x of await fs.readdir(dir,{withFileTypes:true})){const p=path.join(dir,x.name);if(x.isDirectory())yield* walk(p);else yield p;}}
 for await(const f of walk('dist')){
  assert.ok(!/(?:^|\/)(?:reference|playground|node_modules|\.git)(?:\/|$)|\.env/.test(f),`Forbidden output ${f}`);
  assert.ok(!/\.(?:pdf|ps|docx?|zip|ipynb|pem|key)$/i.test(f),`Raw archive/secret type ${f}`);
  assert.ok(path.extname(f)!=='.html'||f==='dist/index.html',`Unexpected HTML ${f}`);
 }
-for(const f of ['web/app.js','web/lib.js','web/factor-worker.js','scripts/build.mjs','scripts/dev.mjs'])execFileSync(process.execPath,['--check',f]);
+for(const f of ['web/app.js','web/book.js','web/lib.js','web/factor-worker.js','scripts/build.mjs','scripts/dev.mjs'])execFileSync(process.execPath,['--check',f]);
 console.log(`Content and output checks passed: ${data.articles.length} reader articles, ${data.code.length} code files, no raw research archive in dist.`);

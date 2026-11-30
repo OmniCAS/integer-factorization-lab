@@ -5,111 +5,139 @@
   "title": "整数分解研究室",
   "reports": [
     {
-      "id": "algorithm-handbook",
-      "title": "怎样读算法原理目录册",
-      "path": "docs/algorithm-handbook.md",
-      "summary": "35个独立原理页与同源Excel：按七类问题进入，区分素性判定、一次拆分和完整素因数分解。",
-      "reviewedAt": "2026-11-28"
+      "id": "problem",
+      "title": "整数分解问题",
+      "path": "docs/book/problem.md",
+      "summary": "要求的是什么，答案怎样验证，因子为什么都从 gcd 里出来。",
+      "reviewedAt": "2026-11-30"
+    },
+    {
+      "id": "difficulty",
+      "title": "难度由什么决定",
+      "path": "docs/book/difficulty.md",
+      "summary": "因子的大小与 N 的大小；L 记号；各方法的代价；现在能做到多大；估计与证明。",
+      "reviewedAt": "2026-11-30"
+    },
+    {
+      "id": "strategy",
+      "title": "拿到一个数先做什么",
+      "path": "docs/book/strategy.md",
+      "summary": "从判素、试除、ρ、p±1、椭圆曲线法到筛法的次序，以及按条件选方法。",
+      "reviewedAt": "2026-11-30"
+    },
+    {
+      "id": "formalization",
+      "title": "形式化：机器检查了什么",
+      "path": "docs/book/formalization.md",
+      "summary": "2026 年两条新定理的陈述，作者的形式化与一份独立形式化各到了哪一步。",
+      "reviewedAt": "2026-11-30"
+    },
+    {
+      "id": "case-2018",
+      "title": "432 位整数的分解",
+      "path": "docs/book/case-2018.md",
+      "summary": "八个素因子怎样找到，每种方法一分钟里做了什么，余下的 289 位为什么没有分解。",
+      "reviewedAt": "2026-11-30"
     },
     {
       "id": "algorithms",
       "title": "整数分解算法与前沿",
       "path": "docs/research/integer-factorization-algorithms.md",
-      "summary": "按输入条件选择方法，区分成熟基线、启发式分析、新理论声明与工程纪录。"
+      "summary": "2026-11-26 的综述：各类方法的适用条件、代价与当时的前沿。"
     },
     {
       "id": "mechanisms",
       "title": "主流算法的机制与成本",
       "path": "docs/research/mainstream-algorithm-mechanisms.md",
-      "summary": "从gcd出口理解试除、ρ、p±1、ECM、Fermat、QS与NFS，并连接教学实现。"
+      "summary": "从 gcd 出发讲试除、ρ、p±1、椭圆曲线法、Fermat、二次筛与数域筛的机制。"
     },
     {
       "id": "competitions",
       "title": "整数分解竞赛与挑战",
       "path": "docs/research/integer-factorization-competitions.md",
-      "summary": "国内历年赛题、Kaggle检索、国际竞赛与常设题源，保留完整性缺口。"
+      "summary": "国内历年赛题、Kaggle、国际竞赛与常设题目的调查。"
     },
     {
       "id": "source-readiness",
       "title": "题源与信息来源就绪状态",
       "path": "docs/research/competition-source-readiness.md",
-      "summary": "分别说明题面、信息、解答与运行状态，避免把简介视为完整原题。"
+      "summary": "各题目的题面、数据与解答能取得到什么程度。"
     },
     {
       "id": "polynomial-entrypoints",
       "title": "经典多项式时间分解的入口",
       "path": "docs/research/polynomial-factoring-entrypoints.md",
-      "summary": "平方同余、求阶与阶倍数、代数表示、可证明的弱化问题及研究判据。"
+      "summary": "多项式时间的经典分解算法需要找到什么：平方同余、求阶、新的代数表示。"
     },
     {
       "id": "quantum-simulation",
       "title": "经典随机模拟能否替代量子计算",
       "path": "docs/research/quantum-simulation.md",
-      "summary": "用H²的相位抵消解释概率与幅度，并区分通用状态向量成本与下界。"
+      "summary": "概率与幅度的区别，状态向量模拟的代价，已知的界。"
     },
     {
       "id": "ai-discovery",
       "title": "AI算法发现：证据与机制",
       "path": "docs/research/ai-algorithm-discovery-2026.md",
-      "summary": "比较精确构造、复杂度、内核优化和系统收益，保留人工与复现范围。"
+      "summary": "AI 系统对算法的实际贡献，按证据的种类分开看。"
     },
     {
       "id": "ai-roadmap",
       "title": "AI与数论的实验路线",
       "path": "docs/research/number-theory-experiment-roadmap.md",
-      "summary": "因子规模自适应组合、NFS局部优化和有证书构造搜索；优化实验尚未执行。"
+      "summary": "三个设想中的实验：按因子大小自适应的组合、数域筛的局部优化、带证书的构造搜索。"
     },
     {
       "id": "certificate-checks",
       "title": "两项独立证书核验",
       "path": "docs/research/ai-certificate-checks.md",
-      "summary": "已完成rank-48张量和11维593球的精确检查，未复现发现搜索或性能。"
+      "summary": "对两项由 AI 找到的构造做的精确核验：一个秩 48 的张量分解，一组 11 维的 593 个球。"
     },
     {
       "id": "cmsecc-2018-02",
       "title": "实测案例：432位整数的逐因子分解",
       "path": "docs/cmsecc-2018-02-example.md",
-      "summary": "本次实验的完整操作、逐轮算法与参数、用时账目和225条ECM曲线；7个已证素因子与327位合数余数。",
+      "summary": "2026-11-28 那一轮的逐步操作、参数与用时，包括 225 条椭圆曲线的记录。",
       "observedAt": "2026-11-28"
     },
     {
       "id": "implementation-coverage",
       "title": "31种方法的实现覆盖与输入条件",
       "path": "docs/implementation-coverage.md",
-      "summary": "逐项区分实际源码、外部工具构建、额外泄露、原题适用性与验证范围。",
+      "summary": "31 种方法各有什么代码、需要什么输入、能否用于只给 N 的题目。",
       "reviewedAt": "2026-11-28"
     },
     {
       "id": "mature-backend-adapters",
       "title": "成熟后端CLI：构建与精确输出接口",
       "path": "integrations/README.md",
-      "summary": "GMP-ECM、YAFU与CADO的固定版本、真实验收、输入条件和随机种子。"
+      "summary": "GMP-ECM、YAFU、CADO-NFS 的版本、构建方法与调用接口。"
     },
     {
       "id": "benchmark-protocol",
       "title": "统一实验接口与计时协议",
       "path": "docs/benchmark-protocol.md",
-      "summary": "精确分区、资源上限、进程回收、独立证素与时间口径。"
+      "summary": "对照实验怎样限定资源、怎样计时、怎样核对结果。"
     },
     {
       "id": "benchmark-2018-comparison",
       "title": "2018原题：统一算法实测对照",
       "path": "docs/benchmark-2018-comparison.md",
       "observedAt": "2026-11-28",
-      "summary": "同原数、受限worker与明确预算的真实分解进展和计时；附精确结果与实现条件。"
+      "summary": "14 种实现各自从原数出发运行 60 秒的完整数据。"
     },
     {
       "id": "practice-protocol",
       "title": "小例执行器与结果规范",
       "path": "practices/SCHEMA.md",
-      "summary": "独立子进程、硬墙钟、精确输入与输出验证、状态与时间范围。"
+      "summary": "每个小例怎样运行、怎样校验、结果怎样记录。"
     },
     {
       "id": "algorithm-practices",
       "title": "逐算法实践：源码与真实小例",
       "path": "docs/algorithm-practices.md",
       "observedAt": "2026-11-28",
-      "summary": "按方法列出可复跑命令、实际输入输出、验证与尚未复现的缺口。"
+      "summary": "每种方法的小例：输入、输出与命令，以及没有实现的方法的原因。"
     }
   ],
   "counts": {

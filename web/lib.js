@@ -62,3 +62,23 @@ export function verifiedSplit(value,divisor){
   return {n:n.toString(),factor:factor.toString(),cofactor:cofactor.toString(),verified:true};
  }catch{return null;}
 }
+
+// Formulas are written as plain text with ^{…} and _{…} (or ^x, _x for one character) and are set
+// in the serif face; single Latin letters are italic. No TeX engine is involved.
+export function mathHTML(source){
+ let s=escapeHTML(String(source??'').trim());
+ for(let previous;previous!==s;){previous=s;s=s.replace(/\^\{([^{}]*)\}/g,'<sup>$1</sup>').replace(/_\{([^{}]*)\}/g,'<sub>$1</sub>');}
+ s=s.replace(/\^([A-Za-z0-9α-ω∞])/g,'<sup>$1</sup>').replace(/_([A-Za-z0-9α-ω])/g,'<sub>$1</sub>');
+ return s.split(/(<[^>]+>)/).map(part=>part.startsWith('<')?part:part.replace(/(?<![A-Za-z&])([A-Za-z])(?![A-Za-z;])/g,'<i>$1</i>')).join('');
+}
+// Short texts kept in JSON: $formula$, [text](#/route or https://…), **strong**; everything else is escaped.
+export function inlineHTML(source){
+ return String(source??'').split(/(\$\$[^$]+\$\$|\$[^$]+\$|\[[^\]]+\]\([^)\s]+\)|\*\*[^*]+\*\*)/).map(part=>{
+  if(part.startsWith('$$')&&part.endsWith('$$')&&part.length>4)return `<span class="math-display">${mathHTML(part.slice(2,-2))}</span>`;
+  if(part.startsWith('$')&&part.endsWith('$')&&part.length>2)return `<span class="math">${mathHTML(part.slice(1,-1))}</span>`;
+  const link=part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+  if(link&&/^(?:#\/|https?:\/\/)/.test(link[2]))return `<a href="${escapeHTML(link[2])}"${link[2].startsWith('http')?' target="_blank" rel="noopener noreferrer"':''}>${inlineHTML(link[1])}</a>`;
+  if(part.startsWith('**')&&part.endsWith('**')&&part.length>4)return `<strong>${inlineHTML(part.slice(2,-2))}</strong>`;
+  return escapeHTML(part);
+ }).join('');
+}

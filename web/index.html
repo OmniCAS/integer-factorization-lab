@@ -2,16 +2,39 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f4f0e6"><meta name="description" content="整数分解的算法机制、可运行实验、竞赛题源与研究证据。OmniCAS 整数分解研究室。">
-<title>整数分解研究室 · OmniCAS</title>
-<link rel="icon" href="assets/omni-cas-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="handbook.css">
+<meta name="theme-color" content="#0d6b63"><meta name="description" content="一本关于整数分解的书：问题与难度，每种算法怎样工作，量子算法与新的理论结果，实际使用的程序，一个可以输入整数的实验页，以及一个 432 位整数的完整例子。">
+<title>整数分解</title>
+<link rel="icon" href="assets/omni-cas-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="style.css">
+<script>try{const theme=localStorage.getItem('site-theme');if(theme)document.documentElement.dataset.theme=theme;}catch{}</script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳至正文</a>
-<header class="masthead"><div class="shell mast-inner"><a class="brand" href="#/"><img src="assets/omni-cas-mark.svg" alt="OmniCAS" width="42" height="42"><span><b>整数分解研究室</b><small>INTEGER FACTORIZATION LAB · OMNICAS</small></span></a><button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="primary-nav">导航</button><nav id="primary-nav" aria-label="主要导航"><a href="#/contents">目录</a><a href="#/algorithms">算法</a><a href="#/read">阅读</a><a href="#/lab">实验</a><a href="#/competitions">题源</a><a href="#/sources">来源</a><a href="#/search" aria-label="全站搜索">搜索 <span aria-hidden="true">⌕</span></a></nav></div></header>
-<div class="snapshot shell">研究核查截止 <time>2026-11-26</time><span>原始证据、适用条件与完成状态一起阅读</span></div>
-<main id="main" class="shell" tabindex="-1"><p class="loading">正在打开研究手册…</p></main>
-<footer class="shell site-footer"><a href="#/read/source-policy">来源与证据状态</a><span>OmniCAS · 以机制理解算法，以证据判断进展。</span><a href="#/code?path=README.md">源码与使用说明</a></footer>
-<noscript><p class="shell">本站使用JavaScript读取本地静态内容；请启用JavaScript后阅读。</p></noscript>
+<header class="topbar">
+  <a class="brand" href="#/">
+    <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true">
+      <rect class="brand-tile" x="1.5" y="1.5" width="31" height="31" rx="8"/>
+      <path class="brand-edge" d="M17 11.5 10.5 22M17 11.5 23.5 22"/>
+      <circle class="brand-root" cx="17" cy="10" r="3.1"/>
+      <circle class="brand-dot" cx="10" cy="23.5" r="2.6"/>
+      <circle class="brand-dot" cx="24" cy="23.5" r="2.6"/>
+    </svg>
+    <span class="brand-text"><strong>整数分解</strong><small>问题、算法、实验与一个完整的例子</small></span>
+  </a>
+  <button class="icon-button menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">导航</button>
+  <nav class="nav" id="primary-nav" aria-label="主要导航">
+    <a href="#/contents" data-nav="contents">目录</a>
+    <a href="#/read/case-2018" data-nav="case">一个例子</a>
+    <a href="#/lab" data-nav="lab">实验</a>
+    <a href="#/competitions" data-nav="problems">题库</a>
+    <a href="#/sources" data-nav="sources">出处</a>
+  </nav>
+  <div class="tools">
+    <form id="site-search-form" role="search"><input id="site-search" type="search" name="q" placeholder="搜索方法、章节、出处…" autocomplete="off" aria-label="全站搜索"></form>
+    <button id="theme" class="icon-button" type="button" title="切换明暗">◐</button>
+  </div>
+</header>
+<main id="main" tabindex="-1"><div class="page"><p class="loading">正在打开…</p></div></main>
+<footer class="site-footer"><span>OmniCAS · 整数分解</span><a href="#/read/source-policy">出处的记录规则</a><a href="#/code?path=README.md">源码与使用说明</a></footer>
+<noscript><p style="padding:24px">本站用 JavaScript 读取本地的静态内容；请启用 JavaScript 后阅读。</p></noscript>
 <script type="module" src="app.js"></script>
 </body></html>

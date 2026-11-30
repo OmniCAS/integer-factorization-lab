@@ -7,6 +7,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import * as lib from '../web/lib.js';
+import * as bookModule from '../web/book.js';
 import * as native from '../web/native.js';
 import * as records from '../web/experiment-record.js';
 import * as problems from '../web/problem-library.js';
@@ -215,14 +216,14 @@ test('CSV完整保留JSON审计字段和十进制大整数，不依赖某个方�
  }
 });
 
-test('对照阅读条、首页和历史余数区分本轮与历史，阅读不发起计算',async()=>{
+test('对照数据、例子一章的图与实验页互相连通，阅读不发起计算',async()=>{
  // npm run check builds once before tests; never rebuild dist concurrently.
  const data=JSON.parse(await fs.readFile(path.join(root,'dist/data.json'),'utf8'));
  const app=(await fs.readFile(path.join(root,'web/app.js'),'utf8')).replace(/^import[^\n]+\n/gm,'').replaceAll('import.meta.url',JSON.stringify(new URL('../web/app.js',import.meta.url).href));
  const errors=[],calls=[];const console=new VirtualConsole();console.on('jsdomError',error=>errors.push(error));
  const dom=new JSDOM(await fs.readFile(path.join(root,'web/index.html'),'utf8'),{url:'https://example.invalid/#/read/benchmark-2018-comparison',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:console});
  const {window}=dom;window.scrollTo=()=>{};window.HTMLElement.prototype.scrollIntoView=()=>{};
- Object.assign(window,lib,native,records,problems,{e:lib.escapeHTML});
+ Object.assign(window,lib,native,records,problems,bookModule,{e:lib.escapeHTML});
  window.Worker=class{constructor(){throw Error('Reading results must not start computation');}};
  const fetch=async input=>{const u=new URL(String(input),window.document.baseURI);calls.push(u.pathname);assert.equal(u.pathname,'/data.json');return new Response(JSON.stringify(data));};
  window.fetch=fetch;const previous=new Map();
@@ -232,22 +233,29 @@ test('对照阅读条、首页和历史余数区分本轮与历史，阅读不�
  try{
   await vm.runInContext(`(async()=>{${app}\n globalThis.__disposeApp=()=>{activeNativeView?.dispose();stopWorker();};})()`,dom.getInternalVMContext(),{filename:'web/app.js'});
   await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(errors,[]);
-  assert.deepEqual(data.benchmarkComparison,{id:comparison.id,observedAt:comparison.observedAt,combinedProgress:comparison.combinedProgress});
-  assert.match(window.document.querySelector('.reader-bar').textContent,/实测\s*2026-11-28\s*·\s*文献快照\s*2026-11-26/);
+  const {runs,...summary}=data.benchmarkComparison;
+  assert.deepEqual(summary,{id:comparison.id,observedAt:comparison.observedAt,combinedProgress:comparison.combinedProgress});
+  assert.deepEqual(runs.map(run=>[run.label,run.residualBits,run.provenFactorCount]),comparison.runs.map(run=>[run.label,run.residual_bits,run.proven_factor_count]));
+  assert.ok(window.document.querySelector('.book-toc a.current[href="#/read/benchmark-2018-comparison"]'));
   const links=[...window.document.querySelectorAll('.prose a')].map(a=>a.getAttribute('href'));
   for(const ext of ['json','csv']){
    const href=`resources/${resource}.${ext}`;assert.ok(links.includes(href),href);
    assert.equal(await fs.readFile(path.join(root,'dist',href),'utf8'),ext==='json'?jsonText:csvText);
   }
   assert.ok(window.document.querySelector('.table-scroll'));
-  window.location.hash='#/';await new Promise(resolve=>setTimeout(resolve,20));
-  const history=window.document.querySelector('.worked-example');assert.match(history.textContent,/历史单路线记录/);
-  const summary=window.document.querySelector('a[href="#/read/benchmark-2018-comparison"].button').closest('section');
-  assert.ok(summary.textContent.includes(`${comparison.combinedProgress.factors.length} 个不同素因子`));
-  assert.ok(summary.textContent.includes(`${comparison.combinedProgress.residual_digits} 位合数`));assert.match(summary.textContent,/事后合并|算术合并/);
+  window.location.hash='#/read/case-2018';await new Promise(resolve=>setTimeout(resolve,20));
+  const chapter=window.document.querySelector('article.prose');
+  const bits=chapter.querySelector('[data-figure="case-2018-bits"]');
+  assert.ok(bits.textContent.includes(`${comparison.combinedProgress.factors.length} 个素因子`));
+  assert.ok(bits.textContent.includes(`余下 ${comparison.combinedProgress.residual_digits} 位`));
+  assert.equal(bits.querySelectorAll('.bits-bar span').length,comparison.combinedProgress.factors.length+1);
+  const bars=chapter.querySelector('[data-figure="case-2018-methods"]');
+  assert.equal(bars.querySelectorAll('dt').length,comparison.runs.length);
+  assert.ok(chapter.textContent.includes(comparison.combinedProgress.remaining),'the open remainder is printed in full');
+  assert.ok(chapter.querySelector('a[href="#/read/benchmark-2018-comparison"]'));
   window.location.hash='#/lab?execution=browser';await new Promise(resolve=>setTimeout(resolve,20));
-  assert.match(window.document.querySelector('#lab-load-remainder').textContent,/历史327位余数/);
-  assert.ok(window.document.querySelector('.lab-challenge a[href="#/read/benchmark-2018-comparison"]'));
+  assert.match(window.document.querySelector('#lab-load-remainder').textContent,/327 位余数/);
+  assert.ok(window.document.querySelector('.lab-challenge a[href="#/read/case-2018"]'));
   assert.deepEqual(errors,[]);assert.deepEqual(calls,['/data.json']);
  }finally{
   window.__disposeApp?.();dom.window.close();for(const [key,value]of previous){if(value)Object.defineProperty(globalThis,key,value);else delete globalThis[key];}

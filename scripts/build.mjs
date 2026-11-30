@@ -3,18 +3,21 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import MarkdownIt from 'markdown-it';
+import {mathHTML} from '../web/lib.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const out=path.join(root,'dist');
+// Figures drawn in the browser from the site's own data (web/book.js).
+const FIGURES=['difficulty-curves','case-2018-bits','case-2018-methods'];
 export async function build(){
   const read=async p=>JSON.parse(await fs.readFile(path.join(root,p),'utf8'));
   const manifest=await read('content/manifest.json');
   const reports=[...manifest.reports];
-  for(const [id,title,p] of [
-    ['implementations','算法实现与原生执行','docs/implementations.md'],
-    ['mature-tools','成熟分解工具','docs/mature-tools.md'],
-    ['experiment-protocol','实验与验证约定','docs/experiment-protocol.md'],
-    ['source-policy','来源与证据状态','docs/source-policy.md']]){
-    await fs.access(path.join(root,p));reports.push({id,title,path:p,summary:''});
+  for(const [id,title,p,summary] of [
+    ['implementations','本书的实现','docs/implementations.md','Python 包、浏览器里的实现与服务器上的引擎各能做什么。'],
+    ['mature-tools','成熟工具','docs/mature-tools.md','每一步用什么程序：GMP-ECM、YAFU、CADO-NFS 的用法。'],
+    ['experiment-protocol','实验与验证约定','docs/experiment-protocol.md','实验怎样才算可以复算：输入、种子、预算与校验。'],
+    ['source-policy','出处的记录规则','docs/source-policy.md','出处按什么规则记录，各种状态是什么意思。']]){
+    await fs.access(path.join(root,p));reports.push({id,title,path:p,summary});
   }
   const reportMap=new Map(reports.map(r=>[r.path,r.id]));
   const files=(await fs.readdir(path.join(root,'algorithms'))).filter(f=>f.endsWith('.py')).map(f=>`algorithms/${f}`);
@@ -64,6 +67,26 @@ export async function build(){
       }
       return linkDefault(tokens,i,options,env,self);
     };
+    if(report.path.startsWith('docs/book/')){
+      // Chapters of the book write formulas as $…$ (inline) and $$…$$ (one line, displayed).
+      md.inline.ruler.before('escape','math',(state,silent)=>{
+        if(state.src[state.pos]!=='$')return false;
+        const display=state.src.startsWith('$$',state.pos),open=display?2:1;
+        const end=state.src.indexOf(display?'$$':'$',state.pos+open);
+        if(end<=state.pos+open)return false;
+        if(!silent){const token=state.push(display?'math_display':'math_inline','',0);token.content=state.src.slice(state.pos+open,end);}
+        state.pos=end+open;return true;
+      });
+      md.renderer.rules.math_inline=(tokens,i)=>`<span class="math">${mathHTML(tokens[i].content)}</span>`;
+      md.renderer.rules.math_display=(tokens,i)=>`<span class="math-display">${mathHTML(tokens[i].content)}</span>`;
+      const fence=md.renderer.rules.fence;
+      md.renderer.rules.fence=(tokens,i,options,env,self)=>{
+        const figure=tokens[i].info.trim().match(/^figure ([a-z0-9-]+)$/);
+        if(!figure)return fence(tokens,i,options,env,self);
+        if(!FIGURES.includes(figure[1]))throw Error(`${report.path}: unknown figure ${figure[1]}`);
+        return `<div class="figure" data-figure="${figure[1]}"></div>`;
+      };
+    }
     md.renderer.rules.table_open=()=>'<div class="table-scroll" tabindex="0"><table>';
     md.renderer.rules.table_close=()=>'</table></div>';
     const text=await fs.readFile(path.join(root,report.path),'utf8');
@@ -80,7 +103,9 @@ export async function build(){
   let benchmarkComparison=null;
   if(articles.some(article=>article.id==='benchmark-2018-comparison')){
     const comparison=await read('content/data/cmsecc-2018-02-comparison.json');
-    benchmarkComparison={id:comparison.id,observedAt:comparison.observedAt,combinedProgress:comparison.combinedProgress};
+    benchmarkComparison={id:comparison.id,observedAt:comparison.observedAt,combinedProgress:comparison.combinedProgress,
+      runs:comparison.runs.map(run=>({label:run.label,status:run.status,inputBits:run.input_bits,residualBits:run.residual_bits,provenFactorCount:run.proven_factor_count,maxProvenFactorBits:run.max_proven_factor_bits,algorithmStarted:run.algorithmStarted!==false,
+        factors:(run.factors||[]).map(f=>({value:f.value,seconds:f.discovery_observed_seconds??null}))}))};
   }
   let practiceCatalog=null;
   if(articles.some(article=>article.id==='algorithm-practices')){
@@ -89,7 +114,8 @@ export async function build(){
   }
   const handbook=await read('content/handbook.json');
   const guides=[...await read('content/primality-guides.json'),...await read('content/algorithm-guides.json')];
-  const data={manifest,handbook,guides,implementationCoverage,benchmarkComparison,practiceCatalog,problemLibrary:await read('content/problem-library.json'),workedExamples:[await read('content/data/cmsecc-2018-02.json')],primality:await read('content/primality.json'),algorithms:await read('content/algorithms.json'),competitions:await read('content/competitions.json'),sources:await read('content/sources.json'),articles,code:files};
+  const book=await read('content/book.json'),home=await read('content/home.json');
+  const data={manifest,book,home,handbook,guides,implementationCoverage,benchmarkComparison,practiceCatalog,problemLibrary:await read('content/problem-library.json'),workedExamples:[await read('content/data/cmsecc-2018-02.json')],primality:await read('content/primality.json'),algorithms:await read('content/algorithms.json'),competitions:await read('content/competitions.json'),sources:await read('content/sources.json'),articles,code:files};
   await fs.rm(out,{recursive:true,force:true});
   await fs.mkdir(out,{recursive:true});
   for(const name of await fs.readdir(path.join(root,'web'))){

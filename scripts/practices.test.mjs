@@ -7,6 +7,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import * as lib from '../web/lib.js';
+import * as bookModule from '../web/book.js';
 import * as native from '../web/native.js';
 import * as records from '../web/experiment-record.js';
 import * as problems from '../web/problem-library.js';
@@ -40,7 +41,7 @@ async function browser(hashRoute,fixture=data){
  const calls=[],workers=[],errors=[];const console=new VirtualConsole();console.on('jsdomError',error=>errors.push(error));
  const dom=new JSDOM(markup,{url:`https://example.invalid/${hashRoute}`,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:console});
  const {window}=dom;window.scrollTo=()=>{};window.HTMLElement.prototype.scrollIntoView=()=>{};
- Object.assign(window,lib,native,records,problems,{e:lib.escapeHTML});
+ Object.assign(window,lib,native,records,problems,bookModule,{e:lib.escapeHTML});
  window.Worker=class{constructor(...args){workers.push(args);throw Error('Reading practices must not start computation');}};
  const fetch=async(input,options={})=>{
   const u=new URL(String(input),window.document.baseURI);calls.push({path:u.pathname,method:options.method||'GET'});
@@ -319,21 +320,15 @@ test('源码指纹、固定外部版本、复跑参数和时间缺口均可审�
  assert.ok(!data.code.includes('server/app.py'));assert.ok(!data.code.some(name=>/^(?:reference|playground|prefix)\//.test(name)));
 });
 
-test('首页和算法详情显示真实实践/缺口，直达对应小节且不自动计算',async()=>{
- const home=await browser('#/');
- try{
-  const feature=home.document.querySelector('[data-practice-catalog]');assert.ok(feature);
-  assert.ok(feature.textContent.includes(`${catalog.methods.length} 种方法`));assert.ok(feature.textContent.includes(`${catalog.summary.methodsWithVerifiedPractice} 种已有`));
-  assert.ok(feature.querySelector('a[href="#/read/algorithm-practices"]'));idle(home);
- }finally{home.close();}
+test('算法章给出可重跑小例的入口或写明没有实现，直达附录对应小节且不自动计算',async()=>{
  for(const id of ['ecm','coppersmith','roca','shor','snfs','cogentic-randomized']){
   const f=await browser(`#/algorithm/${id}`);
   try{
-   const method=catalog.methods.find(m=>m.id===id),section=f.document.querySelector(`[data-algorithm-practice="${id}"]`);assert.ok(section);
-   assert.ok(section.textContent.includes(method.scope));assert.ok(section.textContent.includes(String(method.completedCaseCount)));
+   const method=catalog.methods.find(m=>m.id===id),section=f.document.querySelector(`[data-implementation="${id}"]`);assert.ok(section);
+   const mark=section.querySelector(`[data-algorithm-practice="${id}"]`);assert.ok(mark);
    const href=`#/read/algorithm-practices?section=s-${id}`;assert.ok(section.querySelector(`a[href="${href}"]`));
-   if(method.status==='not-reproduced'){assert.match(section.textContent,/尚未复现/);assert.ok(section.textContent.includes(method.gap));assert.doesNotMatch(section.textContent,/已有范围明确的验证实践/);}
-   else assert.match(section.textContent,/已有范围明确的验证实践/);
+   if(method.status==='not-reproduced'){assert.match(mark.textContent,/没有实现/);assert.doesNotMatch(section.textContent,/可以重跑的小例/);}
+   else{assert.match(mark.textContent,/可以重跑的小例/);assert.ok(mark.textContent.includes(String(method.completedCaseCount)));}
    idle(f);
   }finally{f.close();}
  }
@@ -342,16 +337,16 @@ test('首页和算法详情显示真实实践/缺口，直达对应小节且不�
  const reader=await browser('#/read/algorithm-practices?section=s-roca');
  try{
   assert.ok(reader.document.getElementById('s-roca'));
-  assert.match(reader.document.querySelector('.reader-bar').textContent,/实测\s*2026-11-28.*文献快照\s*2026-11-26/);
+  assert.match(reader.document.querySelector('.chapter-head h1').textContent,/^附录 [A-Z]/);
   assert.ok(reader.document.querySelector('a[href="resources/content/algorithm-practices.json"]'));idle(reader);
  }finally{reader.close();}
 });
 
 test('案例入口依赖真实目录和文章，源码阅读仍仅GET且不安装第三方依赖',async()=>{
  const absent=structuredClone(data);absent.articles=absent.articles.filter(a=>a.id!=='algorithm-practices');
- for(const route of ['#/','#/algorithm/roca']){
+ for(const route of ['#/contents','#/algorithm/roca']){
   const f=await browser(route,absent);
-  try{assert.equal(f.document.querySelector('[data-practice-catalog], [data-algorithm-practice]'),null);idle(f);}finally{f.close();}
+  try{assert.equal(f.document.querySelector('[data-algorithm-practice], a[href^="#/read/algorithm-practices"]'),null);idle(f);}finally{f.close();}
  }
  const source=await browser('#/code?path=practices%2F_worker.py');
  try{
