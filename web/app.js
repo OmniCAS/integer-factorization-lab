@@ -6,7 +6,7 @@ import {bindNative,nativeEngineLabels,challenge2018} from './native.js';
 import {escapeHTML as e,routeURL,parseRoute,searchMatch,relationship,relationshipLabels,evidenceTags,evidenceLabels,sourceState,sourceStateLabels,filterCompetitions,filterSources,verifiedSplit} from './lib.js';
 import {bookModel,frame,homeHTML,contentsHTML,partHTML,guideHTML,articleHTML,renderFigures,guideKinds,renumberLinks} from './book.js';
 const main=document.querySelector('#main');
-let data,book,activeWorker,lastHash,pendingFilterTimer,labClock,labRunStarted,lastProgress,activeNativeView;
+let data,book,showComments=()=>{},activeWorker,lastHash,pendingFilterTimer,labClock,labRunStarted,lastProgress,activeNativeView;
 const url=routeURL;
 const link=(href,label,cls='')=>`<a class="${cls}" href="${e(href)}">${label}</a>`;
 const ext=(href,label)=>`<a href="${e(href)}" target="_blank" rel="noopener noreferrer">${e(label)} <span aria-hidden="true">↗</span></a>`;
@@ -279,6 +279,7 @@ async function render(){
  document.querySelector('#primary-nav').classList.remove('is-open');document.querySelector('#menu-toggle').setAttribute('aria-expanded','false');
  const box=document.querySelector('#site-search');if(box&&document.activeElement!==box)box.value=path==='/search'?params.get('q')||'':'';
  renderFigures(main,data);
+ void showComments(location.hash,main);
  bindFilters();bindLab();bindCode(params);bindExperimentRecord(main,workedExample());
  main.querySelector('.book-left .current')?.scrollIntoView({block:'nearest'});
  if(focused){const input=main.querySelector(`form[data-filter] [name="${focused.name}"]`);input?.focus({preventScroll:true});if(input?.setSelectionRange&&focused.start!==null)input.setSelectionRange(focused.start,focused.end);}
@@ -302,4 +303,4 @@ main.addEventListener('click',ev=>{
  if(button){const open=layout.classList.toggle('toc-open');button.setAttribute('aria-expanded',String(open));}
  else if(layout.classList.contains('toc-open')&&!ev.target.closest('.book-left summary'))layout.classList.remove('toc-open');
 });
-try{const response=await fetch(new URL('./data.json',document.baseURI));if(!response.ok)throw Error('读取内容失败');data=await response.json();book=bookModel(data);lastHash=location.hash;render();}catch(err){main.innerHTML=`<div class="page"><div class="empty"><h1>页面没有打开</h1><p>${e(err.message)}。请通过本地预览或静态 HTTP 服务访问构建目录。</p></div></div>`;}
+try{const response=await fetch(new URL('./data.json',document.baseURI));if(!response.ok)throw Error('读取内容失败');data=await response.json();book=bookModel(data);if(data.comments)try{showComments=(await import('./comments.js')).setupComments(book,data.comments);}catch{}lastHash=location.hash;render();}catch(err){main.innerHTML=`<div class="page"><div class="empty"><h1>页面没有打开</h1><p>${e(err.message)}。请通过本地预览或静态 HTTP 服务访问构建目录。</p></div></div>`;}

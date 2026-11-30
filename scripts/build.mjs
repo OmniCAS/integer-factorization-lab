@@ -4,6 +4,8 @@ import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import MarkdownIt from 'markdown-it';
 import {mathHTML} from '../web/lib.js';
+import {bookModel} from '../web/book.js';
+import {commentConfig,commentPages} from '../web/comments.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const out=path.join(root,'dist');
 // Figures drawn in the browser from the site's own data (web/book.js).
@@ -115,7 +117,12 @@ export async function build(){
   const handbook=await read('content/handbook.json');
   const guides=[...await read('content/primality-guides.json'),...await read('content/algorithm-guides.json')];
   const book=await read('content/book.json'),home=await read('content/home.json');
-  const data={manifest,book,home,handbook,guides,implementationCoverage,benchmarkComparison,practiceCatalog,problemLibrary:await read('content/problem-library.json'),workedExamples:[await read('content/data/cmsecc-2018-02.json')],primality:await read('content/primality.json'),algorithms:await read('content/algorithms.json'),competitions:await read('content/competitions.json'),sources:await read('content/sources.json'),articles,code:files};
+  // Comments (docs/comments.md): the two public values come from the environment; without them the
+  // section is off. A value that is set but invalid stops the build.
+  const {CHATCOMMENT_API:commentAPI,CHATCOMMENT_SITE:commentSite}=process.env;
+  const comments=commentAPI||commentSite?commentConfig(commentAPI,commentSite):null;
+  if((commentAPI||commentSite)&&!comments)throw Error('CHATCOMMENT_API must be an https origin and CHATCOMMENT_SITE a site id; set both or neither');
+  const data={comments,manifest,book,home,handbook,guides,implementationCoverage,benchmarkComparison,practiceCatalog,problemLibrary:await read('content/problem-library.json'),workedExamples:[await read('content/data/cmsecc-2018-02.json')],primality:await read('content/primality.json'),algorithms:await read('content/algorithms.json'),competitions:await read('content/competitions.json'),sources:await read('content/sources.json'),articles,code:files};
   await fs.rm(out,{recursive:true,force:true});
   await fs.mkdir(out,{recursive:true});
   for(const name of await fs.readdir(path.join(root,'web'))){
@@ -124,6 +131,7 @@ export async function build(){
   }
   await fs.copyFile(path.join(root,'web/index.html'),path.join(out,'index.html'));
   await fs.writeFile(path.join(out,'data.json'),JSON.stringify(data));
+  await fs.writeFile(path.join(out,'comment-pages.json'),JSON.stringify(commentPages(bookModel(data)),null,2)+'\n');
   for(const f of files){await fs.mkdir(path.dirname(path.join(out,'code',f)),{recursive:true});await fs.copyFile(path.join(root,f),path.join(out,'code',f));}
   await fs.mkdir(path.join(out,'resources/content'),{recursive:true});
   await fs.copyFile(path.join(root,'content/problem-library.json'),path.join(out,'resources/content/problem-library.json'));

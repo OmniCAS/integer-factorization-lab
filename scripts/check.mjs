@@ -72,5 +72,5 @@ for await(const f of walk('dist')){
  assert.ok(!/\.(?:pdf|ps|docx?|zip|ipynb|pem|key)$/i.test(f),`Raw archive/secret type ${f}`);
  assert.ok(path.extname(f)!=='.html'||f==='dist/index.html',`Unexpected HTML ${f}`);
 }
-for(const f of ['web/app.js','web/book.js','web/lib.js','web/factor-worker.js','scripts/build.mjs','scripts/dev.mjs'])execFileSync(process.execPath,['--check',f]);
+for(const f of ['web/app.js','web/book.js','web/comments.js','web/lib.js','web/factor-worker.js','scripts/build.mjs','scripts/dev.mjs'])execFileSync(process.execPath,['--check',f]);
 console.log(`Content and output checks passed: ${data.articles.length} reader articles, ${data.code.length} code files, no raw research archive in dist.`);
