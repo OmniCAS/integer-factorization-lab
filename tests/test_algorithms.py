@@ -113,6 +113,26 @@ class SplitterTests(unittest.TestCase):
         self.assertIsNone(ecm_stage1(101, seed=0, curves=8, b1=20))
         self.assertIsNone(ecm_stage1(101 * 103, curves=0, b1=20))
 
+    def test_ecm_montgomery_stages_and_edge_cases(self):
+        from algorithms.ecm_montgomery import _ladder, _suyama, ecm_montgomery
+        n = (1 << 127) - 1
+        x, z, a24 = _suyama(7, n)
+        direct, nested = _ladder(35, x, z, a24, n), _ladder(5, *_ladder(7, x, z, a24, n), a24, n)
+        self.assertEqual(direct[0] * nested[1] % n, nested[0] * direct[1] % n)
+        self.assertProper(ecm_montgomery(101 * 103, seed=0, curves=20, b1=30), 101 * 103)
+        semiprime = 832328713672817 * 1208925819614750508040051
+        self.assertProper(ecm_montgomery(semiprime, seed=0, curves=40, b1=2000), semiprime)
+        self.assertEqual(ecm_montgomery(49), 7)
+        self.assertEqual(ecm_montgomery(33), 3)
+        self.assertIsNone(ecm_montgomery(101, seed=0, curves=8, b1=20))
+        self.assertIsNone(ecm_montgomery(101 * 103, curves=0, b1=20))
+        self.assertEqual(factor_integer(semiprime, method="ecm2", b1=2000, curves=40,
+                                        budget=Budget(10 ** 7)).status, "probable")
+        with self.assertRaises(BudgetExceeded):
+            ecm_montgomery(semiprime, b1=2000, budget=Budget(10))
+        with self.assertRaises(ValueError):
+            ecm_montgomery(91, b1=100, b2=50)
+
     def test_ecm_noninvertible_denominator_reveals_factor(self):
         # Both points lie on y²=x³+x+25 mod 35; doubling needs inverse(10).
         with self.assertRaises(_FactorFound) as raised:

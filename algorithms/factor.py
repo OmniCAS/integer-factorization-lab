@@ -8,6 +8,7 @@ from math import prod
 
 from .budget import Budget, BudgetExceeded, integer, use_budget
 from .ecm import ecm_stage1
+from .ecm_montgomery import ecm_montgomery
 from .fermat import fermat
 from .pminus1 import pollard_pminus1
 from .primality import primality_test
@@ -16,7 +17,7 @@ from .rho import pollard_rho
 from .trial import trial_division
 
 
-METHODS = ("auto", "trial", "fermat", "rho", "pminus1", "ecm", "qs")
+METHODS = ("auto", "trial", "fermat", "rho", "pminus1", "ecm", "ecm2", "qs")
 
 
 @dataclass(frozen=True)
@@ -59,7 +60,7 @@ class Factorization:
 def find_factor(
     n: int, *, method: str = "auto", seed: int = 0, budget: Budget | None = None,
     trial_limit: int = 1000, fermat_steps: int = 1000, rho_steps: int = 20_000,
-    b1: int = 100, curves: int = 12, qs_bound: int = 50, qs_candidates: int = 4096,
+    b1: int = 100, curves: int = 12, b2: int | None = None, qs_bound: int = 50, qs_candidates: int = 4096,
 ) -> int | None:
     integer(n, "n", 2)
     integer(seed, "seed")
@@ -72,6 +73,7 @@ def find_factor(
         "rho": lambda: pollard_rho(n, seed=seed, max_steps=rho_steps, budget=work),
         "pminus1": lambda: pollard_pminus1(n, b1=b1, budget=work),
         "ecm": lambda: ecm_stage1(n, b1=b1, curves=curves, seed=seed, budget=work),
+        "ecm2": lambda: ecm_montgomery(n, b1=b1, b2=b2, curves=curves, seed=seed, budget=work),
         "qs": lambda: quadratic_sieve(n, bound=qs_bound, max_candidates=qs_candidates, budget=work),
     }
     choices = ("trial", "fermat", "rho", "pminus1", "ecm", "qs") if method == "auto" else (method,)

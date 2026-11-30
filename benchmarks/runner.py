@@ -25,7 +25,7 @@ from . import PROTOCOL, SCHEMA_VERSION
 from .protocol import decimal, partition, validate_message
 
 ROOT = Path(__file__).resolve().parents[1]
-METHODS = tuple("python:" + name for name in ("trial", "fermat", "rho", "pminus1", "ecm", "qs")) + (
+METHODS = tuple("python:" + name for name in ("trial", "fermat", "rho", "pminus1", "ecm", "ecm2", "qs")) + (
     "native:rho", "native:flint", "native:ecm", "gmp:ecm", "gmp:pm1", "gmp:pp1", "command")
 
 

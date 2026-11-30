@@ -13,6 +13,7 @@ python3 -m algorithms factor 8051 --method rho --seed 0 --budget 200000 --json
 python3 -m algorithms split 10403 --method fermat --fermat-steps 1 --json
 python3 -m algorithms split 10807 --method pminus1 --b1 25 --json
 python3 -m algorithms split 10403 --method ecm --b1 30 --curves 20 --seed 0 --json
+python3 -m algorithms split 1006223672365801289348809393852345993667 --method ecm2 --b1 2000 --curves 40 --seed 0 --budget 10000000 --json
 python3 -m algorithms split 91 --method qs --qs-bound 5 --qs-candidates 64 --json
 python3 -m algorithms prime 170141183460469231731687303715884105727 --seed 0 --json
 ```
@@ -66,6 +67,7 @@ except BudgetExceeded as error:
 | [Brent / Pollard ρ](../algorithms/rho.py)：`pollard_rho` | 模多项式迭代、倍增周期长度、批量 gcd；批次 gcd 为 N 时逐步回退 | API 支持 `attempts`、`batch_size`；`max_steps` / `--rho-steps` 限制各次重试合计的多项式求值数，共享预算另计其他工作 |
 | [Pollard p−1](../algorithms/pminus1.py)：`pollard_pminus1` | 第一阶段，以每个素数不超过 B1 的最高幂依次做模幂，并检查 gcd | 只实现 stage 1；默认尝试底数 2、3、5。充分条件涉及所选底数在模 p 下的阶整除 `lcm(1,…,B1)`，素数幂必须计入；仅说 p−1 的素因子小还不足以保证成功。gcd=N 时换底数 |
 | [Lenstra ECM](../algorithms/ecm.py)：`ecm_stage1` | 仿射短 Weierstrass 曲线，构造曲线上随机点，按素数幂做标量乘法；不可逆分母的 gcd 提取因子 | 只实现 stage 1；没有 Montgomery/projective 优化或 stage 2。判别式非互素时检查 gcd；分母 gcd=N、奇异曲线或点提前到无穷远时放弃该曲线。成败依赖点的阶及曲线选择 |
+| [Montgomery ECM](../algorithms/ecm_montgomery.py)：`ecm_montgomery`（方法名 `ecm2`） | Suyama 参数化的 Montgomery 曲线，只用 (X:Z) 坐标的差分加法与倍点，群运算不求逆；第一阶段每 32 个素数幂取一次 gcd，第二阶段以步长 210 的小步大步覆盖 (B1, B2]（默认 B2 = 50·B1）；B1 ≥ 10000 时先用 B1/100、B1/10 各跑少量曲线 | 仍是 Python 整数运算：没有 Montgomery 约化、PRAC 链或 FFT 第二阶段，不替代 GMP-ECM。曲线由 (seed, n) 决定，余因子不重放失败过的曲线。2018 题二原 N、60 秒单核本机对照（种子 0/1/2）：`ecm` 得 3/2/3 个素因子，`ecm2` 得 4/5/4 个，未解余数 1344/1385/1344 bit 降到 1295/1235/1295 bit；这是同机两个教学实现的对照，不并入 Recall 冻结对照表 |
 | [简单二次筛](../algorithms/qs.py)：`quadratic_sieve` | 单多项式 `Q(x)=x²−N`，含 −1 的因子基，模根定位与精确除法收集完整关系，GF(2) 消元、平方根重建和两侧 gcd | **不是 SIQS、MPQS 或 GNFS**。没有大素数变体、对数评分、多项式切换或稀疏大规模线性代数。搜索有限区间，逐个尝试消元产生的依赖基，不穷举其指数数量的组合 |
 
 API 单函数默认值与 CLI 组合默认值可能不同，请通过函数签名或 `python3 -m algorithms --help` 查阅。`--b1` 同时控制 CLI 的 p−1 与 ECM 第一阶段；素数筛的界限不超过 1,000,000。QS 的因子基界限不超过 10,000，块长不超过 4096；默认 `max_relations` 为因子基大小加 64，`max_candidates` 为 4096。QS 的 `stats` 可记录候选数、完整关系数、依赖数、负关系数和因子基。
