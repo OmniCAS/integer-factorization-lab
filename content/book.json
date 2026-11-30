@@ -263,6 +263,11 @@
           "kind": "article",
           "ref": "ai-discovery",
           "title": "AI 发现算法：有哪些证据"
+        },
+        {
+          "kind": "article",
+          "ref": "alphaevolve",
+          "title": "AlphaEvolve：是什么，怎么用，能为分解做什么"
         }
       ]
     },

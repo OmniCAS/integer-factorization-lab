@@ -40,6 +40,13 @@
       "reviewedAt": "2026-11-30"
     },
     {
+      "id": "alphaevolve",
+      "title": "AlphaEvolve：是什么，怎么用，能为分解做什么",
+      "path": "docs/book/alphaevolve.md",
+      "summary": "语言模型改程序、评价器打分的搜索系统：机制，四类用途，三条使用途径；在分解上能搜索参数、调度与内核，也能为已有的证明框架找参数，但不写证明。",
+      "reviewedAt": "2026-12-01"
+    },
+    {
       "id": "case-2018",
       "title": "432 位整数的分解",
       "path": "docs/book/case-2018.md",
