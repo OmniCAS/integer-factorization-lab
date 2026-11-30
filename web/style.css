@@ -810,6 +810,7 @@ button.button[type="submit"] { background: var(--accent); border-color: var(--ac
 /* Comments at the end of the home page and of each chapter (web/comments.js). */
 .site-discussion { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); }
 .site-discussion h2 { margin: 0 0 6px; }
+.site-discussion [hidden] { display: none; }
 .site-discussion .discussion-note { color: var(--muted); font-size: 13px; }
 .site-discussion .chatcomment { color: var(--text); background: var(--surface); border-color: var(--line); border-radius: var(--radius); font-family: var(--sans); margin-top: 16px; }
 .site-discussion .chatcomment :is(label,.cc-note,.cc-empty,.cc-eyebrow,.cc-status,.cc-replying,time) { color: var(--muted); }
