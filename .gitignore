@@ -9,5 +9,5 @@ playground/
 .env
 .env.*
 !.env.example
-lean/.lake/
-lean/.tools/
+lean/.lake
+lean/.tools
