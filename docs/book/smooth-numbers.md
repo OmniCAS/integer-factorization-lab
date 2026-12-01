@@ -35,7 +35,7 @@ $$Ψ(x, y) = x ρ(u) \exp\big(O(\ln(u + 1)/\ln y)\big)$$
 | 算法 | 要光滑的数 | 状态 |
 |---|---|---|
 | Dixon 随机平方法 | 随机 $x$ 的 $x^2 \bmod N$ | 定理：$x^2 \bmod N$ 在平方剩余上均匀分布，可用上面的估计 |
-| Lenstra–Pomerance 类群法（[第 32 章](#/algorithm/lenstra-pomerance)） | 类群里的随机元素 | 定理（1992），用乘子与例外零点的论证 |
+| Lenstra–Pomerance 类群法（[第 32 章](#/algorithm/lenstra-pomerance)） | 类群里的随机元素 | 定理（1992），用乘子与例外零点的论证，见[第 33 章](#/read/class-group-methods) |
 | [二次筛](#/algorithm/quadratic-sieve) | 一个固定多项式 $(m + t)^2 − N$ 的取值 | 假设 |
 | [数域筛](#/algorithm/gnfs) | 两个固定多项式的范数 | 假设；2026 年的声明改用随机多项式绕开（[第 34 章](#/algorithm/cogentic-randomized)） |
 | [椭圆曲线法](#/algorithm/ecm) | 区间 $[p + 1 − 2\sqrt p, p + 1 + 2\sqrt p]$ 里的数（群的阶） | 假设，假设 RH 也证不出 |
