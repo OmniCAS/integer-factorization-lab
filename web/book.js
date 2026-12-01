@@ -141,7 +141,7 @@ export function homeHTML(model, data) {
 /* ---------------------------------------------------------------- contents, parts */
 
 export function contentsHTML(model) {
-  return `<header class="chapter-head"><h1>目录</h1><p class="chapter-lead">正文 ${model.chapters.filter(chapter => !chapter.appendix).length} 章，分十个部分；之后是附录。第一部分是全书的线索，其余各章可以单独读。</p></header>
+  return `<header class="chapter-head"><h1>目录</h1><p class="chapter-lead">正文 ${model.chapters.filter(chapter => !chapter.appendix).length} 章，分 ${model.parts.filter(part => !part.appendix).length} 个部分；之后是附录。第一部分是全书的线索，其余各章可以单独读。</p></header>
   <div class="book-contents">${model.parts.map(part => `<section id="part-${e(part.id)}">
     <h2><a href="${e(part.href)}">${e([part.label, part.title].filter(Boolean).join(' '))}</a></h2>
     <p class="part-intro">${e(part.intro)}</p>
