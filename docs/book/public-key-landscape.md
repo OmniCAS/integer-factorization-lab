@@ -2,7 +2,7 @@
 
 一次加密的网络连接同时用到四类密码：密钥交换让素不相识的两方商定一个秘密，签名证明对方是谁，对称密码用商定的秘密加密并认证数据，哈希函数把这些步骤粘在一起。公钥部分只建立在少数几个数学问题上：分解（RSA），有限域和椭圆曲线上的离散对数（Diffie–Hellman、DSA、ECDSA、Ed25519），以及后量子标准所用的格上带误差学习、哈希函数和纠错码。量子计算机上的 Shor 算法能解前两类问题，所以正在进行的迁移是把公钥部分换成后三类；对称密码和哈希只受 Grover 算法的平方根加速，加长密钥就够了。
 
-[第 4 章](#/read/cryptography)讲了 RSA 怎样依赖分解、哪里用到它、出过什么事故，以及迁移的时间表。这一章看全部主流体制：每一种怎样生成密钥、怎样加密或签名、为什么算得对、安全依赖什么问题、已知最好的攻击要多少代价，量子计算机来了之后又怎样。
+[第 4 章](#/read/cryptography)讲了 RSA 怎样依赖分解、哪里用到它、出过什么事故，以及迁移的时间表。这一章看全部主流体制：每一种怎样生成密钥、怎样加密或签名、为什么算得对、安全依赖什么问题、已知最好的攻击要多少代价，量子计算机来了之后又怎样。最后一节把用途、算法、难题和数学领域画成一张地图，并说明黎曼猜想在其中的位置。
 
 ## 一次 HTTPS 连接里的密码
 
@@ -41,7 +41,11 @@ TLS 1.3 删去了此前版本里的静态 RSA 和静态 Diffie–Hellman 密钥�
 三列差别这么大，是因为最好攻击的增长方式不同。
 
 - 对称密钥和椭圆曲线的最好攻击都是指数时间：穷举 $k$ 位密钥要 $2^k$ 次，在阶为 $n$ 的曲线群上 Pollard ρ 要约 $\sqrt n$ 次。所以 128 位强度对应 128 位密钥、256 位曲线。
-- RSA 和有限域的最好攻击是亚指数的数域筛，代价 $L_N[1/3, 1.923] = exp((1.923 + o(1)) (ln N)^{1/3} (ln ln N)^{2/3})$。NIST 在 FIPS 140-3 实现指南里用的换算式是
+- RSA 和有限域的最好攻击是亚指数的数域筛，代价是
+
+  $$L_N[1/3, 1.923] = exp((1.923 + o(1)) (ln N)^{1/3} (ln ln N)^{2/3}).$$
+
+  NIST 在 FIPS 140-3 实现指南里用的换算式是
 
 $$x = (1.923 · (L ln 2)^{1/3} · (ln(L ln 2))^{2/3} − 4.69) / ln 2,$$
 
@@ -51,7 +55,7 @@ $$x = (1.923 · (L ln 2)^{1/3} · (ln(L ln 2))^{2/3} − 4.69) / ln 2,$$
 
 ## 对称密码
 
-### AES：字节是 $\mathbb F_{2^8}$ 的元素
+### AES：每个字节是有限域的元素
 
 AES（FIPS 197，2001 年发布，2023 年更新文字）把 128 位的分组排成 4×4 的字节方阵，密钥 128、192 或 256 位，分别做 10、12、14 轮。每轮四步：
 
@@ -196,7 +200,11 @@ $$x_3 = λ^2 − x_1 − x_2, \quad y_3 = λ(x_1 − x_3) − y_1.$$
 
 ECDH 把 Diffie–Hellman 搬到曲线上：公开一个基点 $G$，其阶为素数 $n$；Alice 发 $[a]G$，Bob 发 $[b]G$，双方都算出 $[ab]G$。
 
-X25519（RFC 7748，2016）是今天最常用的密钥交换。曲线是 Curve25519，Montgomery 形式 $v^2 = u^3 + 486662 u^2 + u$，定义在 $p = 2^{255} − 19$ 上；基点 $u = 9$，它生成的子群的阶是素数 $ℓ = 2^{252} + 27742317777372353535851937790883648493$，曲线的点数是 $8ℓ$。几处数学上的选择：
+X25519（RFC 7748，2016）是今天最常用的密钥交换。曲线是 Curve25519，Montgomery 形式 $v^2 = u^3 + 486662 u^2 + u$，定义在 $p = 2^{255} − 19$ 上；基点 $u = 9$，它生成的子群的阶是素数
+
+$$ℓ = 2^{252} + 277 42317 77737 23535 35851 93779 08836 48493,$$
+
+曲线的点数是 $8ℓ$。几处数学上的选择：
 
 - **只用 $u$ 坐标。** $[k]P$ 的 $u$ 坐标可以用 Montgomery 阶梯只由 $u$ 坐标算出；阶梯每一位都做同样的运算，耗时与密钥无关。
 - **修剪私钥。** 32 字节的随机私钥把最低 3 位清零，使标量是 8 的倍数，消去阶为 8 的小子群分量；最高位清零、次高位置 1，使阶梯的长度固定。
@@ -404,6 +412,44 @@ TLS 里最常用的组合是 X25519MLKEM768（IETF 草案 draft-ietf-tls-ecdhe-m
 
 HKDF 把两段拼起来再哈希；把它当作理想的哈希函数，只要其中一段对攻击者未知且随机，导出的密钥就不可预测。代价是每个方向多出一千多字节。签名的混合更难，证书链里每个签名都要变大，浏览器为此采用的 Merkle 树证书见[第 4 章](#/read/cryptography)。
 
+## 密码与数学的地图
+
+用途、算法、难题与数学领域可以排成四层，自上而下每条线都表示“依赖”。上两层变化快：用途不断增加，算法大约二三十年换一代，眼下正在加入后量子体制。下两层稳定得多：经典公钥密码依赖数论与代数几何里的问题，后量子公钥密码换到数的几何、编码理论与概率；对称密码与哈希没有可以归约的数学难题，它们的安全靠有限域上的设计，以及对差分、线性等攻击的分析。
+
+```figure crypto-map
+```
+
+### 从用途到数学
+
+- **几乎每种用途都同时用到三种颜色。** 对称密码加密数据，公钥密码交换密钥或签名，哈希贯穿其中。差别在公钥部分：网页、SSH 和即时通信的密钥交换已经开始混合后量子算法（Signal 2023 年的 PQXDH 和 Apple 2024 年的 iMessage PQ3 都在椭圆曲线之外加上了 Kyber，Signal 2025 年又把 ML-KEM 用进持续的密钥更新），而证书、代码签名、DNSSEC、银行卡与身份证仍然全靠 RSA 和椭圆曲线。
+- **一个难题往往连到几个数学领域。** 分解与有限域离散对数的最好算法是数域筛：它在代数数域里分解理想（代数数论），代价由光滑数的密度决定（解析数论，[第 35 章](#/read/smooth-numbers)）。椭圆曲线离散对数的难度来自代数几何：曲线上的点没有“大小”，指数演算无从下手。格问题属于数的几何：Minkowski 定理给出最短向量长度的上界，LLL 与 BKZ 是求短向量的算法；ML-KEM 与 ML-DSA 的环是分圆环（代数数论），而它们的安全归约要用格上的离散高斯分布与 Fourier 分析。
+- **量子计算只连到左边三个难题。** Shor 算法解的是交换群里的隐藏子群问题，分解与两种离散对数都属于这一类，格、编码与哈希问题不属于。
+- **计算复杂性是所有方块共同的前提。** 几乎所有密码体制都以单向函数存在为前提，即容易计算而难以求逆的函数；单向函数存在蕴含 P ≠ NP，而这本身没有证明。
+
+### 黎曼猜想在哪里
+
+**经典的黎曼猜想没有用到。** 黎曼猜想说 $ζ(s)$ 的非平凡零点都在直线 $Re s = 1/2$ 上。现行的密码系统，无论生成密钥还是论证安全，都不依赖它：生成 RSA 素数用 Miller–Rabin 这样的概率判素，不需要任何猜想。
+
+**广义黎曼猜想（GRH）出现在一些算法的证明里。** Miller 1976 年在 GRH 下证明了确定性的多项式时间判素；找二次非剩余、由 $φ(N)$ 的倍数确定地分解、类群方法的运行时间，也都有 GRH 下的证明。GRH 在这里的作用是把随机算法变成确定算法、把启发式变成定理，并不让实际计算更快（[第 41 章](#/read/rh-and-factoring)）。
+
+**天天在用的是有限域上的“黎曼猜想”，而那是定理。** 设 $E$ 是 $\mathbb F_p$ 上的椭圆曲线，$a = p + 1 − #E(\mathbb F_p)$。$E$ 的 zeta 函数是
+
+$$Z(E, T) = (1 − a T + p T^2) / ((1 − T)(1 − p T)).$$
+
+分子的两个根的绝对值都等于 $p^{−1/2}$，等价于 $|a| ≤ 2\sqrt p$；令 $T = p^{−s}$，这正是说零点都在 $Re s = 1/2$ 上，与黎曼猜想同形。Hasse 1933 年证明了这一点（1936 年发表），Weil 在 1940 年代推广到任意曲线，Deligne 1974 年推广到任意代数簇，完成了 Weil 猜想的证明。它在密码里有三处用处：
+
+1. **确定曲线群的大小。** $#E(\mathbb F_p)$ 落在 $p + 1 ± 2\sqrt p$ 之内，所以 256 位素数上的曲线群也约有 256 位，Pollard ρ 的 $2^{128}$ 由此而来。挑选标准曲线时，还要用 Schoof 算法（1985）精确算出点数，确认群的阶是一个大素数或它的小倍数。
+2. **椭圆曲线分解法。** [第 15 章](#/algorithm/ecm)的方法每换一条曲线，就得到 Hasse 区间里的另一个群的阶；成功率取决于这个短区间里光滑数有多少，这一点至今没有无条件的证明。
+3. **超奇异同源图是 Ramanujan 图。** Pizer 1990 年证明：以超奇异椭圆曲线为顶点、$ℓ$ 次同源为边的图，所有非平凡特征值的绝对值不超过 $2\sqrt ℓ$，这是 $ℓ + 1$ 正则图在渐近意义下最好的界；证明依赖 Deligne 对 Ramanujan–Petersson 猜想的证明，后者建立在 Weil 猜想之上。所以图上的随机游走很快变得均匀，Charles、Goren 与 Lauter 2009 年用它构造了哈希函数，基于同源的密码也依赖这一点。
+
+### 深数学进入密码的几个例子
+
+- **配对。** 椭圆曲线上的 Weil 配对（实际更常用 Tate 配对）把两个 $n$ 阶点映到某个有限域 $\mathbb F_{p^k}$ 里的 $n$ 次单位根，并且是双线性的：$e([a]P, [b]Q) = e(P, Q)^{ab}$。它既能攻击也能构造。MOV 攻击（1993）用它把 $Q = [k]P$ 变成 $\mathbb F_{p^k}^×$ 里的 $e(Q, R) = e(P, R)^k$，嵌入次数 $k$ 小时就能用指数演算，所以标准曲线避开了这类曲线。BLS 签名（Boneh、Lynn、Shacham，2001）反过来利用它：私钥 $x$，公钥 $X = [x]G$，签名 $σ = [x]H(m)$，其中 $H$ 把消息映到曲线上的点；验证 $e(σ, G) = e(H(m), X)$，两边都等于 $e(H(m), G)^x$。签名只是一个点，许多签名可以相加成一个；以太坊的权益证明共识用 BLS12-381 曲线上的 BLS 签名聚合大量验证者的签名。配对曲线要同时防曲线上的 ρ 和 $\mathbb F_{p^k}$ 上的数域筛，2016 年 Kim 与 Barbulescu 改进扩域上的数域筛之后，一些配对曲线的安全估计被下调。
+- **p 进方法。** 若 $#E(\mathbb F_p) = p$（反常曲线），把曲线和点提升到 p 进数域上，用 p 进椭圆对数把这个群同构到加法群 $\mathbb F_p$，离散对数就变成一次除法。Smart、Satoh 与 Araki、Semaev 在 1998 至 1999 年各自给出这个攻击，代价是多项式时间。
+- **阿贝尔曲面。** SIDH 依赖的问题是：已知两条超奇异椭圆曲线之间有一个给定次数的同源，把它找出来；协议还公开了若干挠点在这个同源下的像。Castryck 与 Decru 2022 年利用 Kani 1997 年的一个定理（它刻画由两条椭圆曲线之积出发的某类同源何时分裂成两条曲线之积），在二维的阿贝尔曲面（亏格 2 曲线的 Jacobi 簇）上计算同源，借公开的挠点像逐段恢复秘密同源；SIKE 的类别 1 参数在单核上约一小时被攻破。
+- **分圆环与数论变换。** ML-KEM 的环 $R_q = \mathbb Z_q[X]/(X^{256} + 1)$ 里，$X^{256} + 1$ 是第 512 个分圆多项式，$\mathbb Z[X]/(X^{256} + 1)$ 就是分圆域 $\mathbb Q(ζ_{512})$ 的整数环。$q = 3329 = 13 · 256 + 1$，$\mathbb Z_q$ 里有 256 次本原单位根（17 就是一个），没有 512 次的，所以 $X^{256} + 1$ 模 $q$ 分解成 128 个二次因子。由中国剩余定理，$R_q$ 同构于 128 个二次扩张的直和，乘法在那里逐分量进行，换到这个表示的变换就是数论变换，即有限域上的快速 Fourier 变换。用代数数论的话说，$q$ 在这个分圆域里分裂成 128 个剩余次数为 2 的素理想。
+- **最坏情形到平均情形。** Ajtai 1996 年证明：随机格上的短整数解问题（SIS）若能平均地解，任意格上的某些近似最短向量问题就都能解。Regev 2005 年对 LWE 证明了量子版本，Lyubashevsky、Peikert 与 Regev 2010 年推广到分圆环上的理想格。证明的工具是格上的离散高斯分布与 Fourier 分析（Micciancio 与 Regev 的光滑参数）。这类归约是格密码特有的理论依据，不过如前所述，实用参数比归约要求的小。
+
 ## 出处
 
 - TLS：E. Rescorla, [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446), 2018；[RFC 9846](https://www.rfc-editor.org/rfc/rfc9846), 2026；D. Gillmor, [RFC 7919](https://www.rfc-editor.org/rfc/rfc7919)（ffdhe 群）, 2016；H. Krawczyk, P. Eronen, [RFC 5869](https://www.rfc-editor.org/rfc/rfc5869)（HKDF）, 2010；K. Kwiatkowski 等，[draft-ietf-tls-ecdhe-mlkem-05](https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/), 2026（草案）。
@@ -419,3 +465,8 @@ HKDF 把两段拼起来再哈希；把它当作理想的哈希函数，只要其
 - 后量子标准：NIST [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)、[FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)、[FIPS 205](https://csrc.nist.gov/pubs/fips/205/final), 2024；V. Lyubashevsky, Fiat-Shamir with aborts, ASIACRYPT 2009；L. Lamport, Constructing digital signatures from a one way function, SRI CSL-98, 1979；R. Merkle, A certified digital signature, CRYPTO 1989；D. J. Bernstein 等，The SPHINCS+ signature framework, ACM CCS 2019；NIST [SP 800-208](https://doi.org/10.6028/NIST.SP.800-208), 2020。
 - 纠错码：E. Prange, The use of information sets in decoding cyclic codes, *IRE Trans. Inf. Theory* 8 (1962)；C. Aguilar Melchor 等，[HQC specifications](https://www.pqc-hqc.org/doc/hqc_specifications_2025_08_22.pdf), 2025 年 8 月 22 日版，表 5 与表 6；NIST [IR 8545](https://doi.org/10.6028/NIST.IR.8545), 2025。
 - 被攻破的候选：W. Castryck, T. Decru, [An efficient key recovery attack on SIDH](https://eprint.iacr.org/2022/975), EUROCRYPT 2023；W. Beullens, Breaking Rainbow takes a weekend on a laptop, CRYPTO 2022。
+- 地图与黎曼猜想：G. L. Miller, Riemann's hypothesis and tests for primality, *J. Comput. Syst. Sci.* 13 (1976)；H. Hasse, Zur Theorie der abstrakten elliptischen Funktionenkörper I–III, *J. reine angew. Math.* 175 (1936)；A. Weil, *Sur les courbes algébriques et les variétés qui s'en déduisent*, Hermann, 1948；P. Deligne, La conjecture de Weil I, *Publ. Math. IHÉS* 43 (1974)；J. S. Milne, [The Riemann hypothesis over finite fields: from Weil to the present day](https://arxiv.org/abs/1509.00797), 2015；R. Schoof, Elliptic curves over finite fields and the computation of square roots mod p, *Math. Comp.* 44 (1985)；H. W. Lenstra Jr., Factoring integers with elliptic curves, *Ann. of Math.* 126 (1987)；A. Pizer, [Ramanujan graphs and Hecke operators](https://doi.org/10.1090/S0273-0979-1990-15918-X), *Bull. AMS* 23 (1990)；D. Charles, E. Goren, K. Lauter, Cryptographic hash functions from expander graphs, *J. Cryptology* 22 (2009)。
+- 配对与 p 进方法：D. Boneh, B. Lynn, H. Shacham, Short signatures from the Weil pairing, ASIACRYPT 2001（*J. Cryptology* 17, 2004）；[Ethereum consensus specifications](https://github.com/ethereum/consensus-specs)（BLS 签名一节）；T. Kim, R. Barbulescu, Extended tower number field sieve: a new complexity for the medium prime case, CRYPTO 2016；T. Satoh, K. Araki, *Comment. Math. Univ. St. Pauli* 47 (1998)；I. Semaev, *Math. Comp.* 67 (1998)。
+- 阿贝尔曲面：E. Kani, The number of curves of genus two with elliptic differentials, *J. reine angew. Math.* 485 (1997)；S. Galbraith, [Kani for beginners](https://www.math.auckland.ac.nz/~sgal018/kani.pdf)。
+- 格的归约：M. Ajtai, Generating hard instances of lattice problems, STOC 1996；V. Lyubashevsky, C. Peikert, O. Regev, On ideal lattices and learning with errors over rings, EUROCRYPT 2010；D. Micciancio, O. Regev, Worst-case to average-case reductions based on Gaussian measures, *SIAM J. Comput.* 37 (2007)。
+- 即时通信：Signal, [The PQXDH key agreement protocol](https://signal.org/docs/specifications/pqxdh/), 2023；Signal, [Signal Protocol and post-quantum ratchets](https://signal.org/blog/spqr/), 2025；Apple, [iMessage with PQ3](https://security.apple.com/blog/imessage-pq3/), 2024。

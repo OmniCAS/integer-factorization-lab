@@ -348,9 +348,79 @@ function recordsFigure(data) {
   <p class="figure-note">${source.records.length} 个纪录，从 ${e(source.records[0].name)}（${source.records[0].bits} bit）到 ${e(last[2].name)}（${last[2].bits} bit）。最后两个用 GPU 完成，资源数字出自完成者。</p>`;
 }
 
-const figures = {'difficulty-curves': difficultyFigure, 'case-2018-bits': bitsFigure, 'case-2018-methods': methodsFigure, 'rsa-records': recordsFigure};
+// Four layers of the cryptography map: uses, algorithms, hard problems, fields of mathematics.
+// A node is [id, first line, second line?]; its colour says what a quantum computer does to it:
+// sym = symmetric and hash (Grover only), shor = public key broken by Shor, pq = post-quantum.
+const mapRows = [
+  ['用途', 'use', [['tls', 'HTTPS', 'TLS'], ['pki', '证书', 'PKI'], ['im', '即时通信', 'Signal 等'], ['ssh', 'SSH'], ['vpn', 'VPN'], ['disk', '磁盘与', '文件加密'],
+    ['code', '软件更新', '代码签名'], ['dns', 'DNSSEC'], ['card', '银行卡与', '电子身份证'], ['coin', '加密货币']]],
+  ['算法', null, [['rsa', 'RSA'], ['ffdh', '有限域', 'DH、DSA'], ['ecdh', 'X25519', 'ECDH'], ['ecdsa', 'ECDSA', 'Ed25519'], ['bls', 'BLS', '配对签名'],
+    ['aes', 'AES'], ['chacha', 'ChaCha20'], ['sha', 'SHA-2', 'SHA-3'], ['hmac', 'HMAC', 'HKDF'], ['slh', 'SLH-DSA'], ['mlkem', 'ML-KEM'], ['mldsa', 'ML-DSA'], ['hqc', 'HQC']]],
+  ['难题', null, [['fac', '分解'], ['fdl', '有限域', '离散对数'], ['edl', '椭圆曲线', '离散对数'], ['prp', '伪随机置换', '对称密码'], ['hash', '哈希的抗碰撞', '与抗原像'],
+    ['lat', '格', 'LWE、SIS'], ['dec', '纠错码', '的译码']]],
+  ['数学', 'math', [['ant', '解析数论', '素数分布、光滑数'], ['ent', '代数数论', '数域、分圆环'], ['qc', '量子计算', '交换群隐藏子群'], ['ag', '代数几何', '曲线、配对、同源'],
+    ['ff', '有限域', '与抽象代数'], ['prob', '概率与 Fourier', '离散高斯'], ['cc', '计算复杂性', '单向函数'], ['geo', '数的几何与格', 'Minkowski、LLL'], ['codes', '编码理论', '线性码与译码']]],
+];
+const mapKind = {rsa: 'shor', ffdh: 'shor', ecdh: 'shor', ecdsa: 'shor', bls: 'shor', fac: 'shor', fdl: 'shor', edl: 'shor',
+  aes: 'sym', chacha: 'sym', sha: 'sym', hmac: 'sym', prp: 'sym', hash: 'sym', slh: 'pq', mlkem: 'pq', mldsa: 'pq', hqc: 'pq', lat: 'pq', dec: 'pq'};
+// "a>b c d" joins a to each of b, c, d; a trailing * marks a standard whose deployment has only begun.
+const mapEdges = ['tls>aes chacha sha hmac rsa ecdh ecdsa mlkem', 'pki>rsa ecdsa sha mldsa* slh*', 'im>aes hmac ecdh ecdsa mlkem', 'ssh>aes chacha hmac rsa ecdh ecdsa mlkem',
+  'vpn>aes chacha hmac ffdh ecdh rsa ecdsa', 'disk>aes hmac', 'code>rsa ecdsa sha mldsa* slh*', 'dns>rsa ecdsa sha', 'card>rsa ecdsa ecdh aes', 'coin>ecdsa sha bls',
+  'rsa>fac', 'ffdh>fdl', 'ecdh>edl', 'ecdsa>edl', 'bls>edl fdl', 'aes>prp', 'chacha>prp', 'sha>hash', 'hmac>hash', 'slh>hash', 'mlkem>lat', 'mldsa>lat', 'hqc>dec',
+  'fac>ant ent qc', 'fdl>ff ant ent qc', 'edl>ag ff qc', 'prp>ff prob cc', 'hash>cc prob', 'lat>geo ent prob cc', 'dec>codes ff cc']
+  .flatMap(line => { const [from, to] = line.split('>'); return to.split(' ').map(target => ({from, to: target.replace('*', ''), planned: target.endsWith('*')})); });
+
+function cryptoMapFigure() {
+  const W = 900, side = 6, nodeH = 42, rowY = [26, 186, 346, 506], H = rowY.at(-1) + nodeH + 6, at = {};
+  const nodes = mapRows.map(([label, rowKind, row], r) => {
+    const slot = (W - 2 * side) / row.length, gap = row.length > 10 ? 7 : 10;
+    const boxes = row.map(([id, first, second], i) => {
+      const x = side + i * slot + gap / 2, w = slot - gap, y = rowY[r], kind = rowKind ?? mapKind[id];
+      at[id] = {cx: x + w / 2, top: y, bottom: y + nodeH, kind};
+      const text = second ? `<text x="${(x + w / 2).toFixed(1)}" y="${y + 18}" text-anchor="middle">${e(first)}</text><text class="sub" x="${(x + w / 2).toFixed(1)}" y="${y + 33}" text-anchor="middle">${e(second)}</text>`
+        : `<text x="${(x + w / 2).toFixed(1)}" y="${y + 26}" text-anchor="middle">${e(first)}</text>`;
+      return `<g class="map-node k-${kind}" data-node="${id}"><title>${e([first, second].filter(Boolean).join(' '))}</title><rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${nodeH}" rx="6"/>${text}</g>`;
+    }).join('');
+    return `<text class="map-layer" x="${side}" y="${rowY[r] - 8}">${label}</text>${boxes}`;
+  }).join('');
+  const edges = mapEdges.map(({from, to, planned}) => {
+    const a = at[from], b = at[to], mid = (a.bottom + b.top) / 2, kind = a.kind === 'use' ? b.kind : a.kind;
+    return `<path class="map-edge k-${kind}${planned ? ' planned' : ''}" data-a="${from}" data-b="${to}" d="M${a.cx.toFixed(1)} ${a.bottom}C${a.cx.toFixed(1)} ${mid} ${b.cx.toFixed(1)} ${mid} ${b.cx.toFixed(1)} ${b.top}"/>`;
+  }).join('');
+  return `<p class="figure-title">用途、算法、难题与数学：自上而下，连线表示“依赖”</p>
+  <div class="map-scroll"><svg class="crypto-map" viewBox="0 0 ${W} ${H}" role="img" aria-label="四层地图：十种用途连到十三种算法，算法连到七类难题，难题连到九个数学领域">${edges}${nodes}</svg></div>
+  <ul class="figure-legend"><li><i class="k-sym"></i>对称密码与哈希：量子计算机只给平方根级加速</li><li><i class="k-shor"></i>Shor 算法能破的公钥体制与难题</li><li><i class="k-pq"></i>后量子体制与难题</li><li><i class="k-planned"></i>标准已定，部署刚开始</li></ul>
+  <p class="figure-note">把指针移到或点按任一方块，只显示经过它的路径；再点一次或点空白处恢复。</p>`;
+}
+
+// Pointing at (or tapping) a node of the map shows only the paths through it: everything above it
+// that depends on it, and everything below it that it depends on.
+function bindCryptoMap(root) {
+  const svg = root.querySelector('svg.crypto-map');
+  if (!svg) return;
+  const edges = [...svg.querySelectorAll('.map-edge')], up = new Map(), down = new Map();
+  const add = (map, key, value) => (map.get(key) ?? map.set(key, []).get(key)).push(value);
+  for (const edge of edges) { add(down, edge.dataset.a, edge.dataset.b); add(up, edge.dataset.b, edge.dataset.a); }
+  const reach = (start, next) => { const seen = new Set([start]), stack = [start]; while (stack.length) for (const id of next.get(stack.pop()) ?? []) if (!seen.has(id)) { seen.add(id); stack.push(id); } return seen; };
+  let pinned = null;
+  const show = id => {
+    const lit = id ? new Set([...reach(id, up), ...reach(id, down)]) : new Set();
+    svg.classList.toggle('is-focused', Boolean(id));
+    for (const node of svg.querySelectorAll('.map-node')) node.classList.toggle('lit', lit.has(node.dataset.node));
+    for (const edge of edges) edge.classList.toggle('lit', lit.has(edge.dataset.a) && lit.has(edge.dataset.b));
+  };
+  svg.addEventListener('pointerover', event => { const node = event.target.closest?.('.map-node'); if (node && !pinned) show(node.dataset.node); });
+  svg.addEventListener('pointerleave', () => { if (!pinned) show(null); });
+  svg.addEventListener('click', event => { const node = event.target.closest?.('.map-node'); pinned = node && node.dataset.node !== pinned ? node.dataset.node : null; show(pinned); });
+}
+
+const figures = {'difficulty-curves': difficultyFigure, 'case-2018-bits': bitsFigure, 'case-2018-methods': methodsFigure, 'rsa-records': recordsFigure, 'crypto-map': cryptoMapFigure};
+const figureBehaviour = {'crypto-map': bindCryptoMap};
 
 /** Draw the figures a chapter refers to (```figure <id>``` in its Markdown). */
 export function renderFigures(root, data) {
-  for (const node of root.querySelectorAll('[data-figure]')) node.innerHTML = figures[node.dataset.figure]?.(data) ?? '';
+  for (const node of root.querySelectorAll('[data-figure]')) {
+    node.innerHTML = figures[node.dataset.figure]?.(data) ?? '';
+    figureBehaviour[node.dataset.figure]?.(node);
+  }
 }

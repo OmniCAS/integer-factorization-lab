@@ -693,6 +693,31 @@ button.button[type="submit"] { background: var(--accent); border-color: var(--ac
 .figure svg .record-step { stroke: var(--fig-1); stroke-width: 2; fill: none; }
 .figure svg .record-dot { fill: var(--fig-1); stroke: var(--surface); stroke-width: 1.5; }
 .figure svg .record-label { fill: var(--text); font-size: 11.5px; }
+/* The cryptography map keeps a readable size and scrolls sideways on narrow screens. */
+.map-scroll { overflow-x: auto; }
+.map-scroll svg.crypto-map { min-width: 800px; }
+.crypto-map .map-layer { fill: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; }
+.crypto-map .map-edge { fill: none; stroke: var(--edge); stroke-width: 1.1; opacity: 0.42; transition: opacity 0.15s; }
+.crypto-map .map-edge.planned { stroke-dasharray: 4 3; }
+.crypto-map .map-node { cursor: pointer; transition: opacity 0.15s; }
+.crypto-map .map-node rect { fill: var(--surface); stroke: var(--edge); stroke-width: 1.3; }
+.crypto-map .map-node.k-use rect, .crypto-map .map-node.k-math rect { fill: var(--surface-2); }
+.crypto-map .map-node text { fill: var(--text); font-size: 12px; }
+.crypto-map .map-node text.sub { fill: var(--muted); font-size: 10.5px; }
+.crypto-map .map-edge.k-sym { stroke: var(--fig-3); }
+.crypto-map .map-edge.k-shor { stroke: var(--fig-2); }
+.crypto-map .map-edge.k-pq { stroke: var(--fig-1); }
+.crypto-map .map-node.k-sym rect { stroke: var(--fig-3); }
+.crypto-map .map-node.k-shor rect { stroke: var(--fig-2); }
+.crypto-map .map-node.k-pq rect { stroke: var(--fig-1); }
+.crypto-map.is-focused .map-edge { opacity: 0.06; }
+.crypto-map.is-focused .map-node { opacity: 0.3; }
+.crypto-map.is-focused .map-edge.lit { opacity: 0.95; stroke-width: 1.8; }
+.crypto-map.is-focused .map-node.lit { opacity: 1; }
+.figure-legend i.k-sym { background: var(--fig-3); }
+.figure-legend i.k-shor { background: var(--fig-2); }
+.figure-legend i.k-pq { background: var(--fig-1); }
+.figure-legend i.k-planned { width: 18px; height: 0; border-top: 2px dashed var(--edge); border-radius: 0; vertical-align: 3px; }
 
 .bits-bar { display: flex; height: 34px; border-radius: 6px; overflow: hidden; background: var(--surface-2); }
 .bits-bar span { display: block; height: 100%; min-width: 2px; border-right: 1px solid var(--surface); }
