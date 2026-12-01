@@ -479,3 +479,63 @@ def test_real_operation_budget_then_cross_algorithm_resume_on_same_private_job(t
             assert complete["attempt_history"][1]["termination_reason"] == "completed"
     finally:
         manager.close()
+
+
+def test_guest_trial_runs_while_a_long_owner_job_holds_the_owner_lane(tmp_path):
+    # The owner job sleeps; a guest job queued afterwards must still start and finish in its own lane.
+    helper = tmp_path / "fake_worker.py"
+    helper.write_text("""import json,sys,time
+spec=json.load(open(sys.argv[1]))
+print(json.dumps({'type':'checkpoint','factors':[],'remaining':[spec['n']]}),flush=True)
+if spec['n']=='15':
+    time.sleep(30)
+print(json.dumps({'type':'result','status':'complete','factors':[{'value':'3','exponent':1,'primality':'prime'},{'value':'7','exponent':1,'primality':'prime'}],'remaining':[]}),flush=True)
+""")
+    manager = JobManager(tmp_path / "runtime", worker_command=[sys.executable, str(helper)])
+    try:
+        owner = manager.create("alice", {"n": "15", "workers": 1})
+        queued_owner = manager.create("bob", {"n": "35", "workers": 1})
+        end = time.monotonic() + 5
+        while manager.get("alice", owner["id"])["status"] != "running":
+            assert time.monotonic() < end
+            time.sleep(0.01)
+        guest = manager.create("guest:abc", {"n": "21", "workers": 1, "limits": {"seconds": 5, "operations": 0}})
+        end = time.monotonic() + 10
+        while manager.get("guest:abc", guest["id"])["status"] in {"queued", "running"}:
+            assert time.monotonic() < end, "guest trial waited behind the owner job"
+            time.sleep(0.02)
+        assert manager.get("guest:abc", guest["id"])["status"] in {"complete", "partial", "error"}
+        assert manager.get("alice", owner["id"])["status"] == "running"
+        assert manager.get("bob", queued_owner["id"])["status"] == "queued"
+        assert manager.process is not None
+        manager.cancel("alice", owner["id"])
+        manager.cancel("bob", queued_owner["id"])
+    finally:
+        manager.close()
+
+
+def test_guest_trial_needs_no_login_is_clamped_token_scoped_and_rate_limited(client):
+    client.cookies.clear()
+    response = client.post("/guest/jobs", json={"n": "8051", "algorithm": "flint", "workers": 32,
+                                                "limits": {"seconds": 600}})
+    assert response.status_code == 201
+    body = response.json()
+    job, token = body["job"], body["guest_token"]
+    assert job["workers"] == 1 and job["limits"]["seconds"] == 5.0
+    assert body["guest_limits"] == {"seconds": 5.0, "workers": 1, "max_digits": 500}
+    assert client.get(f"/guest/jobs/{job['id']}").status_code == 401
+    assert client.get(f"/guest/jobs/{job['id']}", headers={"x-guest-token": "wrong"}).status_code == 401
+    assert client.get(f"/guest/jobs/{job['id']}", headers={"x-guest-token": token}).json()["job"]["id"] == job["id"]
+    assert client.get(f"/guest/jobs/{job['id']}/events", headers={"x-guest-token": token}).status_code == 200
+    # Owner routes stay private: a guest token does not open them.
+    assert client.get(f"/jobs/{job['id']}", headers={"x-guest-token": token}).status_code == 401
+    assert client.post("/guest/jobs", json={"n": "15"}).status_code == 429
+    cancelled = client.post(f"/guest/jobs/{job['id']}/cancel", headers={"x-guest-token": token})
+    assert cancelled.status_code == 200 and cancelled.json()["job"]["status"] == "cancelled"
+
+
+def test_guest_trial_rejects_long_or_malformed_input(client):
+    # A rejected request does not start the cooldown, so these run back to back.
+    assert client.post("/guest/jobs", json={"n": "9" * 501}).status_code == 422
+    assert client.post("/guest/jobs", json={"n": "12a"}).status_code == 422
+    assert client.post("/guest/jobs", json={"n": "15", "algorithm": "nope"}).status_code == 422

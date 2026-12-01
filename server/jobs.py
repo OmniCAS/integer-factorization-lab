@@ -23,6 +23,9 @@ if hasattr(sys, "set_int_max_str_digits"):
 
 ALGORITHMS = ("flint", "rho", "ecm", "aks", "primality", "pocklington")
 TERMINAL = {"complete", "partial", "cancelled", "error", "interrupted"}
+# Two scheduler lanes: owner jobs (one at a time, any size) and bounded guest trials (one at a time).
+LANES = ("owner", "guest")
+GUEST_OWNER_PREFIX = "guest:"
 
 
 def utcnow():
@@ -185,9 +188,11 @@ class JobManager:
         self.lock = threading.RLock()
         self.wake = threading.Event()
         self.stopping = threading.Event()
-        self.process = None
-        self.active_id = None
-        self.thread = None
+        # Live worker processes by job id. Guest trials run in their own lane, so a long owner job
+        # never blocks a 5-second guest run and a guest run never delays an owner job.
+        self.active = {}
+        self._lane_of = {}
+        self.threads = {}
         self.worker_command = worker_command or [sys.executable, "-m", "server.worker"]
         self.lock_file = (self.home / "controller.lock").open("a+")
         os.chmod(self.lock_file.name, 0o600)
@@ -248,11 +253,19 @@ class JobManager:
         finally:
             db.close()
 
+    @property
+    def process(self):
+        """The running owner job's process, if any (single-lane view kept for callers and tests)."""
+        with self.lock:
+            return next((process for job_id, process in self.active.items() if self._lane_of.get(job_id) == "owner"), None)
+
     def start(self):
-        if self.thread and self.thread.is_alive():
-            return
-        self.thread = threading.Thread(target=self._schedule, name="int-fac-job-scheduler", daemon=True)
-        self.thread.start()
+        for lane in LANES:
+            thread = self.threads.get(lane)
+            if thread and thread.is_alive():
+                continue
+            self.threads[lane] = threading.Thread(target=self._schedule, args=(lane,), name=f"int-fac-job-scheduler-{lane}", daemon=True)
+            self.threads[lane].start()
         self.wake.set()
 
     def _owned(self, db, owner, job_id):
@@ -344,7 +357,7 @@ class JobManager:
     def cancel(self, owner, job_id):
         with self.lock, self.connection() as db:
             row = self._owned(db, owner, job_id)
-            process = self.process if self.active_id == job_id else None
+            process = self.active.get(job_id)
             if row["status"] in TERMINAL and (process is None or not self._live_group(process.pid)):
                 return self._view(row)
             db.execute("UPDATE jobs SET cancel_requested=1,status=CASE WHEN status='queued' THEN 'cancelled' ELSE status END,updated_at=? WHERE id=?", (utcnow(), job_id))
@@ -358,7 +371,7 @@ class JobManager:
             if self.get(owner, job_id)["status"] == "error":
                 with self.lock, self.connection() as db:
                     db.execute("UPDATE jobs SET status='cancelled',pid=NULL,updated_at=? WHERE id=?", (utcnow(), job_id))
-                    self.process, self.active_id = None, None
+                    self.active.pop(job_id, None)
         # The monitor consumes pending final events and marks the retained snapshot cancelled.
         until = time.monotonic() + 10
         while process is not None and self.get(owner, job_id)["status"] == "running" and time.monotonic() < until:
@@ -375,7 +388,7 @@ class JobManager:
             row = self._owned(db, owner, job_id)
             if row["status"] not in {"partial", "cancelled", "interrupted", "error"}:
                 raise JobConflict("Only an incomplete stopped job can resume")
-            if self.active_id == job_id and self.process is not None and self._live_group(self.process.pid):
+            if job_id in self.active and self._live_group(self.active[job_id].pid):
                 raise JobConflict("Wait until the previous process group is fully stopped")
             requested = {"n": row["n"], **self._configuration(row), **overrides}
             if overrides.get("algorithm", row["algorithm"]) != row["algorithm"] and "algorithm_params" not in overrides:
@@ -467,10 +480,11 @@ class JobManager:
                 continue
         return False
 
-    def _schedule(self):
+    def _schedule(self, lane="owner"):
+        guest = 1 if lane == "guest" else 0
         while not self.stopping.is_set():
             with self.lock, self.connection() as db:
-                row = db.execute("SELECT * FROM jobs WHERE status='queued' ORDER BY created_at LIMIT 1").fetchone()
+                row = db.execute("SELECT * FROM jobs WHERE status='queued' AND (owner LIKE 'guest:%') = ? ORDER BY created_at LIMIT 1", (guest,)).fetchone()
                 if row:
                     db.execute("UPDATE jobs SET status='running',updated_at=? WHERE id=?", (utcnow(), row["id"]))
                     db.execute("UPDATE attempts SET status='running',started_at=? WHERE job_id=? AND attempt=?", (utcnow(), row["id"], row["attempt"]))
@@ -542,7 +556,8 @@ class JobManager:
                     process = subprocess.Popen([*self.worker_command, str(spec_path)], cwd=Path(__file__).resolve().parents[1],
                                                env=environment, start_new_session=True, stdout=subprocess.PIPE,
                                                stderr=stderr, text=True, bufsize=1)
-                    self.process, self.active_id = process, job_id
+                    self.active[job_id] = process
+                    self._lane_of[job_id] = "guest" if row["owner"].startswith(GUEST_OWNER_PREFIX) else "owner"
                     with self.connection() as db:
                         db.execute("UPDATE jobs SET pid=? WHERE id=?", (process.pid, job_id))
                 if spec["limits"]["seconds"] > 0:
@@ -608,7 +623,8 @@ class JobManager:
                     # Never start a second job while a previous native group could still be working.
                     self.stopping.set()
                 else:
-                    self.process, self.active_id = None, None
+                    self.active.pop(job_id, None)
+                    self._lane_of.pop(job_id, None)
             try:
                 self.append_event(job_id, {"type": "finished", "status": status, "termination_reason": reason, "attempt": row["attempt"], "process_reaped": process is None or process.poll() is not None})
             except JobConflict:
@@ -618,12 +634,12 @@ class JobManager:
         self.stopping.set()
         self.wake.set()
         with self.lock:
-            process = self.process
-        if process is not None:
+            processes = list(self.active.values())
+        for process in processes:
             self._terminate(process)
-        if self.thread is not None:
-            self.thread.join(timeout=12)
-            if self.thread.is_alive():
+        for thread in self.threads.values():
+            thread.join(timeout=12)
+            if thread.is_alive():
                 raise RuntimeError("Worker monitor did not stop")
         if not self.lock_file.closed:
             fcntl.flock(self.lock_file.fileno(), fcntl.LOCK_UN)

@@ -12,7 +12,7 @@ from chatlogin import PasswordBackend, Principal, Role, SessionManager, SQLiteSe
 from chatlogin.fastapi import CookieSettings, FastAPIAuth
 
 from . import __version__
-from .jobs import ALGORITHMS, JobConflict, JobManager, JobNotFound, available_cpus, private_directory
+from .jobs import ALGORITHMS, GUEST_OWNER_PREFIX, JobConflict, JobManager, JobNotFound, available_cpus, private_directory
 
 ORIGIN = "https://int-fac.lookeng.cn"
 
@@ -219,7 +219,7 @@ def create_app(*, home=None, sessions_home=None, backend=None, session_store=Non
                 "limits": limits,
             }
             guest_token = secrets.token_urlsafe(24)
-            guest_uid = f"guest:{secrets.token_hex(8)}"
+            guest_uid = f"{GUEST_OWNER_PREFIX}{secrets.token_hex(8)}"
             job_data = request.app.state.jobs.create(guest_uid, clamped)
             guest_last_request[ip] = now
             guest_owners[job_data["id"]] = (guest_uid, guest_token)
