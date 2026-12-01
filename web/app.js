@@ -249,29 +249,75 @@ function decorateArticle(id){
 }
 function page(path,params){
  if(path==='/'||path==='')return {html:homeHTML(book,data),title:'',home:true};
- if(path==='/contents')return {html:contentsHTML(book),title:'目录',current:'contents'};
+ if(path==='/contents')return {html:contentsHTML(book),title:'知识地图',current:'contents'};
  if(path.startsWith('/part/')){const part=book.part(path.split('/')[2]);return part?{html:partHTML(book,data,part),title:[part.label,part.title].filter(Boolean).join(' '),current:part}:null;}
  if(path.startsWith('/algorithm/')){const view=guideHTML(book,data,path.split('/')[2]);return view&&{...view,current:view.chapter};}
  if(path.startsWith('/read/')){const id=path.split('/')[2],view=articleHTML(book,data,id,params,decorateArticle(id));return view&&{...view,current:view.chapter,cls:workedExample()?.id===id?'experiment-example':''};}
- if(path.startsWith('/competition/')){const id=path.split('/')[2];return data.competitions.some(x=>x.id===id)?{html:competition(id),title:data.competitions.find(x=>x.id===id).title,current:book.chapter('problems','competitions'),wide:true}:null;}
- if(special[path]){const chapter=book.chapter(...special[path]);const html={'/lab':lab,'/competitions':competitionList,'/algorithms':algorithms,'/sources':sources,'/code':code}[path](params);return {html,title:`${chapter.label} ${chapter.title}`,current:chapter,wide:true};}
- if(path==='/search')return {html:search(params),title:'搜索',wide:true};
+ if(path.startsWith('/competition/')){const id=path.split('/')[2];return data.competitions.some(x=>x.id===id)?{html:competition(id),title:data.competitions.find(x=>x.id===id).title,current:book.chapter('problems','competitions'),wide:true,noToc:true}:null;}
+ if(special[path]){const chapter=book.chapter(...special[path]);const html={'/lab':lab,'/competitions':competitionList,'/algorithms':algorithms,'/sources':sources,'/code':code}[path](params);return {html,title:`${chapter.label} ${chapter.title}`,current:chapter,wide:true,noToc:true};}
+ if(path==='/search')return {html:search(params),title:'搜索',wide:true,noToc:true};
  return null;
 }
 function navKey(path,view){
- if(path==='/read/case-2018')return 'case';
+ if(path==='/algorithms')return 'algorithms';
  if(path==='/lab')return 'lab';
  if(path==='/competitions'||path.startsWith('/competition/'))return 'problems';
- if(path==='/sources')return 'sources';
- return view.home||path==='/search'?'':'contents';
+ if(path==='/code')return 'code';
+ return view.home||path==='/search'||path==='/sources'?'':'contents';
+}
+function bindAlgorithmEnhancements(){
+ main.querySelectorAll('[data-copy-pseudo]').forEach(btn=>{
+  btn.addEventListener('click',async()=>{
+   const code=btn.closest('.pseudocode-card')?.querySelector('code')?.textContent||'';
+   try{await navigator.clipboard.writeText(code);btn.textContent='已复制';setTimeout(()=>{btn.textContent='复制伪代码';},1400);}catch{btn.textContent='请手动复制';}
+  });
+ });
+ main.querySelectorAll('details[data-inline-code]').forEach(box=>{
+  box.addEventListener('toggle',async()=>{
+   if(!box.open||box.dataset.loaded)return;
+   box.dataset.loaded='1';
+   const file=box.dataset.inlineCode,pre=box.querySelector('code');
+   if(!pre)return;
+   pre.textContent='正在加载源码…';
+   try{
+    const res=await fetch(new URL(`code/${file}`,document.baseURI));
+    if(!res.ok)throw Error();
+    pre.textContent=await res.text();
+   }catch{pre.textContent='源码暂不可读，请先构建站点后重试。';}
+  });
+ });
+ main.querySelectorAll('[data-stepper]').forEach(box=>{
+  const items=[...box.querySelectorAll('[data-step-item]')];
+  if(!items.length)return;
+  const status=box.querySelector('[data-step-status]'),playBtn=box.querySelector('[data-step-play]');
+  let idx=-1,timer=null;
+  const stop=()=>{if(timer){clearInterval(timer);timer=null;}if(playBtn)playBtn.textContent='▶ 自动演示';};
+  const paint=()=>{
+   items.forEach((li,i)=>{
+    li.classList.toggle('stepper-active',idx>=0&&i===idx);
+    li.classList.toggle('stepper-done',idx>=0&&i<idx);
+    li.classList.toggle('stepper-pending',idx>=0&&i>idx);
+   });
+   if(status)status.textContent=idx<0?`共 ${items.length} 步`:`第 ${idx+1} / ${items.length} 步`;
+  };
+  box.querySelector('[data-step-prev]')?.addEventListener('click',()=>{stop();idx=idx<=0?0:idx-1;paint();});
+  box.querySelector('[data-step-next]')?.addEventListener('click',()=>{stop();idx=idx<0?0:Math.min(items.length-1,idx+1);paint();});
+  box.querySelector('[data-step-all]')?.addEventListener('click',()=>{stop();idx=-1;paint();});
+  playBtn?.addEventListener('click',()=>{
+   if(timer){stop();return;}
+   if(idx<0||idx>=items.length-1)idx=0;
+   paint();playBtn.textContent='⏸ 暂停';
+   timer=setInterval(()=>{if(!box.isConnected||idx>=items.length-1){stop();return;}idx++;paint();},1200);
+  });
+ });
 }
 async function render(){
  activeNativeView?.dispose();activeNativeView=null;
  const focused=document.activeElement?.closest('form[data-filter]')?{name:document.activeElement.name,start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd}:null;
  stopWorker();const {path,params}=parseRoute(location.hash);
  if(path==='/read'){navigate('/contents',{},true);return;}
- const view=page(path,params)||{html:notFound(),title:'没有这一页',wide:true};
- main.innerHTML=renumberLinks(book,view.home?view.html:frame(book,view.current??null,view.html,{aside:view.aside,wide:view.wide}));
+ const view=page(path,params)||{html:notFound(),title:'没有这一页',wide:true,noToc:true};
+ main.innerHTML=renumberLinks(book,view.home?view.html:frame(book,view.current??null,view.html,{aside:view.aside,wide:view.wide,noToc:view.noToc}));
  if(view.cls)main.querySelector('article.prose')?.classList.add(view.cls);
  document.title=view.title?`${view.title} · 整数分解`:'整数分解';
  const key=navKey(path,view);
@@ -279,6 +325,7 @@ async function render(){
  document.querySelector('#primary-nav').classList.remove('is-open');document.querySelector('#menu-toggle').setAttribute('aria-expanded','false');
  const box=document.querySelector('#site-search');if(box&&document.activeElement!==box)box.value=path==='/search'?params.get('q')||'':'';
  renderFigures(main,data);
+ bindAlgorithmEnhancements();
  void showComments(location.hash,main);
  bindFilters();bindLab();bindCode(params);bindExperimentRecord(main,workedExample());
  main.querySelector('.book-left .current')?.scrollIntoView({block:'nearest'});
