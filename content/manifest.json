@@ -26,6 +26,13 @@
       "reviewedAt": "2026-11-30"
     },
     {
+      "id": "public-key-landscape",
+      "title": "今天的密码体制与它们的数学",
+      "path": "docs/book/public-key-landscape.md",
+      "summary": "一次 HTTPS 连接用到的几类密码与安全强度的对照；AES、ChaCha20、GCM、SHA-2 与 SHA-3；有限域与椭圆曲线上的离散对数；ML-KEM、ML-DSA、SLH-DSA、HQC 的构造、正确性、攻击与参数；混合方案。",
+      "reviewedAt": "2026-11-30"
+    },
+    {
       "id": "strategy",
       "title": "拿到一个数先做什么",
       "path": "docs/book/strategy.md",
@@ -195,9 +202,9 @@
     "domesticProblems": 36,
     "nsucryptoRecords": 6,
     "otherCompetitionRecords": 11,
-    "sources": 210,
+    "sources": 212,
     "originalAlgorithmSources": 88,
-    "aiSources": 53,
+    "aiSources": 55,
     "competitionSourceRecords": 64,
     "methodReferences": 5
   },
