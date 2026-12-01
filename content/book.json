@@ -33,6 +33,11 @@
           "kind": "article",
           "ref": "cryptography",
           "title": "分解与密码：这个难度保护着什么"
+        },
+        {
+          "kind": "article",
+          "ref": "public-key-landscape",
+          "title": "今天的密码体制与它们的数学"
         }
       ]
     },
