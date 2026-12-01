@@ -98,7 +98,7 @@ test('没有实现的理论结果写明没有实现并给出原文，有小例�
   try{
    const section=f.document.querySelector('[data-implementation]');assert.ok(section);
    assert.equal(codeLinks(section).length,0);assert.ok(section.querySelector('a[href^="https://"]'));
-   assert.match(section.textContent,/没有实现/);idle(f);
+   assert.match(section.textContent,/没有实现|暂无.*实现/);idle(f);
   }finally{f.close();}
  }
  for(const [id,source]of [['coppersmith','algorithms/coppersmith.py'],['snfs','integrations/snfs_example.py']]){

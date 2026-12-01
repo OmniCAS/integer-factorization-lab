@@ -327,7 +327,7 @@ test('算法章给出可重跑小例的入口或写明没有实现，直达附�
    const method=catalog.methods.find(m=>m.id===id),section=f.document.querySelector(`[data-implementation="${id}"]`);assert.ok(section);
    const mark=section.querySelector(`[data-algorithm-practice="${id}"]`);assert.ok(mark);
    const href=`#/read/algorithm-practices?section=s-${id}`;assert.ok(section.querySelector(`a[href="${href}"]`));
-   if(method.status==='not-reproduced'){assert.match(mark.textContent,/没有实现/);assert.doesNotMatch(section.textContent,/可以重跑的小例/);}
+   if(method.status==='not-reproduced'){assert.match(mark.textContent,/没有实现|暂无.*实现/);assert.doesNotMatch(section.textContent,/可以重跑的小例/);}
    else{assert.match(mark.textContent,/可以重跑的小例/);assert.ok(mark.textContent.includes(String(method.completedCaseCount)));}
    idle(f);
   }finally{f.close();}

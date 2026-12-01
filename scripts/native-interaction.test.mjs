@@ -34,15 +34,27 @@ function fixture(t,{authenticated=true,initialJob=null,onRequest=()=>{}}={}){
  controller.activate();return {dom,document,form,controller,calls};
 }
 
-test('输入登录凭据保留待提交整数，初始化和双提交只创建一次作业',async t=>{
- const f=fixture(t,{authenticated:false});await until(()=>!f.document.querySelector('#native-login-box').hidden);
+test('未登录时提交走访客小预算试算，双击只建一个；登录后提交建自己的长任务',async t=>{
+ const guest=({path,method,body})=>{
+  if(path==='/guest/jobs'&&method==='POST')return response({job:{...job('queued'),id:'guest-job',n:body.n,workers:body.workers,limits:body.limits},guest_token:'test-guest-token',guest_limits:{seconds:5,workers:1,max_digits:500}});
+  if(path==='/guest/jobs/guest-job')return response({job:{...job('partial'),id:'guest-job'}});
+  if(path.startsWith('/guest/jobs/guest-job/events'))return response({events:[],next_cursor:0});
+ };
+ const f=fixture(t,{authenticated:false,onRequest:guest});
+ await until(()=>/访客/.test(f.document.querySelector('.native-status').textContent));
  const input={n:'8051',method:'rho',mode:'continuous'};await Promise.all([f.controller.submit(input),f.controller.submit(input)]);
- const login=f.document.querySelector('#native-login-form');login.elements.username.value='test-account';login.elements.username.dispatchEvent(new f.dom.window.Event('input',{bubbles:true}));login.elements.password.value='test-only-password';login.elements.password.dispatchEvent(new f.dom.window.Event('input',{bubbles:true}));
+ const trials=f.calls.filter(x=>x.method==='POST'&&x.path==='/guest/jobs');
+ assert.equal(trials.length,1);assert.equal(trials[0].body.n,'8051');assert.equal(trials[0].body.workers,1);assert.ok(trials[0].body.limits.seconds>0&&trials[0].body.limits.seconds<=5);
+ assert.equal(f.calls.filter(x=>x.method==='POST'&&x.path==='/jobs').length,0);
+ const login=f.document.querySelector('#native-login-form');assert.ok(login.hidden);
+ f.document.querySelector('#native-toggle-login').dispatchEvent(new f.dom.window.Event('click',{bubbles:true}));assert.ok(!login.hidden);
+ login.elements.username.value='test-account';login.elements.password.value='test-only-password';
  login.dispatchEvent(new f.dom.window.Event('submit',{bubbles:true,cancelable:true}));
- await until(()=>f.calls.some(x=>x.method==='POST'&&x.path==='/jobs'));await until(()=>!f.document.querySelector('#run').disabled);
- const created=f.calls.filter(x=>x.method==='POST'&&x.path==='/jobs');assert.equal(created.length,1);assert.equal(created[0].body.n,'8051');assert.deepEqual(created[0].body.limits,{seconds:0,operations:0});assert.equal(login.elements.password.value,'');
+ await until(()=>!f.document.querySelector('#native-authorized').hidden);await until(()=>!f.document.querySelector('#run').disabled);
+ assert.equal(login.elements.password.value,'');
+ await f.controller.submit(input);
+ const created=f.calls.filter(x=>x.method==='POST'&&x.path==='/jobs');assert.equal(created.length,1);assert.equal(created[0].body.n,'8051');assert.deepEqual(created[0].body.limits,{seconds:0,operations:0});
 });
-
 test('修改算法和预算先停止原作业，再带覆盖参数继续同一个原N',async t=>{
  const f=fixture(t,{initialJob:job()});await until(()=>f.document.querySelector('[data-job]'));f.document.querySelector('[data-job]').click();await until(()=>f.document.querySelector('#native-continue'));
  assert.match(f.document.querySelector('#result').textContent,/尚未验证/);assert.match(f.document.querySelector('#result').textContent,/0.700 秒/);
