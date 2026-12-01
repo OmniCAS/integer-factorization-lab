@@ -19,6 +19,13 @@
       "reviewedAt": "2026-11-30"
     },
     {
+      "id": "cryptography",
+      "title": "分解与密码：这个难度保护着什么",
+      "path": "docs/book/cryptography.md",
+      "summary": "RSA 怎样依赖分解，哪些地方用到它，分解纪录与密钥长度，实际发生过的事故，分解被解决的三种含义，后量子迁移，以及背后的数学。",
+      "reviewedAt": "2026-11-30"
+    },
+    {
       "id": "strategy",
       "title": "拿到一个数先做什么",
       "path": "docs/book/strategy.md",

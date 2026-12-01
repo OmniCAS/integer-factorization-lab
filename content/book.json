@@ -5,7 +5,7 @@
     {
       "id": "problem",
       "title": "问题",
-      "intro": "要求的是什么，答案怎样验证，难度由什么决定，以及拿到一个数之后按什么次序动手。后面各章都是这三章里某一步的展开。",
+      "intro": "要求的是什么，答案怎样验证，难度由什么决定，这个难度保护着哪些密码，以及拿到一个数之后按什么次序动手。后面各章都是这几章里某一步的展开。",
       "chapters": [
         {
           "kind": "article",
@@ -16,6 +16,11 @@
           "kind": "article",
           "ref": "difficulty",
           "title": "难度由什么决定"
+        },
+        {
+          "kind": "article",
+          "ref": "cryptography",
+          "title": "分解与密码：这个难度保护着什么"
         },
         {
           "kind": "article",

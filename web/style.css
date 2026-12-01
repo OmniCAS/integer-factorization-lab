@@ -585,6 +585,8 @@ button.button[type="submit"] { background: var(--accent); border-color: var(--ac
 .home-statement .math-display { margin: 12px 0 8px; font-size: 1.08em; }
 .home-about { font-size: 16px; line-height: 1.75; }
 .home-about p { margin: 0; }
+.home-background .home-about p + p { margin-top: 10px; }
+.home-background .figure { margin-top: 18px; }
 .home-hero .actions { margin-top: 20px; }
 
 .home-standing { padding: 18px 24px; background: var(--surface-2); border-radius: var(--radius); }
@@ -686,6 +688,11 @@ button.button[type="submit"] { background: var(--accent); border-color: var(--ac
 .figure svg .grid { stroke: var(--line); stroke-width: 1; fill: none; }
 .figure svg .curve { fill: none; stroke-width: 2.2; }
 .figure svg .curve-label { font-size: 12.5px; font-weight: 600; }
+.figure svg .key-line { stroke: var(--accent-2); stroke-width: 1.2; stroke-dasharray: 5 4; fill: none; }
+.figure svg .key-label { fill: var(--accent-2); font-size: 12px; }
+.figure svg .record-step { stroke: var(--fig-1); stroke-width: 2; fill: none; }
+.figure svg .record-dot { fill: var(--fig-1); stroke: var(--surface); stroke-width: 1.5; }
+.figure svg .record-label { fill: var(--text); font-size: 11.5px; }
 
 .bits-bar { display: flex; height: 34px; border-radius: 6px; overflow: hidden; background: var(--surface-2); }
 .bits-bar span { display: block; height: 100%; min-width: 2px; border-right: 1px solid var(--surface); }

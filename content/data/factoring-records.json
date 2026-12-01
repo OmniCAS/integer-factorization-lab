@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "description": "Largest general-purpose integer factorizations (RSA challenge numbers), and the RSA key sizes they are compared with. Bits are the bit length of N.",
+  "records": [
+    {
+      "name": "RSA-100",
+      "date": "1991-04",
+      "digits": 100,
+      "bits": 330,
+      "method": "MPQS"
+    },
+    {
+      "name": "RSA-110",
+      "date": "1992-04",
+      "digits": 110,
+      "bits": 364,
+      "method": "MPQS"
+    },
+    {
+      "name": "RSA-120",
+      "date": "1993-06",
+      "digits": 120,
+      "bits": 397,
+      "method": "MPQS"
+    },
+    {
+      "name": "RSA-129",
+      "date": "1994-04",
+      "digits": 129,
+      "bits": 426,
+      "method": "MPQS"
+    },
+    {
+      "name": "RSA-130",
+      "date": "1996-04",
+      "digits": 130,
+      "bits": 430,
+      "method": "GNFS"
+    },
+    {
+      "name": "RSA-140",
+      "date": "1999-02",
+      "digits": 140,
+      "bits": 463,
+      "method": "GNFS"
+    },
+    {
+      "name": "RSA-155",
+      "date": "1999-08",
+      "digits": 155,
+      "bits": 512,
+      "method": "GNFS"
+    },
+    {
+      "name": "RSA-160",
+      "date": "2003-04",
+      "digits": 160,
+      "bits": 530,
+      "method": "GNFS"
+    },
+    {
+      "name": "RSA-576",
+      "date": "2003-12",
+      "digits": 174,
+      "bits": 576,
+      "method": "GNFS"
+    },
+    {
+      "name": "RSA-200",
+      "date": "2005-05",
+      "digits": 200,
+      "bits": 663,
+      "method": "GNFS"
+    },
+    {
+      "name": "RSA-768",
+      "date": "2009-12",
+      "digits": 232,
+      "bits": 768,
+      "method": "GNFS"
+    },
+    {
+      "name": "RSA-240",
+      "date": "2019-12",
+      "digits": 240,
+      "bits": 795,
+      "method": "GNFS"
+    },
+    {
+      "name": "RSA-250",
+      "date": "2020-02",
+      "digits": 250,
+      "bits": 829,
+      "method": "GNFS"
+    },
+    {
+      "name": "RSA-260",
+      "date": "2026-09",
+      "digits": 260,
+      "bits": 862,
+      "method": "GNFS on GPUs",
+      "note": "resources reported by the authors"
+    },
+    {
+      "name": "RSA-896",
+      "date": "2026-09",
+      "digits": 270,
+      "bits": 896,
+      "method": "GNFS on GPUs",
+      "note": "resources reported by the authors"
+    }
+  ],
+  "keySizes": [
+    {
+      "bits": 512,
+      "label": "512 出口级"
+    },
+    {
+      "bits": 1024,
+      "label": "1024 旧默认"
+    },
+    {
+      "bits": 2048,
+      "label": "2048 现行标准"
+    }
+  ]
+}

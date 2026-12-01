@@ -130,6 +130,7 @@ export function homeHTML(model, data) {
       <div class="actions">${home.actions.map(action => `<a class="button${action.primary ? ' primary' : ''}" href="${e(action.href)}">${e(action.label)}</a>`).join('')}</div>
     </section>
     <section class="home-standing"><h2>${e(home.standingTitle)}</h2><dl class="home-facts">${home.standing.map(fact => `<div><dt>${inlineHTML(fact.figure)}</dt><dd>${inlineHTML(fact.text)}</dd></div>`).join('')}</dl></section>
+    ${home.background ? `<section class="home-background"><h2 class="home-title">${e(home.background.title)}</h2><div class="home-about">${home.background.paragraphs.map(text => `<p>${inlineHTML(text)}</p>`).join('')}</div><div class="figure" data-figure="rsa-records"></div>${home.background.link ? `<p class="home-more"><a href="${e(home.background.link.href)}">${e(home.background.link.label)}${chapterAt(model, home.background.link.href) ? `（${e(chapterAt(model, home.background.link.href).label)}）` : ''} →</a></p>` : ''}</section>` : ''}
     <section><h2 class="home-title">${e(home.doorsTitle)}</h2><div class="home-doors">${doors}</div></section>
     <section><h2 class="home-title">${e(home.stepsTitle)}</h2><ol class="home-steps">${steps}</ol></section>
     <section><h2 class="home-title">${e(home.contentsTitle)}</h2><div class="home-parts">${parts}</div><p class="home-more"><a href="#/contents">完整目录</a> · <a href="#/algorithms">按条件查找方法</a> · <a href="#/search">搜索</a></p></section>
@@ -140,7 +141,7 @@ export function homeHTML(model, data) {
 /* ---------------------------------------------------------------- contents, parts */
 
 export function contentsHTML(model) {
-  return `<header class="chapter-head"><h1>目录</h1><p class="chapter-lead">正文 ${model.chapters.filter(chapter => !chapter.appendix).length} 章，分十个部分；之后是附录。前三章是全书的线索，其余各章可以单独读。</p></header>
+  return `<header class="chapter-head"><h1>目录</h1><p class="chapter-lead">正文 ${model.chapters.filter(chapter => !chapter.appendix).length} 章，分十个部分；之后是附录。第一部分是全书的线索，其余各章可以单独读。</p></header>
   <div class="book-contents">${model.parts.map(part => `<section id="part-${e(part.id)}">
     <h2><a href="${e(part.href)}">${e([part.label, part.title].filter(Boolean).join(' '))}</a></h2>
     <p class="part-intro">${e(part.intro)}</p>
@@ -322,7 +323,32 @@ function methodsFigure(data) {
   <p class="figure-note">每一行都从原数出发单独运行。两行 GMP-ECM 用的是不同的曲线序列。</p>`;
 }
 
-const figures = {'difficulty-curves': difficultyFigure, 'case-2018-bits': bitsFigure, 'case-2018-methods': methodsFigure};
+// Records of general-purpose factoring by year, against the RSA key sizes in use.
+function recordsFigure(data) {
+  const source = data.factoringRecords;
+  if (!source?.records?.length) return '';
+  const W = 720, H = 310, left = 52, right = 104, top = 12, bottom = 40, y0 = 200, y1 = 2200, t0 = 1990, t1 = 2030;
+  const year = date => { const [y, m] = date.split('-').map(Number); return y + ((m || 1) - 0.5) / 12; };
+  const X = t => left + (t - t0) / (t1 - t0) * (W - left - right), Y = bits => H - bottom - (bits - y0) / (y1 - y0) * (H - top - bottom);
+  const grid = [500, 1000, 1500, 2000].map(v => `<path class="grid" d="M${left} ${Y(v)}H${W - right}"/><text x="${left - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('');
+  const ticks = [1990, 2000, 2010, 2020, 2030].map(t => `<path class="axis" d="M${X(t)} ${H - bottom}v5"/><text x="${X(t)}" y="${H - bottom + 19}" text-anchor="middle">${t}</text>`).join('');
+  const keys = source.keySizes.map(key => `<path class="key-line" d="M${left} ${Y(key.bits)}H${W - right}"/><text class="key-label" x="${W - right + 6}" y="${Y(key.bits) + 4}">${e(key.label)}</text>`).join('');
+  const points = source.records.map(record => [X(year(record.date)), Y(record.bits), record]);
+  const steps = points.map(([x, y], index) => index ? `H${x.toFixed(1)}V${y.toFixed(1)}` : `M${x.toFixed(1)} ${y.toFixed(1)}`).join('');
+  const now = X(2026.92), last = points.at(-1);
+  const dots = points.map(([x, y, record]) => `<circle class="record-dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6"><title>${e(record.name)}，${e(record.date)}，${record.bits} bit（${record.digits} 位十进制）</title></circle>`).join('');
+  const named = new Set(['RSA-129', 'RSA-155', 'RSA-768', 'RSA-896']);
+  const labels = points.filter(([, , record]) => named.has(record.name)).map(([x, y, record]) => `<text class="record-label" x="${(x - 2).toFixed(1)}" y="${(record === source.records.at(-1) ? y + 18 : y - 10).toFixed(1)}" text-anchor="end">${e(record.name)}</text>`).join('');
+  return `<p class="figure-title">公开分解过的最大一般整数，与 RSA 密钥的长度（bit）</p>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="1991 年到 2026 年分解纪录从 330 bit 增长到 896 bit；512 bit 在 1999 年被越过，1024 与 2048 bit 尚未">
+    ${grid}<path class="axis" d="M${left} ${top}V${H - bottom}H${W - right}"/>${ticks}${keys}
+    <path class="record-step" d="${steps}H${now.toFixed(1)}"/>${dots}${labels}
+    <text x="${(left + W - right) / 2}" y="${H - 4}" text-anchor="middle">年份</text>
+  </svg>
+  <p class="figure-note">${source.records.length} 个纪录，从 ${e(source.records[0].name)}（${source.records[0].bits} bit）到 ${e(last[2].name)}（${last[2].bits} bit）。最后两个用 GPU 完成，资源数字出自完成者。</p>`;
+}
+
+const figures = {'difficulty-curves': difficultyFigure, 'case-2018-bits': bitsFigure, 'case-2018-methods': methodsFigure, 'rsa-records': recordsFigure};
 
 /** Draw the figures a chapter refers to (```figure <id>``` in its Markdown). */
 export function renderFigures(root, data) {

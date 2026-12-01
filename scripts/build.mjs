@@ -9,7 +9,7 @@ import {commentConfig,commentPages} from '../web/comments.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const out=path.join(root,'dist');
 // Figures drawn in the browser from the site's own data (web/book.js).
-const FIGURES=['difficulty-curves','case-2018-bits','case-2018-methods'];
+const FIGURES=['difficulty-curves','case-2018-bits','case-2018-methods','rsa-records'];
 export async function build(){
   const read=async p=>JSON.parse(await fs.readFile(path.join(root,p),'utf8'));
   const manifest=await read('content/manifest.json');
@@ -116,13 +116,13 @@ export async function build(){
   }
   const handbook=await read('content/handbook.json');
   const guides=[...await read('content/primality-guides.json'),...await read('content/algorithm-guides.json')];
-  const book=await read('content/book.json'),home=await read('content/home.json');
+  const book=await read('content/book.json'),home=await read('content/home.json'),factoringRecords=await read('content/data/factoring-records.json');
   // Comments (docs/comments.md): the two public values come from the environment; without them the
   // section is off. A value that is set but invalid stops the build.
   const {CHATCOMMENT_API:commentAPI,CHATCOMMENT_SITE:commentSite}=process.env;
   const comments=commentAPI||commentSite?commentConfig(commentAPI,commentSite):null;
   if((commentAPI||commentSite)&&!comments)throw Error('CHATCOMMENT_API must be an https origin and CHATCOMMENT_SITE a site id; set both or neither');
-  const data={comments,manifest,book,home,handbook,guides,implementationCoverage,benchmarkComparison,practiceCatalog,problemLibrary:await read('content/problem-library.json'),workedExamples:[await read('content/data/cmsecc-2018-02.json')],primality:await read('content/primality.json'),algorithms:await read('content/algorithms.json'),competitions:await read('content/competitions.json'),sources:await read('content/sources.json'),articles,code:files};
+  const data={comments,manifest,book,home,factoringRecords,handbook,guides,implementationCoverage,benchmarkComparison,practiceCatalog,problemLibrary:await read('content/problem-library.json'),workedExamples:[await read('content/data/cmsecc-2018-02.json')],primality:await read('content/primality.json'),algorithms:await read('content/algorithms.json'),competitions:await read('content/competitions.json'),sources:await read('content/sources.json'),articles,code:files};
   await fs.rm(out,{recursive:true,force:true});
   await fs.mkdir(out,{recursive:true});
   for(const name of await fs.readdir(path.join(root,'web'))){
