@@ -3697,7 +3697,7 @@ AI辅助GPU NFS
 
 尚未完成此论文/上游方法的忠实执行；没有用其他分解器或无关玩具替代。
 
-**当前未复现。** Official Cognition CADO fork is available, but its GPU path requires CUDA>=12.4, NCCL/MPI and NVIDIA compute capability>=9.0. This branch used CPU-only bounded jobs and did not launch GPU work. CPU stubs cannot count as GPU acceleration. Root separately inspected Recall hardware: RTX2080Ti compute7.5/11264MiB and GTX TITANX compute5.2/12288MiB; both are below this fork's documented compute9.0 requirement. No GPU computation was launched.
+**当前未复现。** Official Cognition CADO fork is available, but its GPU path requires CUDA>=12.4, NCCL/MPI and NVIDIA compute capability>=9.0. This branch used CPU-only bounded jobs and did not launch GPU work. CPU stubs cannot count as GPU acceleration. Root separately inspected server hardware: RTX2080Ti compute7.5/11264MiB and GTX TITANX compute5.2/12288MiB; both are below this fork's documented compute9.0 requirement. No GPU computation was launched.
 
 来源：[原始来源1](https://github.com/cognition-research/cado-nfs-public/tree/60b0498049af500be42eae933bf3d57d05593b24)、[原始来源2](https://github.com/cognition-research/cado-nfs-public/tree/b5ca9c4fd3e331edc8978f93830f8de1e8dda70c)
 
