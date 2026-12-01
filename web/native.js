@@ -56,11 +56,12 @@ function historyDisplay(r){
  if(!r.factor_history?.length)return '';
  return `<details class="native-factor-history"><summary>逐因子发现与验证记录（${r.factor_history.length}条）</summary><ol>${r.factor_history.map(f=>`<li><code>${e(f.value??f.candidate??'')}</code><small>${e(proofLabels[f.primality||f.candidate_primality]||f.type||'发现记录')}</small>${factorTiming(f)}</li>`).join('')}</ol></details>`;
 }
+const GUEST_MAX_SECONDS=5,GUEST_MAX_OPERATIONS=500000;
 export function bindNative({form,result,title,runButton,stopButton,onEngines,onJobSelected,onPrimeCandidate}){
  const panel=document.querySelector('#native-panel');
- panel.innerHTML=`<div class="native-status" role="status">Recall原生计算</div><div id="native-login-box" hidden><p>原生长任务使用现有网站账号登录，作业仅本人可见。</p><form id="native-login-form"><label>账号<input name="username" type="text" autocomplete="username" required></label><label>密码<input name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">登录原生计算</button></form></div><div id="native-authorized" hidden><div class="native-controls"><label>计算核数<select id="native-workers"><option value="auto">自动使用可用逻辑核</option></select></label><button class="text-button" type="button" id="native-refresh">刷新任务</button><button class="text-button" type="button" id="native-logout">退出计算账号</button></div><div id="native-ecm-parameters" hidden><label>ECM B1<input id="native-ecm-b1" type="text" inputmode="numeric" value="50000"></label><label>曲线数<input id="native-ecm-curves" type="number" min="0" step="1" value="0"><small>0表示持续尝试不同曲线，直到找到因子或停止。</small></label></div><p class="quiet" id="native-capacity"></p><div id="native-jobs"></div></div><p class="note" id="native-message" hidden></p>`;
+ panel.innerHTML=`<div class="native-status" role="status">服务器端原生计算</div><div id="native-login-box"><p class="note">未登录访客可直接点击「运行实验」免费体验小预算原生计算（单次上限 ${GUEST_MAX_SECONDS} 秒、1 核、500 位以内）。如需多核与持续长任务，请点击下方登录。</p><div class="actions"><button class="button secondary" type="button" id="native-toggle-login" aria-expanded="false">登录计算账号</button></div><form id="native-login-form" hidden><label>账号<input name="username" type="text" autocomplete="username" required></label><label>密码<input name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">确认登录</button></form></div><div id="native-authorized" hidden><div class="native-controls"><label>计算核数<select id="native-workers"><option value="auto">自动使用可用逻辑核</option></select></label><button class="text-button" type="button" id="native-refresh">刷新任务</button><button class="text-button" type="button" id="native-logout">退出计算账号</button></div><div id="native-ecm-parameters" hidden><label>ECM B1<input id="native-ecm-b1" type="text" inputmode="numeric" value="50000"></label><label>曲线数<input id="native-ecm-curves" type="number" min="0" step="1" value="0"><small>0表示持续尝试不同曲线，直到找到因子或停止。</small></label></div><p class="quiet" id="native-capacity"></p><div id="native-jobs"></div></div><p class="note" id="native-message" hidden></p>`;
  const status=panel.querySelector('.native-status'),loginBox=panel.querySelector('#native-login-box'),authorized=panel.querySelector('#native-authorized'),message=panel.querySelector('#native-message');
- const state={active:false,disposed:false,authenticated:false,csrf:null,currentJob:null,timer:null,cursor:0,events:[],pending:null,status:null,method:null,revision:0,busy:false,logDrained:false,renderKey:null,pollToken:null};
+ const state={active:false,disposed:false,authenticated:false,csrf:null,guestToken:null,currentJob:null,timer:null,cursor:0,events:[],pending:null,status:null,method:null,revision:0,busy:false,logDrained:false,renderKey:null,pollToken:null};
  const current=()=>state.active&&!state.disposed&&panel.isConnected;
  const showMessage=text=>{if(current()){message.textContent=text;message.hidden=!text;}};
  const invalidate=()=>{state.pending=null;};form.addEventListener('input',invalidate);panel.addEventListener('input',event=>{if(!event.target.closest('#native-login-form'))invalidate();});
@@ -77,7 +78,7 @@ export function bindNative({form,result,title,runButton,stopButton,onEngines,onJ
   return body;
  }
  function stopPolling(){clearTimeout(state.timer);state.timer=null;}
- function schedule(){stopPolling();if(current()&&state.authenticated&&!state.busy&&(!state.currentJob||active(state.currentJob)||!state.logDrained))state.timer=setTimeout(poll,active(state.currentJob)?250:1000);}
+ function schedule(){stopPolling();if(current()&&(state.authenticated||state.guestToken)&&!state.busy&&(!state.currentJob||active(state.currentJob)||!state.logDrained))state.timer=setTimeout(poll,active(state.currentJob)?250:1000);}
  function buttons(){if(!current())return;runButton.disabled=state.busy;stopButton.disabled=state.busy||!active(state.currentJob);result.querySelector('#native-continue')?.toggleAttribute('disabled',state.busy);}
  function renderJob(job){
   if(!current()||!job)return;state.currentJob=job;buttons();
@@ -85,7 +86,7 @@ export function bindNative({form,result,title,runButton,stopButton,onEngines,onJ
   const opened=new Set([...result.querySelectorAll('details[open]')].map(x=>x.querySelector('summary')?.textContent));
   title.textContent=`${stateLabels[job.status]||job.status} · ${engineLabels[job.algorithm]||job.algorithm}`;
   const r=job.result||{},progress=job.progress||[...state.events].reverse().find(x=>x.phase)||{};
-  let body=`<p class="quiet">Recall原生引擎 · ${e(engineLabels[job.algorithm]||job.algorithm)} · ${e(job.workers)} 核 · 第 ${e(Number(job.attempt||0)+1)} 轮</p>`;
+  let body=`<p class="quiet">${state.authenticated?'服务器端原生引擎':'访客小预算体验'} · ${e(engineLabels[job.algorithm]||job.algorithm)} · ${e(job.workers)} 核 · 第 ${e(Number(job.attempt||0)+1)} 轮</p>`;
   if(r.kind==='primality'||r.decision){body+=primalityDisplay({...r,n:r.n||job.n});if(r.factors?.length)body+=productDisplay({...r,n:r.n||job.n},progress);}
   else body+=productDisplay({...r,n:r.n||job.n},progress);
   if(active(job))body+=`<p>${e(phaseLabels[progress.phase]||progress.phase||stateLabels[job.status])}${progress.r||progress.candidateR?` · r=${e(progress.r||progress.candidateR)}`:''}${progress.targetA?` · ${number(progress.checkedA||progress.completed)}/${number(progress.targetA)}`:''}</p>`;
@@ -122,22 +123,23 @@ export function bindNative({form,result,title,runButton,stopButton,onEngines,onJ
   }));
  }
  async function poll(){
-  if(!current()||!state.authenticated||state.busy)return;const revision=state.revision;if(state.pollToken?.revision===revision)return;const pollToken={revision};state.pollToken=pollToken;
+  if(!current()||(!state.authenticated&&!state.guestToken)||state.busy)return;const revision=state.revision;if(state.pollToken?.revision===revision)return;const pollToken={revision};state.pollToken=pollToken;
   try{
    if(state.currentJob){
-    const id=encodeURIComponent(state.currentJob.id),[detail,events]=await Promise.all([request(`/jobs/${id}`),request(`/jobs/${id}/events?after=${state.cursor}`)]);
+    const id=encodeURIComponent(state.currentJob.id),prefix=state.authenticated?'/jobs':'/guest/jobs',headers=state.authenticated?{}:{'X-Guest-Token':state.guestToken};
+    const [detail,events]=await Promise.all([request(`${prefix}/${id}`,{headers}),request(`${prefix}/${id}/events?after=${state.cursor}`,{headers})]);
     if(!current()||revision!==state.revision||encodeURIComponent(state.currentJob?.id)!==id)return;
-    state.logDrained=(events.events||[]).length<200;state.cursor=events.next_cursor??state.cursor;state.events.push(...(events.events||[]));if(state.events.length>100)state.events=state.events.slice(-100);renderJob(detail.job);if(!active(detail.job))await refreshJobs();
-   }else await refreshJobs();
-  }catch(error){if(current()&&revision===state.revision){if(error.status===401){state.authenticated=false;state.csrf=null;loginBox.hidden=false;authorized.hidden=true;}showMessage(error.message);}}finally{if(state.pollToken===pollToken)state.pollToken=null;if(current()&&revision===state.revision)schedule();}
+    state.logDrained=(events.events||[]).length<200;state.cursor=events.next_cursor??state.cursor;state.events.push(...(events.events||[]));if(state.events.length>100)state.events=state.events.slice(-100);renderJob(detail.job);if(!active(detail.job)&&state.authenticated)await refreshJobs();
+   }else if(state.authenticated)await refreshJobs();
+  }catch(error){if(current()&&revision===state.revision){if(error.status===401){state.authenticated=false;state.csrf=null;state.guestToken=null;loginBox.hidden=false;authorized.hidden=true;}showMessage(error.message);}}finally{if(state.pollToken===pollToken)state.pollToken=null;if(current()&&revision===state.revision)schedule();}
  }
  async function session(){
-  if(location.hostname!=='int-fac.lookeng.cn'){status.textContent='原生计算使用正式域名 int-fac.lookeng.cn；当前别名仍可运行浏览器算法。';return;}
-  const revision=state.revision;status.textContent='正在连接Recall原生计算…';
+  if(location.hostname!=='int-fac.lookeng.cn'){loginBox.hidden=false;authorized.hidden=true;status.textContent='服务器端原生计算部署在正式域名 int-fac.lookeng.cn；本地预览可直接切换「本机浏览器」运行。';return;}
+  const revision=state.revision;status.textContent='正在连接服务器端原生计算…';
   try{
    const data=await request('/auth/session');if(!current()||revision!==state.revision)return;state.authenticated=Boolean(data.authenticated);state.csrf=data.csrf_token||null;loginBox.hidden=state.authenticated;authorized.hidden=!state.authenticated;
-   if(!state.authenticated){status.textContent='登录后可使用Recall原生引擎与持久长任务。';return;}
-   const info=await request('/status');if(!current()||revision!==state.revision)return;state.status=info;status.textContent=`原生计算已连接 · ${info.cpu_count}个逻辑核`;
+   if(!state.authenticated){status.textContent=`访客小预算体验已就绪（单次 ≤ ${GUEST_MAX_SECONDS} 秒、1 核）；登录可解锁多核长任务。`;return;}
+   const info=await request('/status');if(!current()||revision!==state.revision)return;state.status=info;status.textContent=`服务器端原生计算已连接 · ${info.cpu_count}个逻辑核`;
    const select=panel.querySelector('#native-workers'),selected=select.value;
    select.innerHTML='<option value="auto">自动使用可用逻辑核</option>'+Array.from({length:info.cpu_count},(_,i)=>`<option value="${i+1}">${i+1} 核</option>`).join('');if([...select.options].some(x=>x.value===selected))select.value=selected;
    panel.querySelector('#native-capacity').textContent='一次运行一个原生任务，其余任务排队。ρ以不同种子多进程搜索；实际CPU时间、搜索时间和素性验证时间分别记录。';
@@ -147,14 +149,32 @@ export function bindNative({form,result,title,runButton,stopButton,onEngines,onJ
  async function submit(input){
   if(!current()||state.busy)return;state.busy=true;buttons();showMessage('');let revision=state.revision;
   try{
-   if(!state.authenticated){state.pending=input;await session();if(!current()||revision!==state.revision)return;if(!state.authenticated){title.textContent='登录后开始原生计算';result.textContent='输入全文已保留，登录后提交原生长任务。';showMessage('请先登录，随后开始这次原生计算。');return;}}
-   state.pending=null;const payload=options(input);revision=++state.revision;stopPolling();
+   if(!state.authenticated){
+    await session();if(!current()||revision!==state.revision)return;
+    if(!state.authenticated){
+     const raw=options({...input,mode:'bounded',seconds:String(Math.min(Number(input.seconds)||GUEST_MAX_SECONDS,GUEST_MAX_SECONDS)),budget:String(Math.min(Number(input.budget)||GUEST_MAX_OPERATIONS,GUEST_MAX_OPERATIONS))});
+     raw.workers=1;raw.limits.seconds=Math.min(raw.limits.seconds||GUEST_MAX_SECONDS,GUEST_MAX_SECONDS);
+     if(raw.limits.operations)raw.limits.operations=Math.min(raw.limits.operations,GUEST_MAX_OPERATIONS);
+     revision=++state.revision;stopPolling();
+     try{
+      const response=await request('/guest/jobs',{method:'POST',body:JSON.stringify(raw)});
+      if(!current()||revision!==state.revision)return;
+      state.guestToken=response.guest_token||null;acceptJob(response.job);
+      showMessage(`已按访客小预算（≤ ${GUEST_MAX_SECONDS} 秒、1 核）启动；登录后可解锁多核长任务。`);
+      return;
+     }catch(err){
+      if(err.status===404){state.pending=input;const lf=panel.querySelector('#native-login-form');if(lf)lf.hidden=false;title.textContent='请登录或切换浏览器模式';result.textContent='服务器尚未启用访客接口；你可以在左侧点击「登录计算账号」登录，或将执行位置切到「本机浏览器」直接运行。';showMessage('请登录计算账号，或切换本机浏览器模式。');return;}
+      throw err;
+     }
+    }
+   }
+   state.pending=null;state.guestToken=null;const payload=options(input);revision=++state.revision;stopPolling();
    const response=await request('/jobs',{method:'POST',body:JSON.stringify(payload)});if(!current()||revision!==state.revision)return;acceptJob(response.job);await refreshJobs();
   }catch(error){if(current()&&revision===state.revision)showMessage(error.message);}finally{state.busy=false;buttons();schedule();}
  }
  async function cancel(){
   if(!state.currentJob||state.busy)return;state.busy=true;const revision=++state.revision;stopPolling();buttons();
-  try{const response=await request(`/jobs/${encodeURIComponent(state.currentJob.id)}/cancel`,{method:'POST',body:'{}'});if(!current()||revision!==state.revision)return;renderJob(response.job);await refreshJobs();}
+  try{const prefix=state.authenticated?'/jobs':'/guest/jobs',headers=state.authenticated?{}:{'X-Guest-Token':state.guestToken};const response=await request(`${prefix}/${encodeURIComponent(state.currentJob.id)}/cancel`,{method:'POST',body:'{}',headers});if(!current()||revision!==state.revision)return;renderJob(response.job);if(state.authenticated)await refreshJobs();}
   catch(error){if(current()&&revision===state.revision)showMessage(error.message);}finally{state.busy=false;buttons();schedule();}
  }
  async function continueJob(){
@@ -169,6 +189,7 @@ export function bindNative({form,result,title,runButton,stopButton,onEngines,onJ
    const response=await request(`/jobs/${encodeURIComponent(job.id)}/resume`,{method:'POST',body:JSON.stringify(payload)});if(!current()||revision!==state.revision)return;acceptJob(response.job);await refreshJobs();
   }catch(error){if(current()&&revision===state.revision)showMessage(error.message);}finally{state.busy=false;buttons();schedule();}
  }
+ panel.querySelector('#native-toggle-login')?.addEventListener('click',ev=>{const lf=panel.querySelector('#native-login-form');if(!lf)return;lf.hidden=!lf.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!lf.hidden));if(!lf.hidden)lf.querySelector('input')?.focus();});
  panel.querySelector('#native-login-form').addEventListener('submit',async event=>{
   event.preventDefault();if(state.busy)return;const login=event.currentTarget;state.busy=true;buttons();showMessage('');const revision=state.revision;
   try{await request('/auth/login',{method:'POST',body:JSON.stringify({username:login.elements.username.value,password:login.elements.password.value,next:'/'})});login.elements.password.value='';if(!current()||revision!==state.revision)return;await session();}

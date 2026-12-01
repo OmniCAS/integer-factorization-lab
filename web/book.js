@@ -369,7 +369,7 @@ function runItems(data, guide, algorithm, prime) {
     return {items, localPaths};
   }
   if (browserMethod[guide.id]) items.push(`<a href="${e(url('/lab', {execution: 'browser', method: browserMethod[guide.id]}))}">在实验页运行</a> <small>浏览器</small>`);
-  if (nativeMethod[guide.id]) items.push(`<a href="${e(url('/lab', {execution: 'recall', method: nativeMethod[guide.id]}))}">在实验页运行</a> <small>服务器，需登录</small>`);
+  if (nativeMethod[guide.id]) items.push(`<a href="${e(url('/lab', {execution: 'recall', method: nativeMethod[guide.id]}))}">在实验页运行</a> <small>服务器端（访客可小预算试算）</small>`);
   const coverage = data.implementationCoverage?.rows?.find(row => row.id === guide.id);
   for (const route of coverage?.routes ?? []) {
     if (route.path && code(route.path)) pushCode(routeLabel(route.label), route.path);

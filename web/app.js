@@ -89,7 +89,7 @@ function code(p){
 const primalityMethods=['aks','trial-prime','primality','pocklington'];
 const primalityNames={aks:'AKS', 'trial-prime':'试除素性判断',primality:'Miller–Rabin',pocklington:'Pocklington'};
 const browserAlgorithmOptions=method=>`<optgroup label="素性检验">${data.primality.map(c=>`<option value="${e(c.id)}" ${method===c.id?'selected':''}>${e(c.name)} · ${e(c.guarantee)}</option>`).join('')}</optgroup><optgroup label="整数分解">${[['rho','Pollard ρ · 寻找因子'],['fermat','Fermat · 平方差分解'],['pminus1','p−1 · 寻找因子'],['trial','试除 · 寻找因子']].map(([v,t])=>`<option value="${v}" ${method===v?'selected':''}>${t}</option>`).join('')}</optgroup>`;
-const nativeAlgorithmOptions=(method,ids=Object.keys(nativeEngineLabels))=>`<optgroup label="Recall原生引擎">${ids.map(id=>`<option value="${e(id)}" ${method===id?'selected':''}>${e(nativeEngineLabels[id]||id)}</option>`).join('')}</optgroup>`;
+const nativeAlgorithmOptions=(method,ids=Object.keys(nativeEngineLabels))=>`<optgroup label="服务器端原生引擎">${ids.map(id=>`<option value="${e(id)}" ${method===id?'selected':''}>${e(nativeEngineLabels[id]||id)}</option>`).join('')}</optgroup>`;
 function lab(p){
  const execution=p.get('execution')==='recall'||(!p.has('execution')&&!p.has('method'))?'recall':'browser';
  const choices=execution==='recall'?Object.keys(nativeEngineLabels):['trial','rho','fermat','pminus1',...primalityMethods];
@@ -100,9 +100,9 @@ function lab(p){
  const presetN=preset?(p.get('part')==='remaining'?preset.factorization.remaining.value:preset.input.n):null;
  const isPrime=primalityMethods.includes(method),n=p.get('n')||selectedInstance?.n||presetN||(method==='aks'?'31':method==='pocklington'?'2497142311551545653175809':isPrime?'91214411111':'8051');
  const continuous=p.get('mode')!=='bounded';
- return heading(book.chapter('lab','lab').label,'在线实验','输入一个整数，选一种方法运行。浏览器里的实现适合几十位以内的数；服务器上的引擎可以处理更大的数，需要登录。')+`<h2 id="lab-algorithm-title">${e(execution==='recall'?nativeEngineLabels[method]:primalityNames[method]||'整数分解实验')}</h2><div id="lab-problem-context">${renderLabProblemNotice(selectedContext)}</div><div class="lab-grid"><section class="lab-input"><form id="lab-form">${renderLabInstancePicker(data.problemLibrary,selectedContext?.id)}
+ return heading(book.chapter('lab','lab').label,'在线实验','输入一个整数，选一种方法运行。浏览器端免登录直接跑；服务器端原生引擎支持访客小预算体验（≤ 5 秒、1 核），登录账号后解锁多核与持久长任务。')+`<h2 id="lab-algorithm-title">${e(execution==='recall'?nativeEngineLabels[method]:primalityNames[method]||'整数分解实验')}</h2><div id="lab-problem-context">${renderLabProblemNotice(selectedContext)}</div><div class="lab-grid"><section class="lab-input"><form id="lab-form">${renderLabInstancePicker(data.problemLibrary,selectedContext?.id)}
  <label>整数 N<textarea id="lab-n" name="n" inputmode="numeric" rows="2" wrap="soft" spellcheck="false" required aria-describedby="lab-limit">${e(n)}</textarea><small id="lab-limit"></small></label><div class="lab-challenge"><button class="text-button" type="button" id="lab-load-challenge">载入2018题目数据</button><a class="text-link" href="https://github.com/ismdeep/cmsecc-problems/blob/main/2018/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6.txt" target="_blank" rel="noopener noreferrer">查看数据来源 ↗</a><a class="text-link" href="#/read/case-2018">这个数的分解过程（${e(book.chapter('article','case-2018')?.label??'')}）→</a><button class="text-button" type="button" id="lab-load-remainder">载入 327 位余数</button><small>载入只填入整数，不会自动运行。</small></div>
- <label>执行位置<select name="execution" id="lab-execution"><option value="browser" ${execution==='browser'?'selected':''}>本机浏览器 · 教学与机制验证</option><option value="recall" ${execution==='recall'?'selected':''}>Recall原生 · 多核与真实分解验证</option></select></label>
+ <label>执行位置<select name="execution" id="lab-execution"><option value="browser" ${execution==='browser'?'selected':''}>本机浏览器 · 教学与机制验证</option><option value="recall" ${execution==='recall'?'selected':''}>服务器端原生 · 访客小预算体验 / 登录多核</option></select></label>
  <label>算法<select name="method" id="lab-method">${execution==='recall'?nativeAlgorithmOptions(method):browserAlgorithmOptions(method)}</select></label>
  <p class="quiet" id="lab-method-note"></p>
  <p class="quiet" id="lab-running-policy"></p>

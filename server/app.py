@@ -167,4 +167,81 @@ def create_app(*, home=None, sessions_home=None, backend=None, session_store=Non
         return Response(json.dumps({"job": data}, indent=2) + "\n", media_type="application/json",
                         headers={"Content-Disposition": f'attachment; filename="int-fac-{job_id}.json"'})
 
+
+    # --- Bounded guest trial endpoints (no login required, strict resource caps) ---
+    import secrets
+    import time
+
+    GUEST_MAX_SECONDS = 5.0
+    GUEST_MAX_OPERATIONS = 500_000
+    GUEST_MAX_DIGITS = 500
+    GUEST_COOLDOWN_SECONDS = 5.0
+    guest_last_request: dict[str, float] = {}
+    guest_owners: dict[str, tuple[str, str]] = {}
+
+    def _guest_client_ip(request: Request) -> str:
+        return request.client.host if request.client else "unknown"
+
+    def _require_guest_owner(job_id: str, request: Request) -> str:
+        token = request.headers.get("x-guest-token", "")
+        record = guest_owners.get(job_id)
+        if not record or not token or not secrets.compare_digest(record[1], token):
+            raise HTTPException(401, "Invalid or missing guest token")
+        return record[0]
+
+    @app.post("/guest/jobs", status_code=201)
+    async def guest_submit(request: Request):
+        now = time.monotonic()
+        ip = _guest_client_ip(request)
+        last = guest_last_request.get(ip, 0.0)
+        if now - last < GUEST_COOLDOWN_SECONDS:
+            raise HTTPException(429, f"访客小预算体验冷却中，请 {GUEST_COOLDOWN_SECONDS - (now - last):.1f} 秒后重试，或登录解锁。")
+        try:
+            payload = await request.json()
+            n_str = str(payload.get("n", "")).strip()
+            if not n_str.isdigit() or len(n_str) > GUEST_MAX_DIGITS:
+                raise ValueError(f"访客模式仅支持不超过 {GUEST_MAX_DIGITS} 位十进制正整数。")
+            limits = dict(payload.get("limits") or {})
+            req_sec = float(limits.get("seconds") or GUEST_MAX_SECONDS)
+            limits["seconds"] = min(max(req_sec, 0.5), GUEST_MAX_SECONDS)
+            if limits.get("operations"):
+                limits["operations"] = min(int(limits["operations"]), GUEST_MAX_OPERATIONS)
+            algo_params = dict(payload.get("algorithm_params") or {})
+            if payload.get("algorithm") == "ecm":
+                algo_params["b1"] = min(int(algo_params.get("b1") or 50000), 50000)
+                algo_params["curves"] = min(int(algo_params.get("curves") or 20) or 20, 20)
+            clamped = {
+                "n": n_str,
+                "algorithm": payload.get("algorithm", "flint"),
+                "workers": 1,
+                "seed": str(payload.get("seed", "0")),
+                "algorithm_params": algo_params,
+                "limits": limits,
+            }
+            guest_token = secrets.token_urlsafe(24)
+            guest_uid = f"guest:{secrets.token_hex(8)}"
+            job_data = request.app.state.jobs.create(guest_uid, clamped)
+            guest_last_request[ip] = now
+            guest_owners[job_data["id"]] = (guest_uid, guest_token)
+            if len(guest_owners) > 256:
+                guest_owners.pop(next(iter(guest_owners)))
+            return {"job": job_data, "guest_token": guest_token, "guest_limits": {"seconds": GUEST_MAX_SECONDS, "workers": 1, "max_digits": GUEST_MAX_DIGITS}}
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from None
+
+    @app.get("/guest/jobs/{job_id}")
+    def guest_job(job_id: str, request: Request):
+        guest_uid = _require_guest_owner(job_id, request)
+        return {"job": request.app.state.jobs.get(guest_uid, job_id)}
+
+    @app.get("/guest/jobs/{job_id}/events")
+    def guest_events(job_id: str, request: Request, after: int = Query(0, ge=0)):
+        guest_uid = _require_guest_owner(job_id, request)
+        return request.app.state.jobs.events(guest_uid, job_id, after)
+
+    @app.post("/guest/jobs/{job_id}/cancel")
+    def guest_cancel(job_id: str, request: Request):
+        guest_uid = _require_guest_owner(job_id, request)
+        return {"job": request.app.state.jobs.cancel(guest_uid, job_id)}
+
     return app
