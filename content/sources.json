@@ -2280,6 +2280,38 @@
     "publicationScope": "仅来源与核验状态；原文不随网站发布"
   },
   {
+    "id": "F17",
+    "title": "AlphaEvolve: official minimal implementation with local evaluation",
+    "date": "2026-11-04",
+    "url": "https://github.com/google-deepmind/alphaevolve",
+    "type": "code",
+    "local_path": "",
+    "verification": "repository metadata and README read",
+    "notes": "Apache-2.0; needs Docker and a Gemini API key; also holds the seed programs and verification notebooks of the mathematical results",
+    "status": "repository metadata and README read",
+    "category": "AI算法发现",
+    "checkedAt": "2026-12-01",
+    "archiveIncluded": false,
+    "recordType": "ai-source",
+    "publicationScope": "仅来源与核验状态；原文不随网站发布"
+  },
+  {
+    "id": "F18",
+    "title": "AlphaEvolve on Google Cloud: client library",
+    "date": "2026-07-08",
+    "url": "https://github.com/Google-Cloud-AI/alphaevolve-on-googlecloud",
+    "type": "code",
+    "local_path": "",
+    "verification": "repository metadata and README read",
+    "notes": "Apache-2.0; client for the hosted service; the service itself is not open source",
+    "status": "repository metadata and README read",
+    "category": "AI算法发现",
+    "checkedAt": "2026-12-01",
+    "archiveIncluded": false,
+    "recordType": "ai-source",
+    "publicationScope": "仅来源与核验状态；原文不随网站发布"
+  },
+  {
     "id": "K01",
     "title": "KernelEvolve v4",
     "date": "2026-07-06",
