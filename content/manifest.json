@@ -33,6 +33,13 @@
       "reviewedAt": "2026-11-30"
     },
     {
+      "id": "one-way-functions",
+      "title": "单向函数：密码学的地基",
+      "path": "docs/book/one-way-functions.md",
+      "summary": "单向函数是什么，为什么比 P≠NP 强，由它能造出哪些工具、造不出哪些，陷门与五个世界，两个随机素数之积作为候选，以及元复杂性的新进展。",
+      "reviewedAt": "2026-12-01"
+    },
+    {
       "id": "strategy",
       "title": "拿到一个数先做什么",
       "path": "docs/book/strategy.md",
