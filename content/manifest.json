@@ -47,6 +47,27 @@
       "reviewedAt": "2026-11-30"
     },
     {
+      "id": "smooth-numbers",
+      "title": "光滑数：哪些估计是定理",
+      "path": "docs/book/smooth-numbers.md",
+      "summary": "关于“随便一个数”的光滑估计已是定理，关于算法实际碰到的数大多仍是假设；黎曼猜想在哪里；实验。",
+      "reviewedAt": "2026-11-30"
+    },
+    {
+      "id": "class-group-methods",
+      "title": "类群方法：GRH 怎样进来，又怎样被去掉",
+      "path": "docs/book/class-group-methods.md",
+      "summary": "从 Shanks 到 Lenstra–Pomerance 与 Harvey：GRH 用在哪一步，怎样被去掉；生成元实验。",
+      "reviewedAt": "2026-11-30"
+    },
+    {
+      "id": "least-nonresidue",
+      "title": "确定地找二次非剩余",
+      "path": "docs/book/least-nonresidue.md",
+      "summary": "随机两次就能找到，确定地找却没有无条件的多项式算法：已知的界，Vinogradov 的技巧，确定性算法的现状，纪录实验。",
+      "reviewedAt": "2026-11-30"
+    },
+    {
       "id": "alphaevolve",
       "title": "AlphaEvolve：是什么，怎么用，能为分解做什么",
       "path": "docs/book/alphaevolve.md",
@@ -159,6 +180,13 @@
       "path": "docs/algorithm-practices.md",
       "observedAt": "2026-11-28",
       "summary": "每种方法的小例：输入、输出与命令，以及没有实现的方法的原因。"
+    },
+    {
+      "id": "primality-to-factoring",
+      "title": "从判素理论到分解方法",
+      "path": "docs/book/primality-to-factoring.md",
+      "summary": "判素理论的群部分怎样被改造成分解法（保留群，换指数），不换指数为什么读不出因子，AKS 的两半，倒过来读的证书。",
+      "reviewedAt": "2026-11-30"
     }
   ],
   "counts": {

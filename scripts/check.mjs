@@ -65,6 +65,11 @@ for(const article of data.articles.filter(article=>mainRefs.has(article.id))){
  assert.ok(!stray,`${article.id}: chapter number "${stray?.[0]}" written as plain text; link it to the chapter`);
 }
 assert.ok(!/第 ?\d+(?:[–、-]\d+)? ?章/.test(JSON.stringify({...data.home,actions:[]})),'home: chapter numbers are computed, not written');
+// Formulas are plain text; a TeX command the renderer does not know would show up literally.
+for(const article of data.articles.filter(article=>article.path.startsWith('docs/book/')))for(const match of article.html.matchAll(/<span class="math(?:-display)?">([\s\S]*?)<\/span>/g)){
+ const left=match[1].replace(/<[^>]+>/g,'').match(/\\[A-Za-z]+/);
+ assert.ok(!left,`${article.id}: formula keeps the TeX command ${left?.[0]}`);
+}
 for(const step of data.home.steps)assert.ok(data.guides.some(guide=>guide.id===step.ref),`home: unknown step chapter ${step.ref}`);
 async function* walk(dir){for(const x of await fs.readdir(dir,{withFileTypes:true})){const p=path.join(dir,x.name);if(x.isDirectory())yield* walk(p);else yield p;}}
 for await(const f of walk('dist')){
