@@ -4,7 +4,7 @@
     "title": "小素数试除、完全幂与素性预处理",
     "chapter": "preprocessing",
     "kind": "factoring",
-    "intuition": "拿到任何合数先做三件最便宜的预处理：用小素数表剥掉小因子、检查 N 是否是完全幂 a^k、对余数做素性检验。前两步能秒掉所有“软柿子”，第三步决定是否还要继续投入重型分解器。",
+    "intuition": "对任意未知合数，先执行三项代价最低的预处理：用小素数表剥离小因子、检验 N 是否为完全幂 a^k、对余数做素性判定。前两步以几乎可忽略的开销清理简单情形，第三步决定是否需要启动更昂贵的分解算法。",
     "math": [
       {
         "label": "试除的停止界",
@@ -62,7 +62,7 @@
     "title": "Pollard rho",
     "chapter": "small-factor",
     "kind": "factoring",
-    "intuition": "在模 N 下反复迭代多项式 x ← (x² + c) mod N。虽然我们不知道素因子 p，但这条序列在模 p 下的投影只有 p 个可能状态；按生日悖论，走约 √p 步就会在模 p 下发生碰撞（进入 ρ 形环），而模 N 尚未碰撞，于是 gcd(|x_i − x_j|, N) 直接把 p 揪出来。",
+    "intuition": "在模 N 环中迭代多项式 x ← (x² + c) mod N。虽然素因子 p 未知，但该序列模 p 的投影只有 p 个可能状态；按生日悖论，约 √p 步后就会在模 p 下进入循环并发生碰撞，而在模 N 下尚未碰撞，从而 gcd(|x_i − x_j|, N) 分离出 p。",
     "math": [
       {
         "label": "轨道与碰撞",
@@ -113,14 +113,14 @@
       "https://pages.cs.wisc.edu/~cs812-1/pollardrho.pdf"
     ],
     "reviewedAt": "2026-11-28",
-    "pseudocode": "算法 PollardRho_Brent(N, c, x₀)\n输入：奇合数 N，常数 c（默认 1），起点 x₀（默认 2）\n输出：N 的非平凡因子 d，或 FAIL\n\n1. y ← x₀，r ← 1，q ← 1，m ← 128      // m 为批量乘积窗口\n2. 当 g = 1 时循环：\n     x ← y\n     重复 r 次：y ← (y² + c) mod N\n     k ← 0\n     当 k < r 且 g = 1：\n       ys ← y                           // 记下本批起点，备退化回滚\n       对 i = 1 到 min(m, r - k)：\n         y ← (y² + c) mod N\n         q ← q · |x - y| mod N          // 批量累积差值，减少 gcd 次数\n       g ← gcd(q, N)\n       k ← k + m\n     r ← 2r\n3. 若 g = N：                           // 本批同时撞出所有因子，逐项回滚\n     重复：\n       ys ← (ys² + c) mod N\n       g ← gcd(|x - ys|, N)\n     直到 g > 1\n4. 若 1 < g < N：返回 g\n5. 否则更换常数 c 重试"
+    "pseudocode": "算法 PollardRho_Brent(N, c, x₀)\n输入：奇合数 N，常数 c（避开 0 与 −2 mod N，默认 1），起点 x₀（默认 2）\n输出：N 的非平凡因子 d，或 FAIL\n\n1. y ← x₀，r ← 1，q ← 1，g ← 1，m ← 128 // m 为批量乘积窗口\n2. 当 g = 1 时循环：\n     x ← y\n     重复 r 次：y ← (y² + c) mod N\n     k ← 0\n     当 k < r 且 g = 1：\n       ys ← y                           // 记下本批起点，备退化回滚\n       对 i = 1 到 min(m, r - k)：\n         y ← (y² + c) mod N\n         q ← q · |x - y| mod N          // 批量累积差值，减少 gcd 次数\n       g ← gcd(q, N)\n       k ← k + m\n     r ← 2r\n3. 若 g = N：                           // 本批同时撞出所有因子，逐项回滚\n     重复：\n       ys ← (ys² + c) mod N\n       g ← gcd(|x - ys|, N)\n     直到 g > 1\n4. 若 1 < g < N：返回 g\n5. 否则更换常数 c（仍避开 0 与 −2 mod N）重试"
   },
   {
     "id": "ecm",
     "title": "ECM：椭圆曲线法",
     "chapter": "small-factor",
     "kind": "factoring",
-    "intuition": "Pollard p−1 只赌一次群阶 p−1 是否光滑；Lenstra 椭圆曲线法把乘法群换成随机椭圆曲线 E(F_p)，它的群阶在 [p+1−2√p, p+1+2√p] 内随机浮动。每换一条曲线就重抽一次群阶，只要抽中一条阶光滑的曲线，模 N 做标量乘 [M]P 时就会撞上不可逆分母，取 gcd 直接吐出 p。",
+    "intuition": "Pollard p−1 只依赖固定的群阶 p−1；Lenstra 椭圆曲线法将乘法群换为随机椭圆曲线 E(𝔽_p)，其群阶在 Hasse 区间 [p + 1 − 2√p, p + 1 + 2√p] 内变化。每更换一条曲线相当于重新抽取一次群阶，一旦抽中光滑阶曲线，在模 N 环上计算标量乘 [M]P 时便会在模 p 分量上先到无穷远点，经 gcd 分离出 p。",
     "math": [
       {
         "label": "群阶与光滑性",
@@ -171,14 +171,14 @@
       "https://pages.cs.wisc.edu/~cs812-1/Lenstra1987.pdf"
     ],
     "reviewedAt": "2026-11-28",
-    "pseudocode": "算法 ECM_Stage1(N, B₁, curves)\n输入：合数 N，第一阶段光滑界 B₁，尝试曲线数 curves\n输出：非平凡因子 d 或 FAIL\n\n1. 构造指数 M ← ∏_{素数 q ≤ B₁} q^{⌊log_q B₁⌋}\n2. 重复 curves 次：\n     随机选曲线 E: y² = x³ + ax + b (mod N) 及点 P = (x₀, y₀)\n     g ← gcd(4a³ + 27b², N)\n     若 1 < g < N：返回 g\n     若 g = N：换下一条曲线\n     Q ← P\n     对每个素数幂 q^e ≤ B₁：\n       用 Montgomery 射影阶梯计算 Q ← [q^e] Q (mod N)\n       // 射影坐标 (X : Z) 避免每步求逆；模 p 为无穷远点 ⇔ p | Z\n     g ← gcd(Q.Z, N)\n     若 1 < g < N：返回 g\n     // 可选 Stage 2：检查 B₁ < ℓ ≤ B₂ 的单个大素因子\n3. 返回 FAIL"
+    "pseudocode": "算法 ECM_Stage1_Montgomery(N, B₁, curves)\n输入：奇合数 N，第一阶段光滑界 B₁，尝试曲线数 curves\n输出：非平凡因子 d 或 FAIL\n\n1. 重复 curves 次：\n     选随机参数 σ > 5，按 Suyama 参数化构造 Montgomery 曲线\n       B·y² = x³ + A·x² + x (mod N) 及起始射影点 P = (X₀ : Z₀)\n     // Suyama 构造使曲线群阶自动被 12 整除，提升光滑概率\n     检查曲线系数中的分母与 N 的 gcd；若 1 < g < N 则返回 g\n     Q ← P\n     对每个素数 q ≤ B₁：\n       计算最大素数幂 q^e ≤ B₁\n       用 Montgomery 射影阶梯 (x-only) 计算 Q ← [q^e] Q (mod N)\n       // 射影坐标 (X : Z) 避免每步模逆；模 p 为无穷远点 ⇔ p | Z\n     g ← gcd(Q.Z, N)\n     若 1 < g < N：返回 g\n     // 可选 Stage 2：在 (B₁, B₂] 间检查单个大素因子\n2. 返回 FAIL"
   },
   {
     "id": "quadratic-sieve",
     "title": "二次筛法：QS、MPQS与SIQS",
     "chapter": "sieve",
     "kind": "factoring",
-    "intuition": "想找 X² ≡ Y² (mod N)，直接碰太难。二次筛在 √N 附近扫描 Q(x) = x² − N，利用“若 p | Q(x) 则 p | Q(x + kp)”的周期性，用类似埃氏筛的数组加法批量筛出能被小素数完全分解的“光滑关系”，最后在 GF(2) 上做高斯消元，把若干关系乘在一起凑出偶数次幂。",
+    "intuition": "二次筛的目标是构造非平凡平方同余 X² ≡ Y² (mod N)。它在 √N 附近考察多项式 Q(x) = x² − N，利用“若 p | Q(x) 则 p | Q(x + kp)”的周期性，通过数组累加近似对数值批量筛出能被因子基完全分解的光滑关系，再在 GF(2) 上求指数向量的线性相关组，把若干关系相乘凑出偶数次幂。",
     "math": [
       {
         "label": "筛值关系",
@@ -229,24 +229,24 @@
       "https://github.com/bbuhrow/yafu"
     ],
     "reviewedAt": "2026-11-28",
-    "pseudocode": "算法 QuadraticSieve(N, B, M)\n输入：奇合数 N，因子基上界 B，筛区间半宽 M\n输出：非平凡因子 d\n\n1. 构造因子基 FB ← { -1 } ∪ { 素数 p ≤ B | Legendre(N, p) = 1 }\n2. 对每个 p ∈ FB，用 Tonelli–Shanks 求解 r² ≡ N (mod p) 的两个根 r₁, r₂\n3. 令 s ← ⌈√N⌉，初始化数组 L[0..2M] ← 0\n4. // 筛法核心：按步长 p 累加 log p，完全避免逐个试除\n   对每个 p ∈ FB，对根 r ∈ {r₁, r₂}：\n     对所有满足 (s + i) ≡ r (mod p) 的位置 i ∈ [0..2M]：\n       L[i] ← L[i] + log₂ p\n5. 对 L[i] 接近 log₂ |Q(s+i)| 的候选，精确试除确认是否 B-光滑，\n   记录关系 (x_j, 指数向量 e_j)，直到关系数 > |FB|\n6. 将所有 e_j 模 2 拼成 GF(2) 矩阵，高斯消元求零空间向量 v\n7. 对每个非零解 v：\n     X ← ∏_{v_j=1} x_j mod N\n     Y ← ∏_{p ∈ FB} p^{(∑_{v_j=1} e_{j,p}) / 2} mod N\n     d ← gcd(X - Y, N)\n     若 1 < d < N：返回 d"
+    "pseudocode": "算法 QuadraticSieve(N, B, M)\n输入：奇合数 N，因子基上界 B，筛区间半宽 M\n输出：非平凡因子 d\n\n1. 构造因子基 FB ← { −1, 2 } ∪ { 奇素数 p ≤ B | Legendre(N, p) = 1 }\n2. 对每个奇素数 p ∈ FB，用 Tonelli–Shanks 求解 r² ≡ N (mod p) 的两个根 r₁, r₂\n   （对 p = 2，根为 r = N mod 2）\n3. 令 s ← ⌊√N⌋，在对称区间 i ∈ [−M, M] 上初始化对数数组 L[i] ← 0\n   // x = s + i 在 i ≤ 0 时使 Q(x) = x² − N ≤ 0，对应因子基中的符号位 −1\n4. // 筛法核心：按步长 p 累加 log₂ p，避免逐个试除\n   对每个 p ∈ FB（p > 0），对其模根 r：\n     对所有满足 (s + i) ≡ r (mod p) 的位置 i ∈ [−M, M]：\n       L[i] ← L[i] + log₂ p\n5. 对 L[i] 接近 log₂ |Q(s + i)| 的候选，精确试除确认是否 FB-光滑，\n   记录关系 (x_j, 指数向量 e_j)（含符号位 −1），直到关系数 > |FB|\n6. 将所有 e_j 模 2 拼成 GF(2) 矩阵，高斯消元求零空间向量 v\n7. 对每个非零解 v：\n     X ← ∏_{v_j=1} x_j mod N\n     Y ← ∏_{p ∈ FB, p > 0} p^{(∑_{v_j=1} e_{j,p}) / 2} mod N\n     d ← gcd(X - Y, N)\n     若 1 < d < N：返回 d"
   },
   {
     "id": "gnfs",
     "title": "GNFS：一般数域筛",
     "chapter": "sieve",
     "kind": "factoring",
-    "intuition": "二次筛的关系值约 √N，位数过百后太难光滑。GNFS 选一个低次多项式 f(m) ≡ 0 (mod N)，把问题搬到代数数域 Z[α]：对小整数对 (a, b)，同时要求有理侧 a−bm 和代数侧范数 (-b)^d f(a/b) 都光滑。它们都远小于 √N，最后通过同态 φ(α) = m 把两侧平方在模 N 环中汇合。",
+    "intuition": "二次筛中待检验的取值在 √N 量级，位数超过一百后光滑概率急剧下降。GNFS 选取低次多项式 f(x) 与共同模根 m 满足 f(m) ≡ 0 (mod N)，把关系收集移入代数数域 ℚ(α)：对小互素整数对 (a, b)，同时要求有理侧 a − bm 与代数侧齐次范数 b^d f(a/b) 光滑。两者规模都在 L_N[2/3] 远小于 √N，最后经环同态 φ(α) = m 把两侧平方汇合到模 N 环中。",
     "math": [
       {
-        "label": "共同模根",
-        "formula": "f(m)≡0 mod N；α 是 f 的形式根，映射 φ:α↦m mod N。",
-        "explanation": "元素a−bα的代数范数由f计算，另一侧的a−bm是普通整数。每条关系要同时记下两侧的分解。"
+        "label": "共同模根与代数范数",
+        "formula": "f(m) ≡ 0 (mod N)；F(a, b) = b^d f(a/b) = c_d · N_{ℚ(α)/ℚ}(a − bα)；φ: ℤ[α] → ℤ/Nℤ, α ↦ m。",
+        "explanation": "首一时 F(a, b) = b^d f(a/b) 即为 a − bα 的代数范数；非首一时（首项系数 c_d）该齐次值仍是整数且只差常数因子 c_d。有理侧是普通整数 a − bm，每条关系需同时记下两侧分解。"
       },
       {
-        "label": "两侧平方出口",
-        "formula": "若 ∏(a−bα)=γ²，且 ∏(a−bm)=Y²，则 φ(γ)²≡Y² mod N。",
-        "explanation": "实际算法还要处理单位、理想类和二次特征等约束；只让素数指数为偶数，不足以保证代数侧是平方。"
+        "label": "两侧平方出口与 f'(α) 乘子",
+        "formula": "若 f'(α)² · ∏(a − bα) = β²（β ∈ ℤ[α]），且 ∏(a − bm) = Y²，则 φ(β)² ≡ (f'(m) Y)² (mod N)。",
+        "explanation": "代数侧的平方根一般落在整数环 𝒪_K 而非 ℤ[α]，乘以 f'(α) 可将其映入 ℤ[α] 从而经 φ 投到模 N 环中；线性代数除奇偶指数外还需加入二次特征列以排除单位和非平方障碍。"
       }
     ],
     "steps": [
@@ -287,14 +287,14 @@
       "https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1993e/art.pdf"
     ],
     "reviewedAt": "2026-11-28",
-    "pseudocode": "算法 GNFS(N)\n输入：大合数 N（通常 > 100 位）\n输出：非平凡因子 d\n\n1. 多项式选择：选次数 d（如 4–6）的不可约整系数 f(x) 与 m，满足 f(m) ≡ 0 (mod N)\n   （令 g(x) = x - m，使得 φ: Z[α] → Z/NZ, α ↦ m 是环同态）\n2. 建因子基：有理素数基 RFB、代数一阶素理想基 AFB、二次特征基 QCB\n3. 格筛（Lattice Sieving）：枚举互素对 (a, b)，同时筛选\n     N_rat = a - b·m      在 RFB 上光滑\n     N_alg = (-b)^d f(a/b) 在 AFB 上光滑\n4. 过滤与稀疏线性代数：合并大素数关系，在 GF(2) 上用 Block Wiedemann 求零空间，\n   使所选集合 S 的有理指数、代数理想指数和二次特征值全为偶数\n5. 平方根与拆解：\n     有理侧直接拼出 Y = √(∏_S (a - b·m)) mod N\n     代数侧用 Montgomery/Couveignes 方法求 γ = √(∏_S (a - b·α)) ∈ Z[α]\n     X ← φ(γ) mod N；返回 gcd(X - Y, N)"
+    "pseudocode": "算法 GNFS(N)\n输入：大合数 N（通常 > 100 位）\n输出：非平凡因子 d\n\n1. 多项式选择：选次数 d（如 4–6）的不可约整系数 f(x) 与 m，满足 f(m) ≡ 0 (mod N)\n   （令 g(x) = x − m，首一时环同态 φ: ℤ[α] → ℤ/Nℤ, α ↦ m；非首一时按 c_d 齐次化）\n2. 建因子基：有理素数基 RFB、代数一阶素理想基 AFB、二次特征基 QCB\n3. 格筛（Lattice Sieving）：枚举互素对 (a, b)，同时筛选\n     N_rat = a − b·m          在 RFB 上光滑\n     N_alg = b^d · f(a / b)   在 AFB 上光滑\n4. 过滤与稀疏线性代数：合并大素数关系，在 GF(2) 上用 Block Wiedemann 求零空间，\n   使所选集合 S 的有理指数、代数理想指数和二次特征值全为偶数\n5. 平方根与拆解：\n     有理侧拼出 Y = √(∏_S (a − b·m)) mod N，乘以 f'(m) 得 Y' = f'(m)·Y mod N\n     代数侧用 Montgomery/Couveignes 方法求 β = f'(α)·√(∏_S (a − b·α)) ∈ ℤ[α]\n     X ← φ(β) mod N；返回 gcd(X − Y', N)"
   },
   {
     "id": "snfs",
     "title": "SNFS：特殊数域筛",
     "chapter": "sieve",
     "kind": "factoring",
-    "intuition": "SNFS 和 GNFS 共用同一套双侧筛与平方根引擎，唯一差别在起点：当 N 本身形如 a^k ± b 这类特殊结构时，可以直接写出系数极小的多项式 f(x)（例如对 2^101 − 1 取 f(x) = 2x⁵ − 1, m = 2²⁰）。小系数让代数范数大幅缩水，光滑概率飙升，复杂度常数从 1.923 降到 1.526。",
+    "intuition": "SNFS 与 GNFS 共用同一套双侧筛、稀疏线性代数与数域平方根流程，差别在于多项式起点：当 N 具有 a^k ± b 这类特殊代数形式时，可直接写出系数极小的低次多项式 f(x)（例如对 2^101 − 1 取 f(x) = 2x⁵ − 1，m = 2²⁰）。更小的系数显著压低代数范数，提高光滑密度，使启发式复杂度常数从 1.923 降至 1.526。",
     "math": [
       {
         "label": "特殊多项式",
@@ -404,7 +404,7 @@
       "https://math.dartmouth.edu/~carlp/PDF/paper85.pdf"
     ],
     "reviewedAt": "2026-11-28",
-    "pseudocode": "算法 ClassGroupFactoringCore(N)\n输入：奇合数 N（非完全平方）\n输出：非平凡因子 d\n\n1. 取判别式 Δ = -4N（或乘以小乘子 k 使 Δ ≡ 0, 1 mod 4）\n2. 构造小素数对应的本原二次型 I_p = (p, b_p, c_p)，满足 b_p² ≡ Δ (mod 4p)\n3. // 核心群运算：Gauss 复合 + Gauss 约化\n   在类群 Cl(Δ) 中随机组合生成关系 ∏ I_p^{e_p} = 单位元 (1, 0, N)\n4. 用 GF(2) 线性代数求出指数全为偶数的关系组合，构造半指数型：\n     A = ∏ I_p^{e_p / 2}  ⇒  A² = 单位元（即 A 为歧型，b = 0 或 b = a 或 a = c）\n5. 从约化后的歧型 (a, b, c) 读取因子：\n     对 cand ∈ {a, c, a + b + c} 检查 d ← gcd(cand, N)\n     若 1 < d < N：返回 d"
+    "pseudocode": "算法 ClassGroupFactoringCore(N)\n输入：奇合数 N（非完全平方）\n输出：非平凡因子 d\n\n1. 取负判别式 Δ = −d_k·N（Lenstra–Pomerance 并行使用 4 个固定乘子 d_k 使 Δ ≡ 0, 1 mod 4，\n   以无条件规避至多两个例外判别式；此处以单个 Δ 示意核心群操作）\n2. 构造小素数对应的本原二次型 I_p = (p, b_p, c_p)，满足 b_p² ≡ Δ (mod 4p)\n3. // 核心群运算：Gauss 复合 + Gauss 约化\n   在类群 Cl(Δ) 中随机组合生成关系 ∏ I_p^{e_p} = 单位元\n   （Δ ≡ 0 mod 4 时单位元为 (1, 0, −Δ/4)；Δ ≡ 1 mod 4 时为 (1, 1, (1−Δ)/4)）\n4. 用 GF(2) 线性代数求出指数全为偶数的关系组合，构造半指数型：\n     A = ∏ I_p^{e_p / 2}  ⇒  A² = 单位元（即 A 为歧型，b = 0 或 b = a 或 a = c）\n5. 从约化后的歧型 (a, b, c) 读取因子：\n     对 cand ∈ {a, c, a + b + c} 检查 d ← gcd(cand, N)\n     若 1 < d < N：返回 d"
   },
   {
     "id": "fermat",
@@ -824,7 +824,7 @@
     "title": "私钥d的低位泄露",
     "chapter": "structured",
     "kind": "structured",
-    "intuition": "当公钥指数 e 很小且私钥 d 的低 t 位 d₀ 泄露时，先枚举 ed − 1 = k·φ(N) 中的小整数 k（1 ≤ k < e）；把 q = N/p 代入模 2^t 的密钥方程，得到关于 p 的二次同余。从最低位逐位 Hensel 提升得到 p 的低 t 位候选，再交给已知低位的小根格一举补全。",
+    "intuition": "当公钥指数 e 很小且私钥 d 的低 t 位 d₀ 泄露时，可枚举密钥方程 ed − 1 = k·φ(N) 中的小整数 k（1 ≤ k < e）；代入 q = N/p 后，模 2^t 得到关于 p 的二次同余。从最低位逐位做 2-adic 提升得到 p 的低 t 位候选，再交由模未知因子的 Coppersmith 格补全剩余高位。",
     "math": [
       {
         "label": "RSA密钥关系",
@@ -885,7 +885,7 @@
     "title": "随机私钥比特泄露：分支剪枝恢复",
     "chapter": "structured",
     "kind": "structured",
-    "intuition": "RSA 私钥通常不只存 (p, q)，还一起存了 d、d_p、d_q 共五个字段，它们被 4 条模等式死死锁在一起。Heninger–Shacham 算法从最低位向最高位逐位搜索：每推进 1 bit，就同时拿乘积进位、4 条密钥等式和已知泄露比特去剪枝，只要五个字段整体随机泄露约 27% 以上，搜索树就会迅速收敛到唯一真解。",
+    "intuition": "实际 RSA 私钥文件通常同时存储 p、q、d、d_p、d_q 五个字段，它们受乘积关系与三条模密钥方程共同约束。Heninger–Shacham 算法从最低位向最高位逐位搜索：每推进一位，同时利用乘法进位、密钥同余和已知泄露比特剪去矛盾分支；在五字段整体随机泄露约 27% 以上时，搜索树通常迅速收敛。",
     "math": [
       {
         "label": "五字段关系",
@@ -1056,14 +1056,14 @@
       "https://staff.emu.edu.tr/alexanderchefranov/Documents/CMSE491/Fall2019/BonehIEEETIT2000%20Cryptanalysis%20of%20RSA.pdf"
     ],
     "reviewedAt": "2026-11-28",
-    "pseudocode": "算法 BonehDurfee(N, e, m, t)\n输入：RSA 公钥 (N, e)，格参数 m, t，未知小根上界 X, Y\n输出：(p, q, d) 或 FAIL\n\n1. 令 A ← (N + 1) / 2，定义 f(x, y) = x(A + y) + 1\n   （令 u = x·y + 1，则 f = u + A·x ≡ 0 mod e）\n2. 构造移位多项式：\n     x-移位：g_{i,k}(x, y) = x^i · f(x, y)^k · e^{m-k}   (0 ≤ k ≤ m, 0 ≤ i ≤ m-k)\n     y-移位：h_{j,k}(x, y) = y^j · f(x, y)^k · e^{m-k}   (0 ≤ k ≤ m, 1 ≤ j ≤ t)\n   用关系 x·y = u - 1 线性化，按 X, Y, U = XY + 1 缩放构成格基矩阵 B\n3. 对 B 执行 LLL 约化，取前两条短向量还原为双变量整系数多项式 H₁(x, y), H₂(x, y)\n4. 计算结式 R(y) ← Resultant_x(H₁, H₂)，求 R(y) = 0 的整数根 y₀\n5. 由 y₀ = -(p + q)/2 算出 S = -2y₀，解二次方程 t² - S·t + N = 0 得 p, q\n6. 校验 p·q = N 并算出 d = e^(-1) mod φ(N)，返回 (p, q, d)"
+    "pseudocode": "算法 BonehDurfee(N, e, m, t)\n输入：RSA 公钥 (N, e)，格参数 m, t，未知小根上界 X, Y\n输出：(p, q, d) 或 FAIL\n\n1. 令 A ← (N + 1) / 2，定义 f(x, y) = x(A + y) + 1\n   （令 u = x·y + 1，则 f = u + A·x ≡ 0 mod e）\n2. 构造移位多项式（仅取子格中的有效 y-移位以达到 N^{0.292}，如 Herrmann–May 展开线性化）：\n     x-移位：g_{i,k}(x, y) = x^i · f(x, y)^k · e^{m-k}   (0 ≤ k ≤ m, 0 ≤ i ≤ m-k)\n     y-移位：h_{j,k}(x, y) = y^j · f(x, y)^k · e^{m-k}   (1 ≤ j ≤ t, k 仅取满足高次截断条件者，\n             如几何渐进矩阵 / 子格截断；m=3, t=1 时仅含 k=3, j=1 共 11 维)\n   用关系 x·y = u − 1 线性化，按 X, Y, U = XY + 1 缩放构成格基矩阵 B\n3. 对 B 执行 LLL 约化，取前两条短向量还原为双变量整系数多项式 H₁(x, y), H₂(x, y)\n4. 计算结式 R(y) ← Resultant_x(H₁, H₂)，求 R(y) = 0 的整数根 y₀\n5. 由 y₀ = −(p + q)/2 算出 S = −2y₀，解二次方程 t² − S·t + N = 0 得 p, q\n6. 校验 p·q = N 并算出 d = e^(−1) mod φ(N)，返回 (p, q, d)"
   },
   {
     "id": "roca",
     "title": "ROCA与受限的素数构造",
     "chapter": "structured",
     "kind": "structured",
-    "intuition": "某些硬件库为了加速素数生成，强行把素数写成 p = k·M + (65537^a mod M)（M 是前若干小素数的乘积）。这相当于把素数的低位熵压缩进了极小的循环子群中：攻击者只需枚举子群里的剩余类 r，然后对线性多项式 M·x + r 跑一次模未知因子的 Coppersmith 小根格即可求出商 k。",
+    "intuition": "部分硬件库为加速素数生成，将素数限定为 p = k·M + (65537^a mod M) 的形式（M 为前若干小素数之积）。这使素数的模 M 剩余类塌缩进一个阶很小的循环子群：攻击者只需枚举该子群中的剩余类 r，再对线性多项式 M·x + r 运行模未知因子的 Coppersmith 小根格，即可恢复商 k。",
     "math": [
       {
         "label": "受限素数形状",
@@ -1122,7 +1122,7 @@
     "title": "CRT签名故障与GCD",
     "chapter": "structured",
     "kind": "structured",
-    "intuition": "RSA 签名常用 CRT 分别算模 p 和模 q 再拼回去以提速 4 倍。一旦硬件故障导致其中一边算错、另一边算对，故障签名 s̃ 就满足 s̃^e ≡ m (mod p) 却 s̃^e ≢ m (mod q)——于是 s̃^e − m 被 p 整除而不被 q 整除，一次 gcd 直接击穿私钥。",
+    "intuition": "RSA 签名常用 CRT 分别计算模 p 与模 q 分量再合并，以获得约 4 倍加速。若计算过程中硬件故障仅破坏了一侧分量而另一侧保持正确，故障签名 s̃ 便满足 s̃^e ≡ m (mod p) 而 s̃^e ≢ m (mod q)；此时差值 s̃^e − m 被 p 整除而不被 q 整除，一次 gcd 即可恢复因子 p。",
     "math": [
       {
         "label": "单边正确的签名",
@@ -1298,48 +1298,48 @@
     "title": "Cogentic随机L[1/3]算法",
     "chapter": "frontier",
     "kind": "theory",
-    "intuition": "实用 GNFS 的 L[1/3] 复杂度一直靠未经证明的光滑数启发式撑着；而严格证明的随机分解界在 Lenstra–Pomerance (1992) 之后停在 L[1/2] 三十多年。这篇 2026-11 论文声称通过严格控制分布的采样、光滑下降与平方认证，把无条件随机期望界推进到 L[1/3, 105]（目前仅有论文声明与未公开形式化，尚待独立核验）。",
+    "intuition": "实用 GNFS 的 L[1/3] 复杂度长期依赖未证明的光滑数启发式，而严格证明的随机分解上界自 Lenstra–Pomerance (1992) 起停在 L[1/2] 三十余年。2026 年 11 月公布的这篇论文声称用随机多项式选择、绕开 Siegel 零点的混合大筛法与有效 Chebotarev 二次特征认证，给出了无条件的 Las Vegas 期望时间界 L[1/3, 105]（尚未经过同行评议，作者的形式化未公开；已有一份独立 Lean 4 形式化在 15 条经典解析/代数假设下检查了主论证）。",
     "math": [
       {
         "label": "作者声明的时间界",
-        "formula": "E[T(N)]≤L_N[1/3,105]；L_N[α,c]=exp((c+o(1))(lnN)^α(lnlnN)^(1−α))。",
-        "explanation": "这是对最坏输入的Las Vegas期望时间，不是随机输入的平均时间。105是渐近上界中的常数，不是实际运行的参数。"
+        "formula": "E[T(N)] ≤ L_N[1/3, 105]；L_N[α, c] = exp((c + o(1)) (ln N)^α (ln ln N)^(1−α))。",
+        "explanation": "这是对最坏输入的 Las Vegas 期望位运算界，而非随机输入的平均时间。105 是渐近上界常数，远大于启发式 GNFS 的 1.923。"
       },
       {
-        "label": "作者声明的空间界",
-        "formula": "S(N)≤L_N[1/3,40]。",
-        "explanation": "空间界与时间界分开陈述。由L表达式不能直接换算出某个RSA位数需要多少秒或多少字节。"
+        "label": "作者声明的空间界与四处障碍",
+        "formula": "S(N) ≤ L_N[1/3, 40]；核心步骤：随机多项式 + 混合大筛法 / Brun 筛 + Stark / 有效 Chebotarev。",
+        "explanation": "随机选择多项式绕开了固定多项式取值的光滑性猜想；混合大筛法配合 Pólya–Vinogradov 与截断 Brun 筛处理低导子特征的 Siegel 零点；Stark 引理与 Landau–Page 限制例外二次子域，其余由有效 Chebotarev 认证平方。"
       }
     ],
     "steps": [
       {
-        "title": "定理与证明状态",
-        "body": "论文的主定理给出时间和空间界，算法是Las Vegas型：输出总是正确，随机性只影响运行时间。作者在README中称证明已完成形式化，形式化代码尚未发布。"
+        "title": "随机多项式与关系分布控制",
+        "body": "不同于实用 GNFS 固定一组最优多项式，算法在受控分布上随机选取多项式，使所需光滑性统计能无条件归约到已证的解析数论估计。"
       },
       {
-        "title": "构造链",
-        "body": "按论文追踪采样、光滑下降和平方认证如何连到最终的分裂；声称的改进来自对这些步骤的严格控制。"
+        "title": "绕开 Siegel 零点与无条件平方认证",
+        "body": "用混合大筛法把可能出现例外零点的低导子特征控制在 (ln N)^83 个以内并单独用初等/筛法界处理；在更大素数尺度上选取二次特征，结合 Stark 引理与有效 Chebotarev 密度定理证明平方认证无条件成立。"
       },
       {
-        "title": "验证输出",
-        "body": "任何分解算法的输出都是一组整数；检查它们的乘积等于N且每个都是素数，就验证了这个分解。"
+        "title": "形式化与验证边界",
+        "body": "作者声称已有完整 Lean 4 形式化但尚未公开。独立仓库 jhparkerb/integer_factorization 在 Primitives 与 17 条 ClassicalInputs（其中 C12 判别式塔不等式与 C17 格判别式指数公式已在 lean/ 中由 Mathlib 证出，余下 15 条）前提下验证了主定理的推导链。"
       }
     ],
     "example": {
-      "input": "检验一份分解：N=55，候选输出[5,11]。",
+      "input": "领先项交叉点演算：比较 L_N[1/3, 105] 与 1992 年严格界 L_N[1/2, 1]。",
       "walkthrough": [
-        "1<5<55，1<11<55，且5和11都整除55。",
-        "5和11分别试除到平方根，证明是素数。",
-        "5×11=55，所以这是55的完整素因子分解。这个检查适用于任何分解算法的输出。"
+        "令两者的领先项指数相等：105 · (ln N)^(1/3) · (ln ln N)^(2/3) = (ln N)^(1/2) · (ln ln N)^(1/2)。",
+        "整理得 (ln N) / (ln ln N) = 105⁶ ≈ 1.3401 × 10¹²。",
+        "迭代求解得 ln N ≈ 4.20 × 10¹³，换算成十进制位数 N ≈ 10^(1.83 × 10¹³)。"
       ],
-      "result": "55=5×11。",
-      "verification": "5×11=55；5和11试除到平方根都没有因子。这只检验输出，不检验论文的时间或空间定理。"
+      "result": "仅按领先项，该无条件 L[1/3, 105] 界要到 N 约 1.8 × 10¹³ 位十进制时才低于 1992 年的 L[1/2, 1]，说明其意义在于复杂度理论而非实际算速。",
+      "verification": "105⁶ = 1340095640625；x = 4.2038 × 10¹³ 时 x / ln x ≈ 1.3401 × 10¹²，x / ln 10 ≈ 1.8257 × 10¹³。这只核算渐近界尺度，不构成对论文证明的独立核验。"
     },
-    "correctness": "若定理成立，这个Las Vegas算法总是返回正确的完整分解，随机性只影响时间。这是2026年11月公布的新声明，尚待独立核验；作者所说的形式化也还没有公开发布。",
-    "complexityNote": "作者声称把严格随机算法的指数从1/2降到1/3。实用GNFS的启发式常数约1.923，而这个严格上界的常数是105，两者是不同类型的保证。同写成L[1/3]，不能推出新方法更快，也不能把这个界当作实际耗时。",
+    "correctness": "若论文成立，该 Las Vegas 算法对所有 N ≥ 2 以概率 1 停机并输出经 AKS 检验与回乘核对的完整素因子分解。目前尚未经过同行评议，作者声明的形式化未公开；独立形式化仅在剩余 15 条经典结果假设下检查了论证。",
+    "complexityNote": "作者声称把无条件随机算法的指数从 1/2 降到 1/3。它与启发式 GNFS 的常数 1.923 属于不同性质的保证；如何压低常数 105 是后续理论与参数优化的直接课题。",
     "pitfalls": [
-      "作者的证明、作者尚未公开的形式化、第三方在若干假设之下完成的形式化，是三件不同的事。",
-      "单看领先项，L_N[1/3,105]远大于L_N[1/3,1.923]；严格上界与启发式估计不能直接比较快慢。"
+      "作者的论文证明、作者尚未公开的形式化、第三方在 15 条经典假设之下完成的形式化，三者证据层级不同。",
+      "同属 L[1/3] 量级不意味着实用更快：常数 105 对 1.923 导致两者在任何现实位数上都相差数十个数量级。"
     ],
     "relatedIds": [
       "lenstra-pomerance",
@@ -1350,55 +1350,55 @@
       "https://raw.githubusercontent.com/google-research/google-research/master/cogentic_research_papers/integer_factorization/README.md"
     ],
     "reviewedAt": "2026-11-28",
-    "pseudocode": "算法 CogenticRandomized_Outline(N)   // 论文高层结构（无公开完整求解器）\n输入：整数 N ≥ 2\n输出：N 的完整素因子分解\n\n1. 预处理：剥离小因子、排除素数与完全幂\n2. 分布受控采样：在论文构造的代数结构上以可严格分析的概率分布采样元素\n3. 光滑下降（Smoothness Descent）：将候选元素递归归约到目标光滑基，\n   每一步的成功概率由无条件解析数论界保证（不依赖启发式）\n4. 平方认证与分裂：组合光滑关系得到模 N 平方同余并提取非平凡因子\n5. 递归分解余数并验证每个素因子乘积等于 N"
+    "pseudocode": "算法 CogenticRandomized_Outline(N)   // 论文高层框架（无公开通用求解器）\n输入：整数 N ≥ 2\n输出：N 的完整素因子分解\n\n1. 预处理与终结检验：对每个因子以 AKS 确定性判素，并回乘检验乘积等于 N\n2. 随机多项式采样：在受控族中随机选多项式，避开固定多项式光滑性猜想\n3. 无条件光滑关系控制：用混合大筛法限制低导子特征数量，\n   以 Pólya–Vinogradov 与截断 Brun 筛绕开可能的 Siegel 零点\n4. 无条件二次特征与平方认证：在更大素数尺度取二次特征，\n   结合 Stark 引理、Landau–Page 与有效 Chebotarev 保证得到非平凡平方同余\n5. 取 gcd 拆分并递归分解余数"
   },
   {
     "id": "cogentic-deterministic",
     "title": "Cogentic确定性亚指数算法",
     "chapter": "frontier",
     "kind": "theory",
-    "intuition": "不用任何随机数的确定性分解一直停在指数级（如 Harvey–Hittmeir 的 N^(1/5)）。这篇 2026-11 论文声称给出了首个确定性亚指数时间算法 O(exp(3 (ln N)^(3/4)))：核心在于确定性地从二次域结构构造出群指数倍数 M̃，再送进确定性分裂子程序 algSplit（同样尚待独立同行核验）。",
+    "intuition": "不使用随机数的确定性分解长期停在指数级（如 Harvey–Hittmeir 的 N^(1/5)）。2026 年 11 月公布的这篇论文声称给出首个无条件确定性亚指数算法 O(exp(3 (ln N)^(3/4)))：前半部分（Theorem 1.3）用基 m 多项式对、零点密度与 Gram 矩阵正定性确定地造出群指数倍数 M̃，后半部分（Theorem 1.2）再借 2^K − 1 个二次域与双二次合成域上的单位和短主理想确定地拆开 N（尚待同行评议；初等组装层 12 条引理已在 lean/ 完成 Lean 4 形式化）。",
     "math": [
       {
         "label": "完整算法的作者声明",
-        "formula": "T(N)=O(exp(3(lnN)^(3/4)))。",
-        "explanation": "按位长n≈log₂N写作exp(O(n^(3/4)))，是亚指数但不是多项式。这是作者的新声明，尚待独立核验。"
+        "formula": "T(N) = O(exp(3 (ln N)^(3/4)))；确定性找模 p 二次非剩余：exp(O((ln p)^(1/2) ln ln p))。",
+        "explanation": "按位长 n ≈ log₂ N 属于亚指数时间，仍非多项式时间。该论文同时给出无条件确定性亚指数寻找二次非剩余的子结论；整篇论文尚待独立核验。"
       },
       {
-        "label": "分裂子程序的前提",
-        "formula": "N复合且非完美幂；M̃为偶数，且对每个素因子p|N均有p−1|M̃。",
-        "explanation": "论文的分裂子程序algSplit在这些前提下有exp(O(√lnN·lnlnN))·(lnM̃)(lnN)²的界。得到这样的M̃本身需要代价。"
+        "label": "两段式分工（Theorem 1.3 → Theorem 1.2）",
+        "formula": "algExp：基 m 多项式对 + 零点密度 + Gram 矩阵 ⇒ 偶数 M̃（∀p|N, p−1 | M̃）；algSplit：二次域/双二次域 + Walsh–Hadamard 正性 + Burgess 型估计 ⇒ 活跃特征 χ(z) = −1 ⇒ 因子。",
+        "explanation": "分裂子程序 algSplit 的代价界为 exp(O((ln N)^(1/2) ln ln N))·(ln M̃)(ln N)²。由这两条规格合成 Theorem 1.1、以及 Miller 阶测试、相容模平方根和子群指数饱和（Lemma 11.1）的初等层已在 Lean 4 中完成形式化。"
       }
     ],
     "steps": [
       {
-        "title": "完整算法与子程序",
-        "body": "完整算法algFactor先处理偶数与完全幂，再由algExp构造阶倍数M̃（它也可能直接给出因子），最后由algSplit用M̃确定地拆开N。三个子程序的输入条件各不相同。"
+        "title": "algExp：确定性构造群指数倍数 M̃（Theorem 1.3）",
+        "body": "排除偶数与完全幂后，用基 m 多项式对、零点密度估计与 Gram 矩阵正定性确定性地造出满足足够多素数 ℓ^{M*} ≡ 1 (mod N) 的指数，再经子群指数饱和乘上 L_idx 得到被所有 p − 1 整除的偶数 M̃（过程中亦可能直接撞出因子）。"
       },
       {
-        "title": "构造阶倍数",
-        "body": "论文的主要工作是不借助已知因子得到M̃，其中用到二次域等结构。用已知的p、q写出M̃再分裂，并没有解决分解问题。"
+        "title": "algSplit：二次域与双二次域确定性分裂（Theorem 1.2）",
+        "body": "对小素数运行 Miller 阶测试并逐位求离散对数，要么直接拆出因子，要么得到 2^K − 1 个二次域 ℚ(√d_ℓ) 到 ℤ/Nℤ 的两两相容环同态；在这些域与双二次合成域里枚举单位与短主理想生成元，借助 Walsh–Hadamard 正性与二次域上的 Burgess 型估计，必然找到使活跃特征 χ 取 −1 的见证 z。"
       },
       {
-        "title": "确定性分裂",
-        "body": "在满足前提的M̃上运行algSplit，得到的因子用乘法验证。"
+        "title": "核验与形式化边界",
+        "body": "Miller 阶测试（Lemma 3.1(1)–(3)）、子群指数饱和（Lemma 11.1）及 Theorem 1.1 的正确性与代价合成已在仓库 lean/ 目录用 Lean 4 + Mathlib 检查通过；但 Theorem 1.2(a) 与 Theorem 1.3 的解析核心（§4–§10）尚无公开形式化。"
       }
     ],
     "example": {
-      "input": "子问题：N=35，M̃=12。完整算法的输入只有N。",
+      "input": "分裂子程序与活跃特征演示：N = 35 = 5 × 7，M̃ = 12（满足 4|12 且 6|12）。",
       "walkthrough": [
-        "4|12且6|12，所以M̃对素因子5和7都满足p−1|M̃。",
-        "2⁶ mod 35=29，29² mod 35=1，且29≢±1 mod 35。",
-        "gcd(29−1,35)=7，gcd(29+1,35)=5。"
+        "计算 2-adic 赋值：v₂(5 − 1) = 2 > v₂(7 − 1) = 1，故活跃特征 χ(z) = (z/5)。",
+        "取 z = 2，有 (2/5) = −1（即 χ(2) = −1）；写 M̃ = 2² × 3，算 b₀ = 2³ mod 35 = 8，平方得 b₁ = 8² mod 35 = 29。",
+        "b₁² ≡ 1 (mod 35) 而 b₁ ≢ ±1 (mod 35)，故 gcd(29 − 1, 35) = 7、gcd(29 + 1, 35) = 5。这里 M̃ 为预先给定，演示的是 Lemma 3.1(2) 的活跃特征机制。"
       ],
-      "result": "35=5×7。例中M̃是直接给定的，没有演示如何只从35构造它。",
-      "verification": "2¹² mod 35=1；29≢±1 mod 35；5×7=35。"
+      "result": "35 = 5 × 7（由活跃特征 χ(2) = −1 触发确定性分裂）。",
+      "verification": "v₂(4)=2, v₂(6)=1；(2/5)=−1；2⁶ mod 35 = 29，29² mod 35 = 1；gcd(28, 35)=7，5×7=35。"
     },
-    "correctness": "已知阶倍数后，平方根和GCD这一步可以严格验证，但这不等于验证了完整的确定性构造及其复杂度。和随机版本一样，这是作者的新声明，尚无完整的独立审查，也没有可运行的实现。",
-    "complexityNote": "确定性的最坏情形界与GNFS的启发式运行时间是不同类型的结论。O(exp(3(lnN)^(3/4)))即使成立，也不是多项式时间分解，常数3也不能换算成实际秒数。",
+    "correctness": "已知 M̃ 时的初等分裂层、相容平方根和子群指数饱和已通过 Lean 4 机器检查；但确定性构造 M̃（§7–§10）与二次域分析（§4–§6）仍只有论文自然语言证明，尚待同行评议与完整形式化。",
+    "complexityNote": "O(exp(3 (ln N)^(3/4))) 要到 N 超过两万位十进制时才按领先项低于 Harvey–Hittmeir 的 N^(1/5)。其核心意义是首次声称把无条件确定性分解从指数级推进到亚指数级。",
     "pitfalls": [
-      "根据已知的p、q写下lcm(p−1,q−1)作为输入，是循环论证。",
-      "已知阶倍数后用1的平方根取GCD是标准方法，不是这篇论文特有的步骤。"
+      "切勿混淆两半的数学工具：二次域与双二次合成域用于已知 M̃ 后的分裂（Theorem 1.2），构造 M̃（Theorem 1.3）用的是多项式对、零点密度与 Gram 矩阵。",
+      "仓库 lean/ 中的形式化只覆盖初等组装层，不等于整篇论文的解析主定理已获机器验证。"
     ],
     "relatedIds": [
       "totient-reduction",
@@ -1409,7 +1409,7 @@
       "https://raw.githubusercontent.com/google-research/google-research/master/cogentic_research_papers/deterministic_factoring_l34/README.md"
     ],
     "reviewedAt": "2026-11-28",
-    "pseudocode": "算法 CogenticDeterministic_Outline(N)  // 论文三段式架构（无公开完整求解器）\n输入：整数 N ≥ 2\n输出：N 的非平凡因子\n\n1. algFactor 预处理：排除偶数、素数与完全幂\n2. algExp(N)：确定性构造偶数阶倍数 M̃（满足对所有 p | N 有 p - 1 | M̃），\n   若构造过程中直接撞出非平凡 gcd 则提前返回\n3. algSplit(N, M̃)：写 M̃ = 2^s · t（t 奇），在确定性生成的底数族上\n   检查平方链 a^t, a^{2t}, …，提取 1 的非平凡平方根 x 并返回 gcd(x - 1, N)"
+    "pseudocode": "算法 CogenticDeterministic_Outline(N)  // 论文两段式架构（无公开通用求解器）\n输入：合数 N ≥ 4\n输出：N 的非平凡因子\n\n1. algFactor 预处理：排除偶数与完全幂（剩余奇合数满足 N ≥ 9）\n2. algExp(N) [Theorem 1.3]：\n     用基 m 多项式对、零点密度与 Gram 矩阵正定性确定性造出 M*，\n     乘以子群饱和因子 L_idx 得偶数阶倍数 M̃（∀p | N, p − 1 | M̃）；\n     若构造中直接出现非平凡 gcd 则提前返回\n3. algSplit(N, M̃) [Theorem 1.2]：\n     a. 对小素数运行 SplitTest 建出 2^K − 1 个二次域 ℚ(√d_ℓ) 到 ℤ/Nℤ 的相容环同态\n     b. 在二次域及两两双二次合成域中确定性枚举单位与短主理想生成元 z\n     c. 对每个 z 运行 Miller 阶测试 SplitTest(N, M̃, z)，直到命中活跃特征 χ(z) = −1 拆出因子"
   },
   {
     "id": "fan-factories",
@@ -1623,14 +1623,14 @@
       }
     ],
     "example": {
-      "input": "NFS的最后一步：N=77，给定X=20，Y=13。",
+      "input": "NFS 双侧格筛单元核对：N = 45113，f(x) = x³ + 15x² + 29x + 8，共同模根 m = 31。",
       "walkthrough": [
-        "20² mod 77=15，13² mod 77=15。",
-        "gcd(20−13,77)=7，gcd(20+13,77)=11。",
-        "在真实的NFS中，X和Y来自大量关系；GPU加速的是产生这些关系的过程。"
+        "验证多项式同余：f(31) = 31³ + 15·31² + 29·31 + 8 = 45113 = N，故 φ: α ↦ 31 (mod N) 为环同态。",
+        "筛点 (a, b) = (−1, 1)：有理侧 a − bm = −32 = −2⁵，代数侧齐次范数 b³ f(a/b) = −7，两侧均为 7-光滑。",
+        "筛点 (a, b) = (−8, 1)：有理侧 a − bm = −39 = −3 × 13，代数侧范数 b³ f(a/b) = 224 = 2⁵ × 7，两侧均为 13-光滑；GPU 格筛并行加速的正是这类双侧光滑对的批量筛选与余因子分解。"
       ],
-      "result": "77=7×11。",
-      "verification": "400−169=231=3×77；7×11=77。"
+      "result": "确认 (−1, 1) 与 (−8, 1) 为有效双侧光滑关系（N = 197 × 229）。",
+      "verification": "31³ + 15×31² + 29×31 + 8 = 45113；(−1)³ + 15(−1)² + 29(−1) + 8 = −7；(−8)³ + 15(−8)² + 29(−8) + 8 = 224 = 32×7。"
     },
     "correctness": "与NFS相同，输出可用独立的整数算术验证。作者2026年公布的纪录、速度和费用是作者报告的数字，只对其硬件和测量范围成立，未经独立复现。",
     "complexityNote": "渐近复杂度仍是NFS的启发式界；AI生成的代码和GPU并行不改变它，更不是多项式时间分解。纪录所用的GPU后端要求CUDA≥12.4、compute capability≥9.0；在不满足条件的设备上回退到CPU，就不是同一个后端。",
@@ -1713,7 +1713,7 @@
     "title": "神经网络因子候选与小根补全",
     "chapter": "frontier",
     "kind": "factoring",
-    "intuition": "直接把合数 N 喂给离散扩散/Transformer 模型，让它从高位到低位逐比特预测因子 p、q，并用乘积上下界 p_min·q_min ≤ N ≤ p_max·q_max 做束搜索剪枝。单纯靠模型猜中全部比特在 68 位以上几乎归零，但只要模型蒙对连续前一半高位，就可以转交 Coppersmith 小根格补全后半段。",
+    "intuition": "将合数 N 输入离散扩散或 Transformer 模型，从高位向低位逐比特预测因子 p、q，并利用乘积上下界 p_min·q_min ≤ N ≤ p_max·q_max 做束搜索剪枝。单纯采样猜全比特在 68 位以上成功率几乎为零；仅当模型猜中连续前一半以上高位时，才可交由 Coppersmith 小根格补全剩余低位。",
     "math": [
       {
         "label": "乘积区间剪枝",

@@ -73,6 +73,13 @@ except BudgetExceeded as error:
 | [Lenstra ECM](../algorithms/ecm.py) `ecm_stage1` | 仿射短 Weierstrass 曲线，随机点，按素数幂做标量乘法，分母不可逆时 gcd 给出因子 | 只有第一阶段，没有 Montgomery 或射影坐标。分母 gcd 为 N、曲线奇异或点提前到无穷远时放弃这条曲线 |
 | [Montgomery ECM](../algorithms/ecm_montgomery.py) `ecm_montgomery`（方法名 `ecm2`） | Suyama 参数化的 Montgomery 曲线，只用 (X:Z) 坐标做差分加法和倍点，不求逆；第一阶段每 32 个素数幂取一次 gcd；第二阶段用步长 210 的小步大步覆盖 (B1, B2]，默认 B2 = 50·B1；B1 ≥ 10000 时先用 B1/100、B1/10 各跑少量曲线 | 没有 Montgomery 约化、PRAC 链或 FFT 第二阶段。曲线由 (seed, n) 决定，拆出因子后不在余数上重放已失败的曲线 |
 | [简单二次筛](../algorithms/qs.py) `quadratic_sieve` | 单个多项式 `Q(x)=x²−N`，因子基含 −1，用模根定位、精确除法收集完整关系，GF(2) 消元，平方根重建，两侧取 gcd | 不是 SIQS、MPQS 或 GNFS：没有大素数变体、对数评分、多项式切换和大规模稀疏线性代数。只搜索有限区间，逐个尝试消元给出的相关基 |
+| [独立素性套件](../algorithms/primality_suite.py) | 完整试除判素、Pocklington 证书生成与核验、AKS 商环多项式同余检验 | 纯 Python 教学实现，用于小例核验与对照，不替代原生引擎 |
+| [Williams p+1](../algorithms/pplus1.py) | 二进制倍增 Lucas 序列 `V_k(P) mod N` 第一阶段实现 | 未实现第二阶段，依赖判别式 `P² − 4` 模 `p` 为二次非剩余 |
+| [二元二次型类群](../algorithms/class_group.py) | Gauss 复合、Gauss 约化、歧型因子提取与 Shanks SQUFOF 核心 | 演示类群运算与歧型拆分机制，不构成完整亚指数关系筛 |
+| [GNFS 教学核心](../algorithms/gnfs_toy.py) | 双侧范数、同态映射与小规模关系组合核验 | 教学机制原型，不替代 CADO-NFS |
+| [前沿机制核验](../algorithms/frontier_mechanisms.py) | 平方同余出口、Schnorr 格二元能量与乘积区间剪枝核心 | 仅演示对应机制的算术核验步骤，不含大规模求解器 |
+| [Cogentic 参数审计](../algorithms/cogentic_param_audit.py) | 2026 随机 `L[1/3, 105]` 渐近参数系统核验、保余量优化与递归尺度敏感度分析 | 仅核算 Definition 2.7 / Lemma 2.8 / Section 6 渐近主项，不替代 §§3–5 显式常数审计 |
+| [Coppersmith 子格探索](../algorithms/coppersmith_explorer.py) | 用精确有理数 `Fraction` 计算 Herrmann–May 移位多项式族的有限阶与自动剪枝子格上界 | 针对 $(u, x, y)$ 展开线性化单项式族的体积分析，不替代实际 LLL 独立性验证 |
 
 **两种椭圆曲线法的差别。** `ecm`（`algorithms/ecm.py`）用仿射坐标，只有第一阶段；`ecm2`（`algorithms/ecm_montgomery.py`）用 Suyama 参数化的 Montgomery 曲线和只用 x 坐标的运算，有第二阶段，并且对界做了一段短的递增。对[第 46 章](#/read/case-2018)的 432 位数，单核 60 秒，种子 0、1、2 下 `ecm` 分别找到 3、2、3 个素因子，`ecm2` 找到 4、5、4 个；没分解的余数从 1344、1385、1344 bit 降到 1295、1235、1295 bit。两者都是 Python 整数运算，替代不了 GMP-ECM。
 
@@ -111,7 +118,7 @@ python3 -m unittest discover -s tests -v
 
 ## 服务器上的引擎
 
-在实验页把执行位置选为服务器端原生（`execution=recall`），再选引擎，计算就交给服务器。需要用网站账号登录，任务和结果只有本人能看到和操作。
+在实验页把执行位置切换为服务器端原生计算，再选引擎，计算就交给服务器。未登录访客可做短时单核试算；登录网站账号后可创建持续任务并支持暂停续算，任务与结果仅对本人可见。
 
 | 引擎 | 做什么 | 并行方式 |
 | --- | --- | --- |

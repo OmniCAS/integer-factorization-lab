@@ -4,7 +4,7 @@
     "title": "试除素性判断：为何只需检查到平方根",
     "chapter": "primality",
     "kind": "decision",
-    "intuition": "如果 N 是合数，它必然能拆成两个因子 u × v = N（u ≤ v），而较小的那个因子 u 不可能超过 √N——否则 u × v 会大于 N。所以只要把 2 到 ⌊√N⌋ 之间的除数全部试完且都除不尽，就能确定 N 是素数。",
+    "intuition": "若 N 是合数，必存在乘积分解 N = u × v（2 ≤ u ≤ v），其中较小因子 u 不可能超过 √N。因此只要检验 2 到 ⌊√N⌋ 之间的所有整数（或素数）都不能整除 N，就足以确定 N 为素数。",
     "pseudocode": "算法 TrialPrimality(N)\n输入：整数 N\n输出：PRIME，或 (COMPOSITE, 因子 d)\n\n1. 若 N < 2：返回 NOT_PRIME\n2. 若 N ∈ {2, 3}：返回 PRIME\n3. 若 N mod 2 = 0：返回 (COMPOSITE, 2)\n4. limit ← ⌊√N⌋        // 使用精确整数开根 isqrt(N)\n5. d ← 3\n6. 当 d ≤ limit 时循环：\n     若 N mod d = 0：\n       返回 (COMPOSITE, d)\n     d ← d + 2\n7. 返回 PRIME",
     "math": [
       {
@@ -71,7 +71,7 @@
     "title": "Miller–Rabin：用平方链寻找合数见证",
     "chapter": "primality",
     "kind": "decision",
-    "intuition": "如果 N 是奇素数，模 N 下 1 的平方根只能是 +1 或 -1。Miller–Rabin 把 N-1 拆成 2^s · d，从 x = a^d mod N 出发连续平方 s 次：若最后没到达 1（违反费马小定理），或者某一步凭空从非 ±1 平方成了 1（撞出非平凡平方根），立刻抓到合数实锤。",
+    "intuition": "对奇素数 N，模 N 乘法群中 1 的平方根只有 +1 和 −1。Miller–Rabin 将 N − 1 写成 2^s · d（d 为奇数），从 x₀ = a^d mod N 起连续平方：若链尾未能到达 1（违背费马小定理），或某一步由非 ±1 平方得到 1（出现 1 的非平凡平方根），则可确证 N 为合数。",
     "pseudocode": "算法 MillerRabin(N, bases)\n输入：奇整数 N > 2，底数集合 bases\n输出：COMPOSITE(见证 a) 或 PROBABLE_PRIME / PRIME\n\n1. 写 N - 1 = 2^s · d，其中 d 为奇数\n2. 对每个底数 a ∈ bases：\n     a ← a mod N；若 a ∈ {0, 1, N-1} 则跳过\n     x ← a^d mod N\n     若 x = 1 或 x = N - 1：继续下一个底数\n     重复 r = 1 到 s - 1：\n       x ← x^2 mod N\n       若 x = N - 1：跳出内层循环（本底数通过）\n       若 x = 1：返回 (COMPOSITE, a)    // 上一步的 x 是 1 的非平凡平方根！\n     若内层未命中 N - 1：\n       返回 (COMPOSITE, a)              // 违反强费马条件\n3. 若 N < 2^64 且使用 7 组确定性底数：返回 PRIME\n4. 否则返回 PROBABLE_PRIME",
     "math": [
       {
@@ -122,9 +122,9 @@
     "correctness": "素数绝不会触发失败分支，因此任何一个见证都是严格的合数证明；合数通过 t 轮独立随机检验的概率不超过 4^(-t)。",
     "complexityNote": "对 L 位整数，每轮模幂需 O(L) 次模乘，t 轮总计 O(t · L · M(L))，朴素乘法下为 O(t L³)，毫秒级即可检验上千位大数。",
     "pitfalls": [
-      "合数见证底数 a（如上例的 325）只是“抓包工具”，它本身几乎从来不是 N 的因子。",
+      "合数见证底数 a（如上例的 325）只证明 N 不是素数，它本身几乎从不是 N 的因子。",
       "7 底数确定性表仅对 N < 2^64 有效，超过 64 位不能再宣称确定性。",
-      "用固定种子或公开固定底数测超大数时，恶意构造的强伪素数可以骗过全部固定底数，生产环境应使用真随机底数。"
+      "对任意大数仅用公开固定底数时，可以专门构造强伪素数绕过全部固定底数；生产环境应结合随机底数。"
     ],
     "relatedIds": [
       "trial-prime",
@@ -146,18 +146,18 @@
     "title": "Pocklington：用 N−1 的已知素因子构造素性证明",
     "chapter": "primality",
     "kind": "decision",
-    "intuition": "如果 N 的每个素因子 p 都满足 p−1 被一个大于 √N 的数 F 整除，那么每个素因子 p 至少是 F+1 > √N，N 就不可能有两个素因子——只能是素数。Pocklington 定理用几条模幂和 gcd 条件强行锁死这个阶下界，把昂贵的找证明和便宜的验声明彻底分开。",
+    "intuition": "若 N 的每个素因子 p 都满足 p − 1 被一个大于 √N 的已知数 F 整除，则必有 p ≥ F + 1 > √N，从而 N 不可能有两个或以上素因子，只能是素数。Pocklington 定理通过模幂与 gcd 条件确立这一阶下界，使构造证明与独立核验彻底分离。",
     "pseudocode": "算法 PocklingtonVerify(N, F_factors, witnesses)\n输入：奇数 N > 2；F = ∏ q_i^{e_i} 的已证素因子列表；每个 q_i 对应的底数 a_i\n输出：PROVEN_PRIME 或 INVALID\n\n1. F ← ∏ q_i^{e_i}\n2. 若 (N - 1) mod F ≠ 0 或 F^2 ≤ N：\n     返回 INVALID                        // 必须满足 F | (N-1) 且 F > √N\n3. 对 F_factors 中的每个不同素因子 q_i：\n     确认 q_i 自身已有素性证明（递归证书或小素数）\n     a ← witnesses[q_i]\n     若 a^(N-1) mod N ≠ 1：\n       返回 INVALID\n     若 gcd(a^((N-1)/q_i) - 1, N) ≠ 1：\n       返回 INVALID\n4. 返回 PROVEN_PRIME",
     "math": [
       {
         "label": "部分分解门槛 F > √N",
         "formula": "N − 1 = F · R，F = ∏ q_i^{e_i}，F² > N",
-        "explanation": "不需要把 N-1 完全分解，只要分解出的已证素因子乘积 F 超过 √N 即可；剩余部分 R 可以完全不管。"
+        "explanation": "不必将 N − 1 完全分解，只需分解出的已证素因子乘积 F 超过 √N；剩余部分 R 可以保留不分解。"
       },
       {
-        "label": "用阶锁死每个未知素因子 p",
-        "formula": "a_i^(N-1) ≡ 1 (mod N) 且 gcd(a_i^((N-1)/q_i) − 1, N) = 1 ⇒ q_i^{e_i} | (p − 1)",
-        "explanation": "对任意 p | N：前一条说明 a_i 模 p 的阶整除 N-1；后一条说明这个阶不整除 (N-1)/q_i，因此必然吃满 q_i 在 N-1 中的全部幂次 q_i^{e_i}。把所有 q_i 乘起来即得 F | (p-1)，故 p ≥ F+1 > √N。"
+        "label": "由元素的阶确立素因子下界",
+        "formula": "a_i^(N−1) ≡ 1 (mod N) 且 gcd(a_i^((N−1)/q_i) − 1, N) = 1 ⇒ q_i^{v_{q_i}(N−1)} | (p − 1)",
+        "explanation": "对任意 p | N：前一条说明 a_i 模 p 的阶整除 N − 1；后一条说明该阶不整除 (N − 1)/q_i，故 q_i 在 N − 1 中的全部幂次（从而至少 q_i^{e_i}）必整除 p − 1。对所有 q_i 汇总即得 F | (p − 1)，于是 p ≥ F + 1 > √N。"
       }
     ],
     "steps": [
@@ -183,7 +183,7 @@
         "由此 97 的任意素因子 p 都满足 32 | (p-1) ⇒ p ≥ 33 > √97，所以 97 必为素数。"
       ],
       "result": "仅凭 F = 32 与 a = 5 即构成 97 的完整确定性素性证书。",
-      "verification": "96=32×3，32²=1024>97；5⁹⁶ mod 97=1，5⁴⁸ mod 97=96，5³² mod 97=35；gcd(95,97)=gcd(34,97)=1。"
+      "verification": "96 = 32 × 3，32² = 1024 > 97；5⁹⁶ mod 97 = 1，5⁴⁸ mod 97 = 96，gcd(96 − 1, 97) = gcd(95, 97) = 1。"
     },
     "correctness": "证明完全初等且严格：一旦证书通过全部等式与子证书检查，N 为素数是纯逻辑必然，与底数如何找到无关。",
     "complexityNote": "核验证书仅需输入位长 L 的多项式时间；但生成证书需要先分解 N-1 的一半以上，对一般大数没有多项式时间保证。",
@@ -208,8 +208,8 @@
     "title": "AKS：把费马小定理提升为多项式恒等式",
     "chapter": "primality",
     "kind": "decision",
-    "intuition": "数值版费马同余 a^N ≡ a (mod N) 容易被 Carmichael 数骗过，但多项式版本 (X+a)^N ≡ X^N + a (mod N) 却是素数的充要条件。直接展开有 N+1 项太慢，AKS 巧妙地把多项式折叠到模 X^r - 1 的小商环中，只需检验少量平移 a，就成为史上第一个无条件确定性多项式时间判素算法。",
-    "pseudocode": "算法 AKS(N)\n输入：整数 N ≥ 2\n输出：PRIME 或 COMPOSITE\n\n1. 若存在整数 a, b ≥ 2 使 N = a^b：返回 COMPOSITE\n2. 令 ℓ ← ⌈log₂ N⌉；找最小整数 r ≥ 2 满足：\n     若 1 < gcd(N, r) < N：返回 COMPOSITE\n     ord_r(N) > ℓ²\n3. 对 a = 2 到 min(r, N-1)：\n     若 1 < gcd(a, N) < N：返回 COMPOSITE\n4. 若 N ≤ r：返回 PRIME\n5. 令 A ← ⌊√φ(r) · log₂ N⌋\n6. 对 a = 1 到 A：\n     在商环 (Z/NZ)[X]/(X^r - 1) 中计算 (X + a)^N\n     若 (X + a)^N ≠ X^(N mod r) + a：\n       返回 COMPOSITE\n7. 返回 PRIME",
+    "intuition": "整数上的费马同余 a^N ≡ a (mod N) 会被 Carmichael 数绕过，而多项式恒等式 (X + a)^N ≡ X^N + a (mod N) 是素数的充要条件。直接展开含 N + 1 项不可行，AKS 将检验折叠到商环 (ℤ/Nℤ)[X]/(X^r − 1) 中，仅需核对多项式个平移 a，首次无条件证明了 PRIMES ∈ P。",
+    "pseudocode": "算法 AKS(N)\n输入：整数 N ≥ 2\n输出：PRIME 或 COMPOSITE\n\n1. 若存在整数 a, b ≥ 2 使 N = a^b：返回 COMPOSITE\n2. 令 ℓ ← ⌈log₂ N⌉；找最小整数 r ≥ 2 满足：\n     若 1 < gcd(N, r) < N：返回 COMPOSITE\n     ord_r(N) > ℓ²\n3. 对 a = 2 到 min(r, N-1)：\n     若 1 < gcd(a, N) < N：返回 COMPOSITE\n4. 若 N ≤ r：返回 PRIME\n5. 令 A ← ⌊√φ(r) · log₂ N⌋            // 论文原界（实现中亦可取略宽松的上界如 ⌈√φ(r)⌉ · ℓ）\n6. 对 a = 1 到 A：\n     在商环 (Z/NZ)[X]/(X^r - 1) 中计算 (X + a)^N\n     若 (X + a)^N ≠ X^(N mod r) + a：\n       返回 COMPOSITE\n7. 返回 PRIME",
     "math": [
       {
         "label": "素数的多项式充要条件",
@@ -246,13 +246,13 @@
         "31 不是任何整数的真幂。",
         "寻找满足 ord_r(31) > 5² = 25 的最小 r：取 r = 29，31 ≡ 2 (mod 29)，而 2 模 29 的阶为 28 > 25。",
         "检查 2..29 与 31 的 gcd 全为 1，且 31 > 29，进入多项式阶段。",
-        "计算 φ(29) = 28，平移上界 A = ⌈√28⌉ × 5 = 30。对 a = 1..30，(X+a)³¹ 在模 (X²⁹-1, 31) 下均化简为 X² + a，全部通过。"
+        "计算 φ(29) = 28，按论文原界 ⌊√28 · log₂ 31⌋ = 26（宽松取整 ⌈√28⌉ × 5 = 30，仍满足充分条件）。对 a = 1..26（及至 30），(X + a)³¹ 在模 (X²⁹ − 1, 31) 下均化简为 X² + a，全部通过。"
       ],
       "result": "全部检查通过，确定 31 是素数。",
       "verification": "ord₂₉(31)=28；C(31,j) mod 31对1≤j≤30全为0；把每个展开按次数mod 29合并，结果都是X²+a。"
     },
     "correctness": "核心证明利用素因子 p | N 在有限域 F_p[X]/(h(X)) 中生成的子群大小上下界矛盾：若 N 不是 p 的幂，同余会迫使子群元素个数同时大于和小于同一个阈值。",
-    "complexityNote": "原论文证明了无条件确定性时间 Õ(L^(15/2))，Lenstra–Pomerance 后将其改进到 Õ(L⁶)。理论意义重大（证明 PRIMES ∈ P），但常数和次数偏大，工程上仍用 Miller–Rabin + ECPP。",
+    "complexityNote": "2002 年初版给出无条件确定性时间 Õ(L¹²)，2004 年发表版借助 Fouvry 定理改进至 Õ(L^(15/2))，Lenstra–Pomerance 后用高斯周期进一步降至 Õ(L⁶)。理论意义重大（证明 PRIMES ∈ P），但常数和次数偏高，工程上仍用 Miller–Rabin 配合 ECPP。",
     "pitfalls": [
       "ord_r(N) 是 N 模 r 的阶，不是模 N 的阶，且 r 本身可以是合数。",
       "商环同余失败时得到的缺陷多项式 Δ ≠ 0 并不能保证系数 gcd 拆出因子（如 N = 2021027, r = 457 时 457 个系数与 N 全互素）。"

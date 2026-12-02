@@ -201,6 +201,34 @@
       "path": "docs/book/primality-to-factoring.md",
       "summary": "判素理论的群部分怎样被改造成分解法（保留群，换指数），不换指数为什么读不出因子，AKS 的两半，倒过来读的证书。",
       "reviewedAt": "2026-11-30"
+    },
+    {
+      "id": "math-theory-map",
+      "title": "数学理论怎样作用在整数分解上",
+      "path": "docs/book/math-theory-map.md",
+      "summary": "六大数学分支（初等数论、解析数论、代数数论、代数几何、格理论、量子与复杂性）各自把 N 变成什么对象、靠哪条定理提取因子，以及各自的开放之墙。",
+      "reviewedAt": "2026-12-01"
+    },
+    {
+      "id": "l13-barrier-and-function-fields",
+      "title": "为什么经典算法卡在 L[1/3]：障碍剖析与函数域对照",
+      "path": "docs/book/l13-barrier-and-function-fields.md",
+      "summary": "推导数域筛的三元平衡怎样把复杂度锁在 L[1/3]，对照小特征有限域离散对数如何借助 Frobenius 跌穿到拟多项式时间，以及整数进位带来的根本障碍。",
+      "reviewedAt": "2026-12-01"
+    },
+    {
+      "id": "research-frontier-and-roadmap",
+      "title": "前沿追踪与新算法研究路线",
+      "path": "docs/book/research-frontier-and-roadmap.md",
+      "summary": "2023–2026 前沿进展持续追踪日志，以及探索新算法的四条现实切入路线与开放问题池。",
+      "reviewedAt": "2026-12-01"
+    },
+    {
+      "id": "research-explorations-2026",
+      "title": "专题探索：Cogentic 常数拆解与格移位子格搜索",
+      "path": "docs/book/research-explorations-2026.md",
+      "summary": "两项可复算探索：拆解 2026 Cogentic 无条件 L[1/3, 105] 的三阶放大链与保余量调参边界（101.8→76.5），以及用精确有理算术自动发现 Coppersmith/Boneh–Durfee 最优子格与统一极限 α−√(αγ)。",
+      "reviewedAt": "2026-12-01"
     }
   ],
   "counts": {

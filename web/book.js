@@ -1,9 +1,9 @@
 // The book: parts and chapters (content/book.json), the table of contents in the left column,
 // the home page, the pages of contents, and the chapter pages for algorithms and articles.
 // Everything here is a pure function of the site data; app.js owns routing and the interactive pages.
-import {escapeHTML as e, routeURL as url, inlineHTML, evidenceTags, evidenceLabels} from './lib.js';
+import {escapeHTML as e, routeURL as url, inlineHTML, mathHTML, evidenceTags, evidenceLabels} from './lib.js';
 
-const ORDINALS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+const ORDINALS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五'];
 const chapterHref = chapter => ({
   guide: `#/algorithm/${chapter.ref}`,
   article: `#/read/${chapter.ref}`,
@@ -56,10 +56,15 @@ export function chapterAt(model, href) {
 /** Chapter numbers are written in the text as links "[第 N 章](#/…)"; the number shown is the
  *  chapter's current one, so inserting a chapter never leaves a stale number behind. */
 export function renumberLinks(model, html) {
-  return html.replace(/(<a\b[^>]*\bhref="(#\/[^"]*)"[^>]*>)(第 ?\d+ ?章|附录 ?[A-Z])(<\/a>)/g, (whole, open, href, text, close) => {
-    const chapter = chapterAt(model, href.replaceAll('&amp;', '&'));
-    return chapter ? `${open}${chapter.label}${close}` : whole;
-  });
+  return html
+    .replace(/(<a\b[^>]*\bhref="(#\/[^"]*)"[^>]*>)(第 ?\d+ ?章|附录 ?[A-Z])(<\/a>)/g, (whole, open, href, text, close) => {
+      const chapter = chapterAt(model, href.replaceAll('&amp;', '&'));
+      return chapter ? `${open}${chapter.label}${close}` : whole;
+    })
+    .replace(/(<a\b[^>]*\bhref="#\/part\/([^"?]*)"[^>]*>)(第[一二三四五六七八九十]+部分)(<\/a>)/g, (whole, open, partId, text, close) => {
+      const part = model.part(partId);
+      return part?.label ? `${open}${part.label}${close}` : whole;
+    });
 }
 /** "第 a–b 章" for the chapters a door or a list refers to, given as "kind:ref". */
 export function rangeLabel(model, refs) {
@@ -189,9 +194,24 @@ const extraCode = {
   'neural-factor-candidates': [['高位乘积区间剪枝核心（Python）', 'algorithms/frontier_mechanisms.py']],
 };
 // Chapters that are not algorithm pages but belong next to one.
-const alsoRead = {'cogentic-randomized': ['formalization'], 'cogentic-deterministic': ['formalization'], 'fan-factories': ['formalization'],
-  shor: ['quantum-simulation'], regev: ['quantum-simulation'], ecm: ['case-2018', 'mature-tools'], 'pollard-p-minus-1': ['case-2018'], 'pollard-rho': ['case-2018'],
-  'quadratic-sieve': ['mature-tools'], gnfs: ['mature-tools'], 'trial-division': ['strategy']};
+const alsoRead = {
+  'cogentic-randomized': ['formalization', 'research-explorations-2026', 'research-frontier-and-roadmap'],
+  'cogentic-deterministic': ['formalization', 'research-frontier-and-roadmap'],
+  'fan-factories': ['l13-barrier-and-function-fields', 'formalization'],
+  shor: ['quantum-simulation', 'math-theory-map'],
+  regev: ['quantum-simulation', 'research-frontier-and-roadmap'],
+  ecm: ['math-theory-map', 'case-2018', 'mature-tools'],
+  'pollard-p-minus-1': ['primality-to-factoring', 'case-2018'],
+  'pollard-rho': ['case-2018'],
+  'quadratic-sieve': ['smooth-numbers', 'mature-tools'],
+  gnfs: ['l13-barrier-and-function-fields', 'math-theory-map', 'mature-tools'],
+  snfs: ['l13-barrier-and-function-fields'],
+  'lenstra-pomerance': ['class-group-methods', 'math-theory-map'],
+  'harvey-hittmeir': ['math-theory-map', 'research-frontier-and-roadmap'],
+  coppersmith: ['math-theory-map', 'research-explorations-2026'],
+  'boneh-durfee': ['research-explorations-2026', 'research-frontier-and-roadmap'],
+  'trial-division': ['strategy'],
+};
 const routeLabel = label => label.replace('教学源码', 'Python 实现').replace('原生引擎源码', '服务器上的引擎').replace('执行适配源码', '调用外部工具的适配').replace('固定来源', '（所用版本）');
 
 /* ---------------------------------------------------------------- algorithm SVG diagrams */
@@ -261,17 +281,20 @@ function algorithmDiagramSVG(guide) {
   }
   if (id === 'ecm') {
     return svgWrap(660, 185,
-      `<path d="M42 150 C60 40, 115 35, 140 92 C162 142, 195 142, 215 35" fill="none" class="dg-ring"/>
-       <line x1="55" y1="118" x2="198" y2="62" class="dg-dash"/>
-       <circle cx="74" cy="110" r="4.5" class="dg-node"/><text x="68" y="130" class="dg-s">P</text>
-       <circle cx="138" cy="86" r="4.5" class="dg-node"/><text x="138" y="76" class="dg-s">Q</text>
-       <circle cx="184" cy="68" r="4.5" class="dg-node-2"/><text x="190" y="84" class="dg-s">−(P+Q)</text>
-       <text x="125" y="170" text-anchor="middle" class="dg-s">随机曲线 E/Fₚ 阶在 Hasse 区间浮动</text>`
-      + svgArrow(225, 92, 280, 92, '算 [M]P')
-      + svgBox(280, 56, 160, 72, '射影坐标 (X : Z)', '若 #E(Fₚ) | M，则 p | Z', 'dg-accent')
+      `<line x1="28" y1="92" x2="222" y2="92" class="dg-axis"/>
+       <path d="M206 24 C172 52, 134 52, 108 60 C72 70, 56 80, 56 92 C56 104, 72 114, 108 124 C134 132, 172 132, 206 160" fill="none" class="dg-ring"/>
+       <line x1="48" y1="106" x2="196" y2="38" class="dg-dash"/>
+       <line x1="176" y1="47" x2="176" y2="137" class="dg-dash"/>
+       <circle cx="62" cy="100" r="4.2" class="dg-node"/><text x="54" y="118" class="dg-s">P</text>
+       <circle cx="116" cy="75" r="4.2" class="dg-node"/><text x="112" y="65" class="dg-s">Q</text>
+       <circle cx="176" cy="47" r="4.2" class="dg-node-2"/><text x="182" y="45" class="dg-s">R</text>
+       <circle cx="176" cy="137" r="4.2" class="dg-node-2"/><text x="182" y="144" class="dg-s">P+Q</text>
+       <text x="125" y="174" text-anchor="middle" class="dg-s">y² = x³ + ax + b（关于 x 轴对称）</text>`
+      + svgArrow(228, 92, 280, 92, '算 [M]P')
+      + svgBox(280, 56, 160, 72, '射影坐标 (X : Z)', '若 #E(𝔽ₚ) | M，则 p | Z', 'dg-accent')
       + svgArrow(440, 92, 488, 92, '求逆失败')
       + svgBox(488, 56, 152, 72, 'gcd(Z, N) = p', '换曲线 = 重抽群阶', 'dg-ok'),
-      'ECM 通过不断更换椭圆曲线重抽群阶；一旦某条曲线阶光滑，标量乘 [M]P 的分母 Z 暴露素因子 p');
+      'ECM 通过更换椭圆曲线在 Hasse 区间内重抽群阶；抽中光滑阶曲线时，标量乘 [M]P 的射影分母 Z 被 p 整除');
   }
   if (id === 'quadratic-sieve') {
     return svgWrap(680, 160,
@@ -287,19 +310,19 @@ function algorithmDiagramSVG(guide) {
   if (id === 'gnfs' || id === 'snfs' || id === 'gpu-nfs' || id === 'fan-factories') {
     return svgWrap(680, 190,
       svgBox(20, 18, 175, 54, '有理侧：ℤ', 'a − b·m 光滑', 'dg-accent')
-      + svgBox(20, 114, 175, 54, '代数侧：ℤ[α]', '范数 (−b)ᵈf(a/b) 光滑', 'dg-accent')
+      + svgBox(20, 114, 175, 54, '代数侧：ℤ[α]', '齐次范数 bᵈ·f(a/b) 光滑', 'dg-accent')
       + svgArrow(195, 45, 258, 78)
       + svgArrow(195, 141, 258, 108)
       + svgBox(258, 60, 164, 68, '双侧格筛 + GF(2)', '同态 φ: α ↦ m (mod N)')
       + svgArrow(422, 94, 466, 94, '两侧开方')
-      + svgBox(466, 56, 196, 76, 'φ(γ)² ≡ Y² (mod N)', 'gcd(φ(γ) − Y, N) 出因子', 'dg-ok'),
-      '数域筛交换图：有理侧与代数侧分别凑成平方，经环同态 φ(α) = m 汇合到模 N 环中取 gcd');
+      + svgBox(466, 56, 196, 76, 'φ(β)² ≡ (f′(m)Y)² (mod N)', 'gcd(φ(β) − f′(m)Y, N) 出因子', 'dg-ok'),
+      '数域筛交换图：有理侧与代数侧分别凑成平方，经 f′(α) 映入 ℤ[α] 再由环同态 φ(α) = m 汇合到模 N 环中取 gcd');
   }
   if (id === 'shor' || id === 'regev') {
     return svgWrap(680, 170,
       svgBox(14, 52, 118, 60, id === 'shor' ? 'H⊗ᵐ 均匀叠加' : '离散高斯叠加', '量子态制备', 'dg-accent')
       + svgArrow(132, 82, 162, 82)
-      + svgBox(162, 52, 146, 60, id === 'shor' ? '相干模幂 aˣ mod N' : '多维 ∏ aᵢ^{zᵢ} mod N', '周期信息写入相位')
+      + svgBox(162, 52, 146, 60, id === 'shor' ? '相干模幂 aˣ mod N' : '多维 ∏ aᵢᶻⁱ mod N', '周期信息写入相位')
       + svgArrow(308, 82, 338, 82)
       + svgBox(338, 52, 128, 60, id === 'shor' ? '逆 QFT 干涉' : 'd 维 QFT 采样', '峰值落在 k/r 附近', 'dg-accent')
       + svgArrow(466, 82, 496, 82)
@@ -404,7 +427,7 @@ export function guideHTML(model, data, id) {
   const exampleBody = `<div class="ch-example" data-stepper><p class="given">${e(guide.example.input)}</p><div class="stepper-bar"><button type="button" class="button secondary stepper-btn" data-step-prev>← 上一步</button><button type="button" class="button secondary stepper-btn" data-step-next>下一步 →</button><button type="button" class="button secondary stepper-btn" data-step-play>▶ 自动演示</button><button type="button" class="text-button" data-step-all>全部高亮</button><span class="stepper-status" data-step-status>共 ${guide.example.walkthrough.length} 步</span></div><ol class="stepper-list">${guide.example.walkthrough.map((line, idx) => `<li data-step-item="${idx}">${e(line)}</li>`).join('')}</ol><p class="result">${e(guide.example.result)}</p><p class="check">核对：${e(guide.example.verification)}</p></div>`;
   const body = chapterHead(chapter, {lead: guide.intuition, badges})
     + section('diagram', '原理示意图', algorithmDiagramSVG(guide))
-    + section('math', '核心数学推导', guide.math.map(item => `<div class="formula-card"><h3>${e(item.label)}</h3><pre class="formula" tabindex="0">${e(item.formula)}</pre><p>${e(item.explanation)}</p></div>`).join(''))
+    + section('math', '核心数学推导', guide.math.map(item => `<div class="formula-card"><h3>${e(item.label)}</h3><div class="formula math" tabindex="0">${mathHTML(item.formula)}</div><p>${e(item.explanation)}</p></div>`).join(''))
     + pseudoSection
     + section('steps', '执行步骤', `<ol class="ch-steps">${guide.steps.map(step => `<li><div><h3>${e(step.title)}</h3><p>${e(step.body)}</p></div></li>`).join('')}</ol>`)
     + section('example', '手算与步进演示', exampleBody)
@@ -465,7 +488,7 @@ function difficultyFigure() {
     <text x="${(left + W - right) / 2}" y="${H - 6}" text-anchor="middle">N 的十进制位数</text>
     <text transform="translate(14 ${(top + H - bottom) / 2}) rotate(-90)" text-anchor="middle">步数</text>
   </svg>
-  <p class="figure-note">按各自代价公式的领先项画出。椭圆曲线法取因子 p ≈ √N，这是对它最不利的情形；因子越小，它和 ρ 的曲线越低，筛法的曲线不变。</p>`;
+  <p class="figure-note">按各自代价公式的领先项画出。当 p ≈ √N 时，椭圆曲线法的 L_p[1/2, √2] 与二次筛的 L_N[1/2, 1] 同阶（图中前者略低仅因 ln(½ ln N) &lt; ln ln N 且略去了常数开销；对平衡半素数，实际工程上二次筛远快于椭圆曲线法）。因子越小，ρ 与椭圆曲线法的曲线越低，筛法的曲线不变。</p>`;
 }
 
 const bitLength = value => BigInt(value).toString(2).length;
@@ -599,8 +622,146 @@ function bindCryptoMap(root) {
   svg.addEventListener('click', event => { const node = event.target.closest?.('.map-node'); pinned = node && node.dataset.node !== pinned ? node.dataset.node : null; show(pinned); });
 }
 
-const figures = {'difficulty-curves': difficultyFigure, 'case-2018-bits': bitsFigure, 'case-2018-methods': methodsFigure, 'rsa-records': recordsFigure, 'crypto-map': cryptoMapFigure};
-const figureBehaviour = {'crypto-map': bindCryptoMap};
+const factorMapRows = [
+  ['数学分支', 'math', [
+    ['ent', '初等数论与同余', 'CRT、二次剩余'],
+    ['ant', '解析数论', '光滑数、L函数、大筛法'],
+    ['algnt', '代数数论', '数域、类群、种论'],
+    ['ag', '代数几何', '椭圆曲线、高亏格群'],
+    ['lat', '数的几何与格', 'Minkowski、LLL/Gauss'],
+    ['qc', '量子与复杂性', 'QFT、隐藏子群'],
+  ]],
+  ['核心机制', null, [
+    ['m_ord', '模 p 碰撞与群阶', '对称性破缺 → gcd'],
+    ['m_sq', '平方同余与 2-挠', 'x²≡y² / 歧型'],
+    ['m_nf', '数域同态与范数', '双侧光滑 + 二次特征'],
+    ['m_derand', '零点密度与特征和', '绕开例外零点 / 去随机'],
+    ['m_lat', '短向量升级整方程', '小根格 / 二维格'],
+    ['m_qft', '量子相位干涉', '求阶 / 多维关系格'],
+  ]],
+  ['代表算法', null, [
+    ['a_rho', 'Pollard ρ', 'p−1、p+1'],
+    ['a_ecm', '椭圆曲线法', 'ECM'],
+    ['a_qs', '二次筛与类群', 'QS / LP92'],
+    ['a_nfs', '数域筛', 'GNFS / SNFS'],
+    ['a_hh', 'Harvey–Hittmeir', '确定性 N^(1/5)'],
+    ['a_cop', 'Coppersmith', 'Boneh–Durfee'],
+    ['a_cog', 'Cogentic 2026', 'L[1/3] / 确定性'],
+    ['a_shor', 'Shor 与 Regev', '量子分解'],
+  ]],
+  ['边界与入口', 'use', [
+    ['w_short', '短区间光滑猜想', 'ECM 严格化'],
+    ['w_l13', 'L[1/3] 平衡墙', '无 Frobenius / 进位'],
+    ['w_const', '常数压紧与审计', '105 常数 / Lean'],
+    ['w_qnr', '确定性非剩余', '亚指数 → 多项式'],
+    ['w_shift', '多元移位多项式', '格界自动发现'],
+    ['w_qbound', '量子经典边界', '容错资源 / 无归约'],
+  ]],
+];
+const factorMapKind = {
+  m_ord: 'sym', a_rho: 'sym', a_ecm: 'sym',
+  m_sq: 'shor', m_nf: 'shor', m_derand: 'shor', a_qs: 'shor', a_nfs: 'shor', a_cog: 'shor',
+  m_lat: 'pq', m_qft: 'pq', a_hh: 'pq', a_cop: 'pq', a_shor: 'pq',
+};
+const factorMapEdges = [
+  'ent>m_ord m_sq m_derand', 'ant>m_sq m_nf m_derand', 'algnt>m_sq m_nf m_derand', 'ag>m_ord', 'lat>m_lat m_qft', 'qc>m_qft',
+  'm_ord>a_rho a_ecm', 'm_sq>a_qs a_nfs a_cog a_shor', 'm_nf>a_nfs a_cog', 'm_derand>a_qs a_cog', 'm_lat>a_hh a_cop a_shor', 'm_qft>a_shor',
+  'a_ecm>w_short', 'a_qs>w_l13', 'a_nfs>w_l13', 'a_hh>w_const w_shift', 'a_cop>w_shift', 'a_cog>w_const w_qnr', 'a_shor>w_qbound',
+].flatMap(line => { const [from, to] = line.split('>'); return to.split(' ').map(target => ({from, to: target, planned: false})); });
+
+function layeredMapFigure(rows, kindMap, edgeList, {title, aria, legend, note}) {
+  const W = 900, side = 6, nodeH = 42, rowY = [26, 186, 346, 506], H = rowY.at(-1) + nodeH + 6, at = {};
+  const nodes = rows.map(([label, rowKind, row], r) => {
+    const slot = (W - 2 * side) / row.length, gap = row.length > 10 ? 7 : 10;
+    const boxes = row.map(([id, first, second], i) => {
+      const x = side + i * slot + gap / 2, w = slot - gap, y = rowY[r], kind = rowKind ?? kindMap[id];
+      at[id] = {cx: x + w / 2, top: y, bottom: y + nodeH, kind};
+      const text = second ? `<text x="${(x + w / 2).toFixed(1)}" y="${y + 18}" text-anchor="middle">${e(first)}</text><text class="sub" x="${(x + w / 2).toFixed(1)}" y="${y + 33}" text-anchor="middle">${e(second)}</text>`
+        : `<text x="${(x + w / 2).toFixed(1)}" y="${y + 26}" text-anchor="middle">${e(first)}</text>`;
+      return `<g class="map-node k-${kind}" data-node="${id}"><title>${e([first, second].filter(Boolean).join(' '))}</title><rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${nodeH}" rx="6"/>${text}</g>`;
+    }).join('');
+    return `<text class="map-layer" x="${side}" y="${rowY[r] - 8}">${label}</text>${boxes}`;
+  }).join('');
+  const edges = edgeList.map(({from, to, planned}) => {
+    const a = at[from], b = at[to], mid = (a.bottom + b.top) / 2, kind = a.kind === 'use' || a.kind === 'math' ? b.kind : a.kind;
+    return `<path class="map-edge k-${kind}${planned ? ' planned' : ''}" data-a="${from}" data-b="${to}" d="M${a.cx.toFixed(1)} ${a.bottom}C${a.cx.toFixed(1)} ${mid} ${b.cx.toFixed(1)} ${mid} ${b.cx.toFixed(1)} ${b.top}"/>`;
+  }).join('');
+  return `<p class="figure-title">${e(title)}</p>
+  <div class="map-scroll"><svg class="crypto-map" viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(aria)}">${edges}${nodes}</svg></div>
+  <ul class="figure-legend">${legend}</ul>
+  <p class="figure-note">${e(note)}</p>`;
+}
+
+function factoringMathMapFigure() {
+  return layeredMapFigure(factorMapRows, factorMapKind, factorMapEdges, {
+    title: '数学分支、核心机制、代表算法与研究边界：自上而下，连线表示“驱动或受限于”',
+    aria: '四层研究地图：六大数学分支连到六类核心机制，再到八组代表算法，最后连到六个开放边界与研究入口',
+    legend: '<li><i class="k-sym"></i>依赖小因子或群阶光滑的方法</li><li><i class="k-shor"></i>筛法、数域、类群与无条件解析路线</li><li><i class="k-pq"></i>格约化、确定性几何与量子交叉路线</li>',
+    note: '把指针移到或点按任一方块，只显示经过它的数学依赖链；再点一次或点空白处恢复。',
+  });
+}
+
+function cogenticBreakdownFigure() {
+  const rows = [
+    {label: '论文原参数：平滑比自递归 (k=2)', val: 101.79, note: 'c_cap 21.0 × 4.847（论文取整 104→105）', color: 'var(--fig-1)'},
+    {label: '论文原参数：稠密 GF(2) 高斯消元', val: 54.0, note: '3β = 54.0（论文写 55）', color: 'var(--fig-5)'},
+    {label: '论文原参数：下降树递归', val: 40.84, note: '(21.0 + 2.0) / (1 − (1/12)^(1/3))', color: 'var(--fig-5)'},
+    {label: '保余量调参后：自递归 (δ=0.29, β=12.72)', val: 76.54, note: 'c_cap 15.79 × 4.847（降幅约 25%）', color: 'var(--fig-2)'},
+    {label: '保余量调参 + 假设 k=4 递归', val: 42.67, note: '15.79 × 2.702（高斯消元 38.2 紧随其后）', color: 'var(--fig-3)'},
+    {label: '保余量调参 + 假设 k=8 递归', val: 38.16, note: '自递归降至 31.6，稠密消元 3β=38.2 成为新瓶颈', color: 'var(--fig-4)'},
+  ];
+  const W = 720, H = 264, left = 258, right = 16, top = 16, rowH = 38, maxV = 110;
+  const scale = v => (v / maxV) * (W - left - right - 44);
+  const bars = rows.map((r, i) => {
+    const y = top + i * rowH;
+    const bw = scale(r.val);
+    return `<text x="${left - 10}" y="${y + 15}" text-anchor="end" class="dg-t">${e(r.label)}</text>
+      <rect x="${left}" y="${y + 4}" width="${bw.toFixed(1)}" height="16" rx="4" fill="${r.color}" opacity="0.88"/>
+      <text x="${(left + bw + 6).toFixed(1)}" y="${y + 16}" class="dg-t">${r.val.toFixed(1)}</text>
+      <text x="${left}" y="${y + 32}" class="dg-s">${e(r.note)}</text>`;
+  }).join('');
+  return `<p class="figure-title">Cogentic 随机 L_N[1/3, C] 的常数拆解与瓶颈转移（主项指数常数 C）</p>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="条形图比较 Cogentic 原参数 101.8、保余量调参 76.5 及结构减税后的主项指数常数">${bars}</svg>
+  <p class="figure-note">由 algorithms/cogentic_param_audit.py 按 Definition 2.7、Lemma 2.8 与 Section 6 的渐近主项算得。原参数下 101.8 的绝大部分来自 1/(1 − 2^(−1/3)) ≈ 4.847 倍的自递归放大。</p>`;
+}
+
+function coppersmithSublatticeFigure() {
+  const ptsRect = [[1,0.25],[2,0.25],[3,0.25],[4,0.25],[5,0.258824],[8,0.266304],[12,0.272059],[20,0.276786],[40,0.280556]];
+  const ptsPruned = [[1,0.25],[2,0.25],[3,0.260870],[4,0.265957],[5,0.270115],[8,0.277070],[12,0.281603],[20,0.285748],[40,0.289170]];
+  const W = 720, H = 310, left = 58, right = 134, top = 16, bottom = 44, x0 = 1, x1 = 40, y0 = 0.245, y1 = 0.298;
+  const X = m => left + (m - x0) / (x1 - x0) * (W - left - right);
+  const Y = v => H - bottom - (v - y0) / (y1 - y0) * (H - top - bottom);
+  const grid = [0.25, 0.26, 0.27, 0.28, 0.29].map(v => `<path class="grid" d="M${left} ${Y(v).toFixed(1)}H${W - right}"/><text x="${left - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v.toFixed(2)}</text>`).join('');
+  const ticks = [1, 5, 10, 15, 20, 30, 40].map(m => `<path class="axis" d="M${X(m).toFixed(1)} ${H - bottom}v5"/><text x="${X(m).toFixed(1)}" y="${H - bottom + 19}" text-anchor="middle">${m}</text>`).join('');
+  const asym = [
+    [1 - Math.SQRT1_2, '1 − 1/√2 ≈ 0.2929', 'var(--fig-1)'],
+    [(7 - 2 * Math.sqrt(7)) / 6, '(7−2√7)/6 ≈ 0.2847', 'var(--fig-2)'],
+    [0.25, '仅 x-移位 = 0.2500', 'var(--fig-5)'],
+  ].map(([v, lbl, col]) => `<path class="key-line" stroke="${col}" d="M${left} ${Y(v).toFixed(1)}H${W - right}"/><text class="key-label" style="fill:${col}" x="${W - right + 6}" y="${(Y(v) + 4).toFixed(1)}">${lbl}</text>`).join('');
+  const pathOf = pts => pts.map(([m, v], i) => `${i ? 'L' : 'M'}${X(m).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
+  const dotsOf = (pts, col) => pts.map(([m, v]) => `<circle cx="${X(m).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.2" fill="${col}"><title>m=${m}, δ*=${v.toFixed(6)}</title></circle>`).join('');
+  return `<p class="figure-title">标准 RSA（α = 1, γ = 1/2）下有限阶 m 的小私钥上界 δ*(m)</p>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="随格参数 m 从 1 增至 40，自动剪枝子格上界在 m=3 即越过 0.25 达到 6/23，持续领先矩形移位并收敛到 0.2929">
+    ${grid}<path class="axis" d="M${left} ${top}V${H - bottom}H${W - right}"/>${ticks}${asym}
+    <path class="curve" stroke="var(--fig-2)" d="${pathOf(ptsRect)}"/>${dotsOf(ptsRect, 'var(--fig-2)')}
+    <path class="curve" stroke="var(--fig-1)" d="${pathOf(ptsPruned)}"/>${dotsOf(ptsPruned, 'var(--fig-1)')}
+    <text x="${(left + W - right) / 2}" y="${H - 4}" text-anchor="middle">移位阶数 m</text>
+  </svg>
+  <ul class="figure-legend"><li><i style="background:var(--fig-1)"></i>不动点自动剪枝子格（保留 diag &lt; e^m 的行）</li><li><i style="background:var(--fig-2)"></i>全矩形 y-移位（最优整数 t）</li></ul>
+  <p class="figure-note">由 algorithms/coppersmith_explorer.py 用精确有理数 Fraction 算得：m = 3 时剪枝子格自动选出 11 维格给出 6/23 ≈ 0.2609，而矩形移位要到 m = 5（27 维）才首次超过 0.25。</p>`;
+}
+
+const figures = {
+  'difficulty-curves': difficultyFigure,
+  'case-2018-bits': bitsFigure,
+  'case-2018-methods': methodsFigure,
+  'rsa-records': recordsFigure,
+  'crypto-map': cryptoMapFigure,
+  'factoring-math-map': factoringMathMapFigure,
+  'cogentic-constant-breakdown': cogenticBreakdownFigure,
+  'coppersmith-sublattice-curve': coppersmithSublatticeFigure,
+};
+const figureBehaviour = {'crypto-map': bindCryptoMap, 'factoring-math-map': bindCryptoMap};
 
 /** Draw the figures a chapter refers to (```figure <id>``` in its Markdown). */
 export function renderFigures(root, data) {

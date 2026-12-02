@@ -9,7 +9,7 @@ import {commentConfig,commentPages} from '../web/comments.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const out=path.join(root,'dist');
 // Figures drawn in the browser from the site's own data (web/book.js).
-const FIGURES=['difficulty-curves','case-2018-bits','case-2018-methods','rsa-records','crypto-map'];
+const FIGURES=['difficulty-curves','case-2018-bits','case-2018-methods','rsa-records','crypto-map','factoring-math-map','cogentic-constant-breakdown','coppersmith-sublattice-curve'];
 export async function build(){
   const read=async p=>JSON.parse(await fs.readFile(path.join(root,p),'utf8'));
   const manifest=await read('content/manifest.json');
@@ -27,7 +27,7 @@ export async function build(){
   // published. Never traverse external tool prefixes or private job folders.
   for(const name of (await fs.readdir(path.join(root,'benchmarks'))).filter(f=>f.endsWith('.py')))files.push(`benchmarks/${name}`);
   for(const name of (await fs.readdir(path.join(root,'practices'))).filter(f=>f.endsWith('.py')))files.push(`practices/${name}`);
-  for(const name of ['algorithms/coppersmith-requirements.txt','server/engines.py','integrations/adapter.py','integrations/hs09.py','integrations/build_hs09.py','integrations/snfs_example.py','integrations/regev_example.py','integrations/regev_cpu_driver.py','integrations/regev-source.json','integrations/regev-requirements.txt','integrations/test_regev_example.py','integrations/test_snfs_example.py','tests/test_structured.py','tests/test_coppersmith.py','tests/test_boneh_durfee.py','tests/test_roca_toy.py','tests/test_practices.py','tests/test_quantum_toy.py','tests/test_harvey_hittmeir.py']){
+  for(const name of ['algorithms/coppersmith-requirements.txt','server/engines.py','integrations/adapter.py','integrations/hs09.py','integrations/build_hs09.py','integrations/snfs_example.py','integrations/regev_example.py','integrations/regev_cpu_driver.py','integrations/regev-source.json','integrations/regev-requirements.txt','integrations/test_regev_example.py','integrations/test_snfs_example.py','tests/test_structured.py','tests/test_coppersmith.py','tests/test_boneh_durfee.py','tests/test_roca_toy.py','tests/test_practices.py','tests/test_quantum_toy.py','tests/test_harvey_hittmeir.py','tests/test_extra_algorithms.py','tests/test_research_explorations.py']){
     try{await fs.access(path.join(root,name));files.push(name);}catch(error){if(error.code!=='ENOENT')throw error;}
   }
   files.push('README.md','LICENSE','scripts/export-algorithm-workbook.py','web/factor-worker.js');

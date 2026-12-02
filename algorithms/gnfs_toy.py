@@ -3,7 +3,7 @@
 Demonstrates the five conceptual stages of the General Number Field Sieve on
 small integers (up to ~10 digits) so every algebraic step can be inspected:
   1. Polynomial selection: degree-d monic f(x) with f(m) == 0 (mod N).
-  2. Rational & algebraic norm computation: N_rat = a - b*m, N_alg = (-b)^d * f(a/b).
+  2. Rational & algebraic norm computation: N_rat = a - b*m, N_alg = b^d * f(a/b).
   3. Relation collection: pairs (a, b) with gcd(a, b) = 1 where both norms are B-smooth.
   4. GF(2) linear algebra over the combined exponent-parity matrix (including signs).
   5. Ring homomorphism phi: Z[alpha] -> Z/NZ (alpha |-> m) and square-root GCD check.

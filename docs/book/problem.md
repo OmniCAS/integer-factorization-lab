@@ -36,7 +36,7 @@ $$N = p_1^{e_1} · p_2^{e_2} ⋯ p_k^{e_k}$$
 
 **二、找两个平方相等的数。** 若 $x^2 ≡ y^2 (mod N)$ 而 $x ≢ ±y (mod N)$，则 $N$ 整除 $(x−y)(x+y)$ 却不整除其中任何一个，于是 $gcd(x−y, N)$ 是非平凡因子。[Fermat 的方法](#/algorithm/fermat)直接找这样的一对；[二次筛](#/algorithm/quadratic-sieve)和[数域筛](#/algorithm/gnfs)从许多小的关系里把它拼出来；[Shor 的量子算法](#/algorithm/shor)通过求阶得到它。这类方法的代价由 $N$ 决定。
 
-**三、用 $N$ 以外的信息。** 两个 RSA 模数共用一个素数时，$gcd(N_1, N_2)$ 就是它。私钥太小、泄露了一部分、签名时算错，各有对应的办法（[第五部分](#/part/structured)）。
+**三、用 $N$ 以外的信息。** 两个 RSA 模数共用一个素数时，$gcd(N_1, N_2)$ 就是它。私钥太小、泄露了一部分、签名时算错，各有对应的办法（[第六部分](#/part/structured)）。
 
 ## 一个例子
 
@@ -54,4 +54,4 @@ $$(41 · 43)^2 ≡ 80^2 (mod 1649)$$
 
 ## 这本书怎样读
 
-[第 2 章](#/read/difficulty)说明难度由什么决定，[第 3 章](#/read/strategy)给出拿到一个数之后的次序；读完这两章就能看懂后面任何一章处在流程的哪一步。紧接着的[密码学](#/part/crypto)一部分讲这个难度保护着什么：从[分解与密码](#/read/cryptography)开始。第二到第五部分（[素性](#/part/primality)、[小因子与特殊形状](#/part/small-factor)、[筛法](#/part/sieve)、[RSA 与额外信息](#/part/structured)）每章讲一种方法，可以单独读，结构相同：想法、数学关系、步骤、一个能手算的例子、为什么正确、代价、容易误解的地方。第六、七部分讲[量子算法](#/part/quantum)、[能严格证明的上界和 2026 年的新结果](#/part/frontier)。第八部分讲[实际计算](#/part/practice)用的程序和一个可以直接输入整数的[实验页](#/lab)。[第 46 章](#/read/case-2018)把一个 432 位的整数从头到尾走一遍。
+[第 2 章](#/read/difficulty)说明难度由什么决定，[第 3 章](#/read/strategy)给出拿到一个数之后的次序；读完这两章就能看懂后面任何一章处在流程的哪一步。紧接着的[密码学](#/part/crypto)部分讲这个难度保护着什么：从[分解与密码](#/read/cryptography)开始。随后的[素性](#/part/primality)、[小因子与特殊形状](#/part/small-factor)、[筛法](#/part/sieve)与[RSA 与额外信息](#/part/structured)四部分每章讲一种方法，可以单独读，结构统一：想法、数学推导、伪代码与步骤、数值演示、正确性与代价、常见误区。之后依次是[量子算法](#/part/quantum)、[数学理论与严格上界](#/part/theory-bounds)，以及专门面向研究的[前沿追踪与新算法研究](#/part/research-frontier)。再往后是[实际计算](#/part/practice)用的程序、可以直接输入整数的[实验页](#/lab)，以及[第 46 章](#/read/case-2018)对一个 432 位整数的完整拆解。

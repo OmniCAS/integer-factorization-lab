@@ -34,7 +34,7 @@ $$Ψ(x, y) = x ρ(u) \exp\big(O(\ln(u + 1)/\ln y)\big)$$
 
 | 算法 | 要光滑的数 | 状态 |
 |---|---|---|
-| Dixon 随机平方法 | 随机 $x$ 的 $x^2 \bmod N$ | 定理：$x^2 \bmod N$ 在平方剩余上均匀分布，可用上面的估计 |
+| Dixon 随机平方法 | 随机 $x$ 的 $x^2 \bmod N$ | 定理：$x^2 \bmod N$ 在平方剩余上均匀分布，配合 Dixon 的计数引理可证光滑整数落在平方剩余中的比例不低于 $Ψ(N, B)/(2^{ω(N)} N)$ 量级 |
 | Lenstra–Pomerance 类群法（[第 32 章](#/algorithm/lenstra-pomerance)） | 类群里的随机元素 | 定理（1992），用乘子与例外零点的论证，见[第 33 章](#/read/class-group-methods) |
 | [二次筛](#/algorithm/quadratic-sieve) | 一个固定多项式 $(m + t)^2 − N$ 的取值 | 假设 |
 | [数域筛](#/algorithm/gnfs) | 两个固定多项式的范数 | 假设；2026 年的声明改用随机多项式绕开（[第 34 章](#/algorithm/cogentic-randomized)） |
@@ -69,7 +69,7 @@ $$Ψ(x, y) = x ρ(u) \exp\big(O(\ln(u + 1)/\ln y)\big)$$
 - 在这么小的 $y$ 上，$ρ(u)$ 比实际高 10% 到 20%：Hildebrand 的误差因子 $\exp(O(\ln(u+1)/\ln y))$ 在 $y = 3000$ 时并不小。这不影响渐近分析，但实际选参数时要用更精确的鞍点估计。
 - 二次筛取值的比例取决于 $N$：只有满足 $(N/q) = 1$ 的素数 $q$ 能整除取值（这里是 3000 以内 430 个素数中的 213 个，加上 2），每个这样的 $q$ 贡献两个根。这个 $N$ 对小素数不利，比例低于随机数；换一个 $N$ 会高于随机数。实际程序用乘子 $k$ 把 $N$ 换成 $kN$，正是为了挑一个对小素数有利的。
 
-脚本与输出：项目目录 `projects/12-01-rh-and-factoring` 下的 `scripts/smooth_short_intervals.py`（约 70 秒）与 `reports/smooth-short-intervals.txt`。
+以上数字来自独立的 Python 合成实验（单核约 70 秒），用精确整数试除核对光滑性，复算脚本与原始输出未打入静态发布目录。
 
 ## 小结
 
