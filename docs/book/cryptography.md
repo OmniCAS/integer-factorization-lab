@@ -95,7 +95,7 @@ RSA 实验室 1991 年起设立分解悬赏，2001 年的新一轮从 576 bit �
 
 ## 背后的数学
 
-RSA、有限域上的 Diffie–Hellman 与 DSA、椭圆曲线密码依赖的都是交换群里的问题（分解与离散对数），Shor 算法一并打破它们；后量子标准换到格、哈希函数和纠错码上，它们的安全性和 RSA 一样，靠的是多年攻击没有成功，而不是证明。各体制怎样生成密钥、为什么算得对、最好的攻击与参数，以及安全强度怎样对齐，见[第 5 章](#/read/public-key-landscape)。
+RSA、有限域上的 Diffie–Hellman 与 DSA、椭圆曲线密码依赖的都是交换群里的问题（分解与离散对数），Shor 算法一并打破它们；后量子标准换到格、哈希函数和纠错码上，它们的安全性和 RSA 一样，靠的是多年攻击没有成功，而不是证明。各体制怎样生成密钥、为什么算得对、最好的攻击与参数，以及安全强度怎样对齐，见《密码学》一书的[今天的密码体制与它们的数学](https://cryptography-book.public.wzhecnu.cn/#/read/public-key-landscape)；这些体制共同的前提——单向函数存在——见同书的[单向函数](https://cryptography-book.public.wzhecnu.cn/#/read/one-way-functions)。
 
 ## 出处
 

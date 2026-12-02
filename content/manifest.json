@@ -26,20 +26,6 @@
       "reviewedAt": "2026-11-30"
     },
     {
-      "id": "public-key-landscape",
-      "title": "今天的密码体制与它们的数学",
-      "path": "docs/book/public-key-landscape.md",
-      "summary": "一次 HTTPS 连接用到的几类密码与安全强度的对照；AES、ChaCha20、GCM、SHA-2 与 SHA-3；有限域与椭圆曲线上的离散对数；ML-KEM、ML-DSA、SLH-DSA、HQC 的构造、正确性、攻击与参数；混合方案。",
-      "reviewedAt": "2026-11-30"
-    },
-    {
-      "id": "one-way-functions",
-      "title": "单向函数：密码学的地基",
-      "path": "docs/book/one-way-functions.md",
-      "summary": "单向函数是什么，为什么比 P≠NP 强，由它能造出哪些工具、造不出哪些，陷门与五个世界，两个随机素数之积作为候选，以及元复杂性的新进展。",
-      "reviewedAt": "2026-12-01"
-    },
-    {
       "id": "strategy",
       "title": "拿到一个数先做什么",
       "path": "docs/book/strategy.md",
