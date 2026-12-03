@@ -682,6 +682,9 @@ button.button[type="submit"] { background: var(--accent); border-color: var(--ac
   background: var(--surface);
 }
 .figure:empty { display: none; }
+.experiment-map-link { display: block; }
+.experiment-map-link img { display: block; width: 100%; height: auto; }
+.experiment-map-link span { display: inline-block; margin-top: 8px; }
 .figure-title { margin: 0 0 10px; font-family: var(--sans); font-size: 13.5px; font-weight: 600; }
 .figure-note { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .figure svg { display: block; width: 100%; height: auto; }

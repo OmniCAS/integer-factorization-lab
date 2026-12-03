@@ -150,3 +150,32 @@ test('首页是单栏短页：陈述、现状、入口、五步、按部分的�
   }finally{page.close();}
  }
 });
+
+test('前沿实验图可打开原图，六条路线有可访问的章节入口', async () => {
+  const page = await browser('#/read/research-frontier-and-roadmap');
+  try {
+    const main = page.document.querySelector('#main');
+    const figure = main.querySelector('[data-figure="factorization-experiment-map"]');
+    assert.ok(figure);
+    const image = figure.querySelector('img');
+    const link = figure.querySelector('a');
+    const asset = 'assets/factorization-experiment-map.svg';
+    assert.equal(image.getAttribute('src'), asset);
+    assert.ok(image.alt.includes('六条'));
+    assert.equal(link.getAttribute('href'), asset);
+    assert.equal(link.target, '_blank');
+    assert.equal(await fs.readFile(path.join(root, 'dist', asset), 'utf8'),
+      await fs.readFile(path.join(root, 'web', asset), 'utf8'));
+    const table = figure.nextElementSibling;
+    assert.ok(table.classList.contains('table-scroll'));
+    assert.equal(table.tabIndex, 0);
+    const rows = [...table.querySelectorAll('tbody tr')];
+    assert.equal(rows.length, 6);
+    const destinations = new Set(bookModule.bookModel(data).chapters.map(chapter => chapter.href));
+    for (const row of rows) {
+      const anchors = [...row.querySelectorAll('a')];
+      assert.ok(anchors.length > 0);
+      for (const anchor of anchors) assert.ok(destinations.has(anchor.getAttribute('href')), anchor.href);
+    }
+  } finally { page.close(); }
+});

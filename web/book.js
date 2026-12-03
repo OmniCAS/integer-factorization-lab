@@ -752,6 +752,10 @@ function coppersmithSublatticeFigure() {
 }
 
 const figures = {
+  'factorization-experiment-map': () => `<a class="experiment-map-link" href="assets/factorization-experiment-map.svg" target="_blank" rel="noopener noreferrer">
+    <img src="assets/factorization-experiment-map.svg" alt="六条整数分解实验方向，按研究对象、已有结果和待验证问题排列。下表逐项说明并链接到相关章节。">
+    <span>打开可缩放原图</span>
+  </a>`,
   'difficulty-curves': difficultyFigure,
   'case-2018-bits': bitsFigure,
   'case-2018-methods': methodsFigure,

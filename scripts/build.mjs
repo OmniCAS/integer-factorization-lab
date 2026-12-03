@@ -9,7 +9,7 @@ import {commentConfig,commentPages} from '../web/comments.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const out=path.join(root,'dist');
 // Figures drawn in the browser from the site's own data (web/book.js).
-const FIGURES=['difficulty-curves','case-2018-bits','case-2018-methods','rsa-records','crypto-map','factoring-math-map','cogentic-constant-breakdown','coppersmith-sublattice-curve'];
+const FIGURES=['difficulty-curves','case-2018-bits','case-2018-methods','rsa-records','crypto-map','factoring-math-map','cogentic-constant-breakdown','coppersmith-sublattice-curve','factorization-experiment-map'];
 export async function build(){
   const read=async p=>JSON.parse(await fs.readFile(path.join(root,p),'utf8'));
   const manifest=await read('content/manifest.json');

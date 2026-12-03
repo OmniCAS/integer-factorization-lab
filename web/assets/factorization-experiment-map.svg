@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="884" viewBox="0 0 1440 884" role="img" aria-labelledby="title desc">
+<title id="title">整数分解实验方向图</title>
+<desc id="desc">三组研究问题连接六条路线。竞赛题余数的小因子与数列结构、ECM 与批量分解成本、渐近上界证明与量子资源估计。每条路线列出现有证据和下一项检验。</desc>
+<style>text{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;fill:#19322e}.title{font-family:"Songti SC","Noto Serif CJK SC","SimSun",serif;font-size:52px;font-weight:700}.sub{font-size:20px;fill:#445752}.category{font-size:25px;font-weight:650}.name{font-size:25px;font-weight:650}.result{font-size:19px}.next{font-size:18px;fill:#435852}.tag{font-size:16px;font-weight:600}.foot{font-size:18px;fill:#445752}</style>
+<rect width="1440" height="884" fill="#f8f7f1"/>
+<path d="M52 45h47" stroke="#397969" stroke-width="5" />
+
+<text x="52" y="113" class="title">整数分解实验方向图</text>
+<text x="54" y="159" class="sub">从一个尚未拆完的整数，到算法在有限规模下的成本，再到通用分解的理论界。</text>
+<text x="1203" y="105" class="sub">2026 年 12 月 3 日</text>
+<rect x="52" y="205" width="434" height="75" rx="12" fill="#e5efdf"/>
+<rect x="68" y="229" width="5" height="26" rx="2" fill="#256651"/>
+<text x="86" y="253" class="category" style="fill:#256651">一个整数还能怎样拆？</text>
+<path d="M64 280V655" fill="none" stroke="#256651" opacity=".58" stroke-width="2"/>
+<path d="M64 386h15" fill="none" stroke="#256651" opacity=".58" stroke-width="2"/>
+<circle cx="64" cy="386" r="4" fill="#256651"/>
+<rect x="79" y="310" width="406" height="204" rx="13" fill="#fffefa" stroke="#c8d2c9"/>
+<text x="97" y="339" class="tag" style="fill:#256651">确定性检验</text>
+<text x="97" y="376" class="name">小因子与素性证书</text>
+<text x="97" y="410" class="result">8 个已知素因子均有素性证书。</text>
+<text x="97" y="437" class="result">958 位余数的每个素因子都大于 2³²。</text>
+<path d="M97 455h370" stroke="#d9dfd5" />
+<text x="97" y="482" class="tag" style="fill:#256651">下一步</text>
+<text x="97" y="503" class="next">用更高的界衡量时间与内存成本。</text>
+<path d="M64 614h15" fill="none" stroke="#256651" opacity=".58" stroke-width="2"/>
+<circle cx="64" cy="614" r="4" fill="#256651"/>
+<rect x="79" y="538" width="406" height="204" rx="13" fill="#fffefa" stroke="#c8d2c9"/>
+<text x="97" y="567" class="tag" style="fill:#256651">竞赛题实测</text>
+<text x="97" y="604" class="name">Fibonacci 与 Lucas 数列</text>
+<text x="97" y="638" class="result">下标 1 至 200,000，两个数列各项</text>
+<text x="97" y="665" class="result">与余数的最大公因子均为 1。</text>
+<path d="M97 683h370" stroke="#d9dfd5" />
+<text x="97" y="710" class="tag" style="fill:#256651">下一步</text>
+<text x="97" y="731" class="next">换有数学依据的结构，保留正对照。</text>
+<rect x="503" y="205" width="434" height="75" rx="12" fill="#e1edf0"/>
+<rect x="519" y="229" width="5" height="26" rx="2" fill="#29617b"/>
+<text x="537" y="253" class="category" style="fill:#29617b">哪些算法值得增加预算？</text>
+<path d="M515 280V655" fill="none" stroke="#29617b" opacity=".58" stroke-width="2"/>
+<path d="M515 386h15" fill="none" stroke="#29617b" opacity=".58" stroke-width="2"/>
+<circle cx="515" cy="386" r="4" fill="#29617b"/>
+<rect x="530" y="310" width="406" height="204" rx="13" fill="#fffefa" stroke="#c8d2c9"/>
+<text x="548" y="339" class="tag" style="fill:#29617b">配对小样本</text>
+<text x="548" y="376" class="name">椭圆曲线法的阶段比较</text>
+<text x="548" y="410" class="result">24 个合数 × 3 个种子。三种配置分别</text>
+<text x="548" y="437" class="result">命中 16、26、58 次（每种共 72 次）。</text>
+<path d="M548 455h370" stroke="#d9dfd5" />
+<text x="548" y="482" class="tag" style="fill:#29617b">下一步</text>
+<text x="548" y="503" class="next">增加独立样本并按相同 CPU 时间复核。</text>
+<path d="M515 614h15" fill="none" stroke="#29617b" opacity=".58" stroke-width="2"/>
+<circle cx="515" cy="614" r="4" fill="#29617b"/>
+<rect x="530" y="538" width="406" height="204" rx="13" fill="#fffefa" stroke="#c8d2c9"/>
+<text x="548" y="567" class="tag" style="fill:#29617b">成本模型</text>
+<text x="548" y="604" class="name">批量分解的盈亏平衡点</text>
+<text x="548" y="638" class="result">计入预计算，论文主项估算的起点为</text>
+<text x="548" y="665" class="result">2 个目标（比 GNFS）或 3 个（比 MNFS）。</text>
+<path d="M548 683h370" stroke="#d9dfd5" />
+<text x="548" y="710" class="tag" style="fill:#29617b">下一步</text>
+<text x="548" y="731" class="next">实测建表、存储和每个目标的增量成本。</text>
+<rect x="954" y="205" width="434" height="75" rx="12" fill="#f2e8d8"/>
+<rect x="970" y="229" width="5" height="26" rx="2" fill="#795632"/>
+<text x="988" y="253" class="category" style="fill:#795632">通用算法的边界在哪里？</text>
+<path d="M966 280V655" fill="none" stroke="#795632" opacity=".58" stroke-width="2"/>
+<path d="M966 386h15" fill="none" stroke="#795632" opacity=".58" stroke-width="2"/>
+<circle cx="966" cy="386" r="4" fill="#795632"/>
+<rect x="981" y="310" width="406" height="204" rx="13" fill="#fffefa" stroke="#c8d2c9"/>
+<text x="999" y="339" class="tag" style="fill:#795632">参数复核</text>
+<text x="999" y="376" class="name">经典复杂度与形式化证明</text>
+<text x="999" y="410" class="result">Cogentic 手稿给出常数 105；项目在</text>
+<text x="999" y="437" class="result">六项约束下得到候选值 76.5。</text>
+<path d="M999 455h370" stroke="#d9dfd5" />
+<text x="999" y="482" class="tag" style="fill:#795632">下一步</text>
+<text x="999" y="503" class="next">逐条验证其余引理，检验候选常数。</text>
+<path d="M966 614h15" fill="none" stroke="#795632" opacity=".58" stroke-width="2"/>
+<circle cx="966" cy="614" r="4" fill="#795632"/>
+<rect x="981" y="538" width="406" height="204" rx="13" fill="#fffefa" stroke="#c8d2c9"/>
+<text x="999" y="567" class="tag" style="fill:#795632">文献资源估算</text>
+<text x="999" y="604" class="name">容错量子分解</text>
+<text x="999" y="638" class="result">Pinnacle 的一种配置估算少于 10 万</text>
+<text x="999" y="665" class="result">物理比特，运行 RSA-2048 约一个月。</text>
+<path d="M999 683h370" stroke="#d9dfd5" />
+<text x="999" y="710" class="tag" style="fill:#795632">下一步</text>
+<text x="999" y="731" class="next">用实测纠错周期、错误率检验假设。</text>
+<path d="M52 785h1336" stroke="#a5b5ac"/>
+<text x="54" y="826" class="tag">已知边界</text>
+<text x="158" y="826" class="foot">竞赛题保留 289 位十进制合数余数。小样命中率、批处理模型和量子估算各自对应不同输入与条件。</text>
+</svg>
