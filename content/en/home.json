@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "kicker": "Integer Factorization Knowledge Base & Algorithm Lab",
+  "title": "Integer Factorization",
+  "statement": "Given an integer $N ≥ 2$, find its prime factorization. Verifying an answer requires only multiplication; finding it with the fastest known classical algorithms still takes subexponential time in the bit-length of $N$:\n\n$$N = p_1^{e_1} · p_2^{e_2} ⋯ p_k^{e_k},    \\text{steps} ≈ \\exp( 1.923 · (\\ln N)^{1/3} · (\\ln \\ln N)^{2/3} )$$",
+  "about": "This site maps out the mathematics, algorithms, and verified implementations of integer factorization: from primality testing, small-factor search, sieves, and number fields to RSA side-information attacks, quantum algorithms, and 2026 theoretical developments. Every algorithm page includes a diagram, full pseudocode, an interactive step-by-step worked example, and tested code.",
+  "actions": [
+    {
+      "href": "#/read/problem",
+      "label": "Start with the Problem",
+      "primary": true
+    },
+    {
+      "href": "#/algorithms",
+      "label": "Browse by Condition"
+    },
+    {
+      "href": "#/lab",
+      "label": "Open Online Lab"
+    },
+    {
+      "href": "#/contents",
+      "label": "Knowledge Map"
+    }
+  ],
+  "standingTitle": "Public Field Records & Theoretical Boundaries (Not Local Repo Limits)",
+  "standing": [
+    {
+      "figure": "270 digits",
+      "text": "Largest general integer factored by NFS (RSA-896, 896 bits, Sept. 2026, ~30 GPU-years reported by the author)."
+    },
+    {
+      "figure": "83 digits",
+      "text": "Largest prime factor found by the Elliptic Curve Method (ECM). Whenever small factors exist, even huge numbers split first."
+    },
+    {
+      "figure": "617 digits",
+      "text": "Decimal length of RSA-2048. Under GNFS scaling it is roughly $10^{10}×$ harder than RSA-896, far out of classical reach."
+    },
+    {
+      "figure": "$L[1/3]$",
+      "text": "Heuristic complexity of practical sieves. Two Nov. 2026 papers claim unconditional proofs at this scale, [pending independent verification](#/read/formalization)."
+    }
+  ],
+  "doorsTitle": "Entry Points",
+  "doors": [
+    {
+      "href": "#/read/math-theory-map",
+      "title": "Mathematical Theory Map & Mechanisms",
+      "text": "How six branches of mathematics transform integers into groups, number fields, curves, and lattices — and where each hits its theoretical wall.",
+      "chapters": [
+        "article:math-theory-map",
+        "article:least-nonresidue"
+      ]
+    },
+    {
+      "href": "#/read/research-frontier-and-roadmap",
+      "title": "Research Frontier & New-Algorithm Roadmap",
+      "text": "2023–2026 progress log, why classical methods stall at $L[1/3]$ (with function-field comparison), Lean formalization boundaries, and active research routes.",
+      "chapters": [
+        "article:research-frontier-and-roadmap",
+        "article:alphaevolve"
+      ]
+    },
+    {
+      "href": "#/part/small-factor",
+      "title": "Core Algorithms & Implementations",
+      "text": "ρ, p−1, p+1, ECM, Quadratic Sieve, and Number Field Sieve: diagrams, pseudocode, interactive worked examples, and runnable code.",
+      "chapters": [
+        "guide:trial-division",
+        "guide:snfs"
+      ]
+    },
+    {
+      "href": "#/read/case-2018",
+      "title": "Worked Case: Factoring a 432-Digit Integer",
+      "text": "Step-by-step teardown of a 432-digit competition integer: how 8 prime factors fell in 60 seconds and where the 289-digit cofactor stalls."
+    }
+  ],
+  "stepsTitle": "Five-Step Workflow for Factoring an Unknown Integer",
+  "steps": [
+    {
+      "ref": "primality",
+      "title": "Test Primality & Perfect Powers First",
+      "text": "Filter primes with Miller–Rabin and strip exact powers $N = a^k$ with integer roots so you never waste effort on primes or powers.",
+      "meta": "Polynomial time"
+    },
+    {
+      "ref": "pollard-rho",
+      "title": "Sweep Small Factors via Trial Division & Pollard ρ",
+      "text": "Strip factors up to ~12 digits. Pollard ρ finds a factor $p$ in roughly $\\sqrt{p}$ steps, largely independent of the size of $N$.",
+      "meta": "Depends on factor size"
+    },
+    {
+      "ref": "ecm",
+      "title": "Pollard p−1, Williams p+1 & ECM",
+      "text": "Hunt 15–50 digit factors by trying random elliptic curves until a group order is smooth and modular inversion triggers a nontrivial gcd.",
+      "meta": "Depends on factor size"
+    },
+    {
+      "ref": "gnfs",
+      "title": "Quadratic Sieve (QS) & Number Field Sieve (GNFS)",
+      "text": "For composites without small factors, sieve smooth relations, solve linear algebra over $\\mathrm{GF}(2)$ to form $x^2 \\equiv y^2 \\pmod N$, and take $\\gcd$.",
+      "meta": "Depends on N"
+    },
+    {
+      "ref": "pocklington",
+      "title": "Prove Primality & Re-verify the Product",
+      "text": "Probabilistic tests yield probable primes; a complete factorization certifies each prime factor deterministically and multiplies back to $N$.",
+      "meta": "Polynomial time"
+    }
+  ],
+  "contentsTitle": "Knowledge Modules",
+  "sourcesTitle": "References & Experimental Basis",
+  "sources": [
+    "Classical and frontier algorithms are verified against original papers and standard texts; see the full [References Table](#/sources).",
+    "Recent 2026 papers distinguish independently verified results from author claims pending peer review (literature snapshot 2026-11-26; formalization audit through 2026-11-30).",
+    "All worked examples and 432-digit benchmarks were executed and cross-checked with the repository's Python implementations plus GMP-ECM, YAFU, and CADO-NFS."
+  ],
+  "background": {
+    "title": "Why Factoring Matters: The Base of Public-Key Cryptography",
+    "paragraphs": [
+      "RSA security rests on the difficulty of factoring large integers, protecting HTTPS certificates, code signing, DNSSEC, and smart cards. Factoring the modulus immediately yields the private key.",
+      "Over 35 years, public factoring records grew from 330 bits to 896 bits (RSA-896), still roughly $10^{10}×$ easier than 2048-bit RSA under GNFS. The long-term threat is fault-tolerant quantum computing: 2025 resource estimates indicate fewer than one million physical qubits running under a week could factor RSA-2048.",
+      "Cryptography is therefore migrating to post-quantum standards independent of factoring: NIST's transition plan deprecates RSA and classical ECC after 2030 and disallows them after 2035, and major browsers already deploy hybrid key exchange."
+    ],
+    "link": {
+      "href": "#/read/cryptography",
+      "label": "Explore Cryptography & Migration Timeline"
+    }
+  }
+}

@@ -8,6 +8,7 @@ import {createHash} from 'node:crypto';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import * as lib from '../web/lib.js';
 import * as bookModule from '../web/book.js';
+import * as i18n from '../web/i18n.js';
 import * as native from '../web/native.js';
 import * as record from '../web/experiment-record.js';
 import * as library from '../web/problem-library.js';
@@ -31,7 +32,7 @@ async function browser(hash){
  const dom=new JSDOM(markup,{url:`https://int-fac.lookeng.cn/${hash}`,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole});
  const window=dom.window;
  window.scrollTo=()=>{};window.HTMLElement.prototype.scrollIntoView=()=>{};
- Object.assign(window,lib,native,record,library,bookModule,{e:lib.escapeHTML});
+ Object.assign(window,lib,native,record,library,bookModule,i18n,{e:lib.escapeHTML});
  window.Worker=class {constructor(...args){workers.push(args);throw Error('Loading an example must not create a computation worker');}};
  const fetch=async(input,options={})=>{
   const url=new URL(String(input),window.document.baseURI),method=options.method||'GET';

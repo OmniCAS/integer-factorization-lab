@@ -2,8 +2,10 @@
 // the home page, the pages of contents, and the chapter pages for algorithms and articles.
 // Everything here is a pure function of the site data; app.js owns routing and the interactive pages.
 import {escapeHTML as e, routeURL as url, inlineHTML, mathHTML, evidenceTags, evidenceLabels} from './lib.js';
+import {tr, isEn} from './i18n.js';
 
 const ORDINALS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五'];
+const ROMANS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
 const chapterHref = chapter => ({
   guide: `#/algorithm/${chapter.ref}`,
   article: `#/read/${chapter.ref}`,
@@ -15,29 +17,36 @@ const chapterHref = chapter => ({
 })[chapter.kind];
 
 export const guideKinds = {decision: '素性判定', factoring: '整数分解', structured: '有额外信息的分解', message: '消息恢复', theory: '理论结果', quantum: '量子算法'};
+const guideKindsEn = {decision: 'Primality Testing', factoring: 'Integer Factoring', structured: 'Side-Information Factoring', message: 'Message Recovery', theory: 'Theoretical Bound', quantum: 'Quantum Algorithm'};
+const evidenceLabelsEn = {claim: 'New Claim', quantum: 'Quantum / Resources', numerical: 'Numerical Experiment', mature: 'Mature Method', heuristic: 'Heuristic Complexity', theorem: 'Published Theorem', other: 'Conditions & Progress'};
+export const guideKindLabel = k => isEn() ? (guideKindsEn[k] ?? guideKinds[k] ?? k) : (guideKinds[k] ?? k);
+export const evidenceLabel = k => isEn() ? (evidenceLabelsEn[k] ?? evidenceLabels[k] ?? k) : (evidenceLabels[k] ?? k);
 
 /** Parts with their chapters; chapters of the main text are numbered 1, 2, …, appendices A, B, …. */
 export function bookModel(data) {
+  const en = isEn();
   const parts = [], chapters = [];
   let number = 0, letter = 0, ordinal = 0;
   for (const source of data.book.parts) {
     const appendix = Boolean(source.appendix);
+    const idx = appendix ? 0 : ordinal++;
     const part = {id: source.id, title: source.title, intro: source.intro, appendix, href: `#/part/${source.id}`, chapters: [],
-      label: appendix ? '' : `第${ORDINALS[ordinal++]}部分`};
+      label: appendix ? '' : (en ? `Part ${ROMANS[idx] ?? (idx + 1)}` : `第${ORDINALS[idx]}部分`)};
     for (const item of source.chapters) {
       if (item.kind === 'guide' && !data.guides.some(guide => guide.id === item.ref)) continue;
       if (item.kind === 'article' && !data.articles.some(article => article.id === item.ref)) continue;
       const mark = appendix ? String.fromCharCode(65 + letter++) : String(++number);
       const chapter = {kind: item.kind, ref: item.ref, title: item.title, part, appendix, number: mark,
-        label: appendix ? `附录 ${mark}` : `第 ${mark} 章`};
+        label: appendix ? (en ? `Appendix ${mark}` : `附录 ${mark}`) : (en ? `Chapter ${mark}` : `第 ${mark} 章`)};
       chapter.href = chapterHref(chapter);
       part.chapters.push(chapter);
       chapters.push(chapter);
     }
     if (!part.chapters.length) continue;
     const first = part.chapters[0], last = part.chapters.at(-1);
-    part.range = appendix ? `附录 ${first.number}${first === last ? '' : `–${last.number}`}`
-      : first === last ? first.label : `第 ${first.number}–${last.number} 章`;
+    part.range = appendix
+      ? (en ? (first === last ? `Appendix ${first.number}` : `Appendices ${first.number}–${last.number}`) : `附录 ${first.number}${first === last ? '' : `–${last.number}`}`)
+      : first === last ? first.label : (en ? `Chapters ${first.number}–${last.number}` : `第 ${first.number}–${last.number} 章`);
     parts.push(part);
   }
   return {
@@ -53,26 +62,28 @@ export function chapterAt(model, href) {
   const path = pathOf(href);
   return model.chapters.find(chapter => pathOf(chapter.href) === path) ?? null;
 }
-/** Chapter numbers are written in the text as links "[第 N 章](#/…)"; the number shown is the
+/** Chapter numbers are written in the text as links "[第 N 章](#/…)" or "[Chapter N](#/…)"; the number shown is the
  *  chapter's current one, so inserting a chapter never leaves a stale number behind. */
 export function renumberLinks(model, html) {
   return html
-    .replace(/(<a\b[^>]*\bhref="(#\/[^"]*)"[^>]*>)(第 ?\d+ ?章|附录 ?[A-Z])(<\/a>)/g, (whole, open, href, text, close) => {
+    .replace(/(<a\b[^>]*\bhref="(#\/[^"]*)"[^>]*>)(第 ?\d+ ?章|附录 ?[A-Z]|Chapter \d+|Appendix [A-Z])(<\/a>)/g, (whole, open, href, text, close) => {
       const chapter = chapterAt(model, href.replaceAll('&amp;', '&'));
       return chapter ? `${open}${chapter.label}${close}` : whole;
     })
-    .replace(/(<a\b[^>]*\bhref="#\/part\/([^"?]*)"[^>]*>)(第[一二三四五六七八九十]+部分)(<\/a>)/g, (whole, open, partId, text, close) => {
+    .replace(/(<a\b[^>]*\bhref="#\/part\/([^"?]*)"[^>]*>)(第[一二三四五六七八九十]+部分|Part [IVX]+)(<\/a>)/g, (whole, open, partId, text, close) => {
       const part = model.part(partId);
       return part?.label ? `${open}${part.label}${close}` : whole;
     });
 }
-/** "第 a–b 章" for the chapters a door or a list refers to, given as "kind:ref". */
+/** "第 a–b 章" / "Chapters a–b" for the chapters a door or a list refers to, given as "kind:ref". */
 export function rangeLabel(model, refs) {
   const found = refs.map(item => { const [kind, ref] = item.split(':'); return model.chapter(kind, ref); }).filter(Boolean);
   if (!found.length) return '';
   const first = found[0], last = found.at(-1);
   if (first === last) return first.label;
-  return first.appendix ? `附录 ${first.number}–${last.number}` : `第 ${first.number}–${last.number} 章`;
+  return first.appendix
+    ? (isEn() ? `Appendices ${first.number}–${last.number}` : `附录 ${first.number}–${last.number}`)
+    : (isEn() ? `Chapters ${first.number}–${last.number}` : `第 ${first.number}–${last.number} 章`);
 }
 const numbered = chapter => `<span class="book-num">${e(chapter.number)}</span><span>${e(chapter.title)}</span>`;
 export const chapterLink = (chapter, text = `${chapter.label}`) => `<a href="${e(chapter.href)}">${e(text)}</a>`;
@@ -80,8 +91,8 @@ export const chapterLink = (chapter, text = `${chapter.label}`) => `<a href="${e
 /** The knowledge-map tree in the left column. Only the current module is expanded. */
 export function tocHTML(model, current) {
   const currentPart = current?.chapters ? current : current?.part ?? null;
-  return `<nav class="book-toc" aria-label="知识地图">
-    <a class="book-toc-intro${current === 'contents' ? ' current' : ''}" href="#/contents">知识地图</a>
+  return `<nav class="book-toc" aria-label="${e(tr('知识地图', 'Knowledge Map'))}">
+    <a class="book-toc-intro${current === 'contents' ? ' current' : ''}" href="#/contents">${e(tr('知识地图', 'Knowledge Map'))}</a>
     ${model.parts.map(part => `<details class="book-part"${currentPart ? (currentPart === part ? ' open' : '') : (part.appendix ? '' : ' open')}>
       <summary><a href="${e(part.href)}"${current === part ? ' class="current" aria-current="page"' : ''}>${e([part.label, part.title].filter(Boolean).join(' '))}</a></summary>
       <ol>${part.chapters.map(chapter => `<li><a href="${e(chapter.href)}"${chapter === current ? ' class="current" aria-current="page"' : ''}>${numbered(chapter)}</a></li>`).join('')}</ol>
@@ -96,14 +107,14 @@ export function frame(model, current, body, {aside = '', wide = false, noToc = f
   }
   return `<div class="page book-layout${wide || !aside ? ' wide' : ''}">
     <aside class="book-left">${tocHTML(model, current)}</aside>
-    <div class="book-main"><button type="button" class="book-toc-button" data-book-toc aria-expanded="false">☰ 知识地图</button><div class="book-body">${body}</div></div>
+    <div class="book-main"><button type="button" class="book-toc-button" data-book-toc aria-expanded="false">☰ ${e(tr('知识地图', 'Knowledge Map'))}</button><div class="book-body">${body}</div></div>
     ${aside && !wide ? `<aside class="book-right">${aside}</aside>` : ''}
   </div>`;
 }
 
 export function chapterHead(chapter, {lead = '', badges = ''} = {}) {
   return `<header class="chapter-head">
-    <div class="crumbs"><a href="#/contents">目录</a> › <a href="${e(chapter.part.href)}">${e([chapter.part.label, chapter.part.title].filter(Boolean).join(' '))}</a></div>
+    <div class="crumbs"><a href="#/contents">${e(tr('目录', 'Contents'))}</a> › <a href="${e(chapter.part.href)}">${e([chapter.part.label, chapter.part.title].filter(Boolean).join(' '))}</a></div>
     <h1><span class="book-num">${e(chapter.appendix ? chapter.label : chapter.number)}</span>${e(chapter.title)}</h1>
     ${badges ? `<div class="badges">${badges}</div>` : ''}${lead ? `<p class="chapter-lead">${e(lead)}</p>` : ''}
   </header>`;
@@ -111,8 +122,8 @@ export function chapterHead(chapter, {lead = '', badges = ''} = {}) {
 
 export function pagerHTML(model, chapter) {
   const index = model.chapters.indexOf(chapter), previous = model.chapters[index - 1], next = model.chapters[index + 1];
-  const side = (item, cls, word) => item ? `<a class="${cls}" href="${e(item.href)}"><small>${word} · ${e(item.label)}</small><span>${e(item.title)}</span></a>` : '';
-  return `<nav class="book-pager" aria-label="上一章与下一章">${side(previous, 'prev', '上一章')}${side(next, 'next', '下一章')}</nav>`;
+  const side = (item, cls, word) => item ? `<a class="${cls}" href="${e(item.href)}"><small>${e(word)} · ${e(item.label)}</small><span>${e(item.title)}</span></a>` : '';
+  return `<nav class="book-pager" aria-label="${e(tr('上一章与下一章', 'Previous and next chapter'))}">${side(previous, 'prev', tr('上一章', 'Previous'))}${side(next, 'next', tr('下一章', 'Next'))}</nav>`;
 }
 
 const outline = (title, items) => items.length ? `<section><h4>${e(title)}</h4><ul class="book-links">${items.join('')}</ul></section>` : '';
@@ -138,10 +149,10 @@ export function homeHTML(model, data) {
       <div class="actions">${home.actions.map(action => `<a class="button${action.primary ? ' primary' : ''}" href="${e(action.href)}">${e(action.label)}</a>`).join('')}</div>
     </section>
     <section class="home-standing"><h2>${e(home.standingTitle)}</h2><dl class="home-facts">${home.standing.map(fact => `<div><dt>${inlineHTML(fact.figure)}</dt><dd>${inlineHTML(fact.text)}</dd></div>`).join('')}</dl></section>
-    ${home.background ? `<section class="home-background"><h2 class="home-title">${e(home.background.title)}</h2><div class="home-about">${home.background.paragraphs.map(text => `<p>${inlineHTML(text)}</p>`).join('')}</div><div class="figure" data-figure="rsa-records"></div>${home.background.link ? `<p class="home-more"><a href="${e(home.background.link.href)}">${e(home.background.link.label)}${chapterAt(model, home.background.link.href) ? `（${e(chapterAt(model, home.background.link.href).label)}）` : ''} →</a></p>` : ''}</section>` : ''}
+    ${home.background ? `<section class="home-background"><h2 class="home-title">${e(home.background.title)}</h2><div class="home-about">${home.background.paragraphs.map(text => `<p>${inlineHTML(text)}</p>`).join('')}</div><div class="figure" data-figure="rsa-records"></div>${home.background.link ? `<p class="home-more"><a href="${e(home.background.link.href)}">${e(home.background.link.label)}${chapterAt(model, home.background.link.href) ? (isEn() ? ` (${e(chapterAt(model, home.background.link.href).label)})` : `（${e(chapterAt(model, home.background.link.href).label)}）`) : ''} →</a></p>` : ''}</section>` : ''}
     <section><h2 class="home-title">${e(home.doorsTitle)}</h2><div class="home-doors">${doors}</div></section>
     <section><h2 class="home-title">${e(home.stepsTitle)}</h2><ol class="home-steps">${steps}</ol></section>
-    <section><h2 class="home-title">${e(home.contentsTitle)}</h2><div class="home-parts">${parts}</div><p class="home-more"><a href="#/contents">完整目录</a> · <a href="#/algorithms">按条件查找方法</a> · <a href="#/search">搜索</a></p></section>
+    <section><h2 class="home-title">${e(home.contentsTitle)}</h2><div class="home-parts">${parts}</div><p class="home-more"><a href="#/contents">${e(tr('完整目录', 'Full Contents'))}</a> · <a href="#/algorithms">${e(tr('按条件查找方法', 'Browse by Condition'))}</a> · <a href="#/search">${e(tr('搜索', 'Search'))}</a></p></section>
     <section><h2 class="home-title">${e(home.sourcesTitle)}</h2><ul class="home-sources">${home.sources.map(line => `<li>${inlineHTML(line)}</li>`).join('')}</ul></section>
   </div>`;
 }
@@ -149,7 +160,12 @@ export function homeHTML(model, data) {
 /* ---------------------------------------------------------------- contents, parts */
 
 export function contentsHTML(model) {
-  return `<header class="chapter-head"><h1>目录</h1><p class="chapter-lead">正文 ${model.chapters.filter(chapter => !chapter.appendix).length} 章，分 ${model.parts.filter(part => !part.appendix).length} 个部分；之后是附录。第一部分是全书的线索，其余各章可以单独读。</p></header>
+  const chCount = model.chapters.filter(chapter => !chapter.appendix).length;
+  const partCount = model.parts.filter(part => !part.appendix).length;
+  const lead = isEn()
+    ? `${chCount} main chapters across ${partCount} parts, followed by appendices. Part I sets the roadmap; all other chapters can be read independently.`
+    : `正文 ${chCount} 章，分 ${partCount} 个部分；之后是附录。第一部分是全书的线索，其余各章可以单独读。`;
+  return `<header class="chapter-head"><h1>${e(tr('目录', 'Contents'))}</h1><p class="chapter-lead">${e(lead)}</p></header>
   <div class="book-contents">${model.parts.map(part => `<section id="part-${e(part.id)}">
     <h2><a href="${e(part.href)}">${e([part.label, part.title].filter(Boolean).join(' '))}</a></h2>
     <p class="part-intro">${e(part.intro)}</p>
@@ -160,18 +176,23 @@ export function contentsHTML(model) {
 function chapterSummary(data, chapter) {
   if (chapter.kind === 'guide') return data.guides.find(guide => guide.id === chapter.ref)?.intuition ?? '';
   if (chapter.kind === 'article') return data.articles.find(article => article.id === chapter.ref)?.summary ?? '';
-  return {lab: '输入一个整数，选一种方法，在浏览器或服务器上运行。', problems: '公开的分解题目与竞赛；可以把核对过的整数载入实验页。',
-    index: '按要解决的问题与成熟程度筛选全部方法。', sources: '全书引用的论文、文档与数据的出处。', code: '本书的算法、测试与适配代码。'}[chapter.kind] ?? '';
+  return {
+    lab: tr('输入一个整数，选一种方法，在浏览器或服务器上运行。', 'Enter an integer, choose a method, and run in the browser or on the native engine.'),
+    problems: tr('公开的分解题目与竞赛；可以把核对过的整数载入实验页。', 'Public factoring challenges and competitions with verified integers ready for the lab.'),
+    index: tr('按要解决的问题与成熟程度筛选全部方法。', 'Filter all methods by target task and maturity.'),
+    sources: tr('全书引用的论文、文档与数据的出处。', 'Complete bibliography of papers, documentation, and benchmark sources.'),
+    code: tr('本书的算法、测试与适配代码。', 'Reference implementations, tests, and backend adapters.'),
+  }[chapter.kind] ?? '';
 }
 
 export function partHTML(model, data, part) {
   const index = model.parts.indexOf(part), previous = model.parts[index - 1], next = model.parts[index + 1];
-  const side = (item, cls, word) => item ? `<a class="${cls}" href="${e(item.href)}"><small>${word}</small><span>${e([item.label, item.title].filter(Boolean).join(' '))}</span></a>` : '';
-  return `<header class="chapter-head"><div class="crumbs"><a href="#/contents">目录</a></div>
+  const side = (item, cls, word) => item ? `<a class="${cls}" href="${e(item.href)}"><small>${e(word)}</small><span>${e([item.label, item.title].filter(Boolean).join(' '))}</span></a>` : '';
+  return `<header class="chapter-head"><div class="crumbs"><a href="#/contents">${e(tr('目录', 'Contents'))}</a></div>
     <h1>${part.label ? `<span class="book-num">${e(part.label)}</span>` : ''}${e(part.title)}</h1>
     <p class="chapter-lead">${e(part.intro)}</p></header>
   <ul class="book-sections">${part.chapters.map(chapter => `<li><a href="${e(chapter.href)}">${numbered(chapter)}</a><span class="book-summary">${e(chapterSummary(data, chapter))}</span></li>`).join('')}</ul>
-  <nav class="book-pager" aria-label="上一部分与下一部分">${side(previous, 'prev', '上一部分')}${side(next, 'next', '下一部分')}</nav>`;
+  <nav class="book-pager" aria-label="${e(tr('上一部分与下一部分', 'Previous and next part'))}">${side(previous, 'prev', tr('上一部分', 'Previous part'))}${side(next, 'next', tr('下一部分', 'Next part'))}</nav>`;
 }
 
 /* ---------------------------------------------------------------- algorithm chapters */
@@ -185,13 +206,13 @@ const primalityOutput = {
 const browserMethod = {'pollard-rho': 'rho', fermat: 'fermat', 'pollard-p-minus-1': 'pminus1', 'trial-division': 'trial'};
 const nativeMethod = {ecm: 'ecm', 'quadratic-sieve': 'flint'};
 const extraCode = {
-  ecm: [['两阶段、Montgomery 曲线的 Python 实现', 'algorithms/ecm_montgomery.py']],
-  'williams-p-plus-1': [['纯 Python Lucas 序列实现（已校对）', 'algorithms/pplus1.py']],
-  'lenstra-pomerance': [['二元二次型类群复合、歧型提取与 SQUFOF 核心（Python）', 'algorithms/class_group.py']],
-  gnfs: [['GNFS 双侧范数与同态核心教学实现（Python）', 'algorithms/gnfs_toy.py']],
-  'gpu-nfs': [['平方同余出口验证核心（Python）', 'algorithms/frontier_mechanisms.py']],
-  'tensor-network-sieve': [['Schnorr 格 CVP 二元能量核心（Python）', 'algorithms/frontier_mechanisms.py']],
-  'neural-factor-candidates': [['高位乘积区间剪枝核心（Python）', 'algorithms/frontier_mechanisms.py']],
+  ecm: [['两阶段、Montgomery 曲线的 Python 实现', 'Two-stage Montgomery-curve Python implementation', 'algorithms/ecm_montgomery.py']],
+  'williams-p-plus-1': [['纯 Python Lucas 序列实现（已校对）', 'Pure-Python Lucas sequence implementation (verified)', 'algorithms/pplus1.py']],
+  'lenstra-pomerance': [['二元二次型类群复合、歧型提取与 SQUFOF 核心（Python）', 'Binary quadratic form class-group composition, ambiguous forms & SQUFOF core (Python)', 'algorithms/class_group.py']],
+  gnfs: [['GNFS 双侧范数与同态核心教学实现（Python）', 'GNFS two-sided norm & homomorphism teaching implementation (Python)', 'algorithms/gnfs_toy.py']],
+  'gpu-nfs': [['平方同余出口验证核心（Python）', 'Square-congruence exit verification core (Python)', 'algorithms/frontier_mechanisms.py']],
+  'tensor-network-sieve': [['Schnorr 格 CVP 二元能量核心（Python）', 'Schnorr lattice CVP binary energy core (Python)', 'algorithms/frontier_mechanisms.py']],
+  'neural-factor-candidates': [['高位乘积区间剪枝核心（Python）', 'High-bit product interval pruning core (Python)', 'algorithms/frontier_mechanisms.py']],
 };
 // Chapters that are not algorithm pages but belong next to one.
 const alsoRead = {
@@ -212,7 +233,49 @@ const alsoRead = {
   'boneh-durfee': ['research-explorations-2026', 'research-frontier-and-roadmap'],
   'trial-division': ['strategy'],
 };
-const routeLabel = label => label.replace('教学源码', 'Python 实现').replace('原生引擎源码', '服务器上的引擎').replace('执行适配源码', '调用外部工具的适配').replace('固定来源', '（所用版本）');
+const routeLabel = label => isEn()
+  ? label
+    .replace('教学源码', 'Python implementation')
+    .replace('原生引擎源码', 'Server native engine')
+    .replace('执行适配源码', 'External tool adapter')
+    .replace('固定来源', '(pinned upstream)')
+    .replace('官方仓库', 'Upstream repository')
+    .replace('源码', 'Source')
+  : label.replace('教学源码', 'Python 实现').replace('原生引擎源码', '服务器上的引擎').replace('执行适配源码', '调用外部工具的适配').replace('固定来源', '（所用版本）');
+
+const algorithmIOEn = {
+  'trial-division': {input: 'Integer N ≥ 2', output: 'Small prime factor or termination', inputConditions: 'Cheap first pass for every input'},
+  'pollard-rho': {input: 'Composite integer N', output: 'Smaller unknown prime factor p', inputConditions: 'Small to medium factors (up to ~25 digits)'},
+  ecm: {input: 'N, smoothness bounds B1/B2, curve budget', output: 'Unknown prime factor p', inputConditions: 'Medium factors; succeeds when a random curve order #E(𝔽ₚ) is smooth'},
+  'quadratic-sieve': {input: 'General composite N', output: 'Nontrivial factor / complete factorization', inputConditions: 'Medium-size general composites (~40–100 digits)'},
+  gnfs: {input: 'General composite N without special structure', output: 'Nontrivial factor / complete factorization', inputConditions: 'Large general composites and balanced semiprimes (> 100 digits)'},
+  snfs: {input: 'N and a favorable algebraic representation', output: 'Nontrivial factor / complete factorization', inputConditions: 'Low-degree, small-coefficient polynomial yielding small norms'},
+  'lenstra-pomerance': {input: 'Arbitrary integer N', output: 'Complete prime factorization', inputConditions: 'Rigorous L[1/2, 1] randomized complexity baseline'},
+  fermat: {input: 'Odd composite N = pq', output: 'Factors p, q', inputConditions: 'Effective when |q − p| is small; searches a² − N = b² from ⌈√N⌉'},
+  'pollard-p-minus-1': {input: 'N and smoothness bounds B1/B2', output: 'Nontrivial factor p', inputConditions: 'Some prime p | N has smooth p − 1 dividing M = lcm(1..B1)'},
+  'williams-p-plus-1': {input: 'N, Lucas parameter P, and smoothness bound', output: 'Nontrivial factor p', inputConditions: 'Discriminant is non-square mod p and p + 1 is smooth'},
+  'batch-gcd': {input: 'Collection of public moduli Nᵢ', output: 'Shared prime factors across moduli', inputConditions: 'Moduli sharing a prime factor (e.g., weak RNG); near-linear via product & remainder trees'},
+  coppersmith: {input: 'Composite N and monic integer polynomial f of degree δ', output: 'Small roots x₀ of f(x₀) ≡ 0 (mod N)', inputConditions: 'Rigorous bound |x₀| < N^(1/δ − ε) via LLL reduction to an exact integer polynomial'},
+  'coppersmith-unknown-factor': {input: 'N, lower bound b ≥ N^β for unknown b | N, monic f of degree δ', output: 'Small roots x₀ of f(x₀) ≡ 0 (mod b)', inputConditions: 'Guaranteed scale |x₀| < N^(β²/δ − ε)'},
+  'partial-prime-bits': {input: 'N and consecutive MSB or LSB bits of a prime factor', output: 'Factors p, q', inputConditions: 'For balanced n-bit N, knowing ~n/4 consecutive bits of p recovers p via small-root lattices'},
+  'partial-private-exponent': {input: 'Public (N, e) and consecutive low bits of d', output: 'Private exponent d and factors p, q', inputConditions: 'Small public exponent e with ~n/4 known LSBs of d (Boneh–Durfee–Frankel)'},
+  'random-private-bits': {input: 'Scattered known bits across redundant private-key fields (p, q, d, d_p, d_q)', output: 'Full private key and factors p, q', inputConditions: 'Heninger–Shacham heuristic threshold (~27% random known bits across all fields for small e)'},
+  wiener: {input: 'Public (N, e) with unusually small private exponent d', output: 'Private exponent d and factors p, q', inputConditions: 'q < p < 2q, e < φ(N), d < N^(1/4)/3; checks convergents of e/N'},
+  'boneh-durfee': {input: 'Public (N, e) with balanced p, q and e ≈ N', output: 'Private exponent d and factors p, q', inputConditions: 'Extends Wiener up to d < N^0.292 via bivariate small-root sublattices'},
+  roca: {input: 'RSA modulus N generated by vulnerable Infineon library', output: 'Prime factors p, q and private key', inputConditions: 'Primes constrained to p = kM + (65537^a mod M) for primorial M'},
+  'crt-signature-gcd': {input: 'N, e, message M, and a faulty CRT signature', output: 'Prime factor p via gcd', inputConditions: 'Signature valid mod p but corrupted mod q yields gcd(s^e − M, N) = p'},
+  'rsa-message-recovery': {input: 'Task-dependent: small e + small message, shared N with coprime e₁, e₂, or low-e broadcast', output: 'Plaintext message m (not automatically p, q)', inputConditions: 'Integer root for m^e < N, Bézout combination for common modulus, or Coppersmith small roots'},
+  'totient-reduction': {input: 'N with φ(N) or a valid (e, d) pair', output: 'Factors p, q', inputConditions: 'Quadratic formula from φ(N), or random square-root extraction from multiple ed − 1 of λ(N)'},
+  'cogentic-randomized': {input: 'Arbitrary integer N', output: 'Complete prime factorization', inputConditions: 'Claimed assumption-free Las Vegas L_N[1/3, 105] algorithm (preprint; under audit)'},
+  'cogentic-deterministic': {input: 'General composite N', output: 'Nontrivial factor', inputConditions: 'Claimed zero-randomness subexponential factoring (preprint; under audit)'},
+  'fan-factories': {input: 'Large batch of same-size general integers N', output: 'Amortized factorizations', inputConditions: 'Requires shared precomputation or explicit batch model'},
+  shor: {input: 'Integer N and fault-tolerant quantum computer', output: 'Nontrivial factor', inputConditions: 'Quantum order finding followed by classical continued fractions & gcd'},
+  regev: {input: 'Integer N and fault-tolerant quantum computer', output: 'Nontrivial factor', inputConditions: 'O(√n) shorter quantum circuits paired with classical LLL post-processing'},
+  'gpu-nfs': {input: 'NFS pipeline on GPU/CPU cluster', output: 'Engineering speedup for GNFS/SNFS', inputConditions: 'Accelerates sieving, ECM cofactoring, and GF(2) linear algebra'},
+  'tensor-network-sieve': {input: 'N and classical simulation resources', output: 'Experimental factors on small inputs', inputConditions: 'Classical quantum-inspired tensor-network optimization'},
+  'neural-factor-candidates': {input: 'N and trained neural model', output: 'Candidate factors on small benchmarks', inputConditions: 'Diffusion / beam-search pruning experiments on restricted sizes'},
+  'harvey-hittmeir': {input: 'Arbitrary integer N', output: 'Complete prime factorization', inputConditions: 'Unconditional deterministic worst-case N^(1/5 + o(1)) baseline'},
+};
 
 /* ---------------------------------------------------------------- algorithm SVG diagrams */
 
@@ -229,55 +292,55 @@ function algorithmDiagramSVG(guide) {
        <line x1="300" y1="36" x2="300" y2="118" class="dg-dash"/>
        <circle cx="170" cy="82" r="6" class="dg-node"/><circle cx="450" cy="82" r="6" class="dg-node-2"/>
        <path d="M170 72 Q310 18 450 72" fill="none" class="dg-arc"/>
-       <text x="310" y="34" text-anchor="middle" class="dg-lbl">u · v = N（至少一个因子 ≤ √N）</text>
+       <text x="310" y="34" text-anchor="middle" class="dg-lbl">${e(tr('u · v = N（至少一个因子 ≤ √N）', 'u · v = N (at least one factor ≤ √N)'))}</text>
        <text x="170" y="112" text-anchor="middle" class="dg-t">u ≤ ⌊√N⌋</text>
-       <text x="300" y="135" text-anchor="middle" class="dg-s">对称分界线 √N</text>
+       <text x="300" y="135" text-anchor="middle" class="dg-s">${e(tr('对称分界线 √N', 'Symmetry boundary √N'))}</text>
        <text x="450" y="112" text-anchor="middle" class="dg-t">v = N / u ≥ √N</text>
-       <text x="180" y="60" text-anchor="middle" class="dg-s">只需扫描此区间</text>`,
-      '若 N = u·v 为合数，必有较小因子 u 落在 [2, ⌊√N⌋] 内；超过 √N 仍无约数即证素数');
+       <text x="180" y="60" text-anchor="middle" class="dg-s">${e(tr('只需扫描此区间', 'Only scan this range'))}</text>`,
+      tr('若 N = u·v 为合数，必有较小因子 u 落在 [2, ⌊√N⌋] 内；超过 √N 仍无约数即证素数', 'Every composite N = u·v has a smaller factor u ∈ [2, ⌊√N⌋]; finding none proves N prime.'));
   }
   if (id === 'primality') {
     return svgWrap(660, 175,
       svgBox(20, 56, 118, 54, 'x₀ = aᵈ mod N', 'N−1 = 2ˢ·d', 'dg-accent')
-      + svgArrow(138, 83, 188, 83, '平方')
-      + svgBox(188, 56, 118, 54, 'x₁ = x₀²', '连续平方 s−1 次')
-      + svgArrow(306, 70, 385, 36, '命中 −1')
-      + svgBox(385, 12, 130, 46, '本轮通过', '可能素数', 'dg-ok')
-      + svgArrow(306, 83, 385, 83, '非±1→1')
-      + svgBox(385, 64, 250, 46, '撞出非平凡平方根！', '确定合数，gcd(x−1, N) 可提因子', 'dg-warn')
-      + svgArrow(306, 98, 385, 134, '链尾 ≠ 1')
-      + svgBox(385, 116, 250, 46, '违反费马条件', '确定合数（见证底数 a）', 'dg-warn'),
-      'Miller–Rabin 平方链状态分叉：素数必从 1 开始或先经过 −1 再到 1；违例即确证合数');
+      + svgArrow(138, 83, 188, 83, tr('平方', 'square'))
+      + svgBox(188, 56, 118, 54, 'x₁ = x₀²', tr('连续平方 s−1 次', 'square s−1 times'))
+      + svgArrow(306, 70, 385, 36, tr('命中 −1', 'hits −1'))
+      + svgBox(385, 12, 130, 46, tr('本轮通过', 'Round passes'), tr('可能素数', 'probable prime'), 'dg-ok')
+      + svgArrow(306, 83, 385, 83, tr('非±1→1', '≠±1 → 1'))
+      + svgBox(385, 64, 250, 46, tr('撞出非平凡平方根！', 'Nontrivial sqrt of 1!'), tr('确定合数，gcd(x−1, N) 可提因子', 'Composite; gcd(x−1, N) splits N'), 'dg-warn')
+      + svgArrow(306, 98, 385, 134, tr('链尾 ≠ 1', 'end ≠ 1'))
+      + svgBox(385, 116, 250, 46, tr('违反费马条件', 'Fails Fermat check'), tr('确定合数（见证底数 a）', 'Proven composite (witness a)'), 'dg-warn'),
+      tr('Miller–Rabin 平方链状态分叉：素数必从 1 开始或先经过 −1 再到 1；违例即确证合数', 'Miller–Rabin squaring chain: primes start at 1 or pass through −1 before reaching 1; any violation proves compositeness.'));
   }
   if (id === 'pollard-rho') {
     return svgWrap(640, 210,
       `<path d="M60 165 L195 165" class="dg-arrow" marker-end="url(#dg-arr)"/>
        <circle cx="305" cy="110" r="72" fill="none" class="dg-ring"/>
-       <circle cx="60" cy="165" r="6" class="dg-node"/><text x="60" y="190" text-anchor="middle" class="dg-s">起点 x₀</text>
-       <circle cx="233" cy="110" r="6" class="dg-node"/><text x="205" y="100" text-anchor="end" class="dg-s">入环点</text>
-       <circle cx="355" cy="58" r="7" class="dg-node-2"/><text x="370" y="52" class="dg-t">龟 xᵢ 与兔 x₂ᵢ</text>
-       <text x="370" y="68" class="dg-s">模 p 碰撞：xᵢ ≡ x₂ᵢ (mod p)</text>
-       <text x="305" y="114" text-anchor="middle" class="dg-s">环长 λ ≈ √p</text>
-       <text x="130" y="154" text-anchor="middle" class="dg-s">尾长 μ</text>`
-      + svgArrow(377, 110, 455, 110, '取差')
-      + svgBox(455, 76, 165, 68, 'gcd(|xᵢ − x₂ᵢ|, N)', 'p 整除差值 ⇒ 拆出 p', 'dg-accent'),
-      'Pollard ρ 轨道在模未知素因子 p 下呈 ρ 形，约 √p 步即碰撞，由差值与 N 取 gcd 提因子');
+       <circle cx="60" cy="165" r="6" class="dg-node"/><text x="60" y="190" text-anchor="middle" class="dg-s">${e(tr('起点 x₀', 'Start x₀'))}</text>
+       <circle cx="233" cy="110" r="6" class="dg-node"/><text x="205" y="100" text-anchor="end" class="dg-s">${e(tr('入环点', 'Cycle entry'))}</text>
+       <circle cx="355" cy="58" r="7" class="dg-node-2"/><text x="370" y="52" class="dg-t">${e(tr('龟 xᵢ 与兔 x₂ᵢ', 'Tortoise xᵢ & Hare x₂ᵢ'))}</text>
+       <text x="370" y="68" class="dg-s">${e(tr('模 p 碰撞：xᵢ ≡ x₂ᵢ (mod p)', 'Collision mod p: xᵢ ≡ x₂ᵢ (mod p)'))}</text>
+       <text x="305" y="114" text-anchor="middle" class="dg-s">${e(tr('环长 λ ≈ √p', 'Cycle λ ≈ √p'))}</text>
+       <text x="130" y="154" text-anchor="middle" class="dg-s">${e(tr('尾长 μ', 'Tail μ'))}</text>`
+      + svgArrow(377, 110, 455, 110, tr('取差', 'diff'))
+      + svgBox(455, 76, 165, 68, 'gcd(|xᵢ − x₂ᵢ|, N)', tr('p 整除差值 ⇒ 拆出 p', 'p divides diff ⇒ extracts p'), 'dg-accent'),
+      tr('Pollard ρ 轨道在模未知素因子 p 下呈 ρ 形，约 √p 步即碰撞，由差值与 N 取 gcd 提因子', 'The Pollard ρ walk forms a ρ-shaped orbit mod p, colliding in ~√p steps so gcd(|xᵢ − x₂ᵢ|, N) reveals p.'));
   }
   if (id === 'pollard-p-minus-1' || id === 'williams-p-plus-1') {
     const isPlus = id === 'williams-p-plus-1';
-    const grp = isPlus ? 'p + 1 | M (扩域子群)' : 'p − 1 | M (乘法群)';
+    const grp = isPlus ? tr('p + 1 | M (扩域子群)', 'p + 1 | M (quadratic ext.)') : tr('p − 1 | M (乘法群)', 'p − 1 | M (mult. group)');
     const hit = isPlus ? 'V_M(P) ≡ 2 (mod p)' : 'a^M ≡ 1 (mod p)';
     const expr = isPlus ? 'gcd(V_M(P) − 2, N) = p' : 'gcd(a^M − 1, N) = p';
     return svgWrap(660, 175,
-      svgBox(20, 58, 155, 58, isPlus ? '计算 V_M(P) mod N' : '计算 a^M mod N', 'M = lcm(1..B₁)', 'dg-accent')
-      + svgArrow(175, 74, 248, 40, 'CRT 模 p')
+      svgBox(20, 58, 155, 58, isPlus ? tr('计算 V_M(P) mod N', 'Compute V_M(P) mod N') : tr('计算 a^M mod N', 'Compute a^M mod N'), 'M = lcm(1..B₁)', 'dg-accent')
+      + svgArrow(175, 74, 248, 40, tr('CRT 模 p', 'CRT mod p'))
       + svgBox(248, 14, 175, 52, hit, grp, 'dg-ok')
-      + svgArrow(175, 102, 248, 134, 'CRT 模 q')
-      + svgBox(248, 108, 175, 52, isPlus ? 'V_M(P) ≢ 2 (mod q)' : 'a^M ≢ 1 (mod q)', '另一因子未光滑')
+      + svgArrow(175, 102, 248, 134, tr('CRT 模 q', 'CRT mod q'))
+      + svgBox(248, 108, 175, 52, isPlus ? 'V_M(P) ≢ 2 (mod q)' : 'a^M ≢ 1 (mod q)', tr('另一因子未光滑', 'other factor unsmooth'))
       + svgArrow(423, 40, 478, 78)
       + svgArrow(423, 134, 478, 96)
-      + svgBox(478, 58, 165, 58, expr, '一侧为零一侧非零', 'dg-accent'),
-      '利用中国剩余定理的隐式并行：模 N 运算在模 p 分量上提前归单位元，由 gcd 读出分离');
+      + svgBox(478, 58, 165, 58, expr, tr('一侧为零一侧非零', 'zero mod p, nonzero mod q'), 'dg-accent'),
+      tr('利用中国剩余定理的隐式并行：模 N 运算在模 p 分量上提前归单位元，由 gcd 读出分离', 'Implicit CRT parallelism: the arithmetic mod N hits the identity mod p while staying nontrivial mod q, so gcd separates p.'));
   }
   if (id === 'ecm') {
     return svgWrap(660, 185,
@@ -289,75 +352,77 @@ function algorithmDiagramSVG(guide) {
        <circle cx="116" cy="75" r="4.2" class="dg-node"/><text x="112" y="65" class="dg-s">Q</text>
        <circle cx="176" cy="47" r="4.2" class="dg-node-2"/><text x="182" y="45" class="dg-s">R</text>
        <circle cx="176" cy="137" r="4.2" class="dg-node-2"/><text x="182" y="144" class="dg-s">P+Q</text>
-       <text x="125" y="174" text-anchor="middle" class="dg-s">y² = x³ + ax + b（关于 x 轴对称）</text>`
-      + svgArrow(228, 92, 280, 92, '算 [M]P')
-      + svgBox(280, 56, 160, 72, '射影坐标 (X : Z)', '若 #E(𝔽ₚ) | M，则 p | Z', 'dg-accent')
-      + svgArrow(440, 92, 488, 92, '求逆失败')
-      + svgBox(488, 56, 152, 72, 'gcd(Z, N) = p', '换曲线 = 重抽群阶', 'dg-ok'),
-      'ECM 通过更换椭圆曲线在 Hasse 区间内重抽群阶；抽中光滑阶曲线时，标量乘 [M]P 的射影分母 Z 被 p 整除');
+       <text x="125" y="174" text-anchor="middle" class="dg-s">${e(tr('y² = x³ + ax + b（关于 x 轴对称）', 'y² = x³ + ax + b (symmetric in x)'))}</text>`
+      + svgArrow(228, 92, 280, 92, tr('算 [M]P', '[M]P'))
+      + svgBox(280, 56, 160, 72, tr('射影坐标 (X : Z)', 'Projective (X : Z)'), tr('若 #E(𝔽ₚ) | M，则 p | Z', 'If #E(𝔽ₚ) | M then p | Z'), 'dg-accent')
+      + svgArrow(440, 92, 488, 92, tr('求逆失败', 'inv. fails'))
+      + svgBox(488, 56, 152, 72, 'gcd(Z, N) = p', tr('换曲线 = 重抽群阶', 'new curve = new order'), 'dg-ok'),
+      tr('ECM 通过更换椭圆曲线在 Hasse 区间内重抽群阶；抽中光滑阶曲线时，标量乘 [M]P 的射影分母 Z 被 p 整除', 'ECM resamples group orders inside the Hasse interval by switching elliptic curves; when #E(𝔽ₚ) is smooth, p divides the projective Z-coordinate of [M]P.'));
   }
   if (id === 'quadratic-sieve') {
     return svgWrap(680, 160,
-      svgBox(10, 48, 122, 62, '1. 筛 Q(x)=x²−N', '按步长 p 加 log p', 'dg-accent')
+      svgBox(10, 48, 122, 62, tr('1. 筛 Q(x)=x²−N', '1. Sieve Q(x)=x²−N'), tr('按步长 p 加 log p', 'add log p at stride p'), 'dg-accent')
       + svgArrow(132, 79, 162, 79)
-      + svgBox(162, 48, 128, 62, '2. 收集光滑关系', '41²−N=2⁵, 43²−N=2³5²')
+      + svgBox(162, 48, 128, 62, tr('2. 收集光滑关系', '2. Smooth Relations'), '41²−N=2⁵, 43²−N=2³5²')
       + svgArrow(290, 79, 320, 79)
-      + svgBox(320, 48, 126, 62, '3. GF(2) 消元', '求指数全偶子集')
+      + svgBox(320, 48, 126, 62, tr('3. GF(2) 消元', '3. GF(2) Matrix'), tr('求指数全偶子集', 'find even-exponent subset'))
       + svgArrow(446, 79, 476, 79)
-      + svgBox(476, 48, 192, 62, '4. X² ≡ Y² (mod N)', 'gcd(X − Y, N) 拆出因子', 'dg-ok'),
-      '二次筛四阶段流水线：用加法筛替代试除找到光滑关系，再用模 2 线性代数拼出平方同余');
+      + svgBox(476, 48, 192, 62, '4. X² ≡ Y² (mod N)', tr('gcd(X − Y, N) 拆出因子', 'gcd(X − Y, N) splits N'), 'dg-ok'),
+      tr('二次筛四阶段流水线：用加法筛替代试除找到光滑关系，再用模 2 线性代数拼出平方同余', 'Four-stage Quadratic Sieve pipeline: replace trial division with additive sieving, then combine smooth relations over GF(2) into X² ≡ Y² (mod N).'));
   }
   if (id === 'gnfs' || id === 'snfs' || id === 'gpu-nfs' || id === 'fan-factories') {
     return svgWrap(680, 190,
-      svgBox(20, 18, 175, 54, '有理侧：ℤ', 'a − b·m 光滑', 'dg-accent')
-      + svgBox(20, 114, 175, 54, '代数侧：ℤ[α]', '齐次范数 bᵈ·f(a/b) 光滑', 'dg-accent')
+      svgBox(20, 18, 175, 54, tr('有理侧：ℤ', 'Rational Side: ℤ'), tr('a − b·m 光滑', 'a − b·m smooth'), 'dg-accent')
+      + svgBox(20, 114, 175, 54, tr('代数侧：ℤ[α]', 'Algebraic Side: ℤ[α]'), tr('齐次范数 bᵈ·f(a/b) 光滑', 'norm bᵈ·f(a/b) smooth'), 'dg-accent')
       + svgArrow(195, 45, 258, 78)
       + svgArrow(195, 141, 258, 108)
-      + svgBox(258, 60, 164, 68, '双侧格筛 + GF(2)', '同态 φ: α ↦ m (mod N)')
-      + svgArrow(422, 94, 466, 94, '两侧开方')
-      + svgBox(466, 56, 196, 76, 'φ(β)² ≡ (f′(m)Y)² (mod N)', 'gcd(φ(β) − f′(m)Y, N) 出因子', 'dg-ok'),
-      '数域筛交换图：有理侧与代数侧分别凑成平方，经 f′(α) 映入 ℤ[α] 再由环同态 φ(α) = m 汇合到模 N 环中取 gcd');
+      + svgBox(258, 60, 164, 68, tr('双侧格筛 + GF(2)', '2-Side Sieve + GF(2)'), tr('同态 φ: α ↦ m (mod N)', 'map φ: α ↦ m (mod N)'))
+      + svgArrow(422, 94, 466, 94, tr('两侧开方', 'sq. roots'))
+      + svgBox(466, 56, 196, 76, 'φ(β)² ≡ (f′(m)Y)² (mod N)', tr('gcd(φ(β) − f′(m)Y, N) 出因子', 'gcd(φ(β) − f′(m)Y, N) splits'), 'dg-ok'),
+      tr('数域筛交换图：有理侧与代数侧分别凑成平方，经 f′(α) 映入 ℤ[α] 再由环同态 φ(α) = m 汇合到模 N 环中取 gcd', 'Number Field Sieve commutative diagram: combine smooth rational and algebraic norms into squares, map via φ(α) = m into ℤ/Nℤ, and take gcd.'));
   }
   if (id === 'shor' || id === 'regev') {
     return svgWrap(680, 170,
-      svgBox(14, 52, 118, 60, id === 'shor' ? 'H⊗ᵐ 均匀叠加' : '离散高斯叠加', '量子态制备', 'dg-accent')
+      svgBox(14, 52, 118, 60, id === 'shor' ? tr('H⊗ᵐ 均匀叠加', 'H⊗ᵐ Uniform') : tr('离散高斯叠加', 'Discrete Gaussian'), tr('量子态制备', 'State prep'), 'dg-accent')
       + svgArrow(132, 82, 162, 82)
-      + svgBox(162, 52, 146, 60, id === 'shor' ? '相干模幂 aˣ mod N' : '多维 ∏ aᵢᶻⁱ mod N', '周期信息写入相位')
+      + svgBox(162, 52, 146, 60, id === 'shor' ? tr('相干模幂 aˣ mod N', 'Coherent aˣ mod N') : tr('多维 ∏ aᵢᶻⁱ mod N', 'Multi-dim ∏ aᵢᶻⁱ mod N'), tr('周期信息写入相位', 'Period encoded in phase'))
       + svgArrow(308, 82, 338, 82)
-      + svgBox(338, 52, 128, 60, id === 'shor' ? '逆 QFT 干涉' : 'd 维 QFT 采样', '峰值落在 k/r 附近', 'dg-accent')
+      + svgBox(338, 52, 128, 60, id === 'shor' ? tr('逆 QFT 干涉', 'Inverse QFT') : tr('d 维 QFT 采样', 'd-Dim QFT'), tr('峰值落在 k/r 附近', 'Peaks near k/r'), 'dg-accent')
       + svgArrow(466, 82, 496, 82)
-      + svgBox(496, 52, 170, 60, id === 'shor' ? '连分数还原阶 r' : 'LLL 恢复关系格 z', '平方根 + gcd 拆 N', 'dg-ok'),
-      id === 'shor' ? 'Shor 量子求阶链路：量子干涉放大周期峰值，经典连分数提取阶 r 后拆解 N' : 'Regev 多维采样链路：O(√n) 次短电路量子采样配合经典 LLL 恢复乘法关系');
+      + svgBox(496, 52, 170, 60, id === 'shor' ? tr('连分数还原阶 r', 'Cont. Frac. → order r') : tr('LLL 恢复关系格 z', 'LLL → relation lattice'), tr('平方根 + gcd 拆 N', 'sqrt + gcd splits N'), 'dg-ok'),
+      id === 'shor'
+        ? tr('Shor 量子求阶链路：量子干涉放大周期峰值，经典连分数提取阶 r 后拆解 N', 'Shor quantum order-finding pipeline: QFT interference peaks at k/r, continued fractions recover r, and gcd splits N.')
+        : tr('Regev 多维采样链路：O(√n) 次短电路量子采样配合经典 LLL 恢复乘法关系', 'Regev multi-dimensional sampling: O(√n) shorter quantum circuits paired with classical LLL lattice recovery.'));
   }
   if (id === 'batch-gcd') {
     return svgWrap(660, 180,
-      svgBox(20, 18, 190, 56, '自底向上：乘积树', '两两相乘得根 P = ∏ Nᵢ', 'dg-accent')
+      svgBox(20, 18, 190, 56, tr('自底向上：乘积树', 'Bottom-Up Product Tree'), tr('两两相乘得根 P = ∏ Nᵢ', 'Pairwise product P = ∏ Nᵢ'), 'dg-accent')
       + svgArrow(210, 46, 260, 46)
-      + svgBox(260, 18, 190, 56, '自顶向下：余数树', '逐层取 r_v = r_p mod v²')
+      + svgBox(260, 18, 190, 56, tr('自顶向下：余数树', 'Top-Down Remainder Tree'), tr('逐层取 r_v = r_p mod v²', 'Reduce r_v = r_p mod v²'))
       + svgArrow(450, 46, 496, 46)
-      + svgBox(496, 18, 146, 56, '叶子提取', 'gcd(Nᵢ, rᵢ / Nᵢ)', 'dg-ok')
-      + svgBox(120, 108, 420, 52, 'N₁=7×11, N₂=7×13, N₃=11×13 ⇒ 一次全筛', '总时间近线性 O(M log² M)，远快于 O(m²) 两两 gcd'),
-      '批量 GCD 通过乘积树与余数树避免两两配对，一次性检测所有共享素因子');
+      + svgBox(496, 18, 146, 56, tr('叶子提取', 'Leaf Extraction'), 'gcd(Nᵢ, rᵢ / Nᵢ)', 'dg-ok')
+      + svgBox(120, 108, 420, 52, tr('N₁=7×11, N₂=7×13, N₃=11×13 ⇒ 一次全筛', 'N₁=7×11, N₂=7×13, N₃=11×13 ⇒ one pass'), tr('总时间近线性 O(M log² M)，远快于 O(m²) 两两 gcd', 'Near-linear O(M log² M) vs. quadratic O(m²) pairwise gcd')),
+      tr('批量 GCD 通过乘积树与余数树避免两两配对，一次性检测所有共享素因子', 'Batch GCD uses product and remainder trees to detect all shared prime factors in near-linear time.'));
   }
   if (['coppersmith', 'coppersmith-unknown-factor', 'partial-prime-bits', 'partial-private-exponent', 'boneh-durfee', 'roca'].includes(id)) {
     return svgWrap(680, 165,
-      svgBox(12, 48, 146, 64, '1. 构造移位多项式', '根处均被 Nᵐ / bᵐ 整除', 'dg-accent')
+      svgBox(12, 48, 146, 64, tr('1. 构造移位多项式', '1. Shift Polynomials'), tr('根处均被 Nᵐ / bᵐ 整除', 'Divisible by Nᵐ / bᵐ at root'), 'dg-accent')
       + svgArrow(158, 80, 190, 80)
-      + svgBox(190, 48, 140, 64, '2. LLL 格基约化', '找极短系数向量 H(xX)')
+      + svgBox(190, 48, 140, 64, tr('2. LLL 格基约化', '2. LLL Reduction'), tr('找极短系数向量 H(xX)', 'Short vector H(xX)'))
       + svgArrow(330, 80, 362, 80)
-      + svgBox(362, 48, 146, 64, '3. 模方程升级 Z 方程', '‖H(xX)‖ < B ⇒ H(r)=0')
+      + svgBox(362, 48, 146, 64, tr('3. 模方程升级 Z 方程', '3. Lift mod → over ℤ'), '‖H(xX)‖ < B ⇒ H(r)=0')
       + svgArrow(508, 80, 538, 80)
-      + svgBox(538, 48, 130, 64, '4. 整数求根', '恢复小根 / 因子', 'dg-ok'),
-      'Coppersmith / 格小根通用引擎：用 LLL 短向量把模同余方程直接升级为整数上的精确零点');
+      + svgBox(538, 48, 130, 64, tr('4. 整数求根', '4. Integer Roots'), tr('恢复小根 / 因子', 'Recover root / factor'), 'dg-ok'),
+      tr('Coppersmith / 格小根通用引擎：用 LLL 短向量把模同余方程直接升级为整数上的精确零点', 'Coppersmith small-root engine: LLL finds a short lattice combination turning a modular congruence into an exact zero over ℤ.'));
   }
   if (id === 'wiener') {
     return svgWrap(660, 160,
-      svgBox(16, 48, 146, 60, '公钥分数 e / N', '已知 ed − kφ(N) = 1', 'dg-accent')
-      + svgArrow(162, 78, 198, 78, '展开')
-      + svgBox(198, 48, 148, 60, '连分数渐近分数', '命中候选 k / d')
-      + svgArrow(346, 78, 382, 78, '解二次')
+      svgBox(16, 48, 146, 60, tr('公钥分数 e / N', 'Public Ratio e / N'), tr('已知 ed − kφ(N) = 1', 'Given ed − kφ(N) = 1'), 'dg-accent')
+      + svgArrow(162, 78, 198, 78, tr('展开', 'expand'))
+      + svgBox(198, 48, 148, 60, tr('连分数渐近分数', 'CF Convergents'), tr('命中候选 k / d', 'Candidate k / d'))
+      + svgArrow(346, 78, 382, 78, tr('解二次', 'solve'))
       + svgBox(382, 48, 260, 60, 'φ = (ed−1)/k ⇒ S = N+1−φ', 'p, q = (S ± √(S²−4N)) / 2', 'dg-ok'),
-      'Wiener 连分数攻击：当 d < N^(1/4)/3 时，k/d 必出现在 e/N 的连分数渐近分数中');
+      tr('Wiener 连分数攻击：当 d < N^(1/4)/3 时，k/d 必出现在 e/N 的连分数渐近分数中', 'Wiener attack: when d < N^(1/4)/3, k/d must appear among the continued-fraction convergents of e/N.'));
   }
   // Generic structured 4-stage pipeline tailored to the algorithm's actual steps
   const steps = guide.steps.slice(0, 4);
@@ -367,11 +432,12 @@ function algorithmDiagramSVG(guide) {
   steps.forEach((st, i) => {
     const x = pad + i * (w + gap);
     const cls = i === 0 ? 'dg-accent' : i === n - 1 ? 'dg-ok' : '';
-    const title = st.title.length > 12 ? st.title.slice(0, 11) + '…' : st.title;
+    const maxChars = isEn() ? 18 : 12;
+    const title = st.title.length > maxChars ? st.title.slice(0, maxChars - 1) + '…' : st.title;
     inner += svgBox(x, 46, w, 64, `${i + 1}. ${title}`, '', cls);
     if (i < n - 1) inner += svgArrow(x + w, 78, x + w + gap, 78);
   });
-  return svgWrap(680, 152, inner, `${guide.title}：核心逻辑链路`);
+  return svgWrap(680, 152, inner, isEn() ? `${guide.title}: core pipeline` : `${guide.title}：核心逻辑链路`);
 }
 
 function runItems(data, guide, algorithm, prime) {
@@ -384,62 +450,74 @@ function runItems(data, guide, algorithm, prime) {
     items.push(`<a href="${e(url('/code', {path}))}">${e(label)}</a> <code>${e(path)}</code>`);
   };
   if (prime) {
-    items.push(`<a href="${e(url('/lab', {execution: 'browser', method: guide.id, n: prime.n || '31'}))}">在实验页运行</a> <small>浏览器，输入 ${e(prime.n || '31')}</small>`);
-    if (guide.id === 'primality') pushCode('Python 实现（Miller–Rabin）', 'algorithms/primality.py');
-    if (['trial-prime', 'pocklington', 'aks'].includes(guide.id)) pushCode('独立 Python 实现（已校对）', 'algorithms/primality_suite.py');
-    pushCode('浏览器端实现', 'web/factor-worker.js');
-    if (['aks', 'primality', 'pocklington'].includes(guide.id)) pushCode('服务器实现与证书核验', 'server/engines.py');
+    items.push(`<a href="${e(url('/lab', {execution: 'browser', method: guide.id, n: prime.n || '31'}))}">${e(tr('在实验页运行', 'Run in Online Lab'))}</a> <small>${e(isEn() ? `Browser, N = ${prime.n || '31'}` : `浏览器，输入 ${prime.n || '31'}`)}</small>`);
+    if (guide.id === 'primality') pushCode(tr('Python 实现（Miller–Rabin）', 'Python implementation (Miller–Rabin)'), 'algorithms/primality.py');
+    if (['trial-prime', 'pocklington', 'aks'].includes(guide.id)) pushCode(tr('独立 Python 实现（已校对）', 'Standalone Python implementation (verified)'), 'algorithms/primality_suite.py');
+    pushCode(tr('浏览器端实现', 'Browser worker implementation'), 'web/factor-worker.js');
+    if (['aks', 'primality', 'pocklington'].includes(guide.id)) pushCode(tr('服务器实现与证书核验', 'Server engine & certificate verifier'), 'server/engines.py');
     return {items, localPaths};
   }
-  if (browserMethod[guide.id]) items.push(`<a href="${e(url('/lab', {execution: 'browser', method: browserMethod[guide.id]}))}">在实验页运行</a> <small>浏览器</small>`);
-  if (nativeMethod[guide.id]) items.push(`<a href="${e(url('/lab', {execution: 'recall', method: nativeMethod[guide.id]}))}">在实验页运行</a> <small>服务器端（访客可小预算试算）</small>`);
+  if (browserMethod[guide.id]) items.push(`<a href="${e(url('/lab', {execution: 'browser', method: browserMethod[guide.id]}))}">${e(tr('在实验页运行', 'Run in Online Lab'))}</a> <small>${e(tr('浏览器', 'Browser'))}</small>`);
+  if (nativeMethod[guide.id]) items.push(`<a href="${e(url('/lab', {execution: 'recall', method: nativeMethod[guide.id]}))}">${e(tr('在实验页运行', 'Run in Online Lab'))}</a> <small>${e(tr('服务器端（访客可小预算试算）', 'Server native (guest trial available)'))}</small>`);
   const coverage = data.implementationCoverage?.rows?.find(row => row.id === guide.id);
   for (const route of coverage?.routes ?? []) {
     if (route.path && code(route.path)) pushCode(routeLabel(route.label), route.path);
     else if (route.url) items.push(`<a href="${e(route.url)}" target="_blank" rel="noopener noreferrer">${e(routeLabel(route.label))} ↗</a>`);
   }
-  for (const [label, path] of extraCode[guide.id] ?? []) pushCode(label, path);
-  for (const path of coverage?.validationFiles ?? []) pushCode('单元测试', path);
-  if (!coverage && algorithm?.implementation && code(algorithm.implementation)) pushCode('Python 实现', algorithm.implementation);
+  for (const [zhLabel, enLabel, path] of extraCode[guide.id] ?? []) pushCode(tr(zhLabel, enLabel), path);
+  for (const path of coverage?.validationFiles ?? []) pushCode(tr('单元测试', 'Unit tests'), path);
+  if (!coverage && algorithm?.implementation && code(algorithm.implementation)) pushCode(tr('Python 实现', 'Python implementation'), algorithm.implementation);
   const practice = data.articles.some(article => article.id === 'algorithm-practices') ? data.practiceCatalog?.methods.find(method => method.id === guide.id) : null;
-  if (practice?.status === 'scoped-practice-verified') items.push(`<a href="${e(url('/read/algorithm-practices', {section: `s-${guide.id}`}))}" data-algorithm-practice="${e(guide.id)}">可以重跑的小例（${e(practice.completedCaseCount)} 个）</a> <small>输入、输出与命令</small>`);
-  else if (practice) items.push(`<span data-algorithm-practice="${e(guide.id)}">暂无完整通用求解器实现。</span> <a href="${e(url('/read/algorithm-practices', {section: `s-${guide.id}`}))}">原因与出处</a>`);
+  if (practice?.status === 'scoped-practice-verified') items.push(`<a href="${e(url('/read/algorithm-practices', {section: `s-${guide.id}`}))}" data-algorithm-practice="${e(guide.id)}">${e(isEn() ? `Reproducible worked runs (${practice.completedCaseCount})` : `可以重跑的小例（${practice.completedCaseCount} 个）`)}</a> <small>${e(tr('输入、输出与命令', 'Inputs, outputs & commands'))}</small>`);
+  else if (practice) items.push(`<span data-algorithm-practice="${e(guide.id)}">${e(tr('暂无完整通用求解器实现。', 'No general-purpose standalone solver implemented.'))}</span> <a href="${e(url('/read/algorithm-practices', {section: `s-${guide.id}`}))}">${e(tr('原因与出处', 'Reason & references'))}</a>`);
   return {items, localPaths};
 }
 
 export function guideHTML(model, data, id) {
+  const primalityOutputEn = {
+    'trial-prime': 'Prime or composite (deterministic)',
+    primality: 'Composite (proven) or probable prime; deterministic for N < 2⁶⁴',
+    pocklington: 'Prime with independently verifiable certificate, or composite',
+    aks: 'Prime or composite (deterministic)',
+  };
   const guide = data.guides.find(item => item.id === id), chapter = model.chapter('guide', id);
   if (!guide || !chapter) return null;
   const algorithm = data.algorithms.find(item => item.id === id), prime = data.primality.find(item => item.id === id);
-  const badges = [guideKinds[guide.kind], ...(algorithm ? evidenceTags(algorithm).map(tag => evidenceLabels[tag]) : [prime?.guarantee])].filter(Boolean)
-    .map((label, index) => `<span class="badge${label === evidenceLabels.claim ? ' claim' : ''}"${index ? '' : ' data-kind'}>${e(label)}</span>`).join('');
+  const ioEn = algorithmIOEn[id];
+  const badges = [guideKindLabel(guide.kind), ...(algorithm ? evidenceTags(algorithm).map(tag => evidenceLabel(tag)) : [prime?.guarantee])].filter(Boolean)
+    .map((label, index) => `<span class="badge${label === evidenceLabel('claim') ? ' claim' : ''}"${index ? '' : ' data-kind'}>${e(label)}</span>`).join('');
   const sections = [];
   const section = (key, title, body) => { sections.push([key, title]); return `<section class="ch-section" id="${key}"><h2>${e(title)}</h2>${body}</section>`; };
-  const facts = [['输入', algorithm?.input || '整数 N ≥ 2'], ['输出', algorithm?.output || primalityOutput[id] || ''], ['适用条件', algorithm?.inputConditions || '']].filter(([, value]) => value);
+  const facts = [
+    [tr('输入', 'Input'), isEn() ? (ioEn?.input || 'Integer N ≥ 2') : (algorithm?.input || '整数 N ≥ 2')],
+    [tr('输出', 'Output'), isEn() ? (ioEn?.output || primalityOutputEn[id] || algorithm?.output || '') : (algorithm?.output || primalityOutput[id] || '')],
+    [tr('适用条件', 'Conditions'), isEn() ? (ioEn?.inputConditions || '') : (algorithm?.inputConditions || '')],
+  ].filter(([, value]) => value);
   const {items: run, localPaths} = runItems(data, guide, algorithm, prime);
   const sources = [...new Set([...(guide.sourceUrls || []), ...(algorithm?.sources || []), ...(prime?.source ? [prime.source] : [])])];
   const inlineCodes = localPaths.filter(({path}) => !path.startsWith('tests/')).slice(0, 2).map(({label, path}) =>
-    `<details class="inline-code-box" data-inline-code="${e(path)}"><summary>展开源码 · ${e(label)} <code>${e(path)}</code></summary><pre class="inline-code-pre"><code>点击展开后加载源码…</code></pre></details>`
+    `<details class="inline-code-box" data-inline-code="${e(path)}"><summary>${e(tr('展开源码', 'View source'))} · ${e(label)} <code>${e(path)}</code></summary><pre class="inline-code-pre"><code>${e(tr('点击展开后加载源码…', 'Expand to load source code…'))}</code></pre></details>`
   ).join('');
   const pseudoSection = guide.pseudocode
-    ? section('pseudocode', '算法伪代码', `<div class="pseudocode-card"><div class="pseudocode-head"><span>伪代码</span><button type="button" class="text-button" data-copy-pseudo>复制伪代码</button></div><pre class="pseudocode-pre"><code>${e(guide.pseudocode)}</code></pre></div>`)
+    ? section('pseudocode', tr('算法伪代码', 'Pseudocode'), `<div class="pseudocode-card"><div class="pseudocode-head"><span>${e(tr('伪代码', 'Pseudocode'))}</span><button type="button" class="text-button" data-copy-pseudo>${e(tr('复制伪代码', 'Copy'))}</button></div><pre class="pseudocode-pre"><code>${e(guide.pseudocode)}</code></pre></div>`)
     : '';
-  const exampleBody = `<div class="ch-example" data-stepper><p class="given">${e(guide.example.input)}</p><div class="stepper-bar"><button type="button" class="button secondary stepper-btn" data-step-prev>← 上一步</button><button type="button" class="button secondary stepper-btn" data-step-next>下一步 →</button><button type="button" class="button secondary stepper-btn" data-step-play>▶ 自动演示</button><button type="button" class="text-button" data-step-all>全部高亮</button><span class="stepper-status" data-step-status>共 ${guide.example.walkthrough.length} 步</span></div><ol class="stepper-list">${guide.example.walkthrough.map((line, idx) => `<li data-step-item="${idx}">${e(line)}</li>`).join('')}</ol><p class="result">${e(guide.example.result)}</p><p class="check">核对：${e(guide.example.verification)}</p></div>`;
+  const stepLen = guide.example.walkthrough.length;
+  const exampleBody = `<div class="ch-example" data-stepper><p class="given">${e(guide.example.input)}</p><div class="stepper-bar"><button type="button" class="button secondary stepper-btn" data-step-prev>← ${e(tr('上一步', 'Prev'))}</button><button type="button" class="button secondary stepper-btn" data-step-next>${e(tr('下一步', 'Next'))} →</button><button type="button" class="button secondary stepper-btn" data-step-play>▶ ${e(tr('自动演示', 'Auto-play'))}</button><button type="button" class="text-button" data-step-all>${e(tr('全部高亮', 'Show all'))}</button><span class="stepper-status" data-step-status>${e(isEn() ? `${stepLen} steps` : `共 ${stepLen} 步`)}</span></div><ol class="stepper-list">${guide.example.walkthrough.map((line, idx) => `<li data-step-item="${idx}">${e(line)}</li>`).join('')}</ol><p class="result">${e(guide.example.result)}</p><p class="check">${e(tr('核对：', 'Check: '))}${e(guide.example.verification)}</p></div>`;
   const body = chapterHead(chapter, {lead: guide.intuition, badges})
-    + section('diagram', '原理示意图', algorithmDiagramSVG(guide))
-    + section('math', '核心数学推导', guide.math.map(item => `<div class="formula-card"><h3>${e(item.label)}</h3><div class="formula math" tabindex="0">${mathHTML(item.formula)}</div><p>${e(item.explanation)}</p></div>`).join(''))
+    + section('diagram', tr('原理示意图', 'Diagram'), algorithmDiagramSVG(guide))
+    + section('math', tr('核心数学推导', 'Core Mathematics'), guide.math.map(item => `<div class="formula-card"><h3>${e(item.label)}</h3><div class="formula math" tabindex="0">${mathHTML(item.formula)}</div><p>${e(item.explanation)}</p></div>`).join(''))
     + pseudoSection
-    + section('steps', '执行步骤', `<ol class="ch-steps">${guide.steps.map(step => `<li><div><h3>${e(step.title)}</h3><p>${e(step.body)}</p></div></li>`).join('')}</ol>`)
-    + section('example', '手算与步进演示', exampleBody)
-    + section('io', '输入、输出与边界', `<dl class="ch-facts">${facts.map(([label, value]) => `<dt>${e(label)}</dt><dd>${e(value)}</dd>`).join('')}</dl>`)
-    + section('why', '正确性与复杂度', `<p>${e(guide.correctness)}</p><p>${e(guide.complexityNote)}</p>`)
-    + section('pitfalls', '常见坑点', `<ul class="ch-pitfalls">${guide.pitfalls.map(line => `<li>${e(line)}</li>`).join('')}</ul>`)
-    + (run.length ? section('run', '关联源码与运行', `<ul class="ch-run" data-implementation="${e(id)}">${run.map(item => `<li>${item}</li>`).join('')}</ul>${inlineCodes}`) : '')
-    + section('sources', '参考文献与出处', `<ol class="ch-sources">${sources.map(href => `<li><a href="${e(href)}" target="_blank" rel="noopener noreferrer">${e(href)}</a></li>`).join('')}</ol>`)
+    + section('steps', tr('执行步骤', 'Steps'), `<ol class="ch-steps">${guide.steps.map(step => `<li><div><h3>${e(step.title)}</h3><p>${e(step.body)}</p></div></li>`).join('')}</ol>`)
+    + section('example', tr('手算与步进演示', 'Worked Example'), exampleBody)
+    + section('io', tr('输入、输出与边界', 'Input, Output & Conditions'), `<dl class="ch-facts">${facts.map(([label, value]) => `<dt>${e(label)}</dt><dd>${e(value)}</dd>`).join('')}</dl>`)
+    + section('why', tr('正确性与复杂度', 'Correctness & Complexity'), `<p>${e(guide.correctness)}</p><p>${e(guide.complexityNote)}</p>`)
+    + section('pitfalls', tr('常见坑点', 'Pitfalls'), `<ul class="ch-pitfalls">${guide.pitfalls.map(line => `<li>${e(line)}</li>`).join('')}</ul>`)
+    + (run.length ? section('run', tr('关联源码与运行', 'Code & Online Lab'), `<ul class="ch-run" data-implementation="${e(id)}">${run.map(item => `<li>${item}</li>`).join('')}</ul>${inlineCodes}`) : '')
+    + section('sources', tr('参考文献与出处', 'References'), `<ol class="ch-sources">${sources.map(href => `<li><a href="${e(href)}" target="_blank" rel="noopener noreferrer">${e(href)}</a></li>`).join('')}</ol>`)
     + pagerHTML(model, chapter);
   const related = [...guide.relatedIds.map(ref => model.chapter('guide', ref)), ...(alsoRead[id] ?? []).map(ref => model.chapter('article', ref))].filter(Boolean);
-  const aside = outline('本页导航', sections.map(([key, title]) => `<li><a href="${e(url(`/algorithm/${id}`, {section: key}))}">${e(title)}</a></li>`))
-    + outline('相关算法', related.map(item => `<li><a href="${e(item.href)}">${e(item.title)}<small>${e(item.label)}</small></a></li>`));
+  const aside = outline(tr('本页导航', 'On this page'), sections.map(([key, title]) => `<li><a href="${e(url(`/algorithm/${id}`, {section: key}))}">${e(title)}</a></li>`))
+    + outline(tr('相关算法', 'Related chapters'), related.map(item => `<li><a href="${e(item.href)}">${e(item.title)}<small>${e(item.label)}</small></a></li>`));
   return {html: body, aside, chapter, title: `${chapter.label} ${chapter.title}`};
 }
 
@@ -449,10 +527,13 @@ export function articleHTML(model, data, id, params, decorate = html => html) {
   const article = data.articles.find(item => item.id === id), chapter = model.chapter('article', id);
   if (!article) return null;
   const text = decorate(article.html.replace(/^\s*<h1[^>]*>[\s\S]*?<\/h1>/, ''));
-  const head = chapter ? chapterHead(chapter) : `<header class="chapter-head"><div class="crumbs"><a href="#/contents">目录</a></div><h1>${e(article.title)}</h1></header>`;
+  const notice = isEn() && article.untranslated
+    ? `<p class="untranslated-notice">This archival appendix note is currently preserved in Chinese. All 18 main book chapters and all 35 algorithm guides are available in English.</p>`
+    : '';
+  const head = chapter ? chapterHead(chapter) : `<header class="chapter-head"><div class="crumbs"><a href="#/contents">${e(tr('目录', 'Contents'))}</a></div><h1>${e(article.title)}</h1></header>`;
   const toc = article.toc.filter(item => item.level > 1 && item.level < 4);
-  const aside = outline('本章', toc.map(item => `<li class="level-${item.level}"><a href="${e(url(`/read/${id}`, {section: item.id}))}"${params.get('section') === item.id ? ' class="current"' : ''}>${e(item.title)}</a></li>`));
-  return {html: `${head}<article class="prose" data-article="${e(id)}">${text}</article>${chapter ? pagerHTML(model, chapter) : ''}`, aside, chapter, title: chapter ? `${chapter.label} ${chapter.title}` : article.title};
+  const aside = outline(tr('本章', 'Contents'), toc.map(item => `<li class="level-${item.level}"><a href="${e(url(`/read/${id}`, {section: item.id}))}"${params.get('section') === item.id ? ' class="current"' : ''}>${inlineHTML(item.title)}</a></li>`));
+  return {html: `${head}${notice}<article class="prose" data-article="${e(id)}">${text}</article>${chapter ? pagerHTML(model, chapter) : ''}`, aside, chapter, title: chapter ? `${chapter.label} ${chapter.title}` : article.title};
 }
 
 /* ---------------------------------------------------------------- figures */
@@ -481,14 +562,14 @@ function difficultyFigure() {
   // Labels at the right edge are kept at least a line apart.
   const edge = drawn.filter(item => !item.clipped).sort((a, b) => a.y - b.y);
   for (let i = 1; i < edge.length; i++) edge[i].y = Math.max(edge[i].y, edge[i - 1].y + 15);
-  const lines = drawn.map(({curve, points, x, y}) => `<path class="curve" stroke="${curve.color}" d="M${points.map(([d, v]) => `${X(d).toFixed(1)} ${Y(v).toFixed(1)}`).join('L')}"/><text class="curve-label" style="fill:${curve.color}" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${curve.name}</text>`).join('');
-  return `<p class="figure-title">N 是两个大小相近的素数之积时，各方法的步数</p>
-  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="五种方法的步数随 N 的位数增长的曲线：试除与 ρ 是指数的，椭圆曲线法、二次筛、数域筛是亚指数的，数域筛增长最慢">
+  const lines = drawn.map(({curve, points, x, y}) => `<path class="curve" stroke="${curve.color}" d="M${points.map(([d, v]) => `${X(d).toFixed(1)} ${Y(v).toFixed(1)}`).join('L')}"/><text class="curve-label" style="fill:${curve.color}" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${e(isEn() ? ({'试除': 'Trial', '椭圆曲线法': 'ECM', '二次筛': 'QS', '数域筛': 'GNFS'}[curve.name] ?? curve.name) : curve.name)}</text>`).join('');
+  return `<p class="figure-title">${e(tr('N 是两个大小相近的素数之积时，各方法的步数', 'Step counts when N = p·q with balanced primes p ≈ q'))}</p>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(tr('五种方法的步数随 N 的位数增长的曲线：试除与 ρ 是指数的，椭圆曲线法、二次筛、数域筛是亚指数的，数域筛增长最慢', 'Step counts vs. decimal digits of N: trial division and Pollard rho are exponential; ECM, QS, and GNFS are subexponential with GNFS growing slowest'))}">
     ${grid}<path class="axis" d="M${left} ${top}V${H - bottom}H${W - right}"/>${ticks}${lines}
-    <text x="${(left + W - right) / 2}" y="${H - 6}" text-anchor="middle">N 的十进制位数</text>
-    <text transform="translate(14 ${(top + H - bottom) / 2}) rotate(-90)" text-anchor="middle">步数</text>
+    <text x="${(left + W - right) / 2}" y="${H - 6}" text-anchor="middle">${e(tr('N 的十进制位数', 'Decimal digits of N'))}</text>
+    <text transform="translate(14 ${(top + H - bottom) / 2}) rotate(-90)" text-anchor="middle">${e(tr('步数', 'Steps'))}</text>
   </svg>
-  <p class="figure-note">按各自代价公式的领先项画出。当 p ≈ √N 时，椭圆曲线法的 L_p[1/2, √2] 与二次筛的 L_N[1/2, 1] 同阶（图中前者略低仅因 ln(½ ln N) &lt; ln ln N 且略去了常数开销；对平衡半素数，实际工程上二次筛远快于椭圆曲线法）。因子越小，ρ 与椭圆曲线法的曲线越低，筛法的曲线不变。</p>`;
+  <p class="figure-note">${e(tr('按各自代价公式的领先项画出。当 p ≈ √N 时，椭圆曲线法的 L_p[1/2, √2] 与二次筛的 L_N[1/2, 1] 同阶（图中前者略低仅因 ln(½ ln N) < ln ln N 且略去了常数开销；对平衡半素数，实际工程上二次筛远快于椭圆曲线法）。因子越小，ρ 与椭圆曲线法的曲线越低，筛法的曲线不变。', 'Plotted from leading asymptotic terms. For balanced semiprimes p ≈ √N, ECM and QS share the L[1/2] class (in practice QS beats ECM on balanced semiprimes). Smaller factors lower the ρ and ECM curves while sieve curves stay fixed.'))}</p>`;
 }
 
 const bitLength = value => BigInt(value).toString(2).length;
@@ -502,10 +583,10 @@ function bitsFigure(data) {
   const rest = Number(progress.residual_bits), total = factors.reduce((sum, factor) => sum + factor.bits, 0) + rest, found = total - rest;
   const count = cls => factors.filter(factor => factor.cls === cls).length;
   const inputBits = data.benchmarkComparison.runs?.[0]?.inputBits ?? total;
-  return `<p class="figure-title">这个数的 ${inputBits} bit 分掉了多少</p>
-  <div class="bits-bar" role="img" aria-label="已分解的 ${factors.length} 个素因子共约 ${found} bit，余下 ${rest} bit 没有分解">${factors.map(factor => `<span class="c-${factor.cls}" style="width:${(factor.bits / total * 100).toFixed(3)}%" title="${factor.bits} bit"></span>`).join('')}<span class="c-rest" style="width:${(rest / total * 100).toFixed(3)}%" title="${rest} bit"></span></div>
-  <div class="bits-scale"><span style="width:${(found / total * 100).toFixed(3)}%">${factors.length} 个素因子</span><span>余下 ${e(progress.residual_digits)} 位（${rest} bit），未分解</span></div>
-  <ul class="figure-legend"><li><i class="c-small"></i>试除与 ρ 找到的（${count('small')} 个）</li><li><i class="c-ecm"></i>椭圆曲线法找到的（${count('ecm')} 个）</li><li><i class="c-pm1"></i>p−1 找到的（${count('pm1')} 个）</li><li><i class="c-rest"></i>余下的合数</li></ul>`;
+  return `<p class="figure-title">${e(isEn() ? `How much of the ${inputBits}-bit integer has been factored` : `这个数的 ${inputBits} bit 分掉了多少`)}</p>
+  <div class="bits-bar" role="img" aria-label="${e(isEn() ? `${factors.length} prime factors totaling ~${found} bits; ${rest} bits remain unfactored` : `已分解的 ${factors.length} 个素因子共约 ${found} bit，余下 ${rest} bit 没有分解`)}">${factors.map(factor => `<span class="c-${factor.cls}" style="width:${(factor.bits / total * 100).toFixed(3)}%" title="${factor.bits} bit"></span>`).join('')}<span class="c-rest" style="width:${(rest / total * 100).toFixed(3)}%" title="${rest} bit"></span></div>
+  <div class="bits-scale"><span style="width:${(found / total * 100).toFixed(3)}%">${e(isEn() ? `${factors.length} prime factors` : `${factors.length} 个素因子`)}</span><span>${e(isEn() ? `${progress.residual_digits} digits (${rest} bit) remaining` : `余下 ${progress.residual_digits} 位（${rest} bit），未分解`)}</span></div>
+  <ul class="figure-legend"><li><i class="c-small"></i>${e(isEn() ? `Trial division & ρ (${count('small')})` : `试除与 ρ 找到的（${count('small')} 个）`)}</li><li><i class="c-ecm"></i>${e(isEn() ? `ECM (${count('ecm')})` : `椭圆曲线法找到的（${count('ecm')} 个）`)}</li><li><i class="c-pm1"></i>${e(isEn() ? `Pollard p−1 (${count('pm1')})` : `p−1 找到的（${count('pm1')} 个）`)}</li><li><i class="c-rest"></i>${e(tr('余下的合数', 'Remaining composite'))}</li></ul>`;
 }
 
 const methodNames = {
@@ -514,6 +595,12 @@ const methodNames = {
   'ECM · Python stage1': '椭圆曲线法（只有第一阶段）', 'ECM · GMP-ECM': '椭圆曲线法（GMP-ECM 7.0.6）', 'ECM · 原生引擎': '椭圆曲线法（GMP-ECM 7.0.4）',
   'QS · Python': '二次筛（Python）', 'SIQS · YAFU': '二次筛 SIQS（YAFU）', 'FLINT自动组合': 'FLINT 自动分解', 'GNFS · CADO配置预检': '数域筛（CADO-NFS）',
 };
+const methodNamesEn = {
+  '试除 · Python': 'Trial division', 'Fermat · Python': 'Fermat', 'Brent ρ · Python': 'Pollard ρ (Python)', 'Brent ρ · FLINT算术': 'Pollard ρ (FLINT)',
+  'p−1 · Python stage1': 'p−1 (bases 2, 3, 5)', 'p−1 · GMP-ECM': 'p−1 (GMP-ECM, random base)', 'p+1 · GMP-ECM': 'p+1 (GMP-ECM)',
+  'ECM · Python stage1': 'ECM (Stage 1 only)', 'ECM · GMP-ECM': 'ECM (GMP-ECM 7.0.6)', 'ECM · 原生引擎': 'ECM (GMP-ECM 7.0.4)',
+  'QS · Python': 'Quadratic Sieve (Python)', 'SIQS · YAFU': 'SIQS (YAFU)', 'FLINT自动组合': 'FLINT auto-factor', 'GNFS · CADO配置预检': 'GNFS (CADO-NFS)',
+};
 
 function methodsFigure(data) {
   const runs = data.benchmarkComparison?.runs;
@@ -521,14 +608,15 @@ function methodsFigure(data) {
   const rows = runs.map((run, order) => ({order, run, removed: run.inputBits - run.residualBits}))
     .sort((a, b) => b.removed - a.removed || a.order - b.order);
   const most = Math.max(...rows.map(row => row.removed), 1);
-  return `<p class="figure-title">一个处理器核、60 秒：每种方法从 ${runs[0].inputBits} bit 里分掉了多少</p>
+  return `<p class="figure-title">${e(isEn() ? `Single CPU core, 60 seconds: bits factored from the ${runs[0].inputBits}-bit input` : `一个处理器核、60 秒：每种方法从 ${runs[0].inputBits} bit 里分掉了多少`)}</p>
   <dl class="method-bars">${rows.map(({run, removed}) => {
     const cls = /p−1/.test(run.label) ? 'pm1' : /ECM/.test(run.label) ? '' : 'small';
-    const value = removed ? `<span class="bar ${cls}" style="width:calc((100% - 11em) * ${(removed / most).toFixed(4)})"></span><span class="value">${run.provenFactorCount} 个素因子，${removed} bit</span>`
-      : `<span class="none">${run.algorithmStarted ? '没有结果' : '没有运行：默认参数不支持这个长度'}</span>`;
-    return `<dt>${e(methodNames[run.label] ?? run.label)}</dt><dd>${value}</dd>`;
+    const value = removed
+      ? `<span class="bar ${cls}" style="width:calc((100% - 11em) * ${(removed / most).toFixed(4)})"></span><span class="value">${e(isEn() ? `${run.provenFactorCount} primes, ${removed} bit` : `${run.provenFactorCount} 个素因子，${removed} bit`)}</span>`
+      : `<span class="none">${e(run.algorithmStarted ? tr('没有结果', 'No factor found') : tr('没有运行：默认参数不支持这个长度', 'Skipped: default config does not support this size'))}</span>`;
+    return `<dt>${e((isEn() ? methodNamesEn : methodNames)[run.label] ?? run.label)}</dt><dd>${value}</dd>`;
   }).join('')}</dl>
-  <p class="figure-note">每一行都从原数出发单独运行。两行 GMP-ECM 用的是不同的曲线序列。</p>`;
+  <p class="figure-note">${e(tr('每一行都从原数出发单独运行。两行 GMP-ECM 用的是不同的曲线序列。', 'Each row ran independently from the original integer. The two GMP-ECM rows use different curve sequences.'))}</p>`;
 }
 
 // Records of general-purpose factoring by year, against the RSA key sizes in use.
@@ -540,20 +628,26 @@ function recordsFigure(data) {
   const X = t => left + (t - t0) / (t1 - t0) * (W - left - right), Y = bits => H - bottom - (bits - y0) / (y1 - y0) * (H - top - bottom);
   const grid = [500, 1000, 1500, 2000].map(v => `<path class="grid" d="M${left} ${Y(v)}H${W - right}"/><text x="${left - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('');
   const ticks = [1990, 2000, 2010, 2020, 2030].map(t => `<path class="axis" d="M${X(t)} ${H - bottom}v5"/><text x="${X(t)}" y="${H - bottom + 19}" text-anchor="middle">${t}</text>`).join('');
-  const keys = source.keySizes.map(key => `<path class="key-line" d="M${left} ${Y(key.bits)}H${W - right}"/><text class="key-label" x="${W - right + 6}" y="${Y(key.bits) + 4}">${e(key.label)}</text>`).join('');
+  const keyLabelEn = {'512 出口级': '512 export', '1024 旧默认': '1024 legacy', '2048 现行标准': '2048 standard'};
+  const keys = source.keySizes.map(key => `<path class="key-line" d="M${left} ${Y(key.bits)}H${W - right}"/><text class="key-label" x="${W - right + 6}" y="${Y(key.bits) + 4}">${e(isEn() ? (keyLabelEn[key.label] ?? key.label) : key.label)}</text>`).join('');
   const points = source.records.map(record => [X(year(record.date)), Y(record.bits), record]);
   const steps = points.map(([x, y], index) => index ? `H${x.toFixed(1)}V${y.toFixed(1)}` : `M${x.toFixed(1)} ${y.toFixed(1)}`).join('');
   const now = X(2026.92), last = points.at(-1);
-  const dots = points.map(([x, y, record]) => `<circle class="record-dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6"><title>${e(record.name)}，${e(record.date)}，${record.bits} bit（${record.digits} 位十进制）</title></circle>`).join('');
+  const dots = points.map(([x, y, record]) => `<circle class="record-dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6"><title>${e(isEn() ? `${record.name}, ${record.date}, ${record.bits} bits (${record.digits} digits)` : `${record.name}，${record.date}，${record.bits} bit（${record.digits} 位十进制）`)}</title></circle>`).join('');
   const named = new Set(['RSA-129', 'RSA-155', 'RSA-768', 'RSA-896']);
-  const labels = points.filter(([, , record]) => named.has(record.name)).map(([x, y, record]) => `<text class="record-label" x="${(x - 2).toFixed(1)}" y="${(record === source.records.at(-1) ? y + 18 : y - 10).toFixed(1)}" text-anchor="end">${e(record.name)}</text>`).join('');
-  return `<p class="figure-title">公开分解过的最大一般整数，与 RSA 密钥的长度（bit）</p>
-  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="1991 年到 2026 年分解纪录从 330 bit 增长到 896 bit；512 bit 在 1999 年被越过，1024 与 2048 bit 尚未">
+  const labels = points.filter(([, , record]) => named.has(record.name)).map(([x, y, record]) => {
+    const dy = record === source.records.at(-1) ? 18 : record.name === 'RSA-129' ? 16 : -10;
+    const dx = record.name === 'RSA-129' ? 4 : -2;
+    const anchor = record.name === 'RSA-129' ? 'start' : 'end';
+    return `<text class="record-label" x="${(x + dx).toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}">${e(record.name)}</text>`;
+  }).join('');
+  return `<p class="figure-title">${e(tr('公开分解过的最大一般整数，与 RSA 密钥的长度（bit）', 'Largest publicly factored general integers vs. RSA key sizes (bits)'))}</p>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(tr('1991 年到 2026 年分解纪录从 330 bit 增长到 896 bit；512 bit 在 1999 年被越过，1024 与 2048 bit 尚未', 'Factoring records grew from 330 bits in 1991 to 896 bits in 2026; 512-bit was crossed in 1999 while 1024- and 2048-bit remain unfactored'))}">
     ${grid}<path class="axis" d="M${left} ${top}V${H - bottom}H${W - right}"/>${ticks}${keys}
     <path class="record-step" d="${steps}H${now.toFixed(1)}"/>${dots}${labels}
-    <text x="${(left + W - right) / 2}" y="${H - 4}" text-anchor="middle">年份</text>
+    <text x="${(left + W - right) / 2}" y="${H - 4}" text-anchor="middle">${e(tr('年份', 'Year'))}</text>
   </svg>
-  <p class="figure-note">${source.records.length} 个纪录，从 ${e(source.records[0].name)}（${source.records[0].bits} bit）到 ${e(last[2].name)}（${last[2].bits} bit）。最后两个用 GPU 完成，资源数字出自完成者。</p>`;
+  <p class="figure-note">${e(isEn() ? `${source.records.length} records, from ${source.records[0].name} (${source.records[0].bits} bit) to ${last[2].name} (${last[2].bits} bit). The last two used GPUs; resource figures come from the authors.` : `${source.records.length} 个纪录，从 ${source.records[0].name}（${source.records[0].bits} bit）到 ${last[2].name}（${last[2].bits} bit）。最后两个用 GPU 完成，资源数字出自完成者。`)}</p>`;
 }
 
 // Four layers of the cryptography map: uses, algorithms, hard problems, fields of mathematics.
@@ -578,9 +672,21 @@ const mapEdges = ['tls>aes chacha sha hmac rsa ecdh ecdsa mlkem', 'pki>rsa ecdsa
   'fac>ant ent qc', 'fdl>ff ant ent qc', 'edl>ag ff qc', 'prp>ff prob cc', 'hash>cc prob', 'lat>geo ent prob cc', 'dec>codes ff cc']
   .flatMap(line => { const [from, to] = line.split('>'); return to.split(' ').map(target => ({from, to: target.replace('*', ''), planned: target.endsWith('*')})); });
 
+const mapRowsEn = [
+  ['USES', 'use', [['tls', 'HTTPS', 'TLS'], ['pki', 'Certs', 'PKI'], ['im', 'Messaging', 'Signal etc.'], ['ssh', 'SSH'], ['vpn', 'VPN'], ['disk', 'Disk & File', 'Encryption'],
+    ['code', 'Code', 'Signing'], ['dns', 'DNSSEC'], ['card', 'Cards &', 'e-ID'], ['coin', 'Crypto-', 'currency']]],
+  ['ALGORITHMS', null, [['rsa', 'RSA'], ['ffdh', 'Finite-Field', 'DH, DSA'], ['ecdh', 'X25519', 'ECDH'], ['ecdsa', 'ECDSA', 'Ed25519'], ['bls', 'BLS', 'Pairing'],
+    ['aes', 'AES'], ['chacha', 'ChaCha20'], ['sha', 'SHA-2', 'SHA-3'], ['hmac', 'HMAC', 'HKDF'], ['slh', 'SLH-DSA'], ['mlkem', 'ML-KEM'], ['mldsa', 'ML-DSA'], ['hqc', 'HQC']]],
+  ['PROBLEMS', null, [['fac', 'Factoring'], ['fdl', 'Finite-Field', 'Discrete Log'], ['edl', 'Elliptic-Curve', 'Discrete Log'], ['prp', 'PRP / PRF', 'Symmetric'], ['hash', 'Collision &', 'Preimage'],
+    ['lat', 'Lattices', 'LWE, SIS'], ['dec', 'Error-Correcting', 'Decoding']]],
+  ['MATHEMATICS', 'math', [['ant', 'Analytic NT', 'Primes, Smooth'], ['ent', 'Algebraic NT', 'Number Fields'], ['qc', 'Quantum', 'Abelian HSP'], ['ag', 'Alg. Geometry', 'Curves, Pairings'],
+    ['ff', 'Finite Fields', '& Algebra'], ['prob', 'Prob. & Fourier', 'Discrete Gauss'], ['cc', 'Complexity', 'One-Way Funcs'], ['geo', 'Geom. of Numbers', 'Minkowski, LLL'], ['codes', 'Coding Theory', 'Linear Codes']]],
+];
+
 function cryptoMapFigure() {
+  const rows = isEn() ? mapRowsEn : mapRows;
   const W = 900, side = 6, nodeH = 42, rowY = [26, 186, 346, 506], H = rowY.at(-1) + nodeH + 6, at = {};
-  const nodes = mapRows.map(([label, rowKind, row], r) => {
+  const nodes = rows.map(([label, rowKind, row], r) => {
     const slot = (W - 2 * side) / row.length, gap = row.length > 10 ? 7 : 10;
     const boxes = row.map(([id, first, second], i) => {
       const x = side + i * slot + gap / 2, w = slot - gap, y = rowY[r], kind = rowKind ?? mapKind[id];
@@ -589,16 +695,16 @@ function cryptoMapFigure() {
         : `<text x="${(x + w / 2).toFixed(1)}" y="${y + 26}" text-anchor="middle">${e(first)}</text>`;
       return `<g class="map-node k-${kind}" data-node="${id}"><title>${e([first, second].filter(Boolean).join(' '))}</title><rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${nodeH}" rx="6"/>${text}</g>`;
     }).join('');
-    return `<text class="map-layer" x="${side}" y="${rowY[r] - 8}">${label}</text>${boxes}`;
+    return `<text class="map-layer" x="${side}" y="${rowY[r] - 8}">${e(label)}</text>${boxes}`;
   }).join('');
   const edges = mapEdges.map(({from, to, planned}) => {
     const a = at[from], b = at[to], mid = (a.bottom + b.top) / 2, kind = a.kind === 'use' ? b.kind : a.kind;
     return `<path class="map-edge k-${kind}${planned ? ' planned' : ''}" data-a="${from}" data-b="${to}" d="M${a.cx.toFixed(1)} ${a.bottom}C${a.cx.toFixed(1)} ${mid} ${b.cx.toFixed(1)} ${mid} ${b.cx.toFixed(1)} ${b.top}"/>`;
   }).join('');
-  return `<p class="figure-title">用途、算法、难题与数学：自上而下，连线表示“依赖”</p>
-  <div class="map-scroll"><svg class="crypto-map" viewBox="0 0 ${W} ${H}" role="img" aria-label="四层地图：十种用途连到十三种算法，算法连到七类难题，难题连到九个数学领域">${edges}${nodes}</svg></div>
-  <ul class="figure-legend"><li><i class="k-sym"></i>对称密码与哈希：量子计算机只给平方根级加速</li><li><i class="k-shor"></i>Shor 算法能破的公钥体制与难题</li><li><i class="k-pq"></i>后量子体制与难题</li><li><i class="k-planned"></i>标准已定，部署刚开始</li></ul>
-  <p class="figure-note">把指针移到或点按任一方块，只显示经过它的路径；再点一次或点空白处恢复。</p>`;
+  return `<p class="figure-title">${e(tr('用途、算法、难题与数学：自上而下，连线表示“依赖”', 'Uses, Algorithms, Hard Problems & Mathematics: edges denote “depends on”'))}</p>
+  <div class="map-scroll"><svg class="crypto-map" viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(tr('四层地图：十种用途连到十三种算法，算法连到七类难题，难题连到九个数学领域', 'Four-layer map: 10 applications linked to 13 algorithms, 7 hard problems, and 9 fields of mathematics'))}">${edges}${nodes}</svg></div>
+  <ul class="figure-legend"><li><i class="k-sym"></i>${e(tr('对称密码与哈希：量子计算机只给平方根级加速', 'Symmetric & hash: at most Grover square-root speedup'))}</li><li><i class="k-shor"></i>${e(tr('Shor 算法能破的公钥体制与难题', 'Public-key schemes & problems broken by Shor'))}</li><li><i class="k-pq"></i>${e(tr('后量子体制与难题', 'Post-quantum schemes & problems'))}</li><li><i class="k-planned"></i>${e(tr('标准已定，部署刚开始', 'Standardized; deployment underway'))}</li></ul>
+  <p class="figure-note">${e(tr('把指针移到或点按任一方块，只显示经过它的路径；再点一次或点空白处恢复。', 'Hover or click any box to highlight only paths passing through it; click again or on empty space to reset.'))}</p>`;
 }
 
 // Pointing at (or tapping) a node of the map shows only the paths through it: everything above it
@@ -692,23 +798,69 @@ function layeredMapFigure(rows, kindMap, edgeList, {title, aria, legend, note}) 
   <p class="figure-note">${e(note)}</p>`;
 }
 
+const factorMapRowsEn = [
+  ['MATHEMATICS', 'math', [
+    ['ent', 'Elementary NT', 'CRT, Quad. Residues'],
+    ['ant', 'Analytic NT', 'Smoothness, L-Funcs'],
+    ['algnt', 'Algebraic NT', 'Number Fields, Class Grp'],
+    ['ag', 'Alg. Geometry', 'Elliptic Curves'],
+    ['lat', 'Lattices', 'Minkowski, LLL/Gauss'],
+    ['qc', 'Quantum & Comp.', 'QFT, Hidden Subgroup'],
+  ]],
+  ['MECHANISMS', null, [
+    ['m_ord', 'Mod-p Collisions', 'Symmetry Breaking → gcd'],
+    ['m_sq', 'Square Congruence', 'x²≡y² / Ambiguous Forms'],
+    ['m_nf', 'Field Homomorphism', '2-Side Smooth + Quad. Char'],
+    ['m_derand', 'Zero Density & Sums', 'Avoid Siegel Zero / Derand'],
+    ['m_lat', 'Short Vectors → ℤ', 'Small-Root / 2D Lattice'],
+    ['m_qft', 'Quantum Interference', 'Order Finding / Rel. Lattice'],
+  ]],
+  ['ALGORITHMS', null, [
+    ['a_rho', 'Pollard ρ', 'p−1, p+1'],
+    ['a_ecm', 'Elliptic Curve', 'ECM'],
+    ['a_qs', 'QS & Class Grp', 'QS / LP92'],
+    ['a_nfs', 'Number Field Sieve', 'GNFS / SNFS'],
+    ['a_hh', 'Harvey–Hittmeir', 'Deterministic N^(1/5)'],
+    ['a_cop', 'Coppersmith', 'Boneh–Durfee'],
+    ['a_cog', 'Cogentic 2026', 'L[1/3] / Det. Subexp'],
+    ['a_shor', 'Shor & Regev', 'Quantum Factoring'],
+  ]],
+  ['OPEN WALLS', 'use', [
+    ['w_short', 'Short-Interval Smooth', 'Rigorous ECM'],
+    ['w_l13', 'L[1/3] Balance Wall', 'No Frobenius / Carries'],
+    ['w_const', 'Constants & Audits', 'C=105 / Lean'],
+    ['w_qnr', 'Det. Nonresidue', 'Subexp → Poly'],
+    ['w_shift', 'Shift Polynomials', 'Automated Sublattices'],
+    ['w_qbound', 'Quantum-Classical', 'Fault Tolerance / Bounds'],
+  ]],
+];
+
 function factoringMathMapFigure() {
-  return layeredMapFigure(factorMapRows, factorMapKind, factorMapEdges, {
-    title: '数学分支、核心机制、代表算法与研究边界：自上而下，连线表示“驱动或受限于”',
-    aria: '四层研究地图：六大数学分支连到六类核心机制，再到八组代表算法，最后连到六个开放边界与研究入口',
-    legend: '<li><i class="k-sym"></i>依赖小因子或群阶光滑的方法</li><li><i class="k-shor"></i>筛法、数域、类群与无条件解析路线</li><li><i class="k-pq"></i>格约化、确定性几何与量子交叉路线</li>',
-    note: '把指针移到或点按任一方块，只显示经过它的数学依赖链；再点一次或点空白处恢复。',
+  return layeredMapFigure(isEn() ? factorMapRowsEn : factorMapRows, factorMapKind, factorMapEdges, {
+    title: tr('数学分支、核心机制、代表算法与研究边界：自上而下，连线表示“驱动或受限于”', 'Mathematical Branches, Mechanisms, Representative Algorithms & Open Walls'),
+    aria: tr('四层研究地图：六大数学分支连到六类核心机制，再到八组代表算法，最后连到六个开放边界与研究入口', 'Four-layer research map linking 6 mathematical branches, 6 mechanisms, 8 algorithm families, and 6 open boundaries'),
+    legend: isEn()
+      ? '<li><i class="k-sym"></i>Small-factor or smooth-order methods</li><li><i class="k-shor"></i>Sieves, number fields, class groups & analytic routes</li><li><i class="k-pq"></i>Lattices, deterministic geometry & quantum routes</li>'
+      : '<li><i class="k-sym"></i>依赖小因子或群阶光滑的方法</li><li><i class="k-shor"></i>筛法、数域、类群与无条件解析路线</li><li><i class="k-pq"></i>格约化、确定性几何与量子交叉路线</li>',
+    note: tr('把指针移到或点按任一方块，只显示经过它的数学依赖链；再点一次或点空白处恢复。', 'Hover or click any box to highlight its dependency chain; click again or on empty space to reset.'),
   });
 }
 
 function cogenticBreakdownFigure() {
-  const rows = [
+  const rows = isEn() ? [
+    {label: 'Original params: self-recursion (k=2)', val: 101.79, note: 'c_cap 21.0 × 4.847 (paper rounds 104 → 105)', color: 'var(--fig-1)'},
+    {label: 'Original params: dense GF(2) elim.', val: 54.0, note: '3β = 54.0 (paper writes 55)', color: 'var(--fig-5)'},
+    {label: 'Original params: descent tree', val: 40.84, note: '(21.0 + 2.0) / (1 − (1/12)^(1/3))', color: 'var(--fig-5)'},
+    {label: 'Tuned (margin-preserving): k=2', val: 76.54, note: 'c_cap 15.79 × 4.847 (~25% reduction)', color: 'var(--fig-2)'},
+    {label: 'Tuned + hypothetical k=4 recursion', val: 42.67, note: '15.79 × 2.702 (GF(2) elim. 38.2 close behind)', color: 'var(--fig-3)'},
+    {label: 'Tuned + hypothetical k=8 recursion', val: 38.16, note: 'Self-recursion drops to 31.6; 3β=38.2 dominates', color: 'var(--fig-4)'},
+  ] : [
     {label: '论文原参数：平滑比自递归 (k=2)', val: 101.79, note: 'c_cap 21.0 × 4.847（论文取整 104→105）', color: 'var(--fig-1)'},
     {label: '论文原参数：稠密 GF(2) 高斯消元', val: 54.0, note: '3β = 54.0（论文写 55）', color: 'var(--fig-5)'},
     {label: '论文原参数：下降树递归', val: 40.84, note: '(21.0 + 2.0) / (1 − (1/12)^(1/3))', color: 'var(--fig-5)'},
     {label: '保余量调参后：自递归 (δ=0.29, β=12.72)', val: 76.54, note: 'c_cap 15.79 × 4.847（降幅约 25%）', color: 'var(--fig-2)'},
     {label: '保余量调参 + 假设 k=4 递归', val: 42.67, note: '15.79 × 2.702（高斯消元 38.2 紧随其后）', color: 'var(--fig-3)'},
-    {label: '保余量调参 + 假设 k=8 递归', val: 38.16, note: '自递归降至 31.6，稠密消元 3β=38.2 成为新瓶颈', color: 'var(--fig-4)'},
+    {label: '保余量调参 + 假设 k=8 递归', val: 38.16, note: '自递归降至 31.6，稠密消元 38.2 成为新瓶颈', color: 'var(--fig-4)'},
   ];
   const W = 720, H = 264, left = 258, right = 16, top = 16, rowH = 38, maxV = 110;
   const scale = v => (v / maxV) * (W - left - right - 44);
@@ -720,9 +872,9 @@ function cogenticBreakdownFigure() {
       <text x="${(left + bw + 6).toFixed(1)}" y="${y + 16}" class="dg-t">${r.val.toFixed(1)}</text>
       <text x="${left}" y="${y + 32}" class="dg-s">${e(r.note)}</text>`;
   }).join('');
-  return `<p class="figure-title">Cogentic 随机 L_N[1/3, C] 的常数拆解与瓶颈转移（主项指数常数 C）</p>
-  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="条形图比较 Cogentic 原参数 101.8、保余量调参 76.5 及结构减税后的主项指数常数">${bars}</svg>
-  <p class="figure-note">由 algorithms/cogentic_param_audit.py 按 Definition 2.7、Lemma 2.8 与 Section 6 的渐近主项算得。原参数下 101.8 的绝大部分来自 1/(1 − 2^(−1/3)) ≈ 4.847 倍的自递归放大。</p>`;
+  return `<p class="figure-title">${e(tr('Cogentic 随机 L_N[1/3, C] 的常数拆解与瓶颈转移（主项指数常数 C）', 'Cogentic Randomized L_N[1/3, C] Constant Breakdown & Bottleneck Shift'))}</p>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(tr('条形图比较 Cogentic 原参数 101.8、保余量调参 76.5 及结构减税后的主项指数常数', 'Bar chart comparing Cogentic original constant 101.8, margin-preserving tuning 76.5, and higher-arity recursion'))}">${bars}</svg>
+  <p class="figure-note">${e(tr('由 algorithms/cogentic_param_audit.py 按 Definition 2.7、Lemma 2.8 与 Section 6 的渐近主项算得。原参数下 101.8 的绝大部分来自 1/(1 − 2^(−1/3)) ≈ 4.847 倍的自递归放大。', 'Computed by algorithms/cogentic_param_audit.py from Definition 2.7, Lemma 2.8, and Section 6 leading asymptotics. Most of the original 101.8 stems from the 1/(1 − 2^(−1/3)) ≈ 4.847× self-recursion multiplier.'))}</p>`;
 }
 
 function coppersmithSublatticeFigure() {
@@ -736,25 +888,25 @@ function coppersmithSublatticeFigure() {
   const asym = [
     [1 - Math.SQRT1_2, '1 − 1/√2 ≈ 0.2929', 'var(--fig-1)'],
     [(7 - 2 * Math.sqrt(7)) / 6, '(7−2√7)/6 ≈ 0.2847', 'var(--fig-2)'],
-    [0.25, '仅 x-移位 = 0.2500', 'var(--fig-5)'],
-  ].map(([v, lbl, col]) => `<path class="key-line" stroke="${col}" d="M${left} ${Y(v).toFixed(1)}H${W - right}"/><text class="key-label" style="fill:${col}" x="${W - right + 6}" y="${(Y(v) + 4).toFixed(1)}">${lbl}</text>`).join('');
+    [0.25, tr('仅 x-移位 = 0.2500', 'x-shifts only = 0.2500'), 'var(--fig-5)'],
+  ].map(([v, lbl, col]) => `<path class="key-line" stroke="${col}" d="M${left} ${Y(v).toFixed(1)}H${W - right}"/><text class="key-label" style="fill:${col}" x="${W - right + 6}" y="${(Y(v) + 4).toFixed(1)}">${e(lbl)}</text>`).join('');
   const pathOf = pts => pts.map(([m, v], i) => `${i ? 'L' : 'M'}${X(m).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
   const dotsOf = (pts, col) => pts.map(([m, v]) => `<circle cx="${X(m).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.2" fill="${col}"><title>m=${m}, δ*=${v.toFixed(6)}</title></circle>`).join('');
-  return `<p class="figure-title">标准 RSA（α = 1, γ = 1/2）下有限阶 m 的小私钥上界 δ*(m)</p>
-  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="随格参数 m 从 1 增至 40，自动剪枝子格上界在 m=3 即越过 0.25 达到 6/23，持续领先矩形移位并收敛到 0.2929">
+  return `<p class="figure-title">${e(tr('标准 RSA（α = 1, γ = 1/2）下有限阶 m 的小私钥上界 δ*(m)', 'Finite-order small private exponent bound δ*(m) for standard RSA (α = 1, γ = 1/2)'))}</p>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(tr('随格参数 m 从 1 增至 40，自动剪枝子格上界在 m=3 即越过 0.25 达到 6/23，持续领先矩形移位并收敛到 0.2929', 'As shift order m grows from 1 to 40, the pruned sublattice beats 0.25 at m=3 (6/23) and converges to 0.2929'))}">
     ${grid}<path class="axis" d="M${left} ${top}V${H - bottom}H${W - right}"/>${ticks}${asym}
     <path class="curve" stroke="var(--fig-2)" d="${pathOf(ptsRect)}"/>${dotsOf(ptsRect, 'var(--fig-2)')}
     <path class="curve" stroke="var(--fig-1)" d="${pathOf(ptsPruned)}"/>${dotsOf(ptsPruned, 'var(--fig-1)')}
-    <text x="${(left + W - right) / 2}" y="${H - 4}" text-anchor="middle">移位阶数 m</text>
+    <text x="${(left + W - right) / 2}" y="${H - 4}" text-anchor="middle">${e(tr('移位阶数 m', 'Shift order m'))}</text>
   </svg>
-  <ul class="figure-legend"><li><i style="background:var(--fig-1)"></i>不动点自动剪枝子格（保留 diag &lt; e^m 的行）</li><li><i style="background:var(--fig-2)"></i>全矩形 y-移位（最优整数 t）</li></ul>
-  <p class="figure-note">由 algorithms/coppersmith_explorer.py 用精确有理数 Fraction 算得：m = 3 时剪枝子格自动选出 11 维格给出 6/23 ≈ 0.2609，而矩形移位要到 m = 5（27 维）才首次超过 0.25。</p>`;
+  <ul class="figure-legend"><li><i style="background:var(--fig-1)"></i>${e(tr('不动点自动剪枝子格（保留 diag < e^m 的行）', 'Fixed-point pruned sublattice (rows with diag < e^m)'))}</li><li><i style="background:var(--fig-2)"></i>${e(tr('全矩形 y-移位（最优整数 t）', 'Full rectangular y-shifts (optimal integer t)'))}</li></ul>
+  <p class="figure-note">${e(tr('由 algorithms/coppersmith_explorer.py 用精确有理数 Fraction 算得：m = 3 时剪枝子格自动选出 11 维格给出 6/23 ≈ 0.2609，而矩形移位要到 m = 5（27 维）才首次超过 0.25。', 'Computed in exact Fraction arithmetic by algorithms/coppersmith_explorer.py: at m = 3 the pruned sublattice finds an 11-dimensional lattice achieving 6/23 ≈ 0.2609, whereas rectangular shifts need m = 5 (dim 27) to pass 0.25.'))}</p>`;
 }
 
 const figures = {
   'factorization-experiment-map': () => `<a class="experiment-map-link" href="assets/factorization-experiment-map.svg" target="_blank" rel="noopener noreferrer">
-    <img src="assets/factorization-experiment-map.svg" alt="六条整数分解实验方向，按研究对象、已有结果和待验证问题排列。下表逐项说明并链接到相关章节。">
-    <span>打开可缩放原图</span>
+    <img src="assets/factorization-experiment-map.svg" alt="${e(tr('六条整数分解实验方向，按研究对象、已有结果和待验证问题排列。下表逐项说明并链接到相关章节。', 'Six integer-factorization experimental directions organized by target, verified results, and open questions.'))}">
+    <span>${e(tr('打开可缩放原图', 'Open zoomable SVG'))}</span>
   </a>`,
   'difficulty-curves': difficultyFigure,
   'case-2018-bits': bitsFigure,

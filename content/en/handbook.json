@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-28",
+  "title": "Integer Algorithm Principles Handbook",
+  "chapters": [
+    {
+      "id": "primality",
+      "number": "01",
+      "title": "Primality & Property Testing",
+      "question": "Is it prime, and what certificate can we produce?",
+      "description": "From trial division to probabilistic witnesses, polynomial congruences, and verifiable certificates — separating decision from construction."
+    },
+    {
+      "id": "preprocessing",
+      "number": "02",
+      "title": "Preprocessing & Basic Splits",
+      "question": "What cheap structural checks come first?",
+      "description": "Trial division, perfect powers, and Fermat's difference of squares before committing to heavier search."
+    },
+    {
+      "id": "small-factor",
+      "number": "03",
+      "title": "Small-Factor Search",
+      "question": "Without knowing p, how do we exploit group structure mod p?",
+      "description": "Collisions, smooth group orders, and random elliptic curves — why runtime tracks the hidden factor p."
+    },
+    {
+      "id": "sieve",
+      "number": "04",
+      "title": "Sieves for General Integers",
+      "question": "How do many smooth relations combine into a factor?",
+      "description": "Smoothness, GF(2) linear algebra, and congruences of squares across QS, GNFS, and special-form SNFS."
+    },
+    {
+      "id": "structured",
+      "number": "05",
+      "title": "RSA Structure & Side Information",
+      "question": "What does leaked key data or shared structure unlock?",
+      "description": "Shared factors, Coppersmith small roots, continued fractions, CRT faults, and key reductions with exact hypotheses."
+    },
+    {
+      "id": "quantum",
+      "number": "06",
+      "title": "Quantum Order Finding & Lattice Post-Processing",
+      "question": "What structural information does quantum interference extract?",
+      "description": "Shor's and Regev's mathematical pipelines, resource models, and why classical simulation cannot match them."
+    },
+    {
+      "id": "frontier",
+      "number": "07",
+      "title": "Rigorous Bounds & Research Frontier",
+      "question": "What has been proved unconditionally, and what is still unverified?",
+      "description": "Deterministic and unconditional randomized bounds, batch/GPU NFS, and lattice/neural proposals with explicit evidence tiers."
+    }
+  ]
+}

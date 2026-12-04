@@ -8,6 +8,7 @@ import {createHash} from 'node:crypto';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import * as lib from '../web/lib.js';
 import * as bookModule from '../web/book.js';
+import * as i18n from '../web/i18n.js';
 import * as native from '../web/native.js';
 import * as record from '../web/experiment-record.js';
 import * as problems from '../web/problem-library.js';
@@ -28,7 +29,7 @@ async function browser(hash,{authenticated=false,initialJob=null}={}){
  const dom=new JSDOM(markup,{url:`https://int-fac.lookeng.cn/${hash}`,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:console});
  const window=dom.window;
  window.scrollTo=()=>{};window.HTMLElement.prototype.scrollIntoView=()=>{};
- Object.assign(window,lib,native,record,problems,bookModule,{e:lib.escapeHTML});
+ Object.assign(window,lib,native,record,problems,bookModule,i18n,{e:lib.escapeHTML});
  window.Worker=class{constructor(...args){workers.push(args);throw Error('Selecting a problem must not start a worker');}};
  const json=value=>new Response(JSON.stringify(value));
  const fetch=async(input,options={})=>{

@@ -1,0 +1,271 @@
+[
+  {
+    "id": "trial-prime",
+    "title": "Trial-Division Primality Test: Why Checking Up to the Square Root Suffices",
+    "chapter": "primality",
+    "kind": "decision",
+    "intuition": "If N is composite, it can be written as a product N = u × v (2 ≤ u ≤ v), where the smaller factor u cannot exceed √N. Therefore, verifying that no integer (or prime) from 2 to ⌊√N⌋ divides N is sufficient to prove that N is prime.",
+    "pseudocode": "Algorithm TrialPrimality(N)\nInput: integer N\nOutput: PRIME, or (COMPOSITE, factor d)\n\n1. If N < 2: return NOT_PRIME\n2. If N ∈ {2, 3}: return PRIME\n3. If N mod 2 = 0: return (COMPOSITE, 2)\n4. limit ← ⌊√N⌋        // Use exact integer square root isqrt(N)\n5. d ← 3\n6. While d ≤ limit:\n     If N mod d = 0:\n       return (COMPOSITE, d)\n     d ← d + 2\n7. Return PRIME",
+    "math": [
+      {
+        "label": "Why checking up to √N suffices",
+        "formula": "N = u·v (2 ≤ u ≤ v) ⇒ u² ≤ u·v = N ⇒ u ≤ ⌊√N⌋",
+        "explanation": "The smallest nontrivial factor of any composite number is prime and cannot exceed ⌊√N⌋. Thus testing only primes up to ⌊√N⌋ suffices; in practice, if you prefer not to precompute a prime table, testing 2 followed by all odd integers is equally correct, at the cost of extra divisions by odd composites."
+      },
+      {
+        "label": "Integer loop bound (avoid floating-point sqrt)",
+        "formula": "Loop condition: d ≤ isqrt(N) or d·d ≤ N (equality is mandatory)",
+        "explanation": "Converting large integers to floating-point loses precision and corrupts the bound. Equality must never be dropped: for a prime square such as 49 = 7 × 7, the sole nontrivial factor sits right at d = √N."
+      },
+      {
+        "label": "Why it fails for large integers",
+        "formula": "Bit length L = ⌊log₂N⌋ + 1 ⇒ √N ≈ 2^(L/2)",
+        "explanation": "Every 2 additional bits in N double the number of trial divisions. For a 128-bit integer, √N ≈ 2^64, which would take centuries on a single core; hence trial division is only practical for small numbers or stripping tiny factors before heavier factoring algorithms."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Handle edge cases and even numbers",
+        "body": "Reject N < 2; accept 2 and 3 directly; if N is any other even integer, immediately return factor 2."
+      },
+      {
+        "title": "Trial-divide odd integers from d = 3 with step +2",
+        "body": "Iterate over odd candidates d = 3, 5, 7, … and compute N mod d. As soon as the remainder is 0, d is a nontrivial factor—halt immediately and report COMPOSITE."
+      },
+      {
+        "title": "Confirm primality past ⌊√N⌋",
+        "body": "If the loop finishes naturally (d > ⌊√N⌋) without finding a divisor, no nontrivial factor exists and N is guaranteed to be prime."
+      }
+    ],
+    "example": {
+      "input": "Primary example N = 97; boundary counterexample N = 49.",
+      "walkthrough": [
+        "Compute the exact integer square root: ⌊√97⌋ = 9.",
+        "Trial-divide by d = 2, 3, 5, 7, 9: 97 mod d yields 1, 1, 2, 6, 7 respectively, all nonzero.",
+        "The next odd integer is d = 11 > 9, so the loop ends and 97 is confirmed prime.",
+        "By contrast, for N = 49: ⌊√49⌋ = 7; at the boundary d = 7, 49 mod 7 = 0, proving 49 is composite with factor 7."
+      ],
+      "result": "97 is prime; 49 = 7 × 7 is composite.",
+      "verification": "isqrt(97) = 9, isqrt(49) = 7; recompute each remainder above and verify 7 × 7 = 49."
+    },
+    "correctness": "Every composite number has a prime factor ≤ ⌊√N⌋, so scanning completely up to ⌊√N⌋ can never miss a composite; conversely, any 2 ≤ d < N dividing N directly certifies compositeness.",
+    "complexityNote": "In the worst case (a prime or a product of two large primes), this requires O(√N) = O(2^(L/2)) modular reductions, which is exponential in the input bit length L.",
+    "pitfalls": [
+      "Writing d < ⌊√N⌋ instead of d ≤ ⌊√N⌋ misclassifies prime squares such as 49 and 121 as prime.",
+      "Computing the loop bound for large integers with floating-point math.sqrt(N) fails due to 53-bit significand truncation; always use exact integer square root isqrt(N).",
+      "Factoring preprocessors often stop early at a fixed bound B; finding no divisor then only proves 'no prime factor ≤ B', not that the cofactor is prime."
+    ],
+    "relatedIds": [
+      "trial-division",
+      "primality",
+      "aks"
+    ],
+    "sourceUrls": [
+      "https://cacr.uwaterloo.ca/hac/about/chap4.pdf",
+      "https://cacr.uwaterloo.ca/hac/about/chap3.pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "primality",
+    "title": "Miller–Rabin: Finding Compositeness Witnesses via Squaring Chains",
+    "chapter": "primality",
+    "kind": "decision",
+    "intuition": "For an odd prime N, the only square roots of 1 in the multiplicative group mod N are +1 and −1. Miller–Rabin writes N − 1 = 2^s · d (with d odd) and repeatedly squares starting from x₀ = a^d mod N: if the chain fails to end at 1 (violating Fermat's Little Theorem), or reaches 1 by squaring a value other than ±1 (a nontrivial square root of 1), N is conclusively proved composite.",
+    "pseudocode": "Algorithm MillerRabin(N, bases)\nInput: odd integer N > 2, list of bases\nOutput: COMPOSITE(witness a) or PROBABLE_PRIME / PRIME\n\n1. Write N - 1 = 2^s · d with d odd\n2. For each base a ∈ bases:\n     a ← a mod N; if a ∈ {0, 1, N - 1}, continue\n     x ← a^d mod N\n     If x = 1 or x = N - 1: continue to next base\n     For r = 1 to s - 1:\n       x ← x^2 mod N\n       If x = N - 1: break inner loop (base passes)\n       If x = 1: return (COMPOSITE, a)    // Previous x was a nontrivial square root of 1!\n     If N - 1 was never hit in inner loop:\n       return (COMPOSITE, a)              // Violates the strong Fermat condition\n3. If N < 2^64 and the 7 deterministic bases are used: return PRIME\n4. Otherwise return PROBABLE_PRIME",
+    "math": [
+      {
+        "label": "Factoring N − 1 into a power of 2 times an odd number",
+        "formula": "N − 1 = 2^s · d (d odd); x₀ = a^d mod N, x_{j+1} = x_j² mod N",
+        "explanation": "Traversing the squaring chain x₀ → x₁ → … → x_s = a^(N−1) costs just one modular exponentiation plus at most s − 1 squarings. If N is prime, the chain either starts at x₀ = 1 or must pass through N − 1 ≡ −1 before reaching 1."
+      },
+      {
+        "label": "Strong pseudoprime condition and nontrivial square roots",
+        "formula": "x₀ ≡ 1 (mod N) or ∃0 ≤ j < s such that x_j ≡ −1 (mod N)",
+        "explanation": "If x_j ≠ ±1 yet x_j² ≡ 1 (mod N), then N divides (x_j − 1)(x_j + 1) without dividing either factor, and gcd(x_j − 1, N) even splits N directly. Most composites, however, fail at the tail with x_s ≠ 1 (Fermat failure), which proves compositeness without yielding a factor."
+      },
+      {
+        "label": "One-sided error bound and 64-bit deterministic bases",
+        "formula": "t random bases ⇒ Pr[composite passes all] ≤ 4^(−t); for N < 2^64, {2, 325, 9375, 28178, 450775, 9780504, 1795265022} is deterministic",
+        "explanation": "Rabin proved that for any odd composite N, at least 3/4 of the bases in (ℤ/Nℤ)* are strong compositeness witnesses. Each additional independent random base cuts the false-positive probability by at least a factor of 4. For all integers below 2^64, the 7 bases above have been exhaustively verified to admit no counterexamples."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Quick small-prime filter and factor out 2^s from N − 1",
+        "body": "Screen out most composites with a small prime table, then repeatedly shift N − 1 right to extract the largest power 2^s and the odd part d."
+      },
+      {
+        "title": "Compute the starting point x₀ = a^d mod N",
+        "body": "For each base a, compute x₀ via binary modular exponentiation. If x₀ is already 1 or N − 1, this round passes immediately."
+      },
+      {
+        "title": "Square s − 1 times and inspect the trajectory",
+        "body": "Check after every squaring: hitting N − 1 guarantees all later terms are 1, so this round passes; hitting 1 early exposes a nontrivial square root of 1 and proves compositeness immediately; finishing all squarings without seeing N − 1 also proves compositeness."
+      },
+      {
+        "title": "Conclude based on base selection",
+        "body": "Any failing base proves N is 100% composite. If all bases pass, N is provably prime for N < 2^64 with the 7 deterministic bases, and a high-confidence probable prime for larger N."
+      }
+    ],
+    "example": {
+      "input": "N = 1373653 (= 829 × 1657); test bases a = 2 and a = 325 in order.",
+      "walkthrough": [
+        "Decompose N − 1 = 1373652 = 2² × 343413, giving s = 2 and d = 343413.",
+        "Base a = 2: x₀ = 2^343413 mod N = 890592; squaring once gives x₁ = 1373652 ≡ −1 (mod N), so base 2 is fooled.",
+        "Next base a = 325: x₀ = 325^343413 mod N = 1202878; squaring once gives x₁ = 73782 ≠ −1.",
+        "All s − 1 = 1 squarings finish without hitting −1, so 325 is a rigorous compositeness witness proving 1373653 is composite."
+      ],
+      "result": "1373653 is composite (witness base 325; true factorization 829 × 1657).",
+      "verification": "829 × 1657 = 1373653; 2^343413 mod N = 890592, 890592² mod N = 1373652; 325^343413 mod N = 1202878, 1202878² mod N = 73782."
+    },
+    "correctness": "A prime never triggers a failure branch, so any witness is a strict proof of compositeness; a composite passes t independent random rounds with probability at most 4^(−t).",
+    "complexityNote": "For an L-bit integer, each round performs O(L) modular multiplications, totaling O(t · L · M(L)) for t rounds—O(t L³) with schoolbook multiplication—making thousand-bit tests take only milliseconds.",
+    "pitfalls": [
+      "A compositeness witness a (such as 325 above) only proves N is not prime; it is almost never a factor of N.",
+      "The 7-base deterministic set is valid only for N < 2^64; beyond 64 bits it can no longer be claimed deterministic.",
+      "Using only a fixed public set of bases on arbitrarily large inputs allows adversaries to craft strong pseudoprimes that fool every fixed base; production systems should include random bases."
+    ],
+    "relatedIds": [
+      "trial-prime",
+      "pocklington",
+      "aks",
+      "pollard-rho"
+    ],
+    "sourceUrls": [
+      "https://math.nyu.edu/~goodman/teaching/Algebra_2_2021/MillerRabinTest.pdf",
+      "https://www.sciencedirect.com/science/article/pii/0022314X80900840",
+      "https://miller-rabin.appspot.com/",
+      "https://www.cecm.sfu.ca/Pseudoprimes/index-2-to-64.html",
+      "https://cacr.uwaterloo.ca/hac/about/chap4.pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "pocklington",
+    "title": "Pocklington: Constructing Primality Proofs from Known Factors of N − 1",
+    "chapter": "primality",
+    "kind": "decision",
+    "intuition": "If every prime factor p of N satisfies F | (p − 1) for a known integer F > √N, then p ≥ F + 1 > √N, so N cannot have two or more prime factors and must be prime. Pocklington's theorem enforces this order lower bound via modular exponentiation and gcd checks, cleanly separating proof construction from independent verification.",
+    "pseudocode": "Algorithm PocklingtonVerify(N, F_factors, witnesses)\nInput: odd N > 2; list of proven prime factors of F = ∏ q_i^{e_i}; witness base a_i for each q_i\nOutput: PROVEN_PRIME or INVALID\n\n1. F ← ∏ q_i^{e_i}\n2. If (N - 1) mod F ≠ 0 or F^2 ≤ N:\n     return INVALID                        // Must satisfy F | (N - 1) and F > √N\n3. For each distinct prime factor q_i in F_factors:\n     Confirm q_i itself has a primality proof (recursive certificate or small prime)\n     a ← witnesses[q_i]\n     If a^(N - 1) mod N ≠ 1:\n       return INVALID\n     If gcd(a^((N - 1)/q_i) - 1, N) ≠ 1:\n       return INVALID\n4. Return PROVEN_PRIME",
+    "math": [
+      {
+        "label": "Partial factorization threshold F > √N",
+        "formula": "N − 1 = F · R, F = ∏ q_i^{e_i}, F² > N",
+        "explanation": "A full factorization of N − 1 is unnecessary; you only need the product F of proven prime-power factors to exceed √N, leaving the cofactor R unfactored."
+      },
+      {
+        "label": "Lower-bounding every prime factor via multiplicative order",
+        "formula": "a_i^(N−1) ≡ 1 (mod N) and gcd(a_i^((N−1)/q_i) − 1, N) = 1 ⇒ q_i^{v_{q_i}(N−1)} | (p − 1)",
+        "explanation": "For any prime p | N, the first condition shows the order of a_i mod p divides N − 1, while the second shows it does not divide (N − 1)/q_i. Thus the full power of q_i dividing N − 1 (hence at least q_i^{e_i}) must divide p − 1. Combining all q_i yields F | (p − 1), so p ≥ F + 1 > √N."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Factor N − 1 until F² > N",
+        "body": "Factor N − 1 and accumulate prime powers q_i^{e_i} until their product F satisfies F² > N."
+      },
+      {
+        "title": "Recursively prove each q_i is prime",
+        "body": "For larger q_i, recursively generate Pocklington certificates to build a proof tree whose leaves are known small primes (a Pratt certificate)."
+      },
+      {
+        "title": "Find and verify witness bases a_i",
+        "body": "Search for a base a_i for each q_i satisfying both the Fermat congruence and the gcd check. A verifier given the certificate needs only O(log N) modular exponentiations and gcds to independently confirm N is prime."
+      }
+    ],
+    "example": {
+      "input": "N = 97, N − 1 = 96; take partial factorization F = 32 = 2⁵, R = 3.",
+      "walkthrough": [
+        "Check the threshold: 2 is prime, 32 divides 96, and 32² = 1024 > 97, so factoring out 3 is unnecessary.",
+        "Choose base a = 5: 5⁹⁶ mod 97 = 1, satisfying the Fermat condition.",
+        "Compute (N − 1)/2 = 48: 5⁴⁸ mod 97 = 96, and gcd(96 − 1, 97) = gcd(95, 97) = 1.",
+        "Therefore every prime factor p of 97 satisfies 32 | (p − 1) ⇒ p ≥ 33 > √97, proving 97 is prime."
+      ],
+      "result": "F = 32 together with a = 5 forms a complete deterministic primality certificate for 97.",
+      "verification": "96 = 32 × 3, 32² = 1024 > 97; 5⁹⁶ mod 97 = 1, 5⁴⁸ mod 97 = 96, gcd(96 − 1, 97) = gcd(95, 97) = 1."
+    },
+    "correctness": "The proof is entirely elementary and airtight: once every equation and sub-certificate passes verification, N's primality is a logical necessity regardless of how the witnesses were discovered.",
+    "complexityNote": "Verifying a certificate takes polynomial time in the bit length L, but constructing one requires factoring more than half of N − 1, which has no polynomial-time guarantee for general large N.",
+    "pitfalls": [
+      "If any prime factor q_i of F is only tested probabilistically rather than recursively proved, the certificate is not a rigorous proof.",
+      "Getting gcd(a^((N − 1)/q) − 1, N) = N merely means the chosen base has too small an order; try another base instead of concluding N is composite.",
+      "Pocklington factors N − 1 to prove N is prime—completely distinct from Pollard p − 1, which exploits smoothness of p − 1 for an unknown factor p of N."
+    ],
+    "relatedIds": [
+      "primality",
+      "trial-prime",
+      "pollard-p-minus-1",
+      "aks"
+    ],
+    "sourceUrls": [
+      "https://cacr.uwaterloo.ca/hac/about/chap4.pdf"
+    ],
+    "reviewedAt": "2026-11-28"
+  },
+  {
+    "id": "aks",
+    "title": "AKS: Lifting Fermat's Little Theorem to a Polynomial Identity",
+    "chapter": "primality",
+    "kind": "decision",
+    "intuition": "The integer Fermat congruence a^N ≡ a (mod N) is fooled by Carmichael numbers, whereas the polynomial identity (X + a)^N ≡ X^N + a (mod N) holds if and only if N is prime. Expanding all N + 1 terms directly is infeasible, so AKS folds the check into the quotient ring (ℤ/Nℤ)[X]/(X^r − 1) and tests only polynomially many shifts a—giving the first unconditional proof that PRIMES ∈ P.",
+    "pseudocode": "Algorithm AKS(N)\nInput: integer N ≥ 2\nOutput: PRIME or COMPOSITE\n\n1. If there exist integers a, b ≥ 2 such that N = a^b: return COMPOSITE\n2. Set ℓ ← ⌈log₂ N⌉; find the smallest integer r ≥ 2 such that:\n     If 1 < gcd(N, r) < N: return COMPOSITE\n     ord_r(N) > ℓ²\n3. For a = 2 to min(r, N - 1):\n     If 1 < gcd(a, N) < N: return COMPOSITE\n4. If N ≤ r: return PRIME\n5. Set A ← ⌊√φ(r) · log₂ N⌋            // Original paper bound (implementations may also use a slightly looser bound like ⌈√φ(r)⌉ · ℓ)\n6. For a = 1 to A:\n     Compute (X + a)^N in (ℤ/Nℤ)[X]/(X^r - 1)\n     If (X + a)^N ≠ X^(N mod r) + a:\n       return COMPOSITE\n7. Return PRIME",
+    "math": [
+      {
+        "label": "Polynomial characterization of primes",
+        "formula": "N is prime ⇔ (X + a)^N ≡ X^N + a (mod N) (for a coprime to N)",
+        "explanation": "Expanding the left-hand side gives ∑ C(N, j) a^(N−j) X^j. All interior binomial coefficients C(N, j) (0 < j < N) are divisible by N if and only if N is prime."
+      },
+      {
+        "label": "Quotient-ring compression and order threshold",
+        "formula": "R = (ℤ/Nℤ)[X]/(X^r − 1), requiring ord_r(N) > (log₂ N)²",
+        "explanation": "Reducing modulo X^r − 1 folds every high-degree term X^k into X^(k mod r), so only r coefficients are tracked. Group-theoretic arguments prove that when r meets the order bound and all congruences for 1 ≤ a ≤ ⌊√φ(r) log₂ N⌋ hold, N must be a prime power; combined with Step 1 ruling out proper powers, N must be prime."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Rule out perfect powers",
+        "body": "Test exact integer b-th roots for all 2 ≤ b ≤ ⌊log₂ N⌋ to reject N = a^b, since the subsequent algebraic proof only establishes that N is a prime power."
+      },
+      {
+        "title": "Find a high-order modulus r",
+        "body": "Increment r from 2 until the multiplicative order of N modulo r exceeds (log₂ N)², checking gcd(N, r) along the way."
+      },
+      {
+        "title": "Small-divisor check and early exit for small N",
+        "body": "Check gcd(a, N) for all 2 ≤ a ≤ min(r, N − 1); if no nontrivial divisor appears and N ≤ r, N is immediately confirmed prime."
+      },
+      {
+        "title": "Verify polynomial congruences in the quotient ring",
+        "body": "Compute (X + a)^N in (ℤ/Nℤ)[X]/(X^r − 1) by binary polynomial exponentiation and compare coefficient-by-coefficient with X^(N mod r) + a; any mismatch proves compositeness, and passing all proves primality."
+      }
+    ],
+    "example": {
+      "input": "N = 31; set ℓ = ⌈log₂ 31⌉ = 5.",
+      "walkthrough": [
+        "31 is not a proper power of any integer.",
+        "Search for the smallest r with ord_r(31) > 5² = 25: at r = 29, 31 ≡ 2 (mod 29), and 2 has order 28 > 25 modulo 29.",
+        "All gcds of 2..29 with 31 equal 1, and 31 > 29, so proceed to the polynomial loop.",
+        "Compute φ(29) = 28; the paper bound gives ⌊√28 · log₂ 31⌋ = 26 (the looser integer bound ⌈√28⌉ × 5 = 30 also remains sufficient). For every a = 1..26 (and up to 30), (X + a)³¹ reduces modulo (X²⁹ − 1, 31) to X² + a, so all checks pass."
+      ],
+      "result": "All checks pass, proving 31 is prime.",
+      "verification": "ord₂₉(31) = 28; C(31, j) mod 31 = 0 for all 1 ≤ j ≤ 30; folding exponents mod 29 yields X² + a in every case."
+    },
+    "correctness": "The core proof derives a contradiction between upper and lower bounds on the size of a subgroup generated inside F_p[X]/(h(X)) for a prime factor p | N: if N is not a power of p, the congruences force the subgroup to be simultaneously larger and smaller than the same threshold.",
+    "complexityNote": "The original 2002 preprint gave unconditional deterministic time Õ(L¹²); the 2004 published version used Fouvry's theorem to improve this to Õ(L^(15/2)), and Lenstra–Pomerance later reduced it to Õ(L⁶) using Gaussian periods. Despite its landmark theoretical importance (PRIMES ∈ P), high degree and constants keep practice anchored to Miller–Rabin plus ECPP.",
+    "pitfalls": [
+      "ord_r(N) is the order of N modulo r, not modulo N, and r itself need not be prime.",
+      "When a quotient-ring congruence fails with nonzero discrepancy polynomial Δ ≠ 0, taking gcds of its coefficients with N is not guaranteed to split N (for example, at N = 2021027 and r = 457, all 457 coefficients are coprime to N)."
+    ],
+    "relatedIds": [
+      "primality",
+      "trial-prime",
+      "pocklington"
+    ],
+    "sourceUrls": [
+      "https://www.cse.iitk.ac.in/users/manindra/algebra/primality_v6.pdf",
+      "https://arxiv.org/abs/0801.3840"
+    ],
+    "reviewedAt": "2026-11-28"
+  }
+]

@@ -1,0 +1,1834 @@
+[
+  {
+    "id": "trial-division",
+    "title": "Small-Prime Trial Division, Perfect Powers, and Primality Preprocessing",
+    "chapter": "preprocessing",
+    "kind": "factoring",
+    "intuition": "For any unknown composite integer, start with the three cheapest preprocessing checks: strip small factors using a small-prime table, test whether N is a perfect power a^k, and run a primality test on the remaining cofactor. The first two cheaply eliminate easy cases, while the third decides whether to invoke heavier factoring algorithms.",
+    "math": [
+      {
+        "label": "Stopping bound for trial division",
+        "formula": "If composite N = ab with 1 < a ≤ b, then a ≤ √N.",
+        "explanation": "Thus testing from 2 up to ⌊√N⌋ is guaranteed to find a nontrivial divisor. In practical factoring pipelines, trial division usually stops at a small prime bound B."
+      },
+      {
+        "label": "Perfect-power reduction",
+        "formula": "N = a^k ⇒ if a = ∏pᵢ^eᵢ, then N = ∏pᵢ^(k eᵢ).",
+        "explanation": "Detect perfect powers by taking exact integer k-th roots and multiplying back. The base a may still be composite and must be factored further."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Normalize and strip small factors",
+        "body": "Confirm N ≥ 2. Repeatedly divide out every small prime p ≤ B, recording each multiplicity and updating the remaining cofactor."
+      },
+      {
+        "title": "Check for perfect powers and primality",
+        "body": "Run exact k-th root checks for all candidate exponents k, then run a primality test on the remaining cofactor. Passing a probabilistic test only certifies it as a probable prime."
+      },
+      {
+        "title": "Output factors or hand off cofactor",
+        "body": "Emit the verified factors together with any unfactored cofactor for stronger algorithms. A complete prime factorization is achieved only when the cofactor reaches 1 and every factor is proven prime."
+      }
+    ],
+    "example": {
+      "input": "N = 8051; test small primes first, then extend the trial-division bound as needed.",
+      "walkthrough": [
+        "Small primes such as 2, 3, 5, and 7 do not divide 8051.",
+        "83 divides 8051 with quotient 97.",
+        "Trial-dividing 83 and 97 up to their respective square roots proves both are prime."
+      ],
+      "result": "8051 = 83 × 97.",
+      "verification": "83 × 97 = 8051; both √83 and √97 are below 10, so testing 2, 3, 5, and 7 suffices for each."
+    },
+    "correctness": "Exact divisibility and multiplication checks verify every factor step; finding no divisor up to √N proves the cofactor prime. Stopping at a smaller bound B without finding a factor only proves N has no prime factor ≤ B.",
+    "complexityNote": "Let n = ⌈log₂N⌉. Trial division up to √N takes roughly N^(1/2) tests, which is exponential in n. Perfect-power detection and primality testing are vastly easier than factoring, so their costs must not be conflated with factoring complexity.",
+    "pitfalls": [
+      "Floating-point sqrt or pow can misround roots of large integers; always compute exact integer roots and verify by exponentiation.",
+      "Detecting N = a^k does not imply a is prime, and finding no divisor in bounded small-prime trial division does not imply N is prime."
+    ],
+    "relatedIds": [
+      "pollard-rho",
+      "totient-reduction"
+    ],
+    "sourceUrls": [
+      "https://cacr.uwaterloo.ca/hac/about/chap3.pdf"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm PreprocessAndTrial(N, B)\nInput: integer N ≥ 2, trial-division bound B\nOutput: (list of stripped prime factors, remaining cofactor rem)\n\n1. factors ← [], rem ← N\n2. For each prime p ≤ min(B, ⌊√rem⌋):\n     While rem mod p = 0:\n       append p to factors\n       rem ← rem / p\n3. If rem = 1: return (factors, 1)\n4. // Exact perfect-power test: for k = 2 .. ⌊log₂ rem⌋\n   If there exists integer a such that a^k = rem:\n     recursively factor a and multiply all factor multiplicities by k\n5. If MillerRabin(rem) reports prime:\n     append rem to factors, return (factors, 1)\n6. Return (factors, rem)   // Hand off to Pollard ρ / ECM / sieves"
+  },
+  {
+    "id": "pollard-rho",
+    "title": "Pollard's Rho Method",
+    "chapter": "small-factor",
+    "kind": "factoring",
+    "intuition": "Iterate a polynomial x ← (x² + c) mod N in the ring modulo N. Even though a prime factor p is unknown, the sequence projected modulo p has only p possible states; by the birthday paradox, after roughly √p steps it enters a cycle and collides modulo p before colliding modulo N, so gcd(|x_i − x_j|, N) reveals p.",
+    "math": [
+      {
+        "label": "Orbit and collision",
+        "formula": "xᵢ₊₁ = f(xᵢ) mod N, f(x) = x² + c; d = gcd(|xᵢ − xⱼ|, N).",
+        "explanation": "A collision modulo p means p divides the difference; d can be 1, a nontrivial factor, or N itself."
+      },
+      {
+        "label": "Birthday scale",
+        "formula": "After roughly √p pseudo-random states mod p, a collision occurs with constant probability.",
+        "explanation": "This comes from modeling f as a random map—a heuristic rather than a theorem proven for arbitrary orbits. Each step also incurs the cost of arithmetic modulo N."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Choose the iteration polynomial and seed",
+        "body": "First rule out easy cases such as even numbers, primes, and perfect powers, then pick a constant c and starting value x₀."
+      },
+      {
+        "title": "Detect collisions via GCDs of differences",
+        "body": "Use Floyd's tortoise-and-hare pointers or Brent's cycle-finding method. Brent batches products of several differences into a single GCD; if the result is N, backtrack to the start of the batch and check step by step."
+      },
+      {
+        "title": "Verify and restart if needed",
+        "body": "If 1 < d < N, continue factoring d and N/d; if d = N, restart with a different constant c or seed."
+      }
+    ],
+    "example": {
+      "input": "N = 91, f(x) = x² + 1, both Floyd pointers starting at 2.",
+      "walkthrough": [
+        "The slow pointer takes one step to 5; the fast pointer takes two steps to 26.",
+        "gcd(|5 − 26|, 91) = gcd(21, 91) = 7.",
+        "91 / 7 = 13. This tiny example succeeds on the very first GCD; in general it takes about √p steps."
+      ],
+      "result": "91 = 7 × 13.",
+      "verification": "Compute the orbit 2 → 5 → 26 mod 91; 7 × 13 = 91, and both 7 and 13 are prime."
+    },
+    "correctness": "Any returned factor is certified by exact GCD and divisibility checks. Randomness affects only the running time, never the correctness of the split.",
+    "complexityNote": "Heuristically requires O(√p) modular iterations, where p is the smallest prime factor. For balanced semiprimes this is roughly N^(1/4), still exponential in bit length n. The method may require restarts or fail to split within a fixed step budget.",
+    "pitfalls": [
+      "Getting d = N usually means the orbit degenerated or the difference vanished modulo all prime factors simultaneously; it is not a split and requires restarting with new parameters.",
+      "Running time depends on the smallest prime factor p rather than N: rho is still fast when N is huge but has a small factor, and painfully slow when all factors are large."
+    ],
+    "relatedIds": [
+      "ecm",
+      "pollard-p-minus-1"
+    ],
+    "sourceUrls": [
+      "https://pages.cs.wisc.edu/~cs812-1/pollardrho.pdf"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm PollardRho_Brent(N, c, x₀)\nInput: odd composite N, constant c (avoiding 0 and −2 mod N, default 1), seed x₀ (default 2)\nOutput: nontrivial factor d of N, or FAIL\n\n1. y ← x₀, r ← 1, q ← 1, g ← 1, m ← 128 // m is the batched-product window\n2. While g = 1:\n     x ← y\n     Repeat r times: y ← (y² + c) mod N\n     k ← 0\n     While k < r and g = 1:\n       ys ← y                           // Save batch start for fallback rollback\n       For i = 1 to min(m, r - k):\n         y ← (y² + c) mod N\n         q ← q · |x - y| mod N          // Accumulate differences to amortize gcd calls\n       g ← gcd(q, N)\n       k ← k + m\n     r ← 2r\n3. If g = N:                            // Batch hit all factors at once; step back one by one\n     Repeat:\n       ys ← (ys² + c) mod N\n       g ← gcd(|x - ys|, N)\n     until g > 1\n4. If 1 < g < N: return g\n5. Otherwise retry with a new constant c (still avoiding 0 and −2 mod N)"
+  },
+  {
+    "id": "ecm",
+    "title": "ECM: Elliptic Curve Method",
+    "chapter": "small-factor",
+    "kind": "factoring",
+    "intuition": "Pollard's p − 1 method depends on a single fixed group order p − 1. Lenstra's elliptic curve method replaces the multiplicative group with random elliptic curves E(𝔽_p), whose group orders vary across the Hasse interval [p + 1 − 2√p, p + 1 + 2√p]. Each new curve draws a fresh group order; once a curve hits a smooth order, computing the scalar multiple [M]P modulo N reaches the point at infinity modulo p first, revealing p via a gcd.",
+    "math": [
+      {
+        "label": "Group order and smoothness",
+        "formula": "E/𝔽_p: y² = x³ + ax + b, #E(𝔽_p) ∈ [p + 1 − 2√p, p + 1 + 2√p].",
+        "explanation": "Random curves yield group orders spread across the Hasse interval. Stage 1 succeeds when the chosen point's order divides the exponent M."
+      },
+      {
+        "label": "Failed inversion yields a factor",
+        "formula": "λ = (3x² + a)/(2y); if 1 < gcd(2y, N) < N, N is already split.",
+        "explanation": "Affine formulas clarify the idea. Production implementations use projective coordinates on Montgomery curves to avoid per-step inversions and take a single GCD at the end of a stage."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Generate a curve and base point",
+        "body": "Pick random curve parameters and a point on the curve, checking the GCD of the discriminant with N; a nontrivial GCD already splits N."
+      },
+      {
+        "title": "Run Stage 1 and Stage 2",
+        "body": "Let M be the product of all prime powers ≤ B₁ and compute [M]P. Stage 2 additionally allows the point's order to have one prime factor between B₁ and B₂."
+      },
+      {
+        "title": "Split or switch curves",
+        "body": "Take the GCD of a non-invertible denominator or accumulated projective coordinate with N and check whether the split is nontrivial. On failure, try another curve or tune B₁ and B₂."
+      }
+    ],
+    "example": {
+      "input": "N = 35, E: y² = x³ + x + 25, P = (0, 5).",
+      "walkthrough": [
+        "P lies on the curve, and 4a³ + 27b² = 16879 is coprime to 35.",
+        "Computing 2P requires inverting 2y = 10, but gcd(10, 35) = 5, so inversion fails.",
+        "The failed inversion exposes factor 5 with quotient 7. This toy example only illustrates how one group operation splits N."
+      ],
+      "result": "35 = 5 × 7.",
+      "verification": "5² = 0³ + 0 + 25; gcd(16879, 35) = 1; gcd(10, 35) = 5, 5 × 7 = 35."
+    },
+    "correctness": "Arithmetic modulo N projects independently to elliptic curve arithmetic modulo each prime factor p. Whenever a denominator vanishes modulo one prime factor while remaining nonzero modulo another, its GCD with N gives a nontrivial factor.",
+    "complexityNote": "Heuristically finds a prime factor p in time L_p[1/2, √2] × poly(log N), governed primarily by the size of p rather than the bit length of N. Testing finitely many curves does not guarantee success.",
+    "pitfalls": [
+      "Success requires a curve whose point order is smooth; failing across several curves does not prove N lacks small factors.",
+      "B₁ and B₂ should match the target factor size: bounds that are too small miss factors, while overly large bounds waste effort."
+    ],
+    "relatedIds": [
+      "pollard-p-minus-1",
+      "williams-p-plus-1"
+    ],
+    "sourceUrls": [
+      "https://pages.cs.wisc.edu/~cs812-1/Lenstra1987.pdf"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm ECM_Stage1_Montgomery(N, B₁, curves)\nInput: odd composite N, Stage 1 smoothness bound B₁, number of curves\nOutput: nontrivial factor d or FAIL\n\n1. Repeat curves times:\n     Pick random σ > 5 and use Suyama's parameterization to build a Montgomery curve\n       B·y² = x³ + A·x² + x (mod N) and starting projective point P = (X₀ : Z₀)\n     // Suyama's construction forces the group order to be divisible by 12, boosting smoothness odds\n     Check gcd of curve-coefficient denominators with N; if 1 < g < N, return g\n     Q ← P\n     For each prime q ≤ B₁:\n       Compute the largest prime power q^e ≤ B₁\n       Compute Q ← [q^e] Q (mod N) via the x-only Montgomery ladder\n       // Projective (X : Z) avoids per-step inversions; point at infinity mod p ⇔ p | Z\n     g ← gcd(Q.Z, N)\n     If 1 < g < N: return g\n     // Optional Stage 2: check a single large prime factor in (B₁, B₂]\n2. Return FAIL"
+  },
+  {
+    "id": "quadratic-sieve",
+    "title": "Quadratic Sieve: QS, MPQS, and SIQS",
+    "chapter": "sieve",
+    "kind": "factoring",
+    "intuition": "The Quadratic Sieve aims to construct a nontrivial congruence of squares X² ≡ Y² (mod N). Examining Q(x) = x² − N near √N, it exploits the periodicity 'p | Q(x) ⇒ p | Q(x + kp)' to accumulate approximate logarithms across a sieve array, quickly identifying smooth values that factor completely over a factor base, then solves a GF(2) linear system over exponent vectors to combine relations into even powers.",
+    "math": [
+      {
+        "label": "Smooth relations",
+        "formula": "Q(x) = x² − N = ∏pⱼ^eⱼ; the sign −1 is tracked as an extra exponent coordinate.",
+        "explanation": "Only values factoring completely over the factor base are kept; large-prime variants also accept one larger cofactor and pair matching relations before linear algebra."
+      },
+      {
+        "label": "Parity nullspace",
+        "formula": "E v = 0 over GF(2) ⇒ X² ≡ Y² mod N; d = gcd(X − Y, N).",
+        "explanation": "Each column of E is a relation's exponent vector modulo 2. X is the product of the selected x values, and Y is assembled from half the summed exponents."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Select the factor base and polynomials",
+        "body": "Choose a factor base of small primes and sieve Q(x) near √N. MPQS and SIQS switch across many polynomials to keep residue values smaller and amortize initialization cost."
+      },
+      {
+        "title": "Collect and combine relations",
+        "body": "Trial-divide sieve survivors to verify smoothness and record exact exponents and signs, then find linear dependencies in the GF(2) matrix."
+      },
+      {
+        "title": "Build squares and take GCD",
+        "body": "Form X and Y from each dependency, check X² ≡ Y² mod N, and compute gcd(X − Y, N). If the result is 1 or N, try another dependency."
+      }
+    ],
+    "example": {
+      "input": "N = 1649, taking x₁ = 41 and x₂ = 43 with 2 and 5 in the factor base.",
+      "walkthrough": [
+        "41² − 1649 = 32 = 2⁵; 43² − 1649 = 200 = 2³ × 5².",
+        "Multiplying the two relations gives 6400 = 80²; X = 41 × 43 mod 1649 = 114 and Y = 80.",
+        "gcd(114 − 80, 1649) = gcd(34, 1649) = 17, with quotient 97."
+      ],
+      "result": "1649 = 17 × 97.",
+      "verification": "114² mod 1649 = 80² mod 1649 = 1453; 17 × 97 = 1649."
+    },
+    "correctness": "Exact factorizations and a GF(2) parity dependency guarantee X² ≡ Y² mod N. Because the congruence may still be trivial (X ≡ ±Y), every dependency must be tested.",
+    "complexityNote": "QS-family methods have heuristic complexity L_N[1/2, 1]. For N = 2^n this is exp((1 + o(1))√(n ln 2 · ln(n ln 2))), subexponential rather than polynomial in bit length n.",
+    "pitfalls": [
+      "Omitting the −1 sign bit or treating a large-prime partial relation as fully smooth produces invalid squares.",
+      "A dependency can still yield X ≡ ±Y mod N, giving GCD 1 or N; simply move on to the next dependency."
+    ],
+    "relatedIds": [
+      "gnfs",
+      "snfs"
+    ],
+    "sourceUrls": [
+      "https://github.com/bbuhrow/yafu"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm QuadraticSieve(N, B, M)\nInput: odd composite N, factor-base bound B, sieve half-width M\nOutput: nontrivial factor d\n\n1. Build factor base FB ← { −1, 2 } ∪ { odd primes p ≤ B | Legendre(N, p) = 1 }\n2. For each odd prime p ∈ FB, solve r² ≡ N (mod p) for roots r₁, r₂ via Tonelli–Shanks\n   (for p = 2, the root is r = N mod 2)\n3. Set s ← ⌊√N⌋ and initialize log array L[i] ← 0 on i ∈ [−M, M]\n   // x = s + i gives Q(x) = x² − N ≤ 0 for i ≤ 0, tracked by the −1 sign entry in FB\n4. // Sieving core: add log₂ p in strides of p instead of trial-dividing every value\n   For each p ∈ FB (p > 0) and each root r mod p:\n     For all i ∈ [−M, M] with (s + i) ≡ r (mod p):\n       L[i] ← L[i] + log₂ p\n5. For candidates where L[i] is close to log₂ |Q(s + i)|, trial-divide to verify FB-smoothness,\n   recording (x_j, exponent vector e_j) (including the −1 sign) until relation count > |FB|\n6. Form the GF(2) matrix of e_j mod 2 and find nullspace vectors v by Gaussian elimination\n7. For each nonzero solution v:\n     X ← ∏_{v_j = 1} x_j mod N\n     Y ← ∏_{p ∈ FB, p > 0} p^{(∑_{v_j = 1} e_{j,p}) / 2} mod N\n     d ← gcd(X - Y, N)\n     If 1 < d < N: return d"
+  },
+  {
+    "id": "gnfs",
+    "title": "GNFS: General Number Field Sieve",
+    "chapter": "sieve",
+    "kind": "factoring",
+    "intuition": "In the Quadratic Sieve, sieved values have size around √N, so smoothness probabilities collapse past roughly 100 decimal digits. GNFS chooses a low-degree polynomial f(x) and common modular root m with f(m) ≡ 0 (mod N) and moves relation collection into the number field ℚ(α): for small coprime pairs (a, b), it requires both the rational value a − bm and the homogeneous algebraic norm b^d f(a/b) to be smooth. Both are of scale L_N[2/3]—far smaller than √N—and the ring homomorphism φ(α) = m maps squares from both sides together modulo N.",
+    "math": [
+      {
+        "label": "Common modular root and algebraic norm",
+        "formula": "f(m) ≡ 0 (mod N); F(a, b) = b^d f(a/b) = c_d · N_{ℚ(α)/ℚ}(a − bα); φ: ℤ[α] → ℤ/Nℤ, α ↦ m.",
+        "explanation": "When f is monic, F(a, b) = b^d f(a/b) is exactly the algebraic norm of a − bα; when non-monic with leading coefficient c_d, this homogeneous value is still an integer differing only by the constant factor c_d. The rational side is the integer a − bm, and each relation records factorizations on both sides."
+      },
+      {
+        "label": "Two-sided square exit and f'(α) multiplier",
+        "formula": "If f'(α)² · ∏(a − bα) = β² (β ∈ ℤ[α]) and ∏(a − bm) = Y², then φ(β)² ≡ (f'(m) Y)² (mod N).",
+        "explanation": "The algebraic square root generally lies in the ring of integers 𝒪_K rather than ℤ[α]; multiplying by f'(α) pulls it into ℤ[α] so φ can map it modulo N. Linear algebra also adds quadratic character columns alongside parity exponents to rule out unit and non-square obstructions."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Polynomial selection",
+        "body": "Choose a polynomial pair sharing a common root m modulo N, optimizing coefficient size, root properties, and skewness. Polynomial quality directly drives relation yield."
+      },
+      {
+        "title": "Sieving, filtering, and linear algebra",
+        "body": "Use lattice sieving to collect pairs smooth on both sides, prune singletons and duplicates into a sparse GF(2) matrix, and solve for dependencies satisfying the algebraic constraints."
+      },
+      {
+        "title": "Number-field square root",
+        "body": "Compute the algebraic square root, map it modulo N, pair it with the rational square root via GCD, and verify the resulting factors."
+      }
+    ],
+    "example": {
+      "input": "N = 10000000000111800000000033697.",
+      "walkthrough": [
+        "A full GNFS run performs polynomial selection, sieving, filtering, linear algebra, and square root extraction; tools such as CADO-NFS automate the entire pipeline.",
+        "The run produces the two factors 100000000000031 and 100000000001087.",
+        "Their product equals N, easily confirmed with any arbitrary-precision integer tool."
+      ],
+      "result": "N = 100000000000031 × 100000000001087.",
+      "verification": "100000000000031 × 100000000001087 = 10000000000111800000000033697."
+    },
+    "correctness": "Matching squares on both sides mapped through the homomorphism guarantee a valid congruence of squares, and any recovered factor is verified independently. The complexity bound relies on heuristic assumptions about smooth-number distributions.",
+    "complexityNote": "The leading algorithm for general large integers, with heuristic complexity L_N[1/3, (64/9)^(1/3)] ≈ L_N[1/3, 1.9230]—subexponential, not polynomial, in bit length n. Practical reach depends heavily on hardware, parameter tuning, and implementation.",
+    "pitfalls": [
+      "GNFS is not 'taking the cube root of N'; the exponent 1/3 arises from balancing relation sizes against smoothness probabilities.",
+      "Engineering speedups or a single factoring record neither prove the heuristic complexity nor imply the same setup scales cleanly to larger bit lengths."
+    ],
+    "relatedIds": [
+      "quadratic-sieve",
+      "gpu-nfs"
+    ],
+    "sourceUrls": [
+      "https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1993e/art.pdf"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm GNFS(N)\nInput: large composite N (typically > 100 digits)\nOutput: nontrivial factor d\n\n1. Polynomial selection: pick irreducible integer polynomial f(x) of degree d (e.g., 4–6) and m with f(m) ≡ 0 (mod N)\n   (set g(x) = x − m; when monic, φ: ℤ[α] → ℤ/Nℤ maps α ↦ m; when non-monic, homogenize with c_d)\n2. Build factor bases: rational primes RFB, degree-1 algebraic prime ideals AFB, quadratic characters QCB\n3. Lattice sieving: enumerate coprime pairs (a, b) where simultaneously\n     N_rat = a − b·m          is RFB-smooth\n     N_alg = b^d · f(a / b)   is AFB-smooth\n4. Filtering and sparse linear algebra: combine large-prime relations and solve the GF(2) nullspace via Block Wiedemann,\n   ensuring rational exponents, algebraic ideal exponents, and quadratic characters are all even over subset S\n5. Square root and split:\n     Rational side: compute Y = √(∏_S (a − b·m)) mod N, then Y' = f'(m)·Y mod N\n     Algebraic side: compute β = f'(α)·√(∏_S (a − b·α)) ∈ ℤ[α] via Montgomery's or Couveignes's method\n     X ← φ(β) mod N; return gcd(X − Y', N)"
+  },
+  {
+    "id": "snfs",
+    "title": "SNFS: Special Number Field Sieve",
+    "chapter": "sieve",
+    "kind": "factoring",
+    "intuition": "SNFS shares the exact same two-sided sieving, sparse linear algebra, and number-field square-root pipeline as GNFS, differing only in its polynomial starting point: when N has a special algebraic form like a^k ± b, one can immediately write down a low-degree polynomial f(x) with tiny coefficients (such as f(x) = 2x⁵ − 1, m = 2²⁰ for 2^101 − 1). Much smaller coefficients sharply shrink algebraic norms and raise smoothness density, lowering the heuristic constant from 1.923 to 1.526.",
+    "math": [
+      {
+        "label": "Special polynomial",
+        "formula": "f(m) = cN with low-degree, small-coefficient f ⇒ f(m) ≡ 0 mod N.",
+        "explanation": "Typical sources are forms like a^k ± b. Both degree and coefficients must be small; writing an arbitrary N as some polynomial value does not confer SNFS's advantage."
+      },
+      {
+        "label": "Common root in an example",
+        "formula": "N = 2^101 − 1; f(x) = 2x⁵ − 1, m = 2²⁰ ⇒ f(m) = N.",
+        "explanation": "The rational polynomial g(x) = x − m shares root m modulo N with f, after which standard two-sided NFS sieving proceeds."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Verify the special representation",
+        "body": "Derive a small-coefficient polynomial from N's known form and verify that it shares an exact root modulo N with the rational polynomial."
+      },
+      {
+        "title": "Sieve relations with the special polynomial",
+        "body": "Tune skewness, sieve region, and large-prime bounds to the polynomial, then run two-sided sieving, filtering, and sparse linear algebra."
+      },
+      {
+        "title": "Extract square roots and verify factors",
+        "body": "Run the number-field square root and GCD step, then verify the recovered factors."
+      }
+    ],
+    "example": {
+      "input": "N = 2^101 − 1 = 2535301200456458802993406410751.",
+      "walkthrough": [
+        "Take f(x) = 2x⁵ − 1 and g(x) = x − 1048576, verifying f(1048576) = N.",
+        "Running SNFS sieving, linear algebra, and square-root extraction yields 341117531003194129 and 7432339208719.",
+        "Because N has special form, this example does not reflect the difficulty of factoring a general semiprime of the same size."
+      ],
+      "result": "N = 341117531003194129 × 7432339208719.",
+      "verification": "2 × 1048576⁵ − 1 = 2^101 − 1 = N; 341117531003194129 × 7432339208719 = N."
+    },
+    "correctness": "Just as in GNFS, any resulting split is strictly verifiable; the smaller asymptotic constant depends on the existence of a special representation and smooth-number heuristics.",
+    "complexityNote": "For suitable special-form inputs, the heuristic complexity is L_N[1/3, (32/9)^(1/3)] ≈ L_N[1/3, 1.5263]. General RSA moduli without such structure do not satisfy this bound.",
+    "pitfalls": [
+      "Knowing only the numerical value of N without a good special representation does not yield the SNFS constant.",
+      "Coefficient size, degree, and root magnitude must be evaluated together; writing an arbitrary identity N = f(m) is not the same as finding a good polynomial."
+    ],
+    "relatedIds": [
+      "gnfs",
+      "fan-factories"
+    ],
+    "sourceUrls": [
+      "https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1993e/art.pdf"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm SNFS(N, f, m)\nInput: special-form integer N, known small-coefficient polynomial f(x) and root m with f(m) = c·N\nOutput: nontrivial factor d\n\n1. Validate input: confirm f(m) ≡ 0 (mod N) with degree d and |coeffs(f)| ≪ N^(1/d)\n2. Fix the polynomial pair (f(x), g(x) = x - m), skipping general GNFS polynomial search\n3. Run two-sided lattice sieving, relation filtering, and sparse GF(2) linear algebra with tighter skewness and bounds\n4. Compute algebraic square root γ and rational square root Y; map back mod N via X = φ(γ) mod N\n5. Return gcd(X - Y, N)"
+  },
+  {
+    "id": "lenstra-pomerance",
+    "title": "Lenstra–Pomerance Rigorous Randomized Factoring",
+    "chapter": "frontier",
+    "kind": "theory",
+    "intuition": "Although the Quadratic Sieve is fast in practice, its complexity rests on unproven smooth-number heuristics. Lenstra and Pomerance instead work inside the class group Cl(Δ) of binary quadratic forms of negative discriminant Δ = −4N: every element of order 2 (an ambiguous form) corresponds directly to a nontrivial split of N. By rigorously controlling the distribution of random class-group relations, they proved an unconditional L[1/2, 1] expected running time.",
+    "math": [
+      {
+        "label": "Class-group carrier",
+        "formula": "Q(x, y) = ax² + bxy + cy², Δ = b² − 4ac < 0, Δ ≡ 0 or 1 mod 4.",
+        "explanation": "Equivalence classes of primitive positive-definite forms under SL₂(ℤ) form a finite abelian group under Gauss composition. Order-2 elements (ambiguous forms) correspond to factorizations of the discriminant."
+      },
+      {
+        "label": "Rigorous randomized bound",
+        "formula": "E[T(N)] ≤ L_N[1/2, 1 + o(1)].",
+        "explanation": "Here L_N[α, c] = exp((c + o(1))(ln N)^α (ln ln N)^(1 − α)). This is a proven asymptotic expected bit-operation bound for the complete randomized algorithm."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Construct the discriminant",
+        "body": "Build negative discriminants and their class groups from the target integer, performing the paper's required preprocessing."
+      },
+      {
+        "title": "Generate and combine class-group relations",
+        "body": "Randomly generate relations in the binary quadratic class group and perform group operations. The rigorous time bound relies on proving tight control over the distribution of these relations."
+      },
+      {
+        "title": "Extract a split from an order-2 element",
+        "body": "Read a factor from the correspondence between ambiguous forms and discriminant factorizations, then verify exact divisibility of N."
+      }
+    ],
+    "example": {
+      "input": "N = 21, Δ = −84, quadratic form (a, b, c) = (3, 0, 7).",
+      "walkthrough": [
+        "The discriminant is 0² − 4 × 3 × 7 = −84 = −4N and gcd(3, 0, 7) = 1, so the form is primitive.",
+        "Having b = 0 makes the form equal to its own inverse, so its order in the class group is at most 2—it is an ambiguous form.",
+        "Reading gcd(a, N) = gcd(3, 21) = 3 yields 21 = 3 × 7. Here the form was given upfront; the algorithm's real work is finding such a form starting only from N."
+      ],
+      "result": "21 = 3 × 7.",
+      "verification": "0² − 4 × 3 × 7 = −84; 3 divides 21 and 3 × 7 = 21."
+    },
+    "correctness": "The paper proves that the full randomized algorithm factors every positive integer in the stated expected time. The toy example only demonstrates how an ambiguous form reveals a factor, not the randomized process that finds it.",
+    "complexityNote": "The rigorous expected bound L_N[1/2, 1 + o(1)] provides a strictly stronger theoretical guarantee than heuristic analyses of QS. Matching exponents do not mean it is the same algorithm as QS, nor do they dictate practical constants or speed.",
+    "pitfalls": [
+      "The class-group relation construction and rigorous distribution analysis cannot simply be replaced by ordinary quadratic-residue sieving.",
+      "Reading a factor from a known ambiguous form is trivial; the hard part is finding one given only N."
+    ],
+    "relatedIds": [
+      "quadratic-sieve",
+      "harvey-hittmeir"
+    ],
+    "sourceUrls": [
+      "https://community.ams.org/journals/jams/1992-05-03/S0894-0347-1992-1137100-0/S0894-0347-1992-1137100-0.pdf",
+      "https://math.dartmouth.edu/~carlp/PDF/paper85.pdf"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm ClassGroupFactoringCore(N)\nInput: odd composite N (not a perfect square)\nOutput: nontrivial factor d\n\n1. Choose a negative discriminant Δ = −d_k·N (Lenstra–Pomerance run 4 fixed multipliers d_k in parallel\n   with Δ ≡ 0, 1 mod 4 to unconditionally avoid at most two exceptional discriminants; shown for one Δ)\n2. Build primitive quadratic forms I_p = (p, b_p, c_p) for small primes p satisfying b_p² ≡ Δ (mod 4p)\n3. // Core group operations: Gauss composition + Gauss reduction\n   Randomly generate relations ∏ I_p^{e_p} = identity in Cl(Δ)\n   (identity is (1, 0, −Δ/4) when Δ ≡ 0 mod 4, or (1, 1, (1 − Δ)/4) when Δ ≡ 1 mod 4)\n4. Use GF(2) linear algebra to find combinations with all-even exponents, forming the half-exponent form:\n     A = ∏ I_p^{e_p / 2}  ⇒  A² = identity (A is ambiguous: b = 0, b = a, or a = c)\n5. Extract a factor from the reduced ambiguous form (a, b, c):\n     For cand ∈ {a, c, a + b + c}: check d ← gcd(cand, N)\n     If 1 < d < N: return d"
+  },
+  {
+    "id": "fermat",
+    "title": "Fermat's Difference-of-Squares Method",
+    "chapter": "preprocessing",
+    "kind": "factoring",
+    "intuition": "Any odd product N = p·q can be written as a difference of squares ((p + q)/2)² − ((q − p)/2)². When the two factors are close together, their average a = (p + q)/2 lies barely above √N, so stepping upward from ⌈√N⌉ quickly hits a perfect square a² − N = b², immediately yielding p = a − b and q = a + b.",
+    "math": [
+      {
+        "label": "Difference of squares",
+        "formula": "N = pq = ((p + q)/2)² − ((q − p)/2)².",
+        "explanation": "When N is odd, both p and q are odd, so both terms are integers and the split occurs at a = (p + q)/2."
+      },
+      {
+        "label": "Search distance",
+        "formula": "a* − √N = (q − p)² / [4(a* + √N)] ≈ (q − p)² / (8√N).",
+        "explanation": "The approximation holds when p and q are close. The exact iteration count is a* − ⌈√N⌉, with an integer square test at each step."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Handle even inputs and set the starting point",
+        "body": "Divide out 2 if N is even. For odd N, use an exact integer square root to start at a = ⌈√N⌉."
+      },
+      {
+        "title": "Increment and test for squares",
+        "body": "Compute a² − N exactly and test whether it is a perfect square b²; quadratic-residue sieves modulo small integers filter out most candidates quickly. Increment a by 1 each step."
+      },
+      {
+        "title": "Recover the factors",
+        "body": "Once b is found, set p = a − b and q = a + b. If a − b = 1, the result is only the trivial factorization 1 × N."
+      }
+    ],
+    "example": {
+      "input": "N = 10403.",
+      "walkthrough": [
+        "⌈√10403⌉ = 102.",
+        "102² − 10403 = 1 = 1², succeeding on the very first check.",
+        "a − b = 101 and a + b = 103."
+      ],
+      "result": "10403 = 101 × 103.",
+      "verification": "101 × 103 = 10403; (101 + 103)/2 = 102."
+    },
+    "correctness": "The difference-of-squares identity guarantees the two returned numbers multiply to N. Every odd composite admits a nontrivial factor pair, so the search eventually succeeds, though a may lie far above √N.",
+    "complexityNote": "The step count is governed by the gap between factors: when q − p = O(N^(1/4)), only O(1) iterations are needed. Randomly generated RSA primes of equal bit length almost never lie that close.",
+    "pitfalls": [
+      "Having p and q of the same bit length does not mean their difference is of order N^(1/4).",
+      "Floating-point square roots and approximate square tests produce bogus factors; always verify with exact integer arithmetic."
+    ],
+    "relatedIds": [
+      "trial-division",
+      "partial-prime-bits"
+    ],
+    "sourceUrls": [
+      "https://cacr.uwaterloo.ca/hac/about/chap3.pdf",
+      "https://arxiv.org/pdf/2611.10202"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm FermatFactor(N, max_steps)\nInput: odd composite N ≥ 3, maximum iterations max_steps\nOutput: factor pair (p, q) or FAIL\n\n1. a ← ⌈√N⌉          // If isqrt(N)² = N, return (isqrt(N), isqrt(N)) immediately\n2. r ← a² - N        // Incremental update: next step uses r ← r + 2a + 1, avoiding multiplication\n3. Repeat max_steps times:\n     b ← isqrt(r)\n     If b² = r:\n       p ← a - b, q ← a + b\n       If p > 1: return (p, q)\n     r ← r + 2a + 1\n     a ← a + 1\n4. Return FAIL"
+  },
+  {
+    "id": "pollard-p-minus-1",
+    "title": "Pollard's p − 1 Method",
+    "chapter": "small-factor",
+    "kind": "factoring",
+    "intuition": "By Fermat's Little Theorem, for any unknown prime factor p | N, whenever an exponent M is a multiple of p − 1 we have a^M ≡ 1 (mod p), so p divides a^M − 1. By building M as the product of all prime powers up to B₁, if p − 1 happens to be B₁-smooth, a single gcd(a^M − 1, N) strips p directly out of N.",
+    "math": [
+      {
+        "label": "Stage 1 exponent",
+        "formula": "M = lcm(1, 2, …, B₁) = ∏_{ℓ ≤ B₁ prime} ℓ^⌊log_ℓ B₁⌋.",
+        "explanation": "A sufficient condition is (p − 1) | M. Having all prime factors of p − 1 below B₁ is not quite enough; their prime powers must also be covered by M."
+      },
+      {
+        "label": "GCD extraction",
+        "formula": "a^M ≡ 1 mod p ⇒ p | gcd(a^M − 1, N).",
+        "explanation": "If every prime factor of N satisfies the condition simultaneously, the GCD equals N, requiring a different base or a smaller bound."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Choose the base and bounds",
+        "body": "First compute gcd(a, N), which might immediately split N. Then select the Stage 1 bound B₁ and an optional Stage 2 bound B₂."
+      },
+      {
+        "title": "Evaluate the modular power",
+        "body": "In Stage 1, raise a sequentially to each prime power modulo N without ever forming the huge integer M. Stage 2 additionally catches one larger prime factor of p − 1 up to B₂."
+      },
+      {
+        "title": "Extract and verify",
+        "body": "Compute the GCD and check whether it is a nontrivial factor; if it fails, change the base, adjust the bounds, or switch methods."
+      }
+    ],
+    "example": {
+      "input": "N = 98843 = 97 × 1019, a = 2, B₁ = 32.",
+      "walkthrough": [
+        "M = lcm(1, …, 32) = 144403552893600.",
+        "97 − 1 = 96 = 2⁵ × 3 divides M, so 2^M ≡ 1 mod 97; computing modulo N gives 2^M mod 98843 = 68289.",
+        "gcd(68289 − 1, 98843) = 97, with quotient 1019."
+      ],
+      "result": "98843 = 97 × 1019.",
+      "verification": "2^M mod 98843 = 68289, gcd(68288, 98843) = 97; 97 × 1019 = 98843."
+    },
+    "correctness": "Fermat's Little Theorem provides the sufficient condition for success, and GCD certifies divisibility of N. Failure in Stage 1 or Stage 2 never proves N is prime.",
+    "complexityNote": "Cost is determined by B₁, B₂, and modular multiplication speed; success depends on the smoothness of p − 1 rather than the bit length of N. Factors whose p − 1 is not smooth resist this method.",
+    "pitfalls": [
+      "p − 1 being B₁-smooth (prime factors ≤ B₁) and (p − 1) | M (prime powers ≤ B₁) are related but distinct conditions.",
+      "Choosing too large a bound can absorb all factors at once, returning GCD = N; shrink the bound or change the base."
+    ],
+    "relatedIds": [
+      "williams-p-plus-1",
+      "ecm"
+    ],
+    "sourceUrls": [
+      "https://cacr.uwaterloo.ca/hac/about/chap3.pdf",
+      "https://people.csail.mit.edu/rivest/pubs/RS01.pdf"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm PollardPMinus1(N, B₁, a)\nInput: odd composite N, smoothness bound B₁, base a (default 2)\nOutput: nontrivial factor d or FAIL\n\n1. g ← gcd(a, N); if 1 < g < N: return g\n2. x ← a mod N\n3. For each prime q ≤ B₁:\n     Compute the largest prime power q^e ≤ B₁\n     x ← x^(q^e) mod N          // Absorb M = lcm(1..B₁) incrementally without forming M\n     // Optionally check gcd(x - 1, N) every few primes\n4. g ← gcd(x - 1, N)\n5. If 1 < g < N: return g\n6. If g = N: all factors hit smoothness together; shrink B₁ or change base and retry\n7. Return FAIL (optionally follow with Stage 2 for B₁ < ℓ ≤ B₂)"
+  },
+  {
+    "id": "williams-p-plus-1",
+    "title": "Williams's p + 1 Method",
+    "chapter": "small-factor",
+    "kind": "factoring",
+    "intuition": "When p − 1 has a large prime factor and defeats Pollard's p − 1 method, one can target p + 1 instead. Replacing modular exponentiation with the second-order Lucas sequence V_k(P): whenever the discriminant D = P² − 4 is a quadratic non-residue modulo p, the corresponding quadratic-extension element has order dividing p + 1. If p + 1 is smooth, then V_M(P) ≡ 2 (mod p) and gcd(V_M(P) − 2, N) isolates p.",
+    "math": [
+      {
+        "label": "Lucas sequence",
+        "formula": "V₀(P) = 2, V₁(P) = P, V_{k+1}(P) = P V_k(P) − V_{k−1}(P).",
+        "explanation": "This corresponds to Q = 1. If αβ = 1 and α + β = P, then V_k = α^k + β^k, which can be evaluated rapidly by binary doubling."
+      },
+      {
+        "label": "p + 1 extraction",
+        "formula": "D = P² − 4; if (D/p) = −1 and the element's order divides M, then V_M(P) ≡ 2 mod p.",
+        "explanation": "Then gcd(V_M − 2, N) can split out p. If D is a quadratic residue mod p, the order divides p − 1 instead and the method reduces to a p − 1 test."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Choose P and check the discriminant",
+        "body": "Pick a parameter P and check cheap GCDs such as gcd(P² − 4, N). Different choices of P produce different discriminants and therefore different chances of hitting (D/p) = −1."
+      },
+      {
+        "title": "Evaluate the Lucas sequence",
+        "body": "Combine prime powers up to B₁ into exponent M and compute V_M(P) mod N. A Stage 2 continuation can also be appended."
+      },
+      {
+        "title": "Extract or change parameters",
+        "body": "Compute gcd(V_M − 2, N) and test for a nontrivial factor; if it returns 1 or N, try a new P or another algorithm."
+      }
+    ],
+    "example": {
+      "input": "N = 8051, P = 3, B₁ = 10, Stage 1 exponent M = 2520.",
+      "walkthrough": [
+        "D = 3² − 4 = 5 is a quadratic non-residue mod 83, and 83 + 1 = 84 divides 2520.",
+        "Using the Lucas recurrence or matrix exponentiation gives V₂₅₂₀(3) mod 8051 = 1496.",
+        "gcd(1496 − 2, 8051) = 83, with quotient 97."
+      ],
+      "result": "8051 = 83 × 97.",
+      "verification": "V_M equals the trace of T^M for T = [[3, −1], [1, 0]]; 5⁴¹ mod 83 = 82 confirms 5 is a non-residue; 83 × 97 = 8051."
+    },
+    "correctness": "Quadratic-extension theory establishes the sufficient condition for success, while GCD and exact division certify any returned factor. Parameter choice affects only the probability of success.",
+    "complexityNote": "Total work depends on the smoothness of p + 1, the chosen P, stage bounds, and modular arithmetic cost. A finite bound B₁ and finite list of P values cannot guarantee finding a given p.",
+    "pitfalls": [
+      "Smoothness of p + 1 does not guarantee success for every P; the discriminant D = P² − 4 must also be a non-square modulo p.",
+      "The p + 1 method works in a norm-1 subgroup of a quadratic extension rather than the multiplicative group mod p, so its success condition differs from p − 1 for the same factor p."
+    ],
+    "relatedIds": [
+      "pollard-p-minus-1",
+      "ecm"
+    ],
+    "sourceUrls": [
+      "https://people.csail.mit.edu/rivest/pubs/RS01.pdf",
+      "https://members.loria.fr/PZimmermann/records/Pplus1.html"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm WilliamsPPlus1(N, B₁, P_list)\nInput: odd composite N, smoothness bound B₁, candidate parameters P_list (e.g., [3, 5, 7, …])\nOutput: nontrivial factor d or FAIL\n\nFunction LucasV(k, P, N):              // Binary ladder computes V_k(P) mod N in O(log k) steps\n  (v₀, v₁) ← (2, P mod N)\n  For each bit b of k from MSB to LSB:\n    If b = 0: v₁ ← (v₀·v₁ - P) mod N; v₀ ← (v₀² - 2) mod N\n    If b = 1: v₀ ← (v₀·v₁ - P) mod N; v₁ ← (v₁² - 2) mod N\n  Return v₀\n\n1. For each P ∈ P_list:\n     g ← gcd(P² - 4, N); if 1 < g < N: return g\n     v ← P mod N\n     For each prime q ≤ B₁:\n       q^e ← largest power of q with q^e ≤ B₁\n       v ← LucasV(q^e, v, N)      // Uses composition identity V_m(V_n(P)) = V_{mn}(P)\n       g ← gcd(v - 2, N)\n       If 1 < g < N: return g\n       If g = N: break and try next P\n2. Return FAIL"
+  },
+  {
+    "id": "batch-gcd",
+    "title": "Batch GCD: Finding Shared Prime Factors",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "In the wild, poor RNG entropy causes many weak RSA devices to collide on the same prime factor p. Computing pairwise GCDs across m moduli takes O(m²) operations, whereas a product tree plus remainder tree computes the global product P = ∏ N_i bottom-up and reduces P modulo every N_i² top-down, exposing all shared prime factors in quasi-linear time.",
+    "math": [
+      {
+        "label": "Pairwise shared factor",
+        "formula": "N₁ = pq, N₂ = pr, with q ≠ r ⇒ gcd(N₁, N₂) = p (generic case).",
+        "explanation": "This requires a batch of multiple moduli as input; it is not a general-purpose factoring algorithm for a single N."
+      },
+      {
+        "label": "Batch remainders",
+        "formula": "P = ∏Nⱼ, rᵢ = P mod Nᵢ²; gᵢ = gcd(Nᵢ, rᵢ / Nᵢ).",
+        "explanation": "rᵢ is divisible by Nᵢ and satisfies rᵢ / Nᵢ ≡ ∏_{j ≠ i} Nⱼ mod Nᵢ. Tree evaluation avoids reducing the full global product separately for each modulus."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Collect and deduplicate moduli",
+        "body": "Remove duplicate moduli and invalid entries. Two identical moduli cannot produce a nontrivial split."
+      },
+      {
+        "title": "Build the product tree and remainder tree",
+        "body": "Build the product tree bottom-up, then compute remainders of P modulo each Nᵢ² top-down to obtain every gᵢ."
+      },
+      {
+        "title": "Handle degenerate outputs",
+        "body": "Whenever 1 < gᵢ < Nᵢ, the modulus splits immediately. If gᵢ = Nᵢ—because of duplicate moduli or because p and q are each shared with different keys—fall back to pairwise GCDs within that subset."
+      }
+    ],
+    "example": {
+      "input": "Moduli [77, 91, 143].",
+      "walkthrough": [
+        "77 = 7 × 11, 91 = 7 × 13, 143 = 11 × 13.",
+        "The total product is 1002001. For 77, the batch remainder corresponds to 91 × 143, and gcd(77, 91 × 143) = 77.",
+        "Because the result equals 77 itself, fall back to pairwise GCDs: gcd(77, 91) = 7 and gcd(77, 143) = 11."
+      ],
+      "result": "The three moduli split into 7 × 11, 7 × 13, and 11 × 13.",
+      "verification": "77 × 91 × 143 = 1002001; 7 × 11 = 77, 7 × 13 = 91, 11 × 13 = 143."
+    },
+    "correctness": "Every operation is exact integer multiplication, remainder, and GCD. Any shared prime factor across the set is guaranteed to be detected and rigorously verified, with a pairwise fallback when a batch result degenerates to Nᵢ.",
+    "complexityNote": "With fast multiplication, building the product and remainder trees runs in quasi-linear time in the total input bit length, up to polylogarithmic factors. It exploits cross-modulus correlations and offers no speedup on a lone modulus N.",
+    "pitfalls": [
+      "Getting gᵢ = Nᵢ does not mean a prime factor was isolated; a secondary split step is still required.",
+      "If no moduli share prime factors, batch processing does not make any of them easier to factor."
+    ],
+    "relatedIds": [
+      "crt-signature-gcd",
+      "totient-reduction"
+    ],
+    "sourceUrls": [
+      "https://factorable.net/weakkeys12.extended.pdf",
+      "https://factorable.net/resources.html"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm BatchGCD(N₁, …, N_m)\nInput: list of distinct RSA moduli [N₁, …, N_m]\nOutput: shared-factor indicator g_i for each modulus\n\n1. // Build product tree T bottom-up\n   Leaf level L₀ ← [N₁, …, N_m]\n   While current level length > 1:\n     multiply adjacent pairs to form the parent level, up to root P = ∏ N_i\n2. // Build remainder tree R top-down\n   Root remainder R_root ← P\n   Descend level by level: for each child node v, set R_v ← R_parent mod (v²)\n3. // Extract factors at leaves\n   For each leaf N_i:\n     r_i ← R_{N_i} / N_i           // Satisfies r_i ≡ ∏_{j ≠ i} N_j (mod N_i)\n     g_i ← gcd(N_i, r_i)\n     If g_i = N_i: run pairwise gcd on this group (p and q shared with different moduli)\n4. Return [g₁, …, g_m]"
+  },
+  {
+    "id": "coppersmith",
+    "title": "Coppersmith: Small Univariate Roots Modulo N",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "Solving polynomial equations modulo composite N is hard, whereas finding roots over the integers ℤ is easy. Coppersmith uses LLL lattice reduction to combine shifted multiples of f(x) into a new polynomial h(x) with tiny coefficients: at a small root r, h(r) is simultaneously divisible by N^m and strictly smaller than N^m in absolute value, forcing h(r) = 0 over ℤ and lifting a modular congruence to an ordinary integer equation.",
+    "math": [
+      {
+        "label": "Small-root problem",
+        "formula": "Given monic f ∈ ℤ[x] of degree δ, find all |r| < X with f(r) ≡ 0 mod N.",
+        "explanation": "The standard theorem guarantees finding every root with X ≤ N^(1/δ − ε). Instances beyond this bound may occasionally succeed, but without theoretical guarantee."
+      },
+      {
+        "label": "Shift polynomials for the lattice",
+        "formula": "gᵢⱼ(x) = xʲ N^(m−i) f(x)^i; scale coefficients via x ↦ Xx.",
+        "explanation": "At a root r, every shift polynomial is divisible by N^m. A short vector returned by LLL yields an integer polynomial with small coefficients whose magnitude at r is below N^m, forcing it to vanish over ℤ."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Set up the congruence",
+        "body": "Specify f, N, root bound X, and lattice parameters m, t. If f is non-monic, multiply by the inverse of its leading coefficient mod N; if that coefficient is not invertible, its GCD with N already yields a factor."
+      },
+      {
+        "title": "Construct and reduce the lattice",
+        "body": "Form the shift polynomials, scale coefficients by powers of X, run LLL reduction, and unscale the short vector to obtain an integer polynomial."
+      },
+      {
+        "title": "Find integer roots and verify",
+        "body": "Solve for integer roots of the short polynomial and verify each candidate satisfies |r| < X and f(r) mod N = 0."
+      }
+    ],
+    "example": {
+      "input": "N = 10001, f(x) = x³ + 10x² + 5000x − 222, X = 10.",
+      "walkthrough": [
+        "Choose m = 3 and t = 0 to build a 9-dimensional lattice and apply LLL reduction.",
+        "The reduced polynomial has integer root r = 4.",
+        "f(4) = 64 + 160 + 20000 − 222 = 20002 = 2 × 10001."
+      ],
+      "result": "Small root r = 4 modulo 10001. Note that this recovers a root, not a factor of N.",
+      "verification": "|4| < 10; f(4) = 20002 = 2 × 10001, so f(4) mod 10001 = 0. Since f(4) ≠ 0 over ℤ, solving f(x) = 0 directly would miss it."
+    },
+    "correctness": "The short-vector norm bound upgrades divisibility modulo N^m to an exact zero over ℤ. Every candidate root is checked back against the original congruence; if LLL fails to find a sufficiently short vector, no root is returned.",
+    "complexityNote": "For fixed δ and ε > 0, the method runs in polynomial time in the input bit length, with cost growing in lattice dimension, coefficient bit size, and proximity to the bound. It solves structured small-root equations and cannot directly factor an arbitrary N.",
+    "pitfalls": [
+      "A root modulo N is not an integer root of f, so solving f(x) = 0 over ℤ misses solutions; here f(4) = 2N.",
+      "The small-root theorem by itself does not turn a bare RSA modulus into a small-root instance; extra leaked structure is required."
+    ],
+    "relatedIds": [
+      "coppersmith-unknown-factor",
+      "rsa-message-recovery"
+    ],
+    "sourceUrls": [
+      "https://cr.yp.to/bib/2001/coppersmith.pdf",
+      "https://doc.sagemath.org/html/en/reference/polynomial_rings/sage/rings/polynomial/polynomial_modn_dense_ntl.html"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm CoppersmithUnivariate(f, N, X, m, t)\nInput: monic degree-d integer polynomial f(x), modulus N, root bound X, lattice parameters m, t\nOutput: all integer roots r satisfying |r| < X and f(r) ≡ 0 (mod N)\n\n1. Build shift polynomials (all divisible by N^m at any root r):\n     For i = 0 .. m - 1, j = 0 .. d - 1: g_{i,j}(x) = x^j · N^{m - i} · f(x)^i\n     For j = 0 .. t - 1:                 h_j(x)     = x^j · f(x)^m\n2. Scale each polynomial via x ↦ X·x and place its coefficient vector as a row of lattice basis B\n3. Run LLL lattice basis reduction on B\n4. Take the shortest reduced basis vector and divide by X^k to recover integer polynomial H(x)\n   // Howgrave-Graham lemma: if ‖H(xX)‖₂ < N^m / √dim, then H(r) = 0 holds strictly over ℤ\n5. Find all integer roots r of H(x) = 0 using a standard root finder\n6. Filter and return roots satisfying |r| < X and f(r) mod N = 0"
+  },
+  {
+    "id": "coppersmith-unknown-factor",
+    "title": "Coppersmith / Howgrave-Graham / May: Small Roots Modulo an Unknown Factor",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "Even when the modulus is not the known N itself, but an unknown large factor b ≥ N^β of N, the exact same shift-lattice idea still works: replace every occurrence of b in the lattice with the known N (since b | N ⇒ b^m | N^m). LLL still produces a polynomial divisible by b^m at r whose magnitude over ℤ is below b^m, so solving for r and taking gcd(f(r), N) recovers b.",
+    "math": [
+      {
+        "label": "Unknown-factor problem",
+        "formula": "b | N, b ≥ N^β; f(r) ≡ 0 mod b, deg f = δ.",
+        "explanation": "Even without knowing b, one builds the lattice from powers of N and shifts of f. Once r is recovered, gcd(f(r), N) typically exposes the factor."
+      },
+      {
+        "label": "Root bound and verification",
+        "formula": "|r| < N^(β²/δ − ε), d = gcd(f(r), N).",
+        "explanation": "β governs both the assumed factor size and the allowable root bound. Finally verify 1 < d < N and confirm d satisfies the size hypothesis."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Determine β and X",
+        "body": "Derive a safe lower bound β on the factor size from the problem structure without overestimating it, and check invertibility of the leading coefficient."
+      },
+      {
+        "title": "Build the lattice and run LLL",
+        "body": "Combine powers of N, powers of f, and powers of x into shift polynomials scaled by X; β, m, and t determine lattice dimension and norm threshold."
+      },
+      {
+        "title": "Recover roots and factor",
+        "body": "Find integer roots of the short polynomial and compute gcd(f(r), N) for each; success requires a nontrivial factor meeting the size condition."
+      }
+    ],
+    "example": {
+      "input": "N = 1000000016000000063, f(x) = x + 999999992, X = 64, β = 1/2.",
+      "walkthrough": [
+        "Assume N has a factor at least √N, without supplying that factor as input.",
+        "LLL recovers r = 17, giving f(17) = 1000000009.",
+        "gcd(f(17), N) = 1000000009 with quotient 1000000007. Note that f(17) ≠ 0 mod N because the congruence holds modulo the unknown factor b."
+      ],
+      "result": "N = 1000000009 × 1000000007.",
+      "verification": "17 < 64; 1000000009² ≥ N; 1000000009 × 1000000007 = N."
+    },
+    "correctness": "When b ≥ N^β, the lattice norm bound guarantees an exact integer zero at r, and the final GCD with N rigorously certifies the factor. Failing under finite lattice parameters does not prove no root exists.",
+    "complexityNote": "For fixed degree, β, and ε > 0, roots within the bound are found in polynomial time. Extra structural leakage is still needed to make the root small enough, and finite lattice parameters may fall short of the asymptotic bound.",
+    "pitfalls": [
+      "For a balanced semiprime, β = 1/2 applies only to the larger prime factor; the smaller factor is strictly below √N.",
+      "Seeing f(r) mod N ≠ 0 does not mean failure—the congruence is modulo the unknown factor b, not N."
+    ],
+    "relatedIds": [
+      "coppersmith",
+      "partial-prime-bits"
+    ],
+    "sourceUrls": [
+      "https://doc.sagemath.org/html/en/reference/polynomial_rings/sage/rings/polynomial/polynomial_modn_dense_ntl.html",
+      "https://cic.iacr.org/p/1/1/28/pdf"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm CoppersmithUnknownFactor(f, N, X, beta, m, t)\nInput: monic degree-d polynomial f(x), composite N, root bound X < N^(β²/d - ε), factor lower bound β\nOutput: root r and factor b satisfying f(r) ≡ 0 (mod b) and b ≥ N^β\n\n1. Build shift polynomials (since b | N, every term is divisible by b^m at root r):\n     g_{i,j}(x) = x^j · N^{m - i} · f(x)^i   (0 ≤ i < m, 0 ≤ j < d)\n     h_j(x)     = x^j · f(x)^m               (0 ≤ j < t)\n2. Scale by x ↦ X·x to form lattice basis B and run LLL reduction\n3. Unscale a short basis vector to recover integer polynomial H(x)\n4. Find all integer roots r of H(x) = 0\n5. For each integer root with |r| < X:\n     g ← gcd(f(r), N)\n     If 1 < g < N and g ≥ N^β: return (r, g)"
+  },
+  {
+    "id": "partial-prime-bits",
+    "title": "Factoring with Known Contiguous High or Low Bits of a Prime",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "Once a contiguous block of high or low bits of a prime factor p is leaked, p becomes a linear polynomial in a small unknown integer r (for example, p = H·2^u + r). Plugging that polynomial directly into Coppersmith's unknown-factor lattice shows that knowing roughly half of the contiguous bits of a balanced RSA prime (about one quarter of the bit length of N) suffices for LLL to recover all remaining bits in polynomial time.",
+    "math": [
+      {
+        "label": "Known high bits",
+        "formula": "p = H·2ᵘ + r, 0 ≤ r < 2ᵘ; f(x) = H·2ᵘ + x.",
+        "explanation": "Here H is the known high-bit prefix and u is the count of unknown low bits, so X = 2ᵘ. Once r is found, gcd(f(r), N) recovers p."
+      },
+      {
+        "label": "Known low bits",
+        "formula": "p = L + 2ᵗr; f(x) = x + L·(2ᵗ)^(−1) mod N.",
+        "explanation": "For odd N, 2ᵗ is invertible mod N. Taking β ≈ 1/2 for a balanced factor requires the unknown part to be below roughly N^(1/4) with some slack."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Specify the leaked bit layout",
+        "body": "Identify which factor's contiguous bits are known, the factor's bit length, and the number of unknown bits, choosing a conservative β. High-bit and low-bit leaks use different reductions."
+      },
+      {
+        "title": "Construct the monic linear congruence",
+        "body": "For known high bits, use the constant term H·2ᵘ directly; for known low bits, multiply by (2ᵗ)^(−1) mod N to make f monic while keeping the reconstruction formula for p."
+      },
+      {
+        "title": "Solve for the small root and verify",
+        "body": "Run Coppersmith's unknown-factor solver to find r, reconstruct p, and verify that p divides N, matches all known bits, and keeps r within the unknown-bit range."
+      }
+    ],
+    "example": {
+      "input": "N = 1000000016000000063; known high bits H = 3906250 of one factor, 8 unknown low bits, X = 256.",
+      "walkthrough": [
+        "H·256 = 1000000000, so p = 1000000000 + r.",
+        "Building the lattice with tighter bound X = 64 recovers r = 9.",
+        "p = 1000000009 divides N and satisfies p >> 8 = 3906250, matching the known high bits."
+      ],
+      "result": "N = 1000000009 × 1000000007.",
+      "verification": "0 ≤ 9 < 64 ≤ 256; 1000000009 >> 8 = 3906250; 1000000009 × 1000000007 = N."
+    },
+    "correctness": "The small-root reduction plus exact divisibility and bit-matching checks guarantee correctness. The known bits must be contiguous; scattered known bits cannot plug directly into this linear bound.",
+    "complexityNote": "For balanced RSA, the classic theorem states that knowing roughly half the contiguous bits of one prime (about 1/4 of the bits of N) allows polynomial-time recovery, subject to exact hypotheses and slack. Knowing an arbitrary half of scattered bits does not satisfy this theorem.",
+    "pitfalls": [
+      "Scattered bit leaks, unbalanced prime lengths, or known middle bits require different lattice formulations.",
+      "When the unknown part exceeds the bound, lattice reduction typically fails; brute-forcing the excess bits costs time exponential in the extra bit count."
+    ],
+    "relatedIds": [
+      "coppersmith-unknown-factor",
+      "random-private-bits"
+    ],
+    "sourceUrls": [
+      "https://cic.iacr.org/p/1/1/28/pdf",
+      "https://doc.sagemath.org/html/en/reference/polynomial_rings/sage/rings/polynomial/polynomial_modn_dense_ntl.html"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm FactorFromPartialPrimeBits(N, known, mode, u)\nInput: composite N; known bit block known; mode ∈ {HIGH, LOW}; unknown bit width u\nOutput: prime factor p\n\n1. Set X ← 2^u, β ← 0.5 (larger factor of a balanced semiprime)\n2. If mode = HIGH (known high bits H, p = H·2^u + r):\n     f(x) ← x + H·2^u\n3. If mode = LOW (known low bits L of width t, p = L + 2^t·r):\n     inv ← (2^t)^(-1) mod N\n     f(x) ← x + (L · inv mod N)       // Normalize to a monic polynomial\n4. Call CoppersmithUnknownFactor(f, N, X, beta) to find small root r\n5. Reconstruct p according to mode (H·2^u + r or L + 2^t·r)\n6. Verify N mod p = 0 and all known bits match exactly, then return p"
+  },
+  {
+    "id": "partial-private-exponent",
+    "title": "Factoring from Leaked Low Bits of Private Exponent d",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "When the public exponent e is small and the lowest t bits d₀ of the private exponent d leak, one can enumerate the small integer k (1 ≤ k < e) in the key equation ed − 1 = k·φ(N). Substituting q = N/p and reducing modulo 2^t gives a quadratic congruence in p; bit-by-bit 2-adic lifting produces candidate low t bits of p, which Coppersmith's unknown-factor lattice then completes to the full prime.",
+    "math": [
+      {
+        "label": "RSA key equation",
+        "formula": "ed − 1 = kφ(N) = k(N + 1 − p − q), N = pq.",
+        "explanation": "Assuming ed ≡ 1 mod φ(N) yields an integer k, and 0 < d < φ(N) implies 1 ≤ k < e. A private exponent satisfying only ed ≡ 1 mod λ(N) need not satisfy this equation. When e is small, k can be enumerated directly."
+      },
+      {
+        "label": "Quadratic congruence from low bits of d",
+        "formula": "k p² + (e d₀ − 1 − k(N + 1)) p + kN ≡ 0 mod 2ᵗ.",
+        "explanation": "Here d₀ = d mod 2ᵗ. Substituting q = N/p and multiplying through by p clears the division. Lifting solutions bit by bit (2-adic lifting) yields candidate low bits of p for the unknown-factor Coppersmith step."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Enumerate k",
+        "body": "Given N, e, d₀, t, and the factor sizes—assuming ed ≡ 1 mod φ(N)—iterate over every integer 1 ≤ k < e."
+      },
+      {
+        "title": "Lift candidates bit by bit",
+        "body": "Start from solutions modulo 2 and test the quadratic congruence one bit at a time to retain valid residue classes of p. Candidate branches may split as the bit width grows."
+      },
+      {
+        "title": "Complete via small roots and verify",
+        "body": "Feed each low-bit candidate for p into a linear unknown-factor small-root lattice to recover p; then compute φ and d and verify ed ≡ 1 mod φ and d mod 2ᵗ = d₀."
+      }
+    ],
+    "example": {
+      "input": "N = 1000000104000000679, e = 3, d₀ = 21547, t = 20, both factors roughly 30 bits.",
+      "walkthrough": [
+        "Enumerate k = 1, 2; at k = 2, the low-bit value 707169 for p satisfies the quadratic congruence.",
+        "Running the small-root lattice with those known low bits recovers p = 1000000097 and quotient 1000000007.",
+        "This gives φ = 1000000102000000576 and d = 666666734666667051, whose low 20 bits equal 21547."
+      ],
+      "result": "N = 1000000097 × 1000000007, with private key d = 666666734666667051 matching the leaked low bits.",
+      "verification": "3d − 1 = 2φ; d mod 1048576 = 21547; 1000000097 mod 2²⁰ = 707169; 1000000097 × 1000000007 = N."
+    },
+    "correctness": "The quadratic congruence is a necessary condition of the RSA relation, so not every lifted branch corresponds to an actual factor. Exact divisibility, ed ≡ 1 mod φ, and low-bit equality jointly certify the final solution.",
+    "complexityNote": "Runtime scales with the number of k values, the number of 2-adic branches, and the lattice dimension. The Coppersmith stage is guaranteed only when enough low bits leak and factor sizes fit the bound; this does not cover arbitrary partial leaks of d.",
+    "pitfalls": [
+      "d, d_p, and d_q are distinct secrets, and known high bits vs. known low bits rely on different theorems.",
+      "Enumerating k < e is practical only for small e; for large e the enumeration cost becomes prohibitive.",
+      "This reduction fails for keys defined only modulo λ(N): for N = 187, φ = 160 and λ = 80, so e = 3 and d = 27 satisfy ed ≡ 1 mod λ, yet ed − 1 = 80 is not a multiple of φ."
+    ],
+    "relatedIds": [
+      "partial-prime-bits",
+      "boneh-durfee"
+    ],
+    "sourceUrls": [
+      "https://crypto.stanford.edu/~dabo/papers/bits_of_d.ps",
+      "https://cic.iacr.org/p/1/1/28/pdf",
+      "https://crypto.stanford.edu/~dabo/papers/RSA-survey.pdf"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm FactorFromLowBitsOfD(N, e, d₀, t)\nInput: RSA modulus N, small public exponent e, leaked low t bits d₀ = d mod 2^t\nOutput: factor pair (p, q) and private exponent d\n\n1. For each k ∈ {1, 2, …, e - 1}:\n     // Multiply key equation ed - 1 = k(N + 1 - p - q) by p mod 2^t:\n     // k·p² + (e·d₀ - 1 - k(N + 1))·p + k·N ≡ 0 (mod 2^t)\n     S ← {1}                          // p is odd, initial candidate mod 2\n     For bit width j = 1 to t - 1:\n       S_next ← ∅\n       For each p₀ ∈ S, test p' ∈ {p₀, p₀ + 2^j}:\n         If k·p'² + (e·d₀ - 1 - k(N + 1))·p' + k·N ≡ 0 (mod 2^{j + 1}):\n           add p' to S_next\n       S ← S_next\n     For each low-bit candidate p_low ∈ S:\n       Call FactorFromPartialPrimeBits(N, p_low, LOW, u) to recover p\n       If p | N and ed ≡ 1 (mod φ(N)) and d mod 2^t = d₀:\n         return (p, N/p, d)"
+  },
+  {
+    "id": "random-private-bits",
+    "title": "Random Private Key Bit Leakage: Branch-and-Prune Recovery",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "Real-world RSA private key files typically store all five fields p, q, d, d_p, and d_q together, bound by the product identity and three modular key equations. The Heninger–Shacham algorithm searches bit by bit from least significant to most significant: at each bit position, it simultaneously uses multiplication carries, key congruences, and known leaked bits to prune inconsistent branches; when roughly 27% or more of the bits across all five fields are randomly leaked, the search tree usually collapses rapidly.",
+    "math": [
+      {
+        "label": "Five-Field Relations",
+        "formula": "N = pq; ed − 1 = k(p − 1)(q − 1); e d_p − 1 = k_p(p − 1); e d_q − 1 = k_q(q − 1).",
+        "explanation": "Here d is defined modulo φ(N). The algorithm recovers p, q, d, d_p, and d_q simultaneously; e must be small so that the multipliers k, k_p, and k_q can be enumerated."
+      },
+      {
+        "label": "Bit-by-Bit Constraints",
+        "formula": "pq ≡ N mod 2ʲ, and known bits require (v & mask_v) = known_v.",
+        "explanation": "Advancing from low bits to high bits, multiplication carries and the RSA equations prune branches jointly. The positions, total bit counts, and fraction of known bits determine the search size."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Specify the Leakage Model",
+        "body": "Take as input N, e, and the known bit positions and values for each of the five fields. The leakage fraction is computed over the total number of bits across all five fields, not over p alone."
+      },
+      {
+        "title": "Jointly Branch and Prune",
+        "body": "First determine the multipliers, then extend all five fields bit by bit, pruning branches that violate the known bits, the product identity, or the exponent relations."
+      },
+      {
+        "title": "Verify the Complete Key",
+        "body": "Check p × q = N, the relations for d and the CRT exponents, and every known bit; a candidate matching only a subset of the known bits does not count as success."
+      }
+    ],
+    "example": {
+      "input": "A 255-bit N with e = 17, 763 total bit positions across the five fields, of which 381 bits are known.",
+      "walkthrough": [
+        "The known fraction is 381/763 ≈ 49.93%.",
+        "Branch-and-prune search via the Heninger–Shacham algorithm recovers p = 170141183460469231731687303715884105727.",
+        "The other factor is q = 340282366920938463463374607431768211297."
+      ],
+      "result": "N = p × q = 57896044618658097711785492504343953899242261795684735710927136105699223797919.",
+      "verification": "Multiplying p × q reproduces N above; computing d, d_p, and d_q from p and q confirms consistency with all 381 known bits."
+    },
+    "correctness": "Any complete candidate can be independently verified against the RSA equations and all known bits. The search size and success threshold depend on the leakage distribution, the fields involved, and the key parameters.",
+    "complexityNote": "The original paper's ~27% threshold applies to small e with random leakage across all five fields, derived from analysis and experiments rather than a guarantee for arbitrary bit positions or leakage confined to p. The example above uses ~50% known bits and is unrelated to the 27% threshold.",
+    "pitfalls": [
+      "Pruning using only the p·q product relation is a simplification and cannot inherit the five-field algorithm's threshold.",
+      "The 27% figure is an empirical threshold under random leakage, not a worst-case guarantee."
+    ],
+    "relatedIds": [
+      "partial-prime-bits",
+      "partial-private-exponent"
+    ],
+    "sourceUrls": [
+      "https://eprint.iacr.org/2008/510",
+      "https://cseweb.ucsd.edu/~nadiah/papers/rsa-recovery/rsa-presentation-crypto.pdf",
+      "https://cic.iacr.org/p/1/1/28/pdf"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm HeningerShachamBranchAndPrune(N, e, masks, known)\nInput: N, e, and known bitmasks and bit values for the five fields (p, q, d, d_p, d_q)\nOutput: Complete private key (p, q, d, d_p, d_q)\n\n1. Enumerate small multipliers k, k_p, k_q ∈ [1, e - 1] (satisfying ed - 1 = kφ, ed_p - 1 = k_p(p - 1), ed_q - 1 = k_q(q - 1))\n2. Initialize candidate queue Q with initial 5-tuple slices satisfying the least-significant-bit constraints\n3. For bit index i = 1 to bitlen(p):\n     Q_next ← []\n     For each partial solution (p, q, d, d_p, d_q) in Q (low i bits fixed):\n       Enumerate the 2⁵ = 32 bit combinations for bit i, filtering out those contradicting known[i]\n       Check that the low i + 1 bits simultaneously satisfy:\n         p·q ≡ N (mod 2^{i+1})\n         e·d - 1 ≡ k(N + 1 - p - q) (mod 2^{i+1})\n         e·d_p - 1 ≡ k_p(p - 1) (mod 2^{i+1})\n         e·d_q - 1 ≡ k_q(q - 1) (mod 2^{i+1})\n       Append passing candidates to Q_next\n     Q ← Q_next\n4. For each final candidate, check p·q = N and all known bits; return the valid key"
+  },
+  {
+    "id": "wiener",
+    "title": "Wiener's Continued-Fraction Attack: Small Private Exponent d",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "If the private exponent d is chosen too small (< N^(1/4)/3), dividing ed − kφ(N) = 1 by d·N shows that |e/N − k/d| is extraordinarily small. By Legendre's theorem on continued fractions, k/d must appear among the convergents of the continued-fraction expansion of e/N. Expanding e/N with the Euclidean algorithm tests only O(log N) fractions to hit the true k/d, after which solving a quadratic yields p and q directly.",
+    "math": [
+      {
+        "label": "Rational Approximation",
+        "formula": "ed − kφ(N) = 1, k/d ≈ e/N.",
+        "explanation": "This assumes ed ≡ 1 mod φ(N). Under Wiener's balanced-factor and small-d hypotheses, k/d is guaranteed to be a continued-fraction convergent of e/N. If only ed ≡ 1 mod λ(N) holds, one cannot directly assume this φ equation."
+      },
+      {
+        "label": "Recovering Factors from Candidate φ",
+        "formula": "φ = (ed − 1)/k, S = N + 1 − φ; p, q = (S ± √(S² − 4N))/2.",
+        "explanation": "Requires k to divide ed − 1, the discriminant to be a nonnegative perfect square, matching parity, and exact back-multiplication; these checks eliminate false candidates."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Expand the Continued Fraction",
+        "body": "Expand e/N using the exact integer Euclidean algorithm to produce convergents k/d one by one, without floating-point arithmetic."
+      },
+      {
+        "title": "Form Candidate φ Values",
+        "body": "Skip k = 0; check that k divides ed − 1, and where appropriate check that d is odd."
+      },
+      {
+        "title": "Solve the Quadratic and Verify",
+        "body": "Compute S and the discriminant, take an integer square root to obtain p and q, verify by multiplying them back together, and check the relation between e and d."
+      }
+    ],
+    "example": {
+      "input": "N = 1022117, e = 816077.",
+      "walkthrough": [
+        "Among the convergents of e/N is k/d = 4/5.",
+        "φ = (816077 × 5 − 1)/4 = 1020096, S = 1022117 + 1 − 1020096 = 2022.",
+        "S² − 4N = 16, so p = (2022 − 4)/2 = 1009 and q = (2022 + 4)/2 = 1013."
+      ],
+      "result": "d = 5, N = 1009 × 1013.",
+      "verification": "816077 × 5 − 1 = 4080384 = 4 × 1008 × 1012; 1009 × 1013 = 1022117."
+    },
+    "correctness": "Under the balanced-prime and small-d assumptions, the theorem guarantees that the true k/d appears among the convergents. Regardless of whether those assumptions hold, every candidate undergoes exact algebraic verification.",
+    "complexityNote": "The classic sufficient conditions include q < p < 2q, e in the appropriate range, and d < (1/3)N^(1/4). The continued-fraction expansion runs in polynomial time in the input bit length, but it only breaks weak private exponents and cannot factor arbitrary RSA moduli.",
+    "pitfalls": [
+      "Small d and small e are completely different; e = 3 by itself does not satisfy the hypotheses of Wiener's attack.",
+      "Occasional successes beyond d > N^(1/4) do not extend the theorem's bound; larger d requires the Boneh–Durfee lattice method."
+    ],
+    "relatedIds": [
+      "boneh-durfee",
+      "totient-reduction"
+    ],
+    "sourceUrls": [
+      "https://crypto.stanford.edu/~dabo/papers/RSA-survey.pdf"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm WienerAttack(N, e)\nInput: RSA public key (N, e)\nOutput: (p, q, d) or FAIL\n\n1. Expand e / N as a continued fraction [a₀; a₁, a₂, …] via the integer Euclidean algorithm,\n   generating convergents k_i / d_i sequentially\n2. For each convergent (k, d):\n     If k = 0 or (e·d - 1) mod k ≠ 0: continue\n     φ ← (e·d - 1) / k\n     S ← N + 1 - φ               // If φ = (p - 1)(q - 1), then S = p + q\n     Δ ← S² - 4N\n     If Δ < 0: continue\n     r ← isqrt(Δ)\n     If r² = Δ and (S + r) is even:\n       p ← (S - r) / 2, q ← (S + r) / 2\n       If p > 1 and p·q = N:\n         Return (p, q, d)\n3. Return FAIL"
+  },
+  {
+    "id": "boneh-durfee",
+    "title": "Boneh–Durfee Small Private Exponent Lattice Attack",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "While Wiener's continued-fraction attack stops at d < N^0.25, Boneh–Durfee rewrites the key equation ed − kφ(N) = 1 as a bivariate small-root congruence x(A + y) + 1 ≡ 0 (mod e), where A = (N + 1)/2 and y = −(p + q)/2. Using Herrmann–May linearization to build a high-dimensional lattice for LLL reduction, followed by resultant elimination to find integer roots, pushes the weak-private-exponent boundary out to d < N^0.292.",
+    "math": [
+      {
+        "label": "Bivariate Root",
+        "formula": "A = (N + 1)/2; f(x, y) = x(A + y) + 1; x₀ = 2k, y₀ = −(p + q)/2.",
+        "explanation": "Assuming N is an odd semiprime and ed ≡ 1 mod φ(N), we have ed − 1 = kφ and φ = N + 1 − p − q, so f(x₀, y₀) = ed ≡ 0 mod e. If only ed ≡ 1 mod λ(N) holds, no such integer k is guaranteed."
+      },
+      {
+        "label": "Herrmann–May Linearization",
+        "formula": "u = xy + 1 ⇒ f = u + Ax; generate and reduce shifts under the quotient relation xy = u − 1.",
+        "explanation": "The lattice is formed from x-shifts and y-shifts, scaled by X, Y, and U = XY + 1; after reduction, integer polynomials are recovered, eliminated via resultants, and solved for exact integer roots."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Choose Bounds and Shift Set",
+        "body": "Under the assumption ed ≡ 1 mod φ(N), select X, Y, m, and t, which fix the shift polynomials and the lattice dimension."
+      },
+      {
+        "title": "Run LLL and Recover Equations",
+        "body": "Apply LLL reduction to the linearized lattice, undo the scaling and the u-substitution, extract integer polynomials from the shortest vectors, and check whether they can be eliminated."
+      },
+      {
+        "title": "Eliminate and Recover Factors",
+        "body": "Compute the resultant and its integer roots; from y set φ = N + 1 + 2y, solve the quadratic for p and q, and verify d and the congruence modulo e."
+      }
+    ],
+    "example": {
+      "input": "N = 1000000016000000063, e = 248469097932315241, X = 131072, Y = 2³⁰, m = 3, t = 1; d is the inverse of e modulo φ(N).",
+      "walkthrough": [
+        "Construct an 11-dimensional lattice; after LLL reduction, eliminate between two polynomials to recover d = 40009.",
+        "k = (ed − 1)/φ = 9941, giving x₀ = 19882 and y₀ = −1000000008, both within the chosen bounds.",
+        "φ = 1000000014000000048, and solving the quadratic yields 1000000007 and 1000000009."
+      ],
+      "result": "N = 1000000007 × 1000000009, d = 40009.",
+      "verification": "ed − 1 = 9941φ; f(19882, −1000000008) = ed; 1000000007 × 1000000009 = N."
+    },
+    "correctness": "The final verification of the private key and factors is exact. However, short vectors returned by LLL are not automatically algebraically independent as polynomials, so success on a small example does not prove that every input within the bound will succeed.",
+    "complexityNote": "The commonly cited attack bound near d < N^0.292 relies on the multivariate algebraic-independence heuristic and specific lattice constructions; refined analyses of Herrmann–May shift sets introduce further adjustments.",
+    "pitfalls": [
+      "Linear independence of vectors does not imply algebraic independence of polynomials; the resultant can vanish identically or lack usable integer roots.",
+      "Enumerating d or running Wiener's attack handles only smaller d; values beyond N^(1/4) require lattice-based elimination.",
+      "This bivariate reduction relies on the φ equation and cannot be applied directly to a d that only satisfies the modulo-λ relation. For instance, with N = 187, e = 3, d = 27, ed − 1 = 80 is not divisible by φ = 160."
+    ],
+    "relatedIds": [
+      "wiener",
+      "partial-private-exponent"
+    ],
+    "sourceUrls": [
+      "https://crypto.stanford.edu/~dabo/papers/lowRSAexp.ps",
+      "https://staff.emu.edu.tr/alexanderchefranov/Documents/CMSE491/Fall2019/BonehIEEETIT2000%20Cryptanalysis%20of%20RSA.pdf"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm BonehDurfee(N, e, m, t)\nInput: RSA public key (N, e), lattice parameters m, t, small-root bounds X, Y\nOutput: (p, q, d) or FAIL\n\n1. Set A ← (N + 1) / 2 and define f(x, y) = x(A + y) + 1\n   (With u = x·y + 1, f = u + A·x ≡ 0 mod e)\n2. Build shift polynomials (selecting only effective sublattice y-shifts to reach N^{0.292}, e.g., via Herrmann–May unfolding/linearization):\n     x-shifts: g_{i,k}(x, y) = x^i · f(x, y)^k · e^{m-k}   (0 ≤ k ≤ m, 0 ≤ i ≤ m - k)\n     y-shifts: h_{j,k}(x, y) = y^j · f(x, y)^k · e^{m-k}   (1 ≤ j ≤ t, keeping only k satisfying the high-degree truncation,\n               such as geometrically progressive matrices / sublattice truncation; for m = 3, t = 1 only k = 3, j = 1 is kept, giving dimension 11)\n   Linearize via x·y = u − 1 and scale by X, Y, U = XY + 1 to form lattice basis matrix B\n3. Run LLL reduction on B; convert the first two short vectors back into integer bivariate polynomials H₁(x, y), H₂(x, y)\n4. Compute the resultant R(y) ← Resultant_x(H₁, H₂) and find integer roots y₀ of R(y) = 0\n5. From y₀ = −(p + q)/2 compute S = −2y₀, then solve t² − S·t + N = 0 for p, q\n6. Verify p·q = N, compute d = e^(−1) mod φ(N), and return (p, q, d)"
+  },
+  {
+    "id": "roca",
+    "title": "ROCA and Restricted Prime Generation",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "To speed up prime generation, certain hardware libraries constrained primes to the form p = k·M + (65537^a mod M), where M is the primorial of the first several small primes. This collapses the prime's residue class modulo M into a cyclic subgroup of small order: an attacker can simply enumerate residue classes r in that subgroup and apply Coppersmith's unknown-factor small-root lattice to the linear polynomial M·x + r to recover the quotient k.",
+    "math": [
+      {
+        "label": "Restricted Prime Shape",
+        "formula": "p = kM + r, r = 65537^a mod M, M = ∏_{ℓ ≤ B, ℓ prime} ℓ.",
+        "explanation": "A uniformly random prime modulo M can fall in any invertible residue class, whereas here r is confined to the subgroup generated by 65537. Real ROCA keys use a much larger M than the toy example below."
+      },
+      {
+        "label": "Small-Root Reduction",
+        "formula": "f(x) = Mx + r; if p | N and p ≥ N^β, recover k via unknown-factor small roots.",
+        "explanation": "First check gcd(M, N); when M is invertible modulo N, f can be made monic. Real-world attacks further prune the residue classes to enumerate and optimize the choice of M."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Identify the Structure",
+        "body": "Test whether the modulus exhibits the fingerprint of this subgroup structure. The fingerprint only indicates the presence of the structure and does not factor the modulus by itself."
+      },
+      {
+        "title": "Enumerate Restricted Residue Classes",
+        "body": "Generate candidate r values inside the subgroup, use constraints from N to narrow pairs, and formulate the Mx + r small-root problem for each r."
+      },
+      {
+        "title": "Recover via LLL and Verify",
+        "body": "Use the small-root lattice to recover k for candidate r values, then verify that p divides N and p mod M = r."
+      }
+    ],
+    "example": {
+      "input": "A 44-bit toy example N = 10333826672731, M = 30030, g = 65537, where g has order 12 modulo M.",
+      "walkthrough": [
+        "The subgroup contains r₁ = g¹ mod M = 5477 and r₂ = g⁷ mod M = 11483.",
+        "Running small-root lattice search over candidate residue classes recovers p = 30030 × 100 + 5477 = 3008477.",
+        "The other factor is q = 30030 × 114 + 11483 = 3434903."
+      ],
+      "result": "10333826672731 = 3008477 × 3434903.",
+      "verification": "3008477 mod 30030 = 5477, 3434903 mod 30030 = 11483; 3008477 × 3434903 = 10333826672731."
+    },
+    "correctness": "The final divisibility and residue-class checks are exact. Whether the attack succeeds depends on how much entropy the generator preserves and whether the small-root parameters are chosen appropriately.",
+    "complexityNote": "This is not a general-purpose factoring algorithm. The actual cost of ROCA depends on subgroup handling and lattice parameters; a small-primorial toy example does not reflect the cost for 512-bit or 2048-bit keys.",
+    "pitfalls": [
+      "Detecting a ROCA fingerprint does not mean the key has been factored, nor does it alone prove the key came from a specific hardware vendor.",
+      "Ignoring the cost of residue-class enumeration, or treating the secret exponent a or quotient k as known, will overstate the attack's effectiveness."
+    ],
+    "relatedIds": [
+      "coppersmith-unknown-factor",
+      "partial-prime-bits"
+    ],
+    "sourceUrls": [
+      "https://crocs.fi.muni.cz/public/papers/rsa_ccs17",
+      "https://crocs.fi.muni.cz/_media/public/papers/nemec_roca_ccs17_preprint.pdf"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm ROCAAttack(N, M, g)\nInput: Modulus N with ROCA fingerprint, primorial M = ∏_{ℓ ≤ B} ℓ, generator g = 65537\nOutput: Prime factor p\n\n1. Compute the subgroup G = { g^a mod M | 0 ≤ a < ord_M(g) }\n   // Use N mod M ∈ G to filter compatible residue pairs, halving the enumeration\n2. Compute M_inv ← M^(-1) mod N (if gcd(M, N) > 1, return the factor directly)\n3. For each candidate residue class r ∈ G:\n     Form the monic linear polynomial f(x) = x + (r · M_inv mod N)\n     Set the quotient bound X ← ⌈√(2N) / M⌉\n     Call CoppersmithUnknownFactor(f, N, X, beta = 0.5) to find small root k\n     If k is found and p = k·M + r divides N:\n       Return p\n4. Return FAIL"
+  },
+  {
+    "id": "crt-signature-gcd",
+    "title": "CRT Signature Faults and GCD",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "RSA signing commonly uses the Chinese Remainder Theorem (CRT) to compute modulo-p and modulo-q components separately and recombine them for roughly a 4× speedup. If a hardware fault corrupts only one component while the other remains valid, the faulty signature s̃ satisfies s̃^e ≡ m (mod p) but s̃^e ≢ m (mod q); the difference s̃^e − m is then divisible by p but not q, so a single gcd recovers p immediately.",
+    "math": [
+      {
+        "label": "One-Sided Valid Signature",
+        "formula": "s̃^e ≡ m mod p, s̃^e ≢ m mod q ⇒ gcd(s̃^e − m, N) = p.",
+        "explanation": "Here s̃ may be a leaked CRT component or a faulty signature, and m is the integer representative of the encoded message."
+      },
+      {
+        "label": "Valid vs. Faulty Comparison",
+        "formula": "If s is valid and s̃ is correct on only one side, inspect gcd(s − s̃, N).",
+        "explanation": "This difference form requires the fault to follow the model above; if both sides are corrupted, no nontrivial factor is obtained."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Specify the Fault Model",
+        "body": "Start with N, e, the encoded message m, and a faulty signature or signature component, and establish which congruence still holds. None of these are available from a public key alone."
+      },
+      {
+        "title": "Compute the GCD",
+        "body": "Use modular exponentiation to compute r = s̃^e mod N, then evaluate gcd(r − m, N) without ever forming the huge integer s̃^e."
+      },
+      {
+        "title": "Verify the Split",
+        "body": "Confirm 1 < g < N and output g and N/g; a GCD of 1 or N is not a success."
+      }
+    ],
+    "example": {
+      "input": "N = 11413, e = 17, encoded message m = 42, faulty signature s̃ = 46.",
+      "walkthrough": [
+        "46¹⁷ mod 11413 = 6910.",
+        "gcd(6910 − 42, 11413) = gcd(6868, 11413) = 101.",
+        "11413/101 = 113; the difference 6868 is 0 mod 101 and nonzero mod 113."
+      ],
+      "result": "11413 = 101 × 113.",
+      "verification": "101 × 113 = 11413; 6868 = 68 × 101, and 6868 mod 113 = 88."
+    },
+    "correctness": "Under the model where one side is valid and the other is corrupted, the GCD equals the prime factor on the valid side. Any different leakage model requires rechecking the hypotheses.",
+    "complexityNote": "Given such leakage, modular exponentiation and GCD run in polynomial time in the input bit length. Obtaining the fault itself is external to the algorithm, so this cannot factor a general instance given only N.",
+    "pitfalls": [
+      "In real signatures, m includes padding and encoding; plugging in the raw message integer directly may fail to satisfy the signing equation.",
+      "A completely valid signature gives GCD = N, while a fault on both sides typically gives 1; neither constitutes a factorization."
+    ],
+    "relatedIds": [
+      "batch-gcd",
+      "totient-reduction"
+    ],
+    "sourceUrls": [
+      "https://nsucrypto.nsu.ru/archive/"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm CRTFaultAttack(N, e, m, s_fault)\nInput: Public key (N, e), encoded message integer m, one-sided faulty signature s_fault\nOutput: Prime factor p\n\n1. r ← s_fault^e mod N\n2. g ← gcd((r - m) mod N, N)\n3. If 1 < g < N:\n     Return (g, N / g)\n4. Otherwise return FAIL (both sides valid gives g = N; both sides faulty gives g = 1)"
+  },
+  {
+    "id": "rsa-message-recovery",
+    "title": "RSA Plaintext Recovery Without Factoring N",
+    "chapter": "structured",
+    "kind": "message",
+    "intuition": "These three attacks never attempt to factor N at all—they target the plaintext m directly: an unpadded small message that does not wrap modulo N yields to an exact integer e-th root; two coprime exponents sharing one modulus let the extended Euclidean algorithm cancel exponents to assemble m; and broadcasting the same message to e recipients lets CRT combine the moduli before taking an integer root. In every case the plaintext is recovered while p and q remain unknown.",
+    "math": [
+      {
+        "label": "No Modular Wrap-Around",
+        "formula": "c = m^e mod N; if 0 ≤ m^e < N, then c = m^e and m = ⌊c^(1/e)⌋.",
+        "explanation": "Requires an exact integer e-th root and re-encryption check. A small e does not by itself imply a small message or absent padding."
+      },
+      {
+        "label": "Common Modulus and Broadcast",
+        "formula": "gcd(e₁, e₂) = 1, u e₁ + v e₂ = 1 ⇒ m ≡ c₁^u c₂^v mod N.",
+        "explanation": "A negative exponent requires the corresponding ciphertext to be invertible modulo N. The broadcast attack combines pairwise coprime moduli via CRT to reconstruct m^e, assuming the combined value does not wrap around."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Identify the Message Relation",
+        "body": "Determine whether the instance is small-message, common-modulus, or broadcast, and verify exponents, coprimality, encoding, and whether the underlying plaintexts are genuinely identical."
+      },
+      {
+        "title": "Apply the Algebraic Reduction",
+        "body": "Take an exact integer root when there is no wrap-around; run the extended Euclidean algorithm for u, v and modular inversion for common modulus; combine via CRT before taking a root for broadcast."
+      },
+      {
+        "title": "Verify the Message",
+        "body": "Re-encrypt the candidate plaintext, compare against every ciphertext, and check the encoding format. This entire procedure never reveals p or q."
+      }
+    ],
+    "example": {
+      "input": "Unpadded small message: N = 3233, e = 3, c = 1728.",
+      "walkthrough": [
+        "The exact integer cube root of 1728 is 12, and 12³ = 1728 < 3233.",
+        "Hence no modular wrap-around occurred during encryption, so m = 12.",
+        "At no point was 3233 factored."
+      ],
+      "result": "m = 12.",
+      "verification": "pow(12, 3, 3233) = 1728, identical to the ordinary integer cube 12³ = 1728."
+    },
+    "correctness": "Each scenario relies on its own algebraic preconditions. Matching the ciphertexts upon re-encryption is a necessary check, and the model itself must guarantee that this value is the intended message.",
+    "complexityNote": "When the preconditions hold, integer root extraction, CRT, and the extended Euclidean algorithm all run efficiently. RSA with randomized padding generally does not satisfy these conditions.",
+    "pitfalls": [
+      "Recovering a plaintext does not factor N and does not yield the private key.",
+      "If a negative exponent in a common-modulus attack hits a non-invertible ciphertext, take a GCD first; differing encodings can also invalidate the 'identical message' assumption."
+    ],
+    "relatedIds": [
+      "coppersmith",
+      "crt-signature-gcd"
+    ],
+    "sourceUrls": [
+      "https://crypto.stanford.edu/~dabo/papers/RSA-survey.pdf",
+      "https://cr.yp.to/bib/2001/coppersmith.pdf"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm RSAMessageRecovery\n// Case 1: Unpadded small message (m^e < N)\n1. m ← integer_kth_root(c, e)\n   Verify m^e = c\n\n// Case 2: Common-modulus attack (same N, m; coprime public exponents e₁, e₂; ciphertexts c₁, c₂)\n1. Use the extended Euclidean algorithm to find integers u, v with u·e₁ + v·e₂ = 1\n2. m ← c₁^u · c₂^v mod N       // Take modular inverse first for any negative exponent\n3. Verify m^{e₁} ≡ c₁ and m^{e₂} ≡ c₂ (mod N)\n\n// Case 3: Håstad broadcast attack (same small e; e pairwise coprime moduli N_i and ciphertexts c_i)\n1. Use CRT to find C ≡ c_i (mod N_i) with 0 ≤ C < ∏ N_i\n2. m ← integer_kth_root(C, e)\n3. Verify m^e ≡ c_i (mod N_i) for all i"
+  },
+  {
+    "id": "totient-reduction",
+    "title": "Factoring N from φ(N) or Private Exponent d",
+    "chapter": "structured",
+    "kind": "structured",
+    "intuition": "In cryptography, 'knowing the private exponent d or φ(N) is equivalent to factoring N': given φ(N) = (p − 1)(q − 1), one immediately computes p + q = N + 1 − φ(N) and solves a quadratic for p and q; given only a valid key pair (e, d), K = ed − 1 is an even multiple of the group exponent λ(N), so walking down the squaring chain from a random base hits a nontrivial square root of 1 with probability at least 1/2.",
+    "math": [
+      {
+        "label": "Quadratic from φ",
+        "formula": "N = pq, φ = (p − 1)(q − 1) ⇒ S = p + q = N + 1 − φ; Δ = S² − 4N.",
+        "explanation": "If Δ is a nonnegative perfect square with valid parity, then p, q = (S ± √Δ)/2. This assumes N is the product of two distinct primes."
+      },
+      {
+        "label": "Group-Exponent Multiple from d",
+        "formula": "K = ed − 1; λ(N) | K; write K = 2ˢt (t odd).",
+        "explanation": "Pick a random base a coprime to N and inspect aᵗ, a^(2t), …; upon finding x² ≡ 1 with x ≢ ±1, gcd(x − 1, N) yields a nontrivial factor."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Confirm the Extra Input",
+        "body": "Distinguish whether you are given φ, a multiple of λ, or a full d, and verify the form of N. An arbitrary integer cannot serve as a group-exponent multiple."
+      },
+      {
+        "title": "Solve the Quadratic or Walk the Squaring Chain",
+        "body": "When φ is known, solve the quadratic directly; when a multiple such as ed − 1 is known, choose a random base and follow the repeated-squaring chain to find a nontrivial square root of 1."
+      },
+      {
+        "title": "Multiply Back and Check",
+        "body": "Verify the recovered factors and continue factoring if needed. A random base may fail; if so, retry with a fresh base."
+      }
+    ],
+    "example": {
+      "input": "N = 3233, with known φ = 3120.",
+      "walkthrough": [
+        "S = 3233 + 1 − 3120 = 114.",
+        "Δ = 114² − 4 × 3233 = 64 = 8².",
+        "p = (114 − 8)/2 = 53, q = (114 + 8)/2 = 61."
+      ],
+      "result": "3233 = 53 × 61.",
+      "verification": "53 × 61 = 3233, and (53 − 1)(61 − 1) = 3120."
+    },
+    "correctness": "For a product of two distinct primes, the φ reduction holds identically. Given a multiple of the group exponent, the randomized reduction has standard guaranteed success probability per trial. Note that ed − 1 is always a multiple of λ(N), though not necessarily of φ(N).",
+    "complexityNote": "Given valid auxiliary key material, these reductions run in polynomial time in the input bit length. Computing φ, d, or a useful multiple of the group exponent from N alone is as hard as factoring N itself.",
+    "pitfalls": [
+      "When N has more than two prime factors, this quadratic formula does not apply directly.",
+      "The mere existence of a multiple of the group exponent does not imply it can be computed efficiently from N; arguing otherwise is circular."
+    ],
+    "relatedIds": [
+      "wiener",
+      "partial-private-exponent"
+    ],
+    "sourceUrls": [
+      "https://cacr.uwaterloo.ca/hac/about/chap3.pdf",
+      "https://cic.iacr.org/p/1/1/28/pdf"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm FactorFromKeyMaterial(N, phi_or_ed)\n// Branch A: Known φ(N) (with N = pq)\n1. S ← N + 1 - φ(N)\n2. Δ ← S² - 4N; r ← isqrt(Δ)\n3. Return ((S - r) / 2, (S + r) / 2)\n\n// Branch B: Known public e and private d (write K = e·d - 1 = 2^s · t with t odd)\n1. Repeat with a uniformly random a ∈ [2, N - 2]:\n     g ← gcd(a, N); if 1 < g < N: return g\n     x ← a^t mod N\n     If x = 1 or x = N - 1: try next a\n     Repeat s - 1 times:\n       y ← x² mod N\n       If y = 1: return gcd(x - 1, N)   // Found a nontrivial square root of 1\n       If y = N - 1: break and try next a\n       x ← y"
+  },
+  {
+    "id": "cogentic-randomized",
+    "title": "Cogentic Randomized L[1/3] Algorithm",
+    "chapter": "frontier",
+    "kind": "theory",
+    "intuition": "Practical GNFS's L[1/3] complexity has long depended on unproven smoothness heuristics, while rigorously proved randomized factoring bounds remained stuck at L[1/2] since Lenstra–Pomerance (1992) for over thirty years. Released in November 2026, this paper claims an unconditional Las Vegas expected time bound of L[1/3, 105] by combining randomized polynomial selection, a hybrid large sieve avoiding Siegel zeros, and effective Chebotarev quadratic-character certification (not yet peer-reviewed, and the authors' formalization is not public; an independent Lean 4 formalization checks the main argument under 15 remaining classical analytic/algebraic assumptions).",
+    "math": [
+      {
+        "label": "Author-Claimed Time Bound",
+        "formula": "E[T(N)] ≤ L_N[1/3, 105]; L_N[α, c] = exp((c + o(1)) (ln N)^α (ln ln N)^(1−α)).",
+        "explanation": "This is a worst-case-input Las Vegas expected bit-operation bound, not average-case time over random inputs. The asymptotic constant 105 is far larger than heuristic GNFS's 1.923."
+      },
+      {
+        "label": "Author-Claimed Space Bound and Four Obstacles",
+        "formula": "S(N) ≤ L_N[1/3, 40]; core ingredients: random polynomials + hybrid large sieve / Brun sieve + Stark / effective Chebotarev.",
+        "explanation": "Random polynomial selection bypasses smoothness conjectures for fixed polynomials; the hybrid large sieve paired with Pólya–Vinogradov and a truncated Brun sieve handles potential Siegel zeros of low-conductor characters; Stark's lemma and Landau–Page bound exceptional quadratic subfields, while effective Chebotarev certifies squares on the rest."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Random Polynomials and Relation Distribution Control",
+        "body": "Unlike practical GNFS, which fixes an optimal polynomial pair, the algorithm samples polynomials from a controlled distribution so the needed smoothness statistics reduce unconditionally to proved analytic number theory estimates."
+      },
+      {
+        "title": "Bypassing Siegel Zeros and Unconditional Square Certification",
+        "body": "A hybrid large sieve restricts low-conductor characters that might harbor exceptional zeros to at most (ln N)^83 exceptions handled separately by elementary/sieve bounds; quadratic characters at larger prime scales, combined with Stark's lemma and an effective Chebotarev density theorem, establish unconditional square certification."
+      },
+      {
+        "title": "Formalization and Verification Boundary",
+        "body": "The authors claim a complete Lean 4 formalization that has not been publicly released. The independent repository jhparkerb/integer_factorization verifies the main theorem's derivation chain under Primitives and 17 ClassicalInputs (of which C12, the discriminant tower inequality, and C17, the lattice discriminant index formula, are proved from Mathlib in lean/, leaving 15 assumed)."
+      }
+    ],
+    "example": {
+      "input": "Leading-term crossover calculation: comparing L_N[1/3, 105] against the 1992 rigorous bound L_N[1/2, 1].",
+      "walkthrough": [
+        "Equate the leading exponents: 105 · (ln N)^(1/3) · (ln ln N)^(2/3) = (ln N)^(1/2) · (ln ln N)^(1/2).",
+        "Rearranging yields (ln N) / (ln ln N) = 105⁶ ≈ 1.3401 × 10¹².",
+        "Iterative solution gives ln N ≈ 4.20 × 10¹³, corresponding to N ≈ 10^(1.83 × 10¹³) in decimal digits."
+      ],
+      "result": "By leading terms alone, the unconditional L[1/3, 105] bound only drops below the 1992 L[1/2, 1] bound around 1.8 × 10¹³ decimal digits, illustrating that its significance lies in complexity theory rather than practical speed.",
+      "verification": "105⁶ = 1340095640625; at x = 4.2038 × 10¹³, x / ln x ≈ 1.3401 × 10¹² and x / ln 10 ≈ 1.8257 × 10¹³. This checks only asymptotic bound scale and does not constitute an independent verification of the paper's proof."
+    },
+    "correctness": "If the paper holds, the Las Vegas algorithm halts with probability 1 for every N ≥ 2 and outputs a complete prime factorization verified by AKS primality testing and back-multiplication. It has not yet undergone peer review, the authors' claimed formalization is unpublished, and the independent formalization checks the argument only modulo 15 remaining classical assumptions.",
+    "complexityNote": "The authors claim to lower the exponent for unconditional randomized factoring from 1/2 to 1/3. This guarantee is fundamentally different from heuristic GNFS's constant 1.923; reducing the constant 105 is a direct follow-up problem in theory and parameter optimization.",
+    "pitfalls": [
+      "The paper's prose proof, the authors' unreleased formalization, and a third-party formalization conditioned on 15 classical assumptions represent three distinct levels of evidence.",
+      "Sharing the L[1/3] order does not mean faster practical performance: a constant of 105 versus 1.923 separates the two by dozens of orders of magnitude at every realistic bit length."
+    ],
+    "relatedIds": [
+      "lenstra-pomerance",
+      "cogentic-deterministic"
+    ],
+    "sourceUrls": [
+      "https://github.com/google-research/google-research/tree/master/cogentic_research_papers/integer_factorization",
+      "https://raw.githubusercontent.com/google-research/google-research/master/cogentic_research_papers/integer_factorization/README.md"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm CogenticRandomized_Outline(N)   // High-level paper outline (no public general solver)\nInput: Integer N ≥ 2\nOutput: Complete prime factorization of N\n\n1. Preprocessing & termination check: certify each prime factor deterministically via AKS and verify the product equals N\n2. Randomized polynomial sampling: draw polynomials from a controlled family to avoid fixed-polynomial smoothness conjectures\n3. Unconditional smooth-relation control: bound the number of low-conductor characters via the hybrid large sieve,\n   and use Pólya–Vinogradov plus a truncated Brun sieve to sidestep potential Siegel zeros\n4. Unconditional quadratic characters & square certification: pick quadratic characters at larger prime scales,\n   combining Stark's lemma, Landau–Page, and effective Chebotarev to guarantee a nontrivial congruence of squares\n5. Split via gcd and recursively factor remaining composite parts"
+  },
+  {
+    "id": "cogentic-deterministic",
+    "title": "Cogentic Deterministic Subexponential Algorithm",
+    "chapter": "frontier",
+    "kind": "theory",
+    "intuition": "Deterministic factoring without randomness had long remained exponential (such as Harvey–Hittmeir's N^(1/5)). Released in November 2026, this paper claims the first unconditional deterministic subexponential algorithm in time O(exp(3 (ln N)^(3/4))): the first half (Theorem 1.3) deterministically constructs a group-exponent multiple M̃ via base-m polynomial pairs, zero-density estimates, and Gram-matrix positive definiteness, while the second half (Theorem 1.2) splits N deterministically using units and short principal ideals in 2^K − 1 quadratic fields and their biquadratic composita (pending peer review; 12 lemmas of the elementary assembly layer are formalized in Lean 4 under lean/).",
+    "math": [
+      {
+        "label": "Author-Claimed Bounds for the Full Algorithm",
+        "formula": "T(N) = O(exp(3 (ln N)^(3/4))); deterministic quadratic nonresidue mod p: exp(O((ln p)^(1/2) ln ln p)).",
+        "explanation": "In bit length n ≈ log₂ N this is subexponential time, though still not polynomial time. The paper also states an unconditional deterministic subexponential bound for finding a quadratic nonresidue; the full paper still awaits independent verification."
+      },
+      {
+        "label": "Two-Stage Division (Theorem 1.3 → Theorem 1.2)",
+        "formula": "algExp: base-m polynomial pairs + zero density + Gram matrix ⇒ even M̃ (∀p | N, p − 1 | M̃); algSplit: quadratic/biquadratic fields + Walsh–Hadamard positivity + Burgess-type bounds ⇒ active character χ(z) = −1 ⇒ factor.",
+        "explanation": "The splitting subroutine algSplit has claimed cost exp(O((ln N)^(1/2) ln ln N))·(ln M̃)(ln N)². Combining these two specifications into Theorem 1.1, along with the elementary layer for the Miller order test, compatible modular square roots, and subgroup exponent saturation (Lemma 11.1), has been formalized in Lean 4."
+      }
+    ],
+    "steps": [
+      {
+        "title": "algExp: Deterministic Group-Exponent Multiple M̃ (Theorem 1.3)",
+        "body": "After eliminating even inputs and perfect powers, base-m polynomial pairs, zero-density estimates, and Gram-matrix positive definiteness deterministically produce an exponent M* with ℓ^{M*} ≡ 1 (mod N) for sufficiently many primes ℓ; multiplying by a subgroup-saturation factor L_idx yields an even M̃ divisible by every p − 1 (or hits a factor directly along the way)."
+      },
+      {
+        "title": "algSplit: Deterministic Splitting via Quadratic & Biquadratic Fields (Theorem 1.2)",
+        "body": "Running the Miller order test and bit-by-bit discrete logarithms on small primes either splits N directly or builds pairwise compatible ring homomorphisms from 2^K − 1 quadratic fields ℚ(√d_ℓ) into ℤ/Nℤ; enumerating units and short principal ideal generators in these fields and their biquadratic composita, backed by Walsh–Hadamard positivity and Burgess-type bounds over quadratic fields, guarantees a witness z where the active character χ evaluates to −1."
+      },
+      {
+        "title": "Verification and Formalization Boundary",
+        "body": "The Miller order test (Lemma 3.1(1)–(3)), subgroup exponent saturation (Lemma 11.1), and the correctness/cost composition of Theorem 1.1 are machine-checked in lean/ using Lean 4 + Mathlib; however, the analytic core of Theorem 1.2(a) and Theorem 1.3 (§4–§10) has no public formalization."
+      }
+    ],
+    "example": {
+      "input": "Splitting subroutine and active-character demo: N = 35 = 5 × 7, M̃ = 12 (satisfying 4 | 12 and 6 | 12).",
+      "walkthrough": [
+        "Compute 2-adic valuations: v₂(5 − 1) = 2 > v₂(7 − 1) = 1, so the active character is χ(z) = (z/5).",
+        "Take z = 2, which has (2/5) = −1 (i.e. χ(2) = −1); write M̃ = 2² × 3, compute b₀ = 2³ mod 35 = 8, and square to get b₁ = 8² mod 35 = 29.",
+        "Since b₁² ≡ 1 (mod 35) while b₁ ≢ ±1 (mod 35), gcd(29 − 1, 35) = 7 and gcd(29 + 1, 35) = 5. Here M̃ is given in advance, illustrating the active-character mechanism of Lemma 3.1(2)."
+      ],
+      "result": "35 = 5 × 7 (deterministic split triggered by active character χ(2) = −1).",
+      "verification": "v₂(4) = 2, v₂(6) = 1; (2/5) = −1; 2⁶ mod 35 = 29, 29² mod 35 = 1; gcd(28, 35) = 7, 5 × 7 = 35."
+    },
+    "correctness": "The elementary splitting layer given M̃, compatible square roots, and subgroup exponent saturation are machine-checked in Lean 4; however, the deterministic construction of M̃ (§7–§10) and the quadratic-field analysis (§4–§6) currently exist only as natural-language proofs in the paper, awaiting peer review and full formalization.",
+    "complexityNote": "By leading terms, O(exp(3 (ln N)^(3/4))) only drops below Harvey–Hittmeir's N^(1/5) once N exceeds twenty thousand decimal digits. Its core significance is claiming the first move of unconditional deterministic factoring from exponential to subexponential time.",
+    "pitfalls": [
+      "Do not conflate the mathematical tools of the two halves: quadratic and biquadratic fields are used to split N after M̃ is found (Theorem 1.2), whereas constructing M̃ (Theorem 1.3) uses polynomial pairs, zero density, and Gram matrices.",
+      "The formalization in lean/ covers only the elementary assembly layer and does not mean the paper's analytic main theorems have been machine-verified."
+    ],
+    "relatedIds": [
+      "totient-reduction",
+      "harvey-hittmeir"
+    ],
+    "sourceUrls": [
+      "https://github.com/google-research/google-research/tree/master/cogentic_research_papers/deterministic_factoring_l34",
+      "https://raw.githubusercontent.com/google-research/google-research/master/cogentic_research_papers/deterministic_factoring_l34/README.md"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm CogenticDeterministic_Outline(N)  // Two-stage paper architecture (no public general solver)\nInput: Composite integer N ≥ 4\nOutput: Nontrivial factor of N\n\n1. algFactor preprocessing: rule out even numbers and perfect powers (remaining odd composites satisfy N ≥ 9)\n2. algExp(N) [Theorem 1.3]:\n     Use base-m polynomial pairs, zero density, and Gram-matrix positive definiteness to deterministically build M*,\n     then multiply by subgroup-saturation factor L_idx to get even exponent multiple M̃ (∀p | N, p − 1 | M̃);\n     return early if a nontrivial gcd appears during construction\n3. algSplit(N, M̃) [Theorem 1.2]:\n     a. Run SplitTest on small primes to build compatible ring homomorphisms from 2^K − 1 quadratic fields ℚ(√d_ℓ) to ℤ/Nℤ\n     b. Deterministically enumerate units and short principal ideal generators z in the quadratic fields and pairwise biquadratic composita\n     c. Run the Miller order test SplitTest(N, M̃, z) on each z until hitting active character χ(z) = −1 to split N"
+  },
+  {
+    "id": "fan-factories",
+    "title": "Fan Factories: Batch Number Field Sieve",
+    "chapter": "frontier",
+    "kind": "theory",
+    "intuition": "When factoring a large batch of equal-length moduli (such as an entire pool of RSA-1024 keys), running K independent GNFS jobs is wasteful. Fan Factories proposes paying a one-time precomputation to build a shared multi-number-field relation factory, lowering the marginal cost per new target to L[1/3, 1.7929]; however, the upfront storage is colossal (roughly 2^75 records at 1024 bits), giving it theoretical interest only when amortized over enormous batches.",
+    "math": [
+      {
+        "label": "Precomputation and Marginal Cost",
+        "formula": "P = L_N[1/3, (64/9)^(1/3)] ≈ L_N[1/3, 1.9230]; C = L_N[1/3, 1.7929].",
+        "explanation": "This is the paper's heuristic model under a specific precomputation budget: P is paid once and C is paid per target, in addition to massive table storage."
+      },
+      {
+        "label": "Amortized Ledger",
+        "formula": "Total cost for K targets ≈ P + K·C; average ≈ P/K + C.",
+        "explanation": "Compare against the total cost of K independent GNFS runs. Lower-order terms, storage, and communication are omitted from this simplified formula."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Specify the Batch Model",
+        "body": "Fix the target size, batch count K, and allowable precomputation and storage budgets, distinguishing between building a factory upfront versus batch factoring without a prebuilt factory."
+      },
+      {
+        "title": "Construct Shared Objects",
+        "body": "Share relations across multiple number fields and balance parameters, still relying on smoothness and related heuristics. The paper does not implement a fan factory."
+      },
+      {
+        "title": "Compute Amortization",
+        "body": "Account for precomputation, storage, communication, and per-target post-processing together. Real-world crossover points can only be established by an actual implementation and multi-target experiments."
+      }
+    ],
+    "example": {
+      "input": "Asymptotic model calculation: set ln N = 1024 ln 2 and retain only the leading terms of the L-expressions.",
+      "walkthrough": [
+        "s = (ln N)^(1/3)(ln ln N)^(2/3) ≈ 31.27494.",
+        "Ignoring lower-order terms, the ratio of the independent GNFS leading term to the marginal leading term is exp((1.922999427 − 1.7929)s) ≈ 58.49.",
+        "This ratio omits P, storage, and communication, so it is not a speedup; an actual comparison requires K and the full cost."
+      ],
+      "result": "The two leading terms differ by a factor of about 58.49. This is purely an asymptotic calculation and factors no integer.",
+      "verification": "Recompute s ≈ 31.27494 using natural logarithms, then evaluate exp(0.130099427 × s) ≈ 58.49."
+    },
+    "correctness": "The parameter-optimization algebra in the paper can be verified directly, but that does not remove smoothness or other heuristic assumptions. Model constants are not actual solver performance.",
+    "complexityNote": "Under the paper's setting, a one-time L[1/3, 1.9230] precomputation yields a per-target marginal cost of L[1/3, 1.7929], which remains subexponential. At 1024 bits, the paper gives a leading-term storage requirement of roughly 2^75 record pairs; practical feasibility and crossover points remain unknown.",
+    "pitfalls": [
+      "Substituting 1.7929 for the single-target GNFS constant omits the precomputation cost.",
+      "A leading-term ratio is not a measured speedup; heuristics, lower-order terms, and colossal storage costs are excluded."
+    ],
+    "relatedIds": [
+      "gnfs",
+      "snfs"
+    ],
+    "sourceUrls": [
+      "https://storage.googleapis.com/deepmind-media/papers/Fan_Factories_Multiple_Number_Fields_in_Factorization_Factories_and_Batch_NFS.pdf"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm FanFactories_AmortizedModel(K, N_bits)\nInput: Batch size K of equal-bit-length targets, target size N_bits\nOutput: Amortized per-target cost estimate\n\n1. Precomputation phase (paid once):\n     Build a shared factor base and relation factory across multiple number fields; cost P = L_N[1/3, 1.9230]\n     Storage scale S ≈ exp(c_s · (ln N)^(1/3) (ln ln N)^(2/3))\n2. Online per-target phase (repeated K times):\n     For each target N_i, connect relation descent into the precomputed factory; marginal cost C = L_N[1/3, 1.7929]\n     Run sparse linear algebra and square-root extraction to recover factors\n3. Amortization comparison:\n     Total cost = P + K · C (excluding storage and communication overhead);\n     average cost P/K + C beats independent GNFS only when K is sufficiently large"
+  },
+  {
+    "id": "shor",
+    "title": "Shor's Algorithm and Fault-Tolerant Resource Estimates",
+    "chapter": "quantum",
+    "kind": "quantum",
+    "intuition": "Classically reducing factoring to order-finding r = ord_N(a) is still slow because order-finding itself is hard. Shor's algorithm evaluates a^x mod N across all x simultaneously in quantum superposition, then applies the quantum Fourier transform (QFT) so phases aligned with period r interfere constructively while others cancel; a single measurement followed by classical continued fractions recovers r, breaking integer factorization in polynomial gate count.",
+    "math": [
+      {
+        "label": "Exit After Order-Finding",
+        "formula": "r = ord_N(a); if r is even and a^(r/2) ≢ −1 mod N, then gcd(a^(r/2) ± 1, N) gives a nontrivial factor.",
+        "explanation": "Check gcd(a, N) first; if a and N are not coprime, a factor is already found. If r is odd or a^(r/2) ≡ −1, pick a fresh base."
+      },
+      {
+        "label": "Fourier Sampling and Interference",
+        "formula": "Q = 2ᵐ; measuring y gives y/Q ≈ s/r; amplitude probability is |Σ_path A_path|².",
+        "explanation": "Continued fractions extract candidate orders from the rational approximation, which are then checked by modular exponentiation. Probabilities come from summing complex amplitudes before squaring the modulus, never from summing classical path probabilities."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Choose a Base and Build Modular Exponentiation",
+        "body": "After classical preprocessing, select a coprime to N, prepare the control register, and coherently compute a^x mod N while preserving phase information."
+      },
+      {
+        "title": "Fourier Sampling and Classical Recovery",
+        "body": "Apply the QFT (or its semiclassical version), measure, and reconstruct candidate orders with continued fractions. Multiple samples may be needed, and every candidate must be checked."
+      },
+      {
+        "title": "Extract Factors",
+        "body": "Compute the GCD from a valid order and verify by multiplication. When estimating resources, keep algorithmic logical qubits, error-corrected physical qubits, and architecture-specific runtime strictly separate."
+      }
+    ],
+    "example": {
+      "input": "N = 15, a = 2.",
+      "walkthrough": [
+        "Powers of 2 modulo 15 are 2, 4, 8, 1, so r = 4.",
+        "x = a^(r/2) = 4, with 4 ≢ ±1 mod 15.",
+        "gcd(4 − 1, 15) = 3 and gcd(4 + 1, 15) = 5. Here the order was computed directly; finding this r is precisely what the quantum circuit does."
+      ],
+      "result": "15 = 3 × 5.",
+      "verification": "2⁴ mod 15 = 1, while 2¹, 2², and 2³ are not 1 mod 15; 3 × 5 = 15."
+    },
+    "correctness": "Shor's algorithm factors integers on a quantum computer in time polynomial in the input bit length: sampling succeeds with guaranteed probability, followed by classical post-processing. The output factors are verified by exact classical arithmetic.",
+    "complexityNote": "Quantum polynomial time does not imply polynomial-time classical simulation. Naively simulating q qubits requires 2^q complex amplitudes, which reflects naive simulation cost rather than a lower bound for all classical algorithms. Google's 2025 estimate of factoring RSA-2048 with fewer than 1 million physical qubits in under a week is a projection for future fault-tolerant architectures, not an accomplished factorization.",
+    "pitfalls": [
+      "Algorithm-register qubits, error-corrected logical qubits, and physical qubits are distinct counts and cannot be used interchangeably.",
+      "Applying the Hadamard gate twice to return to |0⟩ demonstrates that phase cannot be discarded, but such tiny circuits are trivial to simulate classically and cannot be used to argue BPP ≠ BQP."
+    ],
+    "relatedIds": [
+      "regev",
+      "totient-reduction"
+    ],
+    "sourceUrls": [
+      "https://arxiv.org/abs/quant-ph/9508027",
+      "https://arxiv.org/abs/2505.15917",
+      "https://arxiv.org/abs/1905.09749"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm ShorFactor(N)\nInput: Odd composite N (not a prime power)\nOutput: Nontrivial factor d\n\n1. Classical base selection: pick random 2 ≤ a < N; if gcd(a, N) > 1, return it directly\n2. Quantum order-finding subroutine (control register m ≈ 2⌈log₂ N⌉ qubits, Q = 2^m):\n     a. Prepare uniform superposition |0⟩ → (1/√Q) ∑_{x=0}^{Q-1} |x⟩|1⟩\n     b. Coherent modular exponentiation: → (1/√Q) ∑_x |x⟩ |a^x mod N⟩\n     c. Apply inverse quantum Fourier transform QFT† to the first register\n     d. Measure the first register, obtaining an integer y close to k·Q/r with high probability\n3. Classical continued-fraction recovery:\n     Expand y / Q as a continued fraction and test convergents s / r' with r' < N as candidate orders\n4. Verify and split:\n     If r' is even, a^{r'} ≡ 1 (mod N), and a^{r'/2} ≢ -1 (mod N):\n       Return gcd(a^{r'/2} - 1, N)\n     Otherwise retry"
+  },
+  {
+    "id": "regev",
+    "title": "Regev's Algorithm and Streaming Regev",
+    "chapter": "quantum",
+    "kind": "quantum",
+    "intuition": "A single quantum circuit in Shor's algorithm uses O(n²) gates. Regev (2023) switches to multidimensional quantum period sampling over d = O(√n) small bases, compressing each circuit to O(n^(3/2)) gates at the cost of running O(√n) independent samples; classical LLL lattice reduction then combines the measurement vectors into a nontrivial square root satisfying ∏ b_i^{2z_i} ≡ 1 (mod N).",
+    "math": [
+      {
+        "label": "Multidimensional Relation Lattice",
+        "formula": "aᵢ = bᵢ² mod N; L = {z ∈ Zᵈ : ∏ aᵢ^zᵢ ≡ 1 mod N}.",
+        "explanation": "When sampling and lattice post-processing yield a suitable vector z, x = ∏ bᵢ^zᵢ satisfies x² ≡ 1 mod N; one still checks that x ≢ ±1."
+      },
+      {
+        "label": "Calls and Space",
+        "formula": "O(n^(3/2) log³ n) gates per run, O(√n) runs; Streaming Q = n + M(n) + O(√n).",
+        "explanation": "Here n is the bit length of N, and M(n) is the qubit count of the chosen in-place multiplier, not its runtime. The first two bounds come from Pilatte's modified theorem; plugging a specific multiplier into the Streaming variant gives Q = 4n + O(√n). All figures exclude error-correction overhead."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Set Up the Quantum Sampling Problem",
+        "body": "Pick bases bᵢ coprime to N and their squares aᵢ, and fix the dimension, sampling range, and circuit. The relations must come from quantum sampling rather than being handed in advance."
+      },
+      {
+        "title": "Repeated Sampling and Lattice Post-Processing",
+        "body": "Execute the required number of sampling runs and apply lattice reduction to recover relations from the samples. Total gate count is per-run gates times the number of runs, plus classical post-processing."
+      },
+      {
+        "title": "Split via a Square Root of 1",
+        "body": "Construct x from the relation, verify x² ≡ 1 mod N and x ≢ ±1, and compute the GCD."
+      }
+    ],
+    "example": {
+      "input": "N = 15, b = (2, 7), a = (4, 49), relation z = (1, −1).",
+      "walkthrough": [
+        "4 × 49^(-1) ≡ 1 mod 15, so z is indeed a multiplicative relation among the aᵢ.",
+        "x = 2 × 7^(-1) mod 15 = 11, and 11² mod 15 = 1.",
+        "gcd(11 − 1, 15) = 5 and gcd(11 + 1, 15) = 3. Here the relation was given directly; finding it is precisely the job of quantum sampling and lattice post-processing."
+      ],
+      "result": "15 = 3 × 5.",
+      "verification": "7^(-1) mod 15 = 13, 49^(-1) mod 15 = 4; 4 × 4 mod 15 = 1, 2 × 13 mod 15 = 11."
+    },
+    "correctness": "Pilatte proved unconditional correctness for a slightly modified version, so this entire line of work should not be described as purely conjectural. Success in small-scale simulations does not validate asymptotic gate counts, physical resource estimates, or RSA-scale performance.",
+    "complexityNote": "Per-run gate count and the roughly √n calls must be accounted for separately; 4n + O(√n) is the algorithmic qubit space under a specific multiplier. Classical state-vector simulation typically grows exponentially with qubit count, so simulation times on small examples cannot be compared against classical factorers.",
+    "pitfalls": [
+      "Quoting the single-circuit n^1.5 polylog gate count as the total cost omits the number of sampling calls.",
+      "Classically simulating tiny instances like N = 15 does not represent execution on real quantum hardware."
+    ],
+    "relatedIds": [
+      "shor",
+      "coppersmith"
+    ],
+    "sourceUrls": [
+      "https://arxiv.org/abs/2404.16450",
+      "https://arxiv.org/abs/2610.06733",
+      "https://arxiv.org/abs/2308.06572",
+      "https://arxiv.org/html/2404.16450v2"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm RegevFactor(N)\nInput: n-bit odd composite N\nOutput: Nontrivial factor d\n\n1. Choose d = ⌈√n⌉ small prime bases b₁, …, b_d and set a_i = b_i² mod N\n   (If any gcd(b_i, N) > 1, return it directly)\n2. Repeat roughly O(√n) independent quantum sampling runs:\n     a. Prepare a discrete Gaussian superposition on the d-dimensional input register\n     b. Coherently evaluate ∏_{i=1}^d a_i^{z_i} mod N (each circuit uses only O(n^{3/2} log³ n) gates)\n     c. Apply the d-dimensional QFT and measure to obtain a vector w_j close to the dual lattice L*\n3. Classical lattice post-processing:\n     Form a dual basis matrix from the samples {w_j} and run LLL to recover a short nonzero vector z = (z₁, …, z_d) ∈ L\n     satisfying ∏ a_i^{z_i} ≡ 1 (mod N)\n4. Set x ← ∏ b_i^{z_i} mod N (so x² ≡ 1 mod N)\n5. If x ≢ ±1 (mod N): return gcd(x - 1, N); otherwise retry"
+  },
+  {
+    "id": "gpu-nfs",
+    "title": "AI-Assisted GPU Number Field Sieve",
+    "chapter": "frontier",
+    "kind": "factoring",
+    "intuition": "GPU NFS does not invent a new mathematical algorithm; instead, it uses AI-assisted engineering to port CADO-NFS's heaviest kernels—lattice sieving, cofactorization, and sparse linear algebra—to parallel execution on H100/B200-class GPUs. It remains governed by the L[1/3, 1.923] asymptotic bound, yet high throughput enabled a new public factorization record for RSA-896 in 2026.",
+    "math": [
+      {
+        "label": "Relation Dependency",
+        "formula": "M v = 0 over GF(2).",
+        "explanation": "The matrix records the parity of smooth-relation exponents. GPUs can accelerate sieving and matrix operations, but every constraint on both the rational and algebraic sides remains unchanged."
+      },
+      {
+        "label": "Final Arithmetic Exit",
+        "formula": "X² ≡ Y² mod N ⇒ (X − Y)(X + Y) ≡ 0 mod N.",
+        "explanation": "Evaluate gcd(X ± Y, N) and verify 1 < d < N. Speeding up a single kernel does not automatically speed up the end-to-end pipeline."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Pin Implementation and Hardware",
+        "body": "Use the exact code revision and build flags from the record run, confirming the CUDA version, GPU architecture, and which stages still run on CPU."
+      },
+      {
+        "title": "Measure the Full Pipeline",
+        "body": "Benchmark against a baseline on identical inputs and parameters, timing polynomial selection, sieving, cofactorization, filtering, linear algebra, and square root separately while accounting for data transfer, VRAM, dollar cost, and manual tuning."
+      },
+      {
+        "title": "Verify the Output",
+        "body": "Verify factors by multiplication and report end-to-end runtime alongside the hardware used. Microbenchmarks of a single kernel cannot stand in for end-to-end results."
+      }
+    ],
+    "example": {
+      "input": "NFS two-sided lattice-sieve unit check: N = 45113, f(x) = x³ + 15x² + 29x + 8, common modular root m = 31.",
+      "walkthrough": [
+        "Verify the polynomial congruence: f(31) = 31³ + 15·31² + 29·31 + 8 = 45113 = N, so φ: α ↦ 31 (mod N) is a ring homomorphism.",
+        "Sieve point (a, b) = (−1, 1): rational side a − bm = −32 = −2⁵, algebraic homogeneous norm b³ f(a/b) = −7; both sides are 7-smooth.",
+        "Sieve point (a, b) = (−8, 1): rational side a − bm = −39 = −3 × 13, algebraic norm b³ f(a/b) = 224 = 2⁵ × 7; both sides are 13-smooth. GPU lattice sieving accelerates precisely this batch screening and cofactorization of doubly smooth pairs."
+      ],
+      "result": "Confirmed (−1, 1) and (−8, 1) as valid doubly smooth relations (N = 197 × 229).",
+      "verification": "31³ + 15 × 31² + 29 × 31 + 8 = 45113; (−1)³ + 15(−1)² + 29(−1) + 8 = −7; (−8)³ + 15(−8)² + 29(−8) + 8 = 224 = 32 × 7."
+    },
+    "correctness": "As with standard NFS, the output can be verified independently with exact integer arithmetic. The record, speed, and cost figures published by the authors in 2026 are author-reported numbers valid for their hardware and measurement scope, and have not been independently reproduced.",
+    "complexityNote": "The asymptotic complexity remains the heuristic NFS bound; AI-generated code and GPU parallelism do not alter it and certainly do not achieve polynomial-time factoring. The GPU backend used for the record requires CUDA ≥ 12.4 and compute capability ≥ 9.0; falling back to CPU on unsupported hardware is no longer the same backend.",
+    "pitfalls": [
+      "Once sieving speeds up, memory bandwidth, filtering, linear algebra, or interconnect communication can become the new bottleneck; timing only the sieve overstates overall speedup.",
+      "Speed and cost from one record run depend tightly on hardware and tuning parameters and cannot be extrapolated directly to larger N or different machines."
+    ],
+    "relatedIds": [
+      "gnfs",
+      "quadratic-sieve"
+    ],
+    "sourceUrls": [
+      "https://cognition.com/blog/factoring-rsa-260",
+      "https://github.com/cognition-research/cado-nfs-public",
+      "https://raw.githubusercontent.com/cognition-research/cado-nfs-public/60b0498049af500be42eae933bf3d57d05593b24/gpu-siever/README.md"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm GPUNFS_Pipeline(N)\nInput: Large composite N (e.g. 250–270 decimal digits)\nOutput: Nontrivial factor d\n\n1. Polynomial selection (hybrid CPU/GPU search for high-quality polynomial pair f, g)\n2. GPU batched lattice sieving (CUDA kernels):\n     Shard by special-q, map sieve arrays into shared memory / L2 cache to accumulate log p in parallel\n     Run cofactor smoothness filtering directly on GPU (Batch ECM / Pollard ρ)\n3. Relation filtering (CPU deduplication and singleton removal into a sparse GF(2) matrix)\n4. GPU Block Wiedemann sparse linear algebra:\n     Execute parallel SpMV (sparse matrix-vector products) to find null-space dependencies\n5. Square root and verification (CPU): compute X = φ(γ) mod N and Y, then return gcd(X - Y, N)"
+  },
+  {
+    "id": "tensor-network-sieve",
+    "title": "Tensor-Network Schnorr Lattice Sieve",
+    "chapter": "frontier",
+    "kind": "factoring",
+    "intuition": "Schnorr formulated smooth-relation discovery as a Closest Vector Problem (CVP) on a lattice, which can be recast as a binary quadratic energy function H(z). This approach replaces quantum annealing with classical tensor-network contraction (MPS/MPO) to search for low-energy states of H(z) in hopes of boosting smooth-relation yield; it remains a classical heuristic optimizer, and every low-energy candidate still requires exact smoothness testing and full GF(2) elimination.",
+    "math": [
+      {
+        "label": "Close-Vector Energy",
+        "formula": "H(z) = ‖t − b_cl − Σⱼ sⱼdⱼzⱼ‖₂², zⱼ ∈ {0, 1}, sⱼ = sign(μⱼ − cⱼ).",
+        "explanation": "This is Eq. (1) of the paper: starting from a classical close-vector approximation b_cl, apply binary corrections along lattice-basis directions dⱼ to find a closer vector."
+      },
+      {
+        "label": "From Relations to Splitting",
+        "formula": "Eτ = 0 mod 2 ⇒ X² ≡ Y² mod N, then gcd(X − Y, N).",
+        "explanation": "Candidates produced by the tensor network still have to pass exact smoothness checks; collecting enough relations, finding matrix dependencies, and obtaining a nontrivial GCD are all indispensable."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Build the Lattice and Energy Function",
+        "body": "Fix the lattice rank, scaling, and classical approximation parameters, and define the energy per the paper. This differs from directly encoding N = pq as a multiplication QUBO."
+      },
+      {
+        "title": "Tensor-Network Sampling",
+        "body": "Sample low-energy candidates using the paper's tensor-network and OPES methods, recording contraction/approximation resources and errors."
+      },
+      {
+        "title": "Verify Relations and Complete Factoring",
+        "body": "Decode candidates into integer pairs, test smoothness exactly, and once enough relations are collected, run linear algebra and GCD."
+      }
+    ],
+    "example": {
+      "input": "Appendix A5 example from the paper: N = 791339171587617359026543582309.",
+      "walkthrough": [
+        "The authors report p = 428949705601033 and q = 1844829734709373.",
+        "p × q = N, where N has bit length 100; the paper uses lattice rank 64 and γ = 2 for this instance."
+      ],
+      "result": "N = 428949705601033 × 1844829734709373.",
+      "verification": "428949705601033 × 1844829734709373 = 791339171587617359026543582309; bit_length(N) = 100."
+    },
+    "correctness": "The reduction between the lattice and the energy function can be verified, and factoring success is settled by exact factor verification. Finite-scale numerical trends reported in the paper do not prove an asymptotic complexity bound for arbitrary N.",
+    "complexityNote": "The authors report complete factorizations up to 100 bits, resource studies up to 130 bits, and numerical evidence of polynomial scaling; this is not a proof of polynomial time and does not show RSA-2048 is feasible. The algorithm runs on classical hardware, not on 256 physical qubits.",
+    "pitfalls": [
+      "Referring to the number of binary variables in the tensor network as physical qubits misstates the experimental facts.",
+      "A low-energy close vector does not automatically yield a smooth relation; finding a low-energy state does not finish factoring."
+    ],
+    "relatedIds": [
+      "quadratic-sieve",
+      "neural-factor-candidates"
+    ],
+    "sourceUrls": [
+      "https://journals.aps.org/pra/abstract/10.1103/d9dl-ctt4",
+      "https://journals.aps.org/pra/pdf/10.1103/d9dl-ctt4"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm TensorNetworkSchnorrSieve(N, FB)\nInput: Composite N, factor base FB = {p₁, …, p_m}\nOutput: Nontrivial factor d\n\n1. Construct the Schnorr lattice basis B (encoding log p_i and log N) and classical approximation b_cl (Babai rounding)\n2. Form the binary-correction energy model:\n     H(z) = ‖t - b_cl - ∑_j s_j d_j z_j‖₂², z ∈ {0, 1}^m\n3. Search for low-energy configurations z using classical tensor networks (e.g. MPS sampling / OPES)\n4. Decode each low-energy vector into an integer pair (u, v) and test exactly whether |u - v·N| is FB-smooth\n5. Once more than |FB| smooth relations are collected, run standard GF(2) Gaussian elimination and gcd(X - Y, N)"
+  },
+  {
+    "id": "neural-factor-candidates",
+    "title": "Neural Factor Candidates with Small-Root Completion",
+    "chapter": "frontier",
+    "kind": "factoring",
+    "intuition": "Feed a composite N into a discrete diffusion or Transformer model to predict the bits of p and q from most significant to least significant, pruning the beam search with the product interval p_min·q_min ≤ N ≤ p_max·q_max. Pure sampling of all bits has near-zero success at 68 bits and above; only when the model predicts slightly more than the top half of contiguous high bits accurately can Coppersmith's small-root lattice finish the remaining low bits.",
+    "math": [
+      {
+        "label": "Product-Interval Pruning",
+        "formula": "p_min q_min ≤ N ≤ p_max q_max.",
+        "explanation": "If the reachable product interval of a pair of positive integer prefixes no longer contains N, that branch cannot succeed. Final acceptance still requires p̂q̂ = N."
+      },
+      {
+        "label": "Small-Root Post-Processing Threshold",
+        "formula": "Paper's k = 34 experiment: requires ⌊k/2⌋ + 1 = 18 correct MSBs, leaving 16 bits.",
+        "explanation": "This reflects the authors' 68-bit experimental setup; it does not guarantee the model reliably predicts 18 bits, nor is it a small-root theorem for arbitrary scattered bits."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Separate Training and Testing",
+        "body": "Fix the composite-generation distribution and split into train, validation, and held-out sets, preventing factor databases, duplicate instances, or answer leakage into training."
+      },
+      {
+        "title": "Generate and Prune Candidates",
+        "body": "Use discrete diffusion and beam search to generate candidates, pruning by product bounds; evaluation must never peek at hidden p or q."
+      },
+      {
+        "title": "Small-Root Completion and Accounting",
+        "body": "Pass only contiguous MSBs actually predicted by the model to the small-root solver, and report direct-sampling and hybrid success rates and costs separately."
+      }
+    ],
+    "example": {
+      "input": "68-bit example from the paper: N = 182990651592147505079.",
+      "walkthrough": [
+        "The authors' factors are 15850613929 and 11544704351, whose product equals N.",
+        "Across 15,523 held-out 68-bit samples, Coppersmith completion succeeded on 1 instance; direct sampling succeeded on 0 instances."
+      ],
+      "result": "N = 15850613929 × 11544704351.",
+      "verification": "15850613929 × 11544704351 = 182990651592147505079; bit_length(N) = 68."
+    },
+    "correctness": "Whether a candidate divides N can be checked exactly; model scores prove neither divisibility nor primality. Reported success rates apply only to that specific model, training regimen, and test split.",
+    "complexityNote": "The authors' scaling experiments show no scalable advantage over classical algorithms; a 1/15,523 ≈ 0.0064% hit rate does not constitute a general factoring algorithm. Conversely, this negative result does not prove that all future learning-based methods must fail.",
+    "pitfalls": [
+      "Crediting Coppersmith-completed successes to 'direct neural factoring' hides the post-processing step and its cost.",
+      "Train/test contamination, or extracting purported predicted bits from known factors, renders success rates meaningless."
+    ],
+    "relatedIds": [
+      "coppersmith-unknown-factor",
+      "tensor-network-sieve"
+    ],
+    "sourceUrls": [
+      "https://arxiv.org/abs/2611.10202",
+      "https://arxiv.org/html/2611.10202v1"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm NeuralFactorWithCoppersmith(N, model, beam_width)\nInput: 2k-bit semiprime N, discrete diffusion / autoregressive model, beam_width\nOutput: Factor pair (p, q) or FAIL\n\n1. Initialize beam B ← [(1, 1)]            // Both MSBs are 1\n2. Advance bit by bit from MSB to LSB for t = 1 .. k - 1:\n     Query model for next-bit probabilities and expand candidate prefixes (p_pref, q_pref)\n     // Exact product-interval pruning:\n     Keep only branches satisfying p_min·q_min ≤ N ≤ p_max·q_max\n     Retain the top beam_width branches by model score\n3. // Hybrid completion stage: once more than k/2 + 1 MSBs are generated\n   For each candidate MSB prefix H in the beam:\n     Call FactorFromPartialPrimeBits(N, H, HIGH, remaining_bits)\n     If a factor p is returned with p·(N/p) = N: return (p, N/p)\n4. Return FAIL"
+  },
+  {
+    "id": "harvey-hittmeir",
+    "title": "Harvey–Hittmeir: Deterministic N^(1/5) Factoring",
+    "chapter": "frontier",
+    "kind": "theory",
+    "intuition": "Classical deterministic factoring (such as Pollard–Strassen) had long been stuck at N^(1/4). Hittmeir and Harvey use 2D Gauss lattice reduction to pack interval and modulo-m residue-class information about an unknown prime factor p into short-vector linear combinations, then use product trees and Bluestein fast convolution to batch-evaluate on geometric progressions for collision detection—pushing unconditional deterministic complexity down to Õ(N^(1/5)).",
+    "math": [
+      {
+        "label": "Rigorous Theoretical Bound",
+        "formula": "T(N) = O(N^(1/5) · (log N)^(16/5) / (log log N)^(3/5)).",
+        "explanation": "This is the bit-operation bound for the full algorithm; for an n-bit input it behaves like 2^(n/5) times a polynomial factor, not polynomial time."
+      },
+      {
+        "label": "Short-Vector Constraint",
+        "formula": "γ = Nσ^(−2) mod m; b ≡ γa mod m.",
+        "explanation": "Proposition 3.3 uses Gauss reduction to find (a, b) meeting specific size bounds, covering the unknown p via interval start σ₀ and residue class σ without knowing p or q."
+      },
+      {
+        "label": "Batched Collisions",
+        "formula": "F(x) = ∏ₕ(x − vₕ) mod N; evaluate F(αⁱ) and compute gcd(F(αⁱ), N).",
+        "explanation": "Algorithm 4.1 builds F via a product tree and evaluates it at geometric progression points with Bluestein convolution; whenever a GCD equals N, fall back term-by-term to isolate the factor."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Set Parameters and Check Order Conditions",
+        "body": "Choose m, m₀, β, and related parameters, verifying coprimality and the required order lower bound. The complete algorithm also constructs a high-order element."
+      },
+      {
+        "title": "Gauss Reduction and Interval Coverage",
+        "body": "Compute short 2D lattice vectors via Proposition 3.3 and construct giant steps across the intervals and residue classes of Algorithm 4.3; an exact collision modulo N immediately recovers the linear combination."
+      },
+      {
+        "title": "Fast Batched Splitting",
+        "body": "Evaluate remaining candidates via product trees and Bluestein convolution, taking point-by-point GCDs and verifying any factor found. Failing to find a factor within a finite search is not a primality proof."
+      }
+    ],
+    "example": {
+      "input": "N = 1010707, m = 6, m₀ = 30, β = 2.",
+      "walkthrough": [
+        "α = β^(m²) mod N = 2³⁶ mod 1010707 = 497099.",
+        "The core search constructs F via a product tree and evaluates it with Bluestein convolution, yielding F(1) = 173417.",
+        "gcd(173417, 1010707) = 101, giving the cofactor 10007."
+      ],
+      "result": "1010707 = 101 × 10007.",
+      "verification": "pow(2, 36, 1010707) = 497099; gcd(173417, 1010707) = 101; 101 × 10007 = 1010707."
+    },
+    "correctness": "Every output is verified by divisibility and back-multiplication; lattice membership, norm bounds, and batched evaluations can each be checked individually. The full complexity bound belongs to the paper's global algorithm (Algorithm 4.6) and cannot be demonstrated by a small core-search example alone.",
+    "complexityNote": "The example above exercises only the core search built from Proposition 3.3, Algorithm 4.3, and Algorithm 4.1. The complete Algorithm 4.6 also incorporates high-order element construction (H18), general-input preprocessing, and asymptotic parameter scheduling—only the full algorithm attains the N^(1/5) bound.",
+    "pitfalls": [
+      "Lehman's method, trial division, or plain BSGS cannot substitute for the lattice and batched-evaluation search here.",
+      "Finding no factor under finite search parameters does not constitute a proof of primality."
+    ],
+    "relatedIds": [
+      "lenstra-pomerance",
+      "cogentic-deterministic"
+    ],
+    "sourceUrls": [
+      "https://arxiv.org/abs/2010.05450",
+      "https://arxiv.org/abs/2105.11105",
+      "https://arxiv.org/html/2105.11105v1"
+    ],
+    "reviewedAt": "2026-11-28",
+    "pseudocode": "Algorithm HarveyHittmeir_CoreSearch(N, m, m₀, β)\nInput: Composite N, coprime parameters m, m₀, and high-order element β (with sufficiently large ord_N(β))\nOutput: Nontrivial factor d or FAIL\n\n1. Set α ← β^(m²) mod N; choose step bound λ with λ²(m·m₀)³ ≥ 16N, and set κ ← 2λ + 1\n2. Baby steps: compute and store the set B = { α^i mod N | 0 ≤ i < κ }\n3. Interval coverage: partition [1, √N] into geometrically spaced subinterval starting points σ₀\n4. Giant steps (2D lattice short vectors):\n     For each interval start σ₀ and coprime residue class σ ∈ (Z/mZ)*:\n       Use Gauss reduction to find a short 2D lattice vector (a, b) with b ≡ N·σ^(-2)·a (mod m)\n       Form the corresponding giant value v_h = β^{…} mod N, checking for exact mod-N matches in B\n5. Batched collision detection (Algorithm 4.1):\n     Build polynomial F(x) = ∏_h (x - v_h) mod N with a product tree\n     Evaluate all F(α^i) mod N in batch via Bluestein fast convolution\n     For each i compute g ← gcd(F(α^i), N); if 1 < g < N, return g\n     If g = N, fall back term-by-term at that point to check gcd(α^i - v_h, N)"
+  }
+]

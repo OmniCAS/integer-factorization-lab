@@ -70,6 +70,20 @@ for(const article of data.articles.filter(article=>article.path.startsWith('docs
  const left=match[1].replace(/<[^>]+>/g,'').match(/\\[A-Za-z]+/);
  assert.ok(!left,`${article.id}: formula keeps the TeX command ${left?.[0]}`);
 }
+// English overlay checks: parity on guides, book chapters, routes, and zero unexpanded TeX.
+assert.ok(data.en,'missing English locale data');
+assert.deepEqual(data.en.guides.map(g=>g.id),data.guides.map(g=>g.id),'EN guide IDs must match ZH');
+assert.deepEqual(data.en.book.parts.map(p=>[p.id,p.chapters.map(c=>`${c.kind}:${c.ref}`)]),data.book.parts.map(p=>[p.id,p.chapters.map(c=>`${c.kind}:${c.ref}`)]),'EN book structure must match ZH');
+const enTranslated=data.en.articles.filter(a=>a.path.startsWith('docs/book/en/'));
+assert.equal(enTranslated.length,18,`expected 18 translated EN book chapters, got ${enTranslated.length}`);
+for(const article of enTranslated){
+ for(const match of article.html.matchAll(/href="(#\/[^"]*)"/g))assert.ok(routeExists(match[1].replaceAll('&amp;','&')),`[en] ${article.id}: no such page ${match[1]}`);
+ for(const match of article.html.matchAll(/<span class="math(?:-display)?">([\s\S]*?)<\/span>/g)){
+  const left=match[1].replace(/<[^>]+>/g,'').match(/\\[A-Za-z]+/);
+  assert.ok(!left,`[en] ${article.id}: formula keeps the TeX command ${left?.[0]}`);
+ }
+}
+for(const match of JSON.stringify(data.en.home).matchAll(/#\/[A-Za-z0-9\/_-]+/g))assert.ok(routeExists(match[0]),`[en] home: no such page ${match[0]}`);
 for(const step of data.home.steps)assert.ok(data.guides.some(guide=>guide.id===step.ref),`home: unknown step chapter ${step.ref}`);
 async function* walk(dir){for(const x of await fs.readdir(dir,{withFileTypes:true})){const p=path.join(dir,x.name);if(x.isDirectory())yield* walk(p);else yield p;}}
 for await(const f of walk('dist')){
@@ -77,5 +91,5 @@ for await(const f of walk('dist')){
  assert.ok(!/\.(?:pdf|ps|docx?|zip|ipynb|pem|key)$/i.test(f),`Raw archive/secret type ${f}`);
  assert.ok(path.extname(f)!=='.html'||f==='dist/index.html',`Unexpected HTML ${f}`);
 }
-for(const f of ['web/app.js','web/book.js','web/comments.js','web/lib.js','web/factor-worker.js','scripts/build.mjs','scripts/dev.mjs'])execFileSync(process.execPath,['--check',f]);
-console.log(`Content and output checks passed: ${data.articles.length} reader articles, ${data.code.length} code files, no raw research archive in dist.`);
+for(const f of ['web/app.js','web/book.js','web/i18n.js','web/comments.js','web/lib.js','web/factor-worker.js','scripts/build.mjs','scripts/dev.mjs'])execFileSync(process.execPath,['--check',f]);
+console.log(`Content and output checks passed (ZH + EN): ${data.articles.length} reader articles (${enTranslated.length} EN book chapters, ${data.en.guides.length} EN guides), ${data.code.length} code files.`);

@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import * as lib from '../web/lib.js';
 import * as bookModule from '../web/book.js';
+import * as i18n from '../web/i18n.js';
 import * as native from '../web/native.js';
 import * as records from '../web/experiment-record.js';
 import * as problems from '../web/problem-library.js';
@@ -223,7 +224,7 @@ test('对照数据、例子一章的图与实验页互相连通，阅读不发�
  const errors=[],calls=[];const console=new VirtualConsole();console.on('jsdomError',error=>errors.push(error));
  const dom=new JSDOM(await fs.readFile(path.join(root,'web/index.html'),'utf8'),{url:'https://example.invalid/#/read/benchmark-2018-comparison',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:console});
  const {window}=dom;window.scrollTo=()=>{};window.HTMLElement.prototype.scrollIntoView=()=>{};
- Object.assign(window,lib,native,records,problems,bookModule,{e:lib.escapeHTML});
+ Object.assign(window,lib,native,records,problems,bookModule,i18n,{e:lib.escapeHTML});
  window.Worker=class{constructor(){throw Error('Reading results must not start computation');}};
  const fetch=async input=>{const u=new URL(String(input),window.document.baseURI);calls.push(u.pathname);assert.equal(u.pathname,'/data.json');return new Response(JSON.stringify(data));};
  window.fetch=fetch;const previous=new Map();

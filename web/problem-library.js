@@ -1,9 +1,25 @@
 import {escapeHTML as e,routeURL,filterCompetitions,searchMatch} from './lib.js';
+import {tr,isEn} from './i18n.js';
 
 export const lifecycleLabels={active:'官方标示进行中',upcoming:'尚未开始',ended:'本届已结束',standing:'常设练习／挑战',research:'科研协作',archived:'历史赛题',unverified:'状态待确认'};
 export const taskModelLabels={general:'单个整数分解',structured:'结构／附加条件',primality:'素性验证'};
 export const runLabels={'not-run':'尚未实测',partial:'已有部分实测',complete:'本站已完成实测'};
 const methods={rho:'Pollard ρ',flint:'FLINT自动分解',ecm:'GMP-ECM',fermat:'Fermat',primality:'Miller–Rabin',aks:'AKS',pocklington:'Pocklington'};
+export function instanceTitle(x){
+ if(!isEn())return x.title;
+ const m=String(x.title||'').match(/^2016题三：Frame(\d+(?:\/Frame\d+)?)的RSA模数$/);
+ if(m)return `CMSECC 2016 Problem 3: Frame ${m[1]} RSA Modulus`;
+ const map={
+  'nsucrypto-2016-nsucoin-factor':'NSUCRYPTO 2016 — Nsucoin RSA Factoring Step',
+  'rsa-100-historical':'RSA-100 · Historical Solved Benchmark',
+  'rsa-129-predecessor':'RSA-129 · 1977 Predecessor (Informal RSA Challenge)',
+  'cmsecc-2016-03-worked-example-1':'CMSECC 2016 Problem 3: Worked Positive Control 1',
+  'cmsecc-2016-03-worked-example-2':'CMSECC 2016 Problem 3: Worked Positive Control 2',
+  'cmsecc-2018-02-remainder327':'CMSECC 2018 Problem 2 · 327-Digit Cofactor (After 7 Factors)',
+  'cmsecc-2018-02-original':'CMSECC 2018 Problem 2: Original 432-Digit Integer',
+ };
+ return map[x.id]||x.title;
+}
 const a=(href,label,cls='')=>`<a class="${cls}" href="${e(href)}">${label}</a>`;
 const external=(url,label)=>`<a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(label)} ↗</a>`;
 const tag=(text,kind='')=>`<span class="tag ${kind}">${e(text)}</span>`;
@@ -51,7 +67,7 @@ export function renderProblemInstances(instances,{title='可载入的整数实�
 }
 export function renderLabProblemNotice(instance){
  if(!instance)return '';
- return `<aside class="lab-problem-notice"><b>${e(instance.title)}</b><p>${e(instance.structure)}</p><p class="quiet">${e(instance.labScope)}。当前仅载入N；参考因子不会传给算法。可在下方更换算法与预算，点击运行才开始。</p>${a(routeURL(`/competition/${instance.competitionId}`),'返回题面与输入条件 →','text-link')}</aside>`;
+ return `<aside class="lab-problem-notice"><b>${e(instanceTitle(instance))}</b>${isEn()?'':`<p>${e(instance.structure)}</p>`}<p class="quiet">${isEn()?`Loaded verified ${instance.decimalDigits}-digit (${instance.bitLength}-bit) integer N only; reference factors are never passed to the solver. Adjust algorithm or budget below and click Run.`:`${e(instance.labScope)}。当前仅载入N；参考因子不会传给算法。可在下方更换算法与预算，点击运行才开始。`}</p>${a(routeURL(`/competition/${instance.competitionId}`),tr('返回题面与输入条件 →','Back to problem statement & conditions →'),'text-link')}</aside>`;
 }
 
 export function renderProblemResources(library,id){
@@ -60,7 +76,7 @@ export function renderProblemResources(library,id){
 }
 
 export function renderLabInstancePicker(library,selected=''){
- return `<div class="lab-instance-picker"><label>从题库选择实例<select id="lab-problem-instance" aria-label="从题库选择实例"><option value="">选择一个已核对的数学输入</option>${(library?.instances||[]).map(x=>`<option value="${e(x.id)}"${x.id===selected?' selected':''}>${e(x.title)} · ${e(x.decimalDigits)}位</option>`).join('')}</select></label><button class="button secondary" type="button" id="lab-load-instance">载入所选整数</button><small>只更新整数与题目说明，保留当前算法和计算设置，不自动运行。${a('#/competitions?view=inputs','浏览可载入题库 →','text-link')}</small></div>`;
+ return `<div class="lab-instance-picker"><label>${e(tr('从题库选择实例','Select a problem instance'))}<select id="lab-problem-instance" aria-label="${e(tr('从题库选择实例','Select a problem instance'))}"><option value="">${e(tr('选择一个已核对的数学输入','Choose a verified integer input'))}</option>${(library?.instances||[]).map(x=>`<option value="${e(x.id)}"${x.id===selected?' selected':''}>${e(instanceTitle(x))} · ${e(x.decimalDigits)}${isEn()?' digits':'位'}</option>`).join('')}</select></label><button class="button secondary" type="button" id="lab-load-instance">${e(tr('载入所选整数','Load selected integer'))}</button><small>${e(tr('只更新整数与题目说明，保留当前算法和计算设置，不自动运行。','Updates N and notes only without auto-running.'))}${a('#/competitions?view=inputs',tr('浏览可载入题库 →','Browse problem library →'),'text-link')}</small></div>`;
 }
 
 export function renderProblemStatus(library,id){

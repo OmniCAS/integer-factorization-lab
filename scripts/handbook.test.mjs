@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import * as lib from '../web/lib.js';
 import * as bookModule from '../web/book.js';
+import * as i18n from '../web/i18n.js';
 import * as native from '../web/native.js';
 import * as records from '../web/experiment-record.js';
 import * as problems from '../web/problem-library.js';
@@ -20,7 +21,7 @@ async function browser(hash){
  const calls=[],errors=[];const console=new VirtualConsole();console.on('jsdomError',error=>errors.push(error));
  const dom=new JSDOM(markup,{url:`https://example.invalid/${hash}`,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:console});
  const {window}=dom;window.scrollTo=()=>{};window.HTMLElement.prototype.scrollIntoView=()=>{};
- Object.assign(window,lib,native,records,problems,bookModule,{e:lib.escapeHTML});
+ Object.assign(window,lib,native,records,problems,bookModule,i18n,{e:lib.escapeHTML});
  window.Worker=class{constructor(){throw Error('Reading the handbook must not start computation');}};
  const fetch=async input=>{
   const u=new URL(String(input),window.document.baseURI);calls.push(u.pathname);

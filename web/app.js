@@ -2,11 +2,38 @@
 // The book itself (contents, home, chapter pages, figures) is in book.js.
 import {lifecycleLabels,taskModelLabels,runLabels,problemInstances,filterProblemRecords,filterProblemInstances,renderLifecycleTag,renderCurrentEvents,renderCoverage,renderProblemInstances,renderProblemResources,renderLabProblemNotice,renderLabInstancePicker,renderProblemStatus} from './problem-library.js';
 import {renderExperimentRecord,bindExperimentRecord} from './experiment-record.js';
-import {bindNative,nativeEngineLabels,challenge2018} from './native.js';
+import {bindNative,nativeEngineLabels,nativeEngineLabel,challenge2018} from './native.js';
 import {escapeHTML as e,routeURL,parseRoute,searchMatch,relationship,relationshipLabels,evidenceTags,evidenceLabels,sourceState,sourceStateLabels,filterCompetitions,filterSources,verifiedSplit} from './lib.js';
-import {bookModel,frame,homeHTML,contentsHTML,partHTML,guideHTML,articleHTML,renderFigures,guideKinds,renumberLinks} from './book.js';
+import {bookModel,frame,homeHTML,contentsHTML,partHTML,guideHTML,articleHTML,renderFigures,guideKinds,guideKindLabel,evidenceLabel,renumberLinks} from './book.js';
+import {isEn,tr,applyLang,setLang,localizedData} from './i18n.js';
 const main=document.querySelector('#main');
-let data,book,showComments=()=>{},activeWorker,lastHash,pendingFilterTimer,labClock,labRunStarted,lastProgress,activeNativeView;
+let rawData,data,book,showComments=()=>{},activeWorker,lastHash,pendingFilterTimer,labClock,labRunStarted,lastProgress,activeNativeView;
+const siteName=()=>tr('整数分解','Integer Factorization');
+function applyChrome(){
+ applyLang();
+ const brandTitle=document.querySelector('.brand-text strong'),brandSub=document.querySelector('.brand-text small');
+ if(brandTitle)brandTitle.textContent=siteName();
+ if(brandSub)brandSub.textContent=tr('算法原理、图示、伪代码与实验库','Algorithms, Diagrams, Pseudocode & Lab');
+ const skip=document.querySelector('.skip-link');if(skip)skip.textContent=tr('跳至正文','Skip to content');
+ const menu=document.querySelector('#menu-toggle');if(menu)menu.textContent=tr('导航','Menu');
+ const nav=document.querySelector('#primary-nav');
+ if(nav){
+  nav.setAttribute('aria-label',tr('主要导航','Main navigation'));
+  const labels={contents:tr('知识地图','Map'),algorithms:tr('按条件选法','Methods'),lab:tr('在线实验','Lab'),problems:tr('题库实战','Problems')};
+  nav.querySelectorAll('a[data-nav]').forEach(a=>{if(labels[a.dataset.nav])a.textContent=labels[a.dataset.nav];});
+ }
+ const s=document.querySelector('#site-search');
+ if(s){s.placeholder=tr('搜索算法、原理、源码…','Search algorithms, theory, code…');s.setAttribute('aria-label',tr('全站搜索','Search site'));}
+ const gh=document.querySelector('#github');if(gh){const l=tr('GitHub 仓库','GitHub repository');gh.title=l;gh.setAttribute('aria-label',l);}
+ const lb=document.querySelector('#lang');
+ if(lb){lb.textContent=isEn()?'中文':'EN';lb.title=isEn()?'切换到中文':'Switch to English';lb.setAttribute('lang',isEn()?'zh-CN':'en');lb.setAttribute('aria-label',lb.title);}
+ const tb=document.querySelector('#theme');if(tb)tb.title=tr('切换明暗','Toggle light / dark theme');
+ const fb=document.querySelector('#footer-brand');if(fb)fb.textContent=tr('OmniCAS · 整数分解知识库','OmniCAS · Integer Factorization Lab');
+ const fs=document.querySelector('#footer-sources');if(fs)fs.textContent=tr('文献出处','References');
+ const fp=document.querySelector('#footer-policy');if(fp)fp.textContent=tr('收录规则','Source Policy');
+ const fc=document.querySelector('#footer-code');if(fc)fc.textContent=tr('源码说明','Source Guide');
+ const fcr=document.querySelector('#footer-crypto');if(fcr)fcr.textContent=tr('姊妹站：密码学 ↗','Sister site: Cryptography ↗');
+}
 const url=routeURL;
 const link=(href,label,cls='')=>`<a class="${cls}" href="${e(href)}">${label}</a>`;
 const ext=(href,label)=>`<a href="${e(href)}" target="_blank" rel="noopener noreferrer">${e(label)} <span aria-hidden="true">↗</span></a>`;
@@ -18,9 +45,9 @@ function splitAnswer(n,divisor){
  return `<div class="factor-answer${large?' long':''}"><strong>${e(split.factor)}</strong><span>×</span><strong>${e(split.cofactor)}</strong><span>=</span><b>${e(split.n)}</b></div><p class="verified">✓ 精确乘积校验通过</p><p>本次完成一次拆分，未宣称两个因子都是素数。</p>`;
 }
 const tag=(label,kind='')=>`<span class="tag ${kind}">${e(label)}</span>`;
-const algTags=a=>evidenceTags(a).map(x=>tag(evidenceLabels[x],x)).join('');
+const algTags=a=>evidenceTags(a).map(x=>tag(evidenceLabel(x),x)).join('');
 const unique=values=>[...new Set(values.filter(x=>x!==null&&x!==undefined&&x!==''))].sort((a,b)=>String(a).localeCompare(String(b),'zh'));
-const options=(values,selected,first='全部')=>`<option value="">${e(first)}</option>`+values.map(x=>{const [v,t]=Array.isArray(x)?x:[x,x];return `<option value="${e(v)}" ${String(v)===String(selected)?'selected':''}>${e(t)}</option>`;}).join('');
+const options=(values,selected,first=tr('全部','All'))=>`<option value="">${e(first)}</option>`+values.map(x=>{const [v,t]=Array.isArray(x)?x:[x,x];return `<option value="${e(v)}" ${String(v)===String(selected)?'selected':''}>${e(t)}</option>`;}).join('');
 function heading(kicker,title,desc=''){return `<div class="page-heading">${kicker?`<p class="eyebrow">${e(kicker)}</p>`:''}<h1>${e(title)}</h1>${desc?`<p class="lead">${e(desc)}</p>`:''}</div>`;}
 function sourceLinks(item){return `<div class="source-links">${(item.sources||[]).map((s,i)=>ext(s,`原始地址 ${i+1}`)).join(' ')} ${item.sourceIds?.length?link(url('/sources',{q:item.sourceIds[0]}),'在出处表里查看','text-link'):''}</div>`;}
 function coverageFor(id){return data.implementationCoverage?.rows?.find(x=>x.id===id);}
@@ -38,7 +65,7 @@ function exampleActions(x){return `<div class="actions example-actions">${link(u
 function guides(){return data.guides||[];}
 function chapterFor(id){return data.handbook?.chapters.find(c=>c.id===id);}
 function guideFor(id){return guides().find(g=>g.id===id);}
-function workbookLink(cls='button secondary'){return `<a class="${cls}" href="resources/algorithm-handbook.xlsx" download="整数算法原理手册.xlsx">下载 Excel（每种方法一张表）↓</a>`;}
+function workbookLink(cls='button secondary'){return `<a class="${cls}" href="resources/algorithm-handbook.xlsx" download="整数算法原理手册.xlsx">${e(tr('下载 Excel（每种方法一张表）↓','Download Excel (one sheet per method) ↓'))}</a>`;}
 // Appendix A: every method, filtered by the question it answers and by how established it is.
 function algorithms(p){
  const group=p.get('chapter'),family=p.get('family'),ev=p.get('evidence'),kind=p.get('kind');
@@ -47,12 +74,12 @@ function algorithms(p){
   return searchMatch({guide:g,method:a},p.get('q'))&&(!group||g.chapter===group)&&(!kind||g.kind===kind)&&(!family||a?.family===family)&&(!ev||(a?evidenceTags(a).includes(ev):ev==='decision'));
  });
  const groups=(data.handbook?.chapters||[]).filter(c=>items.some(g=>g.chapter===c.id));
- return heading(book.chapter('index','algorithms').label,'方法索引',`全书 ${guides().length} 种方法。按要解决的问题和成熟程度筛选，每一项通向它所在的章。`)+
- `<nav class="chapter-tabs" aria-label="方法分组">${link('#/algorithms','全部',!group?'current':'')}${(data.handbook?.chapters||[]).map(c=>link(url('/algorithms',{chapter:c.id}),e(c.title),group===c.id?'current':'')).join('')}</nav>`+
- `<form class="filters" data-filter="/algorithms">${group?`<input type="hidden" name="chapter" value="${e(group)}">`:''}<label class="search-field">搜索<input name="q" type="search" value="${e(p.get('q')||'')}" placeholder="如 光滑、合数见证、平方同余、小根"></label><label>解决的问题<select name="kind">${options(Object.entries(guideKinds),kind)}</select></label><label>成熟程度<select name="evidence">${options([['decision','素性检验与证书'],...Object.entries(evidenceLabels)],ev)}</select></label>${family?`<input type="hidden" name="family" value="${e(family)}">`:''}<button class="button" type="submit">筛选</button>${link('#/algorithms','清空','text-link')}${workbookLink('text-link')}</form><p class="result-count" role="status">${items.length} 种方法</p>`+
+ return heading(book.chapter('index','algorithms').label,tr('方法索引','Method Index'),isEn()?`All ${guides().length} methods. Filter by target task and maturity; each card opens its chapter.`:`全书 ${guides().length} 种方法。按要解决的问题和成熟程度筛选，每一项通向它所在的章。`)+
+ `<nav class="chapter-tabs" aria-label="${e(tr('方法分组','Method groups'))}">${link('#/algorithms',e(tr('全部','All')),!group?'current':'')}${(data.handbook?.chapters||[]).map(c=>link(url('/algorithms',{chapter:c.id}),e(c.title),group===c.id?'current':'')).join('')}</nav>`+
+ `<form class="filters" data-filter="/algorithms">${group?`<input type="hidden" name="chapter" value="${e(group)}">`:''}<label class="search-field">${e(tr('搜索','Search'))}<input name="q" type="search" value="${e(p.get('q')||'')}" placeholder="${e(tr('如 光滑、合数见证、平方同余、小根','e.g. smooth, witness, square congruence, small roots'))}"></label><label>${e(tr('解决的问题','Task'))}<select name="kind">${options(Object.keys(guideKinds).map(k=>[k,guideKindLabel(k)]),kind)}</select></label><label>${e(tr('成熟程度','Maturity'))}<select name="evidence">${options([['decision',tr('素性检验与证书','Primality & Certificates')],...Object.keys(evidenceLabels).map(k=>[k,evidenceLabel(k)])],ev)}</select></label>${family?`<input type="hidden" name="family" value="${e(family)}">`:''}<button class="button" type="submit">${e(tr('筛选','Filter'))}</button>${link('#/algorithms',e(tr('清空','Reset')),'text-link')}${workbookLink('text-link')}</form><p class="result-count" role="status">${e(isEn()?`${items.length} methods`:`${items.length} 种方法`)}</p>`+
  (items.length?groups.map(c=>`<section class="catalog-chapter" id="chapter-${e(c.id)}"><div class="chapter-heading"><div><h2>${e(c.title)}</h2><p>${e(c.question)}</p></div></div><div class="guide-card-grid">${items.filter(g=>g.chapter===c.id).map(g=>{
   const a=data.algorithms.find(a=>a.id===g.id),chapter=book.chapter('guide',g.id);
-  return link(url(`/algorithm/${g.id}`),`<div class="tag-row">${tag(guideKinds[g.kind])}${a?algTags(a):tag('判定与证书')}</div><h3>${e(chapter?.title||g.title)}</h3><p>${e(g.intuition)}</p><div class="guide-card-foot"><span>${e(chapter?.label||'')}</span><span>阅读 →</span></div>`,'guide-card');
+  return link(url(`/algorithm/${g.id}`),`<div class="tag-row">${tag(guideKindLabel(g.kind))}${a?algTags(a):tag(tr('判定与证书','Primality & Cert'))}</div><h3>${e(chapter?.title||g.title)}</h3><p>${e(g.intuition)}</p><div class="guide-card-foot"><span>${e(chapter?.label||'')}</span><span>${e(tr('阅读 →','Read →'))}</span></div>`,'guide-card');
  }).join('')}</div></section>`).join(''):empty('/algorithms'));
 }
 function competitionList(p){
@@ -87,9 +114,9 @@ function code(p){
  `<div class="code-tools"><label>文件<select id="code-select">${options(data.code,file,'选择文件')}</select></label><div class="actions"><a class="button" href="code/${e(file)}" download="${e(file.split('/').at(-1))}">下载此文件</a><button class="button secondary" id="copy-code">复制</button>${link('#/read/implementations','各实现的范围 →','text-link')}</div></div><p class="quiet">${ext('https://github.com/OmniCAS/integer-factorization-lab','完整的源码仓库（需要访问权限）')}</p><div class="code-caption"><code>${e(file)}</code><span id="code-info" role="status">正在读取…</span></div><pre class="source-code" tabindex="0"><code id="source-code"></code></pre>`;
 }
 const primalityMethods=['aks','trial-prime','primality','pocklington'];
-const primalityNames={aks:'AKS', 'trial-prime':'试除素性判断',primality:'Miller–Rabin',pocklington:'Pocklington'};
-const browserAlgorithmOptions=method=>`<optgroup label="素性检验">${data.primality.map(c=>`<option value="${e(c.id)}" ${method===c.id?'selected':''}>${e(c.name)} · ${e(c.guarantee)}</option>`).join('')}</optgroup><optgroup label="整数分解">${[['rho','Pollard ρ · 寻找因子'],['fermat','Fermat · 平方差分解'],['pminus1','p−1 · 寻找因子'],['trial','试除 · 寻找因子']].map(([v,t])=>`<option value="${v}" ${method===v?'selected':''}>${t}</option>`).join('')}</optgroup>`;
-const nativeAlgorithmOptions=(method,ids=Object.keys(nativeEngineLabels))=>`<optgroup label="服务器端原生引擎">${ids.map(id=>`<option value="${e(id)}" ${method===id?'selected':''}>${e(nativeEngineLabels[id]||id)}</option>`).join('')}</optgroup>`;
+const primalityName=id=>isEn()?({aks:'AKS','trial-prime':'Trial-Division Primality',primality:'Miller–Rabin',pocklington:'Pocklington'}[id]||id):({aks:'AKS','trial-prime':'试除素性判断',primality:'Miller–Rabin',pocklington:'Pocklington'}[id]||id);
+const browserAlgorithmOptions=method=>`<optgroup label="${e(tr('素性检验','Primality Testing'))}">${data.primality.map(c=>`<option value="${e(c.id)}" ${method===c.id?'selected':''}>${e(c.name)} · ${e(c.guarantee)}</option>`).join('')}</optgroup><optgroup label="${e(tr('整数分解','Integer Factoring'))}">${[['rho',tr('Pollard ρ · 寻找因子','Pollard ρ · Find a factor')],['fermat',tr('Fermat · 平方差分解','Fermat · Difference of squares')],['pminus1',tr('p−1 · 寻找因子','Pollard p−1 · Find a factor')],['trial',tr('试除 · 寻找因子','Trial Division · Find a factor')]].map(([v,t])=>`<option value="${v}" ${method===v?'selected':''}>${e(t)}</option>`).join('')}</optgroup>`;
+const nativeAlgorithmOptions=(method,ids=Object.keys(nativeEngineLabels))=>`<optgroup label="${e(tr('服务器端原生引擎','Server Native Engines'))}">${ids.map(id=>`<option value="${e(id)}" ${method===id?'selected':''}>${e(nativeEngineLabel(id))}</option>`).join('')}</optgroup>`;
 function lab(p){
  const execution=p.get('execution')==='recall'||(!p.has('execution')&&!p.has('method'))?'recall':'browser';
  const choices=execution==='recall'?Object.keys(nativeEngineLabels):['trial','rho','fermat','pminus1',...primalityMethods];
@@ -100,17 +127,17 @@ function lab(p){
  const presetN=preset?(p.get('part')==='remaining'?preset.factorization.remaining.value:preset.input.n):null;
  const isPrime=primalityMethods.includes(method),n=p.get('n')||selectedInstance?.n||presetN||(method==='aks'?'31':method==='pocklington'?'2497142311551545653175809':isPrime?'91214411111':'8051');
  const continuous=p.get('mode')!=='bounded';
- return heading(book.chapter('lab','lab').label,'在线实验','输入一个整数，选一种方法运行。浏览器端免登录直接跑；服务器端原生引擎支持访客小预算体验（≤ 5 秒、1 核），登录账号后解锁多核与持久长任务。')+`<h2 id="lab-algorithm-title">${e(execution==='recall'?nativeEngineLabels[method]:primalityNames[method]||'整数分解实验')}</h2><div id="lab-problem-context">${renderLabProblemNotice(selectedContext)}</div><div class="lab-grid"><section class="lab-input"><form id="lab-form">${renderLabInstancePicker(data.problemLibrary,selectedContext?.id)}
- <label>整数 N<textarea id="lab-n" name="n" inputmode="numeric" rows="2" wrap="soft" spellcheck="false" required aria-describedby="lab-limit">${e(n)}</textarea><small id="lab-limit"></small></label><div class="lab-challenge"><button class="text-button" type="button" id="lab-load-challenge">载入2018题目数据</button><a class="text-link" href="https://github.com/ismdeep/cmsecc-problems/blob/main/2018/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6.txt" target="_blank" rel="noopener noreferrer">查看数据来源 ↗</a><a class="text-link" href="#/read/case-2018">这个数的分解过程（${e(book.chapter('article','case-2018')?.label??'')}）→</a><button class="text-button" type="button" id="lab-load-remainder">载入 327 位余数</button><small>载入只填入整数，不会自动运行。</small></div>
- <label>执行位置<select name="execution" id="lab-execution"><option value="browser" ${execution==='browser'?'selected':''}>本机浏览器 · 教学与机制验证</option><option value="recall" ${execution==='recall'?'selected':''}>服务器端原生 · 访客小预算体验 / 登录多核</option></select></label>
- <label>算法<select name="method" id="lab-method">${execution==='recall'?nativeAlgorithmOptions(method):browserAlgorithmOptions(method)}</select></label>
+ return heading(book.chapter('lab','lab').label,tr('在线实验','Online Lab'),tr('输入一个整数，选一种方法运行。浏览器端免登录直接跑；服务器端原生引擎支持访客小预算体验（≤ 5 秒、1 核），登录账号后解锁多核与持久长任务。','Enter an integer and choose a method. Browser mode runs locally with no login; server native engines support guest trials (≤ 5 s, 1 core) or full multi-core jobs after login.'))+`<h2 id="lab-algorithm-title">${e(execution==='recall'?nativeEngineLabel(method):primalityName(method)||tr('整数分解实验','Factoring Lab'))}</h2><div id="lab-problem-context">${renderLabProblemNotice(selectedContext)}</div><div class="lab-grid"><section class="lab-input"><form id="lab-form">${renderLabInstancePicker(data.problemLibrary,selectedContext?.id)}
+ <label>${e(tr('整数 N','Integer N'))}<textarea id="lab-n" name="n" inputmode="numeric" rows="2" wrap="soft" spellcheck="false" required aria-describedby="lab-limit">${e(n)}</textarea><small id="lab-limit"></small></label><div class="lab-challenge"><button class="text-button" type="button" id="lab-load-challenge">${e(tr('载入2018题目数据','Load 2018 Challenge N'))}</button><a class="text-link" href="https://github.com/ismdeep/cmsecc-problems/blob/main/2018/problem-02/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6.txt" target="_blank" rel="noopener noreferrer">${e(tr('查看数据来源 ↗','Data source ↗'))}</a><a class="text-link" href="#/read/case-2018">${e(tr('这个数的分解过程','Factorization case'))}${isEn()?` (${e(book.chapter('article','case-2018')?.label??'')})`:`（${e(book.chapter('article','case-2018')?.label??'')}）`} →</a><button class="text-button" type="button" id="lab-load-remainder">${e(tr('载入 327 位余数','Load 327-digit cofactor'))}</button><small>${e(tr('载入只填入整数，不会自动运行。','Loading fills N only; nothing runs until you click Run.'))}</small></div>
+ <label>${e(tr('执行位置','Execution'))}<select name="execution" id="lab-execution"><option value="browser" ${execution==='browser'?'selected':''}>${e(tr('本机浏览器 · 教学与机制验证','Browser · Local & Teaching'))}</option><option value="recall" ${execution==='recall'?'selected':''}>${e(tr('服务器端原生 · 访客小预算体验 / 登录多核','Server Native · Guest Trial / Multi-Core'))}</option></select></label>
+ <label>${e(tr('算法','Algorithm'))}<select name="method" id="lab-method">${execution==='recall'?nativeAlgorithmOptions(method):browserAlgorithmOptions(method)}</select></label>
  <p class="quiet" id="lab-method-note"></p>
  <p class="quiet" id="lab-running-policy"></p>
- <details class="lab-settings"><summary>计算设置</summary><label id="lab-mode-label">运行方式<select name="mode" id="lab-mode"><option value="continuous" ${continuous?'selected':''}>持续计算 · 不设自动上限</option><option value="bounded" ${!continuous?'selected':''}>自行设置停止条件</option></select></label><div class="lab-limit-fields" id="lab-limit-fields"><label>步数上限<input type="number" name="budget" min="0" max="9007199254740991" step="1" value="${e(p.get('budget')||'100000000')}" required><small id="lab-operations-note">0表示不设上限，计数不是位运算复杂度。</small></label><label>自动停止（秒）<input type="number" name="seconds" min="0" step="any" value="${e(p.get('seconds')||'60')}" required><small>0表示不自动计时停止。</small></label><label>AKS阶参数上限<input type="number" name="maxR" min="0" max="9007199254740991" step="1" value="${e(p.get('maxR')||'16384')}" required><small>0表示不设人为上限，仅用于AKS。</small></label></div><label id="lab-seed-label">随机种子<input name="seed" inputmode="numeric" pattern="-?[0-9]{1,20}" value="${e(p.get('seed')||'0')}" required><small id="lab-seed-note"></small></label></details>
- <div class="actions"><button class="button" id="run-factor" type="submit">运行实验 →</button><button class="button secondary" id="stop-factor" type="button" disabled>停止</button></div></form><div id="native-panel" hidden></div>
+ <details class="lab-settings"><summary>${e(tr('计算设置','Computation Settings'))}</summary><label id="lab-mode-label">${e(tr('运行方式','Run mode'))}<select name="mode" id="lab-mode"><option value="continuous" ${continuous?'selected':''}>${e(tr('持续计算 · 不设自动上限','Continuous · No auto cap'))}</option><option value="bounded" ${!continuous?'selected':''}>${e(tr('自行设置停止条件','Custom stop limits'))}</option></select></label><div class="lab-limit-fields" id="lab-limit-fields"><label>${e(tr('步数上限','Step limit'))}<input type="number" name="budget" min="0" max="9007199254740991" step="1" value="${e(p.get('budget')||'100000000')}" required><small id="lab-operations-note">${e(tr('0表示不设上限，计数不是位运算复杂度。','0 means unlimited; counts steps, not bit ops.'))}</small></label><label>${e(tr('自动停止（秒）','Auto-stop (sec)'))}<input type="number" name="seconds" min="0" step="any" value="${e(p.get('seconds')||'60')}" required><small>${e(tr('0表示不自动计时停止。','0 disables the timer.'))}</small></label><label>${e(tr('AKS阶参数上限','AKS max r'))}<input type="number" name="maxR" min="0" max="9007199254740991" step="1" value="${e(p.get('maxR')||'16384')}" required><small>${e(tr('0表示不设人为上限，仅用于AKS。','0 means unlimited; AKS only.'))}</small></label></div><label id="lab-seed-label">${e(tr('随机种子','Random seed'))}<input name="seed" inputmode="numeric" pattern="-?[0-9]{1,20}" value="${e(p.get('seed')||'0')}" required><small id="lab-seed-note"></small></label></details>
+ <div class="actions"><button class="button" id="run-factor" type="submit">${e(tr('运行实验 →','Run →'))}</button><button class="button secondary" id="stop-factor" type="button" disabled>${e(tr('停止','Stop'))}</button></div></form><div id="native-panel" hidden></div>
 </section>
- <section class="lab-output" aria-labelledby="lab-result-title"><p class="eyebrow">计算记录</p><h2 id="lab-result-title">等待一个输入</h2><div id="lab-result" role="status" aria-live="polite"><p>运行后查看所选算法、精确整数、判定依据与工作量。</p></div></section></div>
- <section class="section"><h2>结果里的三种说法</h2><div class="explain-grid"><div><b>严格判定与可能素数</b><p>AKS与完整试除在必要步骤完成后给出确定性结论；Pocklington在证明条件成立后给出严格证书。Miller–Rabin在N小于2⁶⁴时也能确定判定；超过该范围时，本实验只报告有限轮通过，不能当作素数证明。</p></div><div><b>合数证据与分解</b><p>完全幂、非平凡因子、失败的多项式同余或Miller–Rabin见证都可给出合数证据。见证不一定是因子；分解结果也需要另查素性。</p></div><div><b>未完成就是未完成</b><p>默认不设步数、时间或AKS阶参数的人为上限；也可在计算设置中自行指定。手动停止、自设上限或真实平台资源不足时不提供完成结论。0与1既不是素数，也不是合数。</p></div></div>${link('#/read/implementations',`各实现的范围（${e(book.chapter('article','implementations')?.label??'')}）→`,'text-link')}</section>`;
+ <section class="lab-output" aria-labelledby="lab-result-title"><p class="eyebrow">${e(tr('计算记录','Output'))}</p><h2 id="lab-result-title">${e(tr('等待一个输入','Waiting for input'))}</h2><div id="lab-result" role="status" aria-live="polite"><p>${e(tr('运行后查看所选算法、精确整数、判定依据与工作量。','Run a method to see exact results, witnesses, and step counts.'))}</p></div></section></div>
+ <section class="section"><h2>${e(tr('结果里的三种说法','How to Read the Output'))}</h2><div class="explain-grid"><div><b>${e(tr('严格判定与可能素数','Proven Prime vs. Probable Prime'))}</b><p>${e(tr('AKS与完整试除在必要步骤完成后给出确定性结论；Pocklington在证明条件成立后给出严格证书。Miller–Rabin在N小于2⁶⁴时也能确定判定；超过该范围时，本实验只报告有限轮通过，不能当作素数证明。','AKS and complete trial division give deterministic verdicts; Pocklington outputs a verifiable certificate. Miller–Rabin is deterministic below 2⁶⁴ and reports probable primality above it.'))}</p></div><div><b>${e(tr('合数证据与分解','Compositeness Witness vs. Factorization'))}</b><p>${e(tr('完全幂、非平凡因子、失败的多项式同余或Miller–Rabin见证都可给出合数证据。见证不一定是因子；分解结果也需要另查素性。','A perfect power, nontrivial divisor, failed polynomial congruence, or Miller–Rabin witness proves compositeness. A witness need not yield a factor, and returned factors still need primality verification.'))}</p></div><div><b>${e(tr('未完成就是未完成','Incomplete Means Inconclusive'))}</b><p>${e(tr('默认不设步数、时间或AKS阶参数的人为上限；也可在计算设置中自行指定。手动停止、自设上限或真实平台资源不足时不提供完成结论。0与1既不是素数，也不是合数。','No artificial step or time cap is imposed by default unless configured. Manual stops, budget limits, or platform constraints never claim primality. 0 and 1 are neither prime nor composite.'))}</p></div></div>${link('#/read/implementations',isEn()?`Implementation scope (${e(book.chapter('article','implementations')?.label??'')}) →`:`各实现的范围（${e(book.chapter('article','implementations')?.label??'')}）→`,'text-link')}</section>`;
 }
 function search(p){
  const q=p.get('q')||'';
@@ -118,12 +145,12 @@ function search(p){
  const articles=data.articles.filter(x=>searchMatch({title:x.title,text:x.text},q)).map(x=>{const chapter=book.chapter('article',x.id);return {href:url(`/read/${x.id}`),title:chapter?`${chapter.label} ${chapter.title}`:x.title,text:x.summary};});
  const problems=filterProblemRecords(data.competitions,new URLSearchParams({q}),data.problemLibrary).map(x=>({href:url(`/competition/${x.id}`),title:x.title,text:x.relationship}));
  const refs=data.sources.filter(x=>searchMatch(x,q)).map(x=>({href:url('/sources',{q:x.id}),title:sourceTitle(x),text:x.status}));
- const groups=[['方法',methods,'/algorithms'],['章节',articles,null],['题目',problems,'/competitions'],['出处',refs,'/sources']];
- return heading('','搜索','')+`<form class="filters" data-filter="/search"><label class="search-field">搜索全书<input autofocus type="search" name="q" value="${e(q)}" placeholder="如 平方同余、Coppersmith、量子模拟"></label><button class="button" type="submit">搜索</button></form>`+
- (!q?`<div class="suggestions">${['平方同余','光滑','Coppersmith','数域筛','RSA'].map(x=>link(url('/search',{q:x}),e(x),'tag')).join('')}</div>`
- :`<p class="result-count" role="status">${groups.map(([title,items])=>`${title} ${items.length}`).join(' · ')}</p><div class="search-groups">${groups.map(([title,items,more])=>`<section><h2>${title} <small>${items.length}</small></h2>${items.length?items.slice(0,more?10:items.length).map(x=>link(x.href,`<b>${e(x.title)}</b><small>${e(x.text)}</small>`,'search-result')).join(''):'<p class="quiet">没有匹配</p>'}${more&&items.length>10?link(url(more,{q}),'全部结果 →','text-link'):''}</section>`).join('')}</div>`);
+ const groups=[[tr('方法','Methods'),methods,'/algorithms'],[tr('章节','Chapters'),articles,null],[tr('题目','Problems'),problems,'/competitions'],[tr('出处','Sources'),refs,'/sources']];
+ return heading('',tr('搜索','Search'),'')+`<form class="filters" data-filter="/search"><label class="search-field">${e(tr('搜索全书','Search site'))}<input autofocus type="search" name="q" value="${e(q)}" placeholder="${e(tr('如 平方同余、Coppersmith、量子模拟','e.g. smooth, Coppersmith, GNFS, quantum'))}"></label><button class="button" type="submit">${e(tr('搜索','Search'))}</button></form>`+
+ (!q?`<div class="suggestions">${(isEn()?['smooth','Coppersmith','GNFS','ECM','RSA']:['平方同余','光滑','Coppersmith','数域筛','RSA']).map(x=>link(url('/search',{q:x}),e(x),'tag')).join('')}</div>`
+ :`<p class="result-count" role="status">${groups.map(([title,items])=>`${title} ${items.length}`).join(' · ')}</p><div class="search-groups">${groups.map(([title,items,more])=>`<section><h2>${title} <small>${items.length}</small></h2>${items.length?items.slice(0,more?10:items.length).map(x=>link(x.href,`<b>${e(x.title)}</b><small>${e(x.text)}</small>`,'search-result')).join(''):`<p class="quiet">${e(tr('没有匹配','No matches'))}</p>`}${more&&items.length>10?link(url(more,{q}),e(tr('全部结果 →','View all →')),'text-link'):''}</section>`).join('')}</div>`);
 }
-function notFound(){return heading('','没有这一页','地址可能已经改了。')+`<div class="actions">${link('#/contents','目录','button primary')}${link('#/search','搜索','button')}</div>`;}
+function notFound(){return heading('',tr('没有这一页','Page Not Found'),tr('地址可能已经改了。','The route may have changed.'))+`<div class="actions">${link('#/contents',e(tr('目录','Contents')),'button primary')}${link('#/search',e(tr('搜索','Search')),'button')}</div>`;}
 function navigate(path,params={},replace=false){clearTimeout(pendingFilterTimer);const hash=url(path,params);history[replace?'replaceState':'pushState'](null,'',hash);routeChange();}
 function bindFilters(){
  document.querySelectorAll('form[data-filter]').forEach(form=>{
@@ -164,24 +191,36 @@ function bindLab(){
   form.elements.budget.disabled=continuous||(remote&&!supported);form.elements.seconds.disabled=continuous;form.elements.maxR.disabled=remote||continuous||methodSelect.value!=='aks';
   form.elements.maxR.closest('label').hidden=remote||methodSelect.value!=='aks';
   document.querySelector('#lab-limit-fields').hidden=continuous;
-  document.querySelector('#lab-operations-note').textContent=remote&&!supported?'此原生引擎不提供内部操作计数；可设置时间预算并中断阻塞计算。':'0表示不设上限；操作定义取决于算法，多进程ρ合计实际递推次数。';
-  document.querySelector('#lab-running-policy').textContent=remote?(continuous?'原生任务持续运行，不设自动上限。发现因子后分别验证，关闭网页不会停止服务器作业。':'按本轮预算运行；中断保留已发现因子，可切算法和预算后继续。更改设置后点击结果区的继续按钮生效。'):continuous?'持续计算：不设步数、时间或AKS阶参数上限。点击停止或关闭页面结束。':'仅在达到你设置的停止条件时中止；上限设为0表示不设该项上限。';
+  document.querySelector('#lab-operations-note').textContent=remote&&!supported?tr('此原生引擎不提供内部操作计数；可设置时间预算并中断阻塞计算。','This native engine does not report internal step counts; use the time budget instead.'):tr('0表示不设上限；操作定义取决于算法，多进程ρ合计实际递推次数。','0 means unlimited; step definition depends on the algorithm.');
+  document.querySelector('#lab-running-policy').textContent=remote?(continuous?tr('原生任务持续运行，不设自动上限。发现因子后分别验证，关闭网页不会停止服务器作业。','Native job runs continuously without an automatic cap. Closing the tab will not stop the server job.'):tr('按本轮预算运行；中断保留已发现因子，可切算法和预算后继续。更改设置后点击结果区的继续按钮生效。','Runs within this round’s budget; found factors are preserved so you can switch methods and resume.')):continuous?tr('持续计算：不设步数、时间或AKS阶参数上限。点击停止或关闭页面结束。','Continuous mode: no step, time, or AKS r cap. Click Stop or close the page to halt.'):tr('仅在达到你设置的停止条件时中止；上限设为0表示不设该项上限。','Halts only when your configured stop limits are reached; 0 disables a limit.');
  };
- modeSelect.addEventListener('change',()=>{if(activeWorker)stopWorker('运行方式已改变；请重新运行。');updateLimits();});
+ modeSelect.addEventListener('change',()=>{if(activeWorker)stopWorker(tr('运行方式已改变；请重新运行。','Run mode changed; please run again.'));updateLimits();});
  const updateMethod=()=>{
   const primality=primalityMethods.includes(methodSelect.value);
-  document.querySelector('#lab-limit').textContent=primality?'完整读取十进制非负整数，不截断位数；0与1不是素数。':'完整读取十进制整数，不截断位数；分解要求N至少为2。';
-  document.querySelector('#lab-method-note').textContent=({aks:'AKS：完整执行确定性步骤；默认不设阶参数上限，多项式阶段可能耗时很长。','trial-prime':'完整试除：检查至平方根，完成后严格判定素数或合数。',primality:'Miller–Rabin：N < 2⁶⁴时为确定性检验；大数通过16轮仅为可能素数。',pocklington:'Pocklington：完整分解N−1、证明因子素性并验证证书；全部条件成立才严格确认素数。'})[methodSelect.value]||'只寻找一对非平凡因子，不承诺完成全部素因数分解。';
+  document.querySelector('#lab-limit').textContent=primality?tr('完整读取十进制非负整数，不截断位数；0与1不是素数。','Reads the full decimal non-negative integer without truncation; 0 and 1 are not prime.'):tr('完整读取十进制整数，不截断位数；分解要求N至少为2。','Reads the full decimal integer without truncation; factoring requires N ≥ 2.');
+  document.querySelector('#lab-method-note').textContent=({
+   aks:tr('AKS：完整执行确定性步骤；默认不设阶参数上限，多项式阶段可能耗时很长。','AKS: runs full deterministic checks; polynomial congruences can be slow on larger inputs.'),
+   'trial-prime':tr('完整试除：检查至平方根，完成后严格判定素数或合数。','Complete trial division up to √N; gives a deterministic prime/composite verdict.'),
+   primality:tr('Miller–Rabin：N < 2⁶⁴时为确定性检验；大数通过16轮仅为可能素数。','Miller–Rabin: deterministic for N < 2⁶⁴; 16 passing rounds on larger N indicate a probable prime.'),
+   pocklington:tr('Pocklington：完整分解N−1、证明因子素性并验证证书；全部条件成立才严格确认素数。','Pocklington: factors N−1, verifies factor primality, and checks a deterministic primality certificate.')
+  })[methodSelect.value]||tr('只寻找一对非平凡因子，不承诺完成全部素因数分解。','Finds one nontrivial split; does not guarantee full prime factorization.');
   const remote=executionSelect.value==='recall';
-  if(remote)document.querySelector('#lab-method-note').textContent=({rho:'不同种子多进程并发搜索。每找到一个因子立即输出，再分别验证素性并处理余数。',ecm:'不同曲线多进程并发搜索，发现因子后立即输出并验证素性。',flint:'FLINT内部没有逐因子回调；批量分解返回后逐项验证。需要边搜索边看因子时，可选择ρ或ECM。',aks:'原生AKS并行验证多项式同余，完整执行确定性步骤；不以概率检验替代。',primality:'小于2⁶⁴使用确定性底数；更大的数通过有限轮检验仍只标可能素数。',pocklington:'分解N−1并验证Pocklington证书；全部严格条件通过才确认素数。'})[methodSelect.value];
-  document.querySelector('#lab-algorithm-title').textContent=remote?nativeEngineLabels[methodSelect.value]||methodSelect.value:primalityNames[methodSelect.value]||'整数分解实验';
+  if(remote)document.querySelector('#lab-method-note').textContent=({
+   rho:tr('不同种子多进程并发搜索。每找到一个因子立即输出，再分别验证素性并处理余数。','Multi-process search across distinct seeds; streams each discovered factor and verifies its primality.'),
+   ecm:tr('不同曲线多进程并发搜索，发现因子后立即输出并验证素性。','Multi-process search across random elliptic curves; outputs and verifies factors as found.'),
+   flint:tr('FLINT内部没有逐因子回调；批量分解返回后逐项验证。需要边搜索边看因子时，可选择ρ或ECM。','FLINT returns factors in a batch and verifies each; choose ρ or ECM for streaming discovery.'),
+   aks:tr('原生AKS并行验证多项式同余，完整执行确定性步骤；不以概率检验替代。','Native parallel AKS polynomial congruence check; strictly deterministic.'),
+   primality:tr('小于2⁶⁴使用确定性底数；更大的数通过有限轮检验仍只标可能素数。','Deterministic bases below 2⁶⁴; probable prime above.'),
+   pocklington:tr('分解N−1并验证Pocklington证书；全部严格条件通过才确认素数。','Factors N−1 and checks a full Pocklington primality certificate.')
+  })[methodSelect.value];
+  document.querySelector('#lab-algorithm-title').textContent=remote?nativeEngineLabel(methodSelect.value):primalityName(methodSelect.value)||tr('整数分解实验','Factoring Lab');
   const usesSeed=['primality','rho','ecm'].includes(methodSelect.value);form.elements.seed.disabled=!usesSeed;
-  document.querySelector('#lab-seed-note').textContent=usesSeed?'用于ρ、ECM与大数Miller–Rabin的可复现实验。':'所选算法不使用随机种子。';
+  document.querySelector('#lab-seed-note').textContent=usesSeed?tr('用于ρ、ECM与大数Miller–Rabin的可复现实验。','Used for reproducible ρ, ECM, and large Miller–Rabin runs.'):tr('所选算法不使用随机种子。','The selected algorithm does not use a random seed.');
   document.querySelector('#lab-seed-label').hidden=!usesSeed;form.querySelector('.lab-settings').hidden=false;native.methodChanged(methodSelect.value);updateLimits();
  };
  methodSelect.addEventListener('change',()=>{
-  updateMethod();if(executionSelect.value==='recall')return;stopWorker();document.querySelector('#lab-result-title').textContent='等待运行';
-  document.querySelector('#lab-result').textContent='方法已切换，请运行后查看本次结果。';
+  updateMethod();if(executionSelect.value==='recall')return;stopWorker();document.querySelector('#lab-result-title').textContent=tr('等待运行','Ready');
+  document.querySelector('#lab-result').textContent=tr('方法已切换，请运行后查看本次结果。','Method switched; click Run to start.');
  });
  executionSelect.addEventListener('change',()=>{
   stopWorker();
@@ -189,7 +228,7 @@ function bindLab(){
   displayedExecution=executionSelect.value;
   methodSelect.innerHTML=displayedExecution==='recall'?nativeAlgorithmOptions(nativeChoice,nativeIds):browserAlgorithmOptions(browserChoice);
   if(displayedExecution==='recall')native.activate();else native.deactivate();
-  updateMethod();document.querySelector('#lab-result-title').textContent='等待运行';document.querySelector('#lab-result').textContent='输入和设置已保留，选择运行开始计算。';
+  updateMethod();document.querySelector('#lab-result-title').textContent=tr('等待运行','Ready');document.querySelector('#lab-result').textContent=tr('输入和设置已保留，选择运行开始计算。','Input and settings preserved; click Run to start.');
  });updateMethod();if(executionSelect.value==='recall')native.activate();else native.deactivate();
  form.addEventListener('submit' ,ev=>{
   ev.preventDefault();if(!form.reportValidity())return;
@@ -217,7 +256,7 @@ function bindLab(){
     else if(r.status==='probable')explanation='通过16轮Miller–Rabin检验，但尚未证明为素数。固定种子用于复现，不能据此承诺独立均匀随机检验的误差上界。';
     else if(r.status==='composite')explanation='已找到确定的合数证据。';
     else explanation=r.status==='resource'?(r.resource==='polynomial-degree'&&r.maxR>0?`AKS达到你设置的阶参数上限${r.maxR}；检验未完成。`:`当前浏览器的平台资源不足或达到语言能力边界（${r.reason||r.resource||'可用资源'}）；没有完成检验，不能给出素性结论。`):'本次检验尚未完成，不能给出素数或可能素数结论。';
-    result.innerHTML=`<p class="quiet">所选算法：${e(primalityNames[r.method])}</p><p><code>${e(r.n)}</code></p><p>${explanation}</p>`;
+    result.innerHTML=`<p class="quiet">${e(tr('所选算法：','Algorithm: '))}${e(primalityName(r.method))}</p><p><code>${e(r.n)}</code></p><p>${explanation}</p>`;
     if(r.divisor)result.innerHTML+=splitAnswer(r.n,r.divisor);
     if(r.perfectPower)result.innerHTML+=`<p>完全幂证据：${e(r.n)} = ${e(r.perfectPower.base)}<sup>${e(r.perfectPower.exponent)}</sup></p>`;
     if(r.witness)result.innerHTML+=`<p>${r.witnessType==='fermat'?'Fermat合数见证':'Miller–Rabin合数见证'}（底数）：<code>${e(r.witness)}</code>。该底数不一定是因子。</p>`;
@@ -249,13 +288,13 @@ function decorateArticle(id){
 }
 function page(path,params){
  if(path==='/'||path==='')return {html:homeHTML(book,data),title:'',home:true};
- if(path==='/contents')return {html:contentsHTML(book),title:'知识地图',current:'contents'};
+ if(path==='/contents')return {html:contentsHTML(book),title:tr('知识地图','Knowledge Map'),current:'contents'};
  if(path.startsWith('/part/')){const part=book.part(path.split('/')[2]);return part?{html:partHTML(book,data,part),title:[part.label,part.title].filter(Boolean).join(' '),current:part}:null;}
  if(path.startsWith('/algorithm/')){const view=guideHTML(book,data,path.split('/')[2]);return view&&{...view,current:view.chapter};}
  if(path.startsWith('/read/')){const id=path.split('/')[2],view=articleHTML(book,data,id,params,decorateArticle(id));return view&&{...view,current:view.chapter,cls:workedExample()?.id===id?'experiment-example':''};}
  if(path.startsWith('/competition/')){const id=path.split('/')[2];return data.competitions.some(x=>x.id===id)?{html:competition(id),title:data.competitions.find(x=>x.id===id).title,current:book.chapter('problems','competitions'),wide:true,noToc:true}:null;}
  if(special[path]){const chapter=book.chapter(...special[path]);const html={'/lab':lab,'/competitions':competitionList,'/algorithms':algorithms,'/sources':sources,'/code':code}[path](params);return {html,title:`${chapter.label} ${chapter.title}`,current:chapter,wide:true,noToc:true};}
- if(path==='/search')return {html:search(params),title:'搜索',wide:true,noToc:true};
+ if(path==='/search')return {html:search(params),title:tr('搜索','Search'),wide:true,noToc:true};
  return null;
 }
 function navKey(path,view){
@@ -269,7 +308,7 @@ function bindAlgorithmEnhancements(){
  main.querySelectorAll('[data-copy-pseudo]').forEach(btn=>{
   btn.addEventListener('click',async()=>{
    const code=btn.closest('.pseudocode-card')?.querySelector('code')?.textContent||'';
-   try{await navigator.clipboard.writeText(code);btn.textContent='已复制';setTimeout(()=>{btn.textContent='复制伪代码';},1400);}catch{btn.textContent='请手动复制';}
+   try{await navigator.clipboard.writeText(code);btn.textContent=tr('已复制','Copied');setTimeout(()=>{btn.textContent=tr('复制伪代码','Copy');},1400);}catch{btn.textContent=tr('请手动复制','Copy manually');}
   });
  });
  main.querySelectorAll('details[data-inline-code]').forEach(box=>{
@@ -278,12 +317,12 @@ function bindAlgorithmEnhancements(){
    box.dataset.loaded='1';
    const file=box.dataset.inlineCode,pre=box.querySelector('code');
    if(!pre)return;
-   pre.textContent='正在加载源码…';
+   pre.textContent=tr('正在加载源码…','Loading source…');
    try{
     const res=await fetch(new URL(`code/${file}`,document.baseURI));
     if(!res.ok)throw Error();
     pre.textContent=await res.text();
-   }catch{pre.textContent='源码暂不可读，请先构建站点后重试。';}
+   }catch{pre.textContent=tr('源码暂不可读，请先构建站点后重试。','Source unavailable.');}
   });
  });
  main.querySelectorAll('[data-stepper]').forEach(box=>{
@@ -291,14 +330,14 @@ function bindAlgorithmEnhancements(){
   if(!items.length)return;
   const status=box.querySelector('[data-step-status]'),playBtn=box.querySelector('[data-step-play]');
   let idx=-1,timer=null;
-  const stop=()=>{if(timer){clearInterval(timer);timer=null;}if(playBtn)playBtn.textContent='▶ 自动演示';};
+  const stop=()=>{if(timer){clearInterval(timer);timer=null;}if(playBtn)playBtn.textContent=`▶ ${tr('自动演示','Auto-play')}`;};
   const paint=()=>{
    items.forEach((li,i)=>{
     li.classList.toggle('stepper-active',idx>=0&&i===idx);
     li.classList.toggle('stepper-done',idx>=0&&i<idx);
     li.classList.toggle('stepper-pending',idx>=0&&i>idx);
    });
-   if(status)status.textContent=idx<0?`共 ${items.length} 步`:`第 ${idx+1} / ${items.length} 步`;
+   if(status)status.textContent=idx<0?(isEn()?`${items.length} steps`:`共 ${items.length} 步`):(isEn()?`Step ${idx+1} / ${items.length}`:`第 ${idx+1} / ${items.length} 步`);
   };
   box.querySelector('[data-step-prev]')?.addEventListener('click',()=>{stop();idx=idx<=0?0:idx-1;paint();});
   box.querySelector('[data-step-next]')?.addEventListener('click',()=>{stop();idx=idx<0?0:Math.min(items.length-1,idx+1);paint();});
@@ -306,20 +345,23 @@ function bindAlgorithmEnhancements(){
   playBtn?.addEventListener('click',()=>{
    if(timer){stop();return;}
    if(idx<0||idx>=items.length-1)idx=0;
-   paint();playBtn.textContent='⏸ 暂停';
+   paint();playBtn.textContent=`⏸ ${tr('暂停','Pause')}`;
    timer=setInterval(()=>{if(!box.isConnected||idx>=items.length-1){stop();return;}idx++;paint();},1200);
   });
  });
 }
-async function render(){
+async function render({preserveScroll=false}={}){
+ applyChrome();
+ data=localizedData(rawData);
+ book=bookModel(data);
  activeNativeView?.dispose();activeNativeView=null;
  const focused=document.activeElement?.closest('form[data-filter]')?{name:document.activeElement.name,start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd}:null;
  stopWorker();const {path,params}=parseRoute(location.hash);
  if(path==='/read'){navigate('/contents',{},true);return;}
- const view=page(path,params)||{html:notFound(),title:'没有这一页',wide:true,noToc:true};
+ const view=page(path,params)||{html:notFound(),title:tr('没有这一页','Page Not Found'),wide:true,noToc:true};
  main.innerHTML=renumberLinks(book,view.home?view.html:frame(book,view.current??null,view.html,{aside:view.aside,wide:view.wide,noToc:view.noToc}));
  if(view.cls)main.querySelector('article.prose')?.classList.add(view.cls);
- document.title=view.title?`${view.title} · 整数分解`:'整数分解';
+ document.title=view.title?`${view.title} · ${siteName()}`:siteName();
  const key=navKey(path,view);
  document.querySelectorAll('#primary-nav a').forEach(a=>{if(a.dataset.nav===key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  document.querySelector('#primary-nav').classList.remove('is-open');document.querySelector('#menu-toggle').setAttribute('aria-expanded','false');
@@ -329,13 +371,17 @@ async function render(){
  void showComments(location.hash,main);
  bindFilters();bindLab();bindCode(params);bindExperimentRecord(main,workedExample());
  main.querySelector('.book-left .current')?.scrollIntoView({block:'nearest'});
+ if(preserveScroll)return;
  if(focused){const input=main.querySelector(`form[data-filter] [name="${focused.name}"]`);input?.focus({preventScroll:true});if(input?.setSelectionRange&&focused.start!==null)input.setSelectionRange(focused.start,focused.end);}
  else if(params.get('section'))requestAnimationFrame(()=>document.getElementById(params.get('section'))?.scrollIntoView({block:'start'}));
  else window.scrollTo({top:0,behavior:'auto'});
 }
-function routeChange(){clearTimeout(pendingFilterTimer);if(lastHash===location.hash)return;lastHash=location.hash;if(data)render();}
+function routeChange(){clearTimeout(pendingFilterTimer);if(lastHash===location.hash)return;lastHash=location.hash;if(rawData)render();}
+applyChrome();
 window.addEventListener('resize',()=>{const area=document.querySelector('#lab-n');if(area){area.style.height='auto';area.style.height=(area.scrollHeight+area.offsetHeight-area.clientHeight)+'px';}});
 window.addEventListener('hashchange',routeChange);window.addEventListener('popstate',routeChange);
+document.addEventListener('site-lang-change',()=>{if(rawData)render({preserveScroll:true});else applyChrome();});
+document.querySelector('#lang')?.addEventListener('click',()=>setLang(isEn()?'zh':'en'));
 document.querySelector('#menu-toggle').addEventListener('click',ev=>{const open=ev.currentTarget.getAttribute('aria-expanded')!=='true';ev.currentTarget.setAttribute('aria-expanded',String(open));document.querySelector('#primary-nav').classList.toggle('is-open',open);});
 document.querySelector('.skip-link').addEventListener('click',ev=>{ev.preventDefault();main.focus();main.scrollIntoView();});
 document.querySelector('#site-search-form')?.addEventListener('submit',ev=>{ev.preventDefault();navigate('/search',{q:new FormData(ev.currentTarget).get('q')});});
@@ -350,4 +396,4 @@ main.addEventListener('click',ev=>{
  if(button){const open=layout.classList.toggle('toc-open');button.setAttribute('aria-expanded',String(open));}
  else if(layout.classList.contains('toc-open')&&!ev.target.closest('.book-left summary'))layout.classList.remove('toc-open');
 });
-try{const response=await fetch(new URL('./data.json',document.baseURI));if(!response.ok)throw Error('读取内容失败');data=await response.json();book=bookModel(data);if(data.comments)try{showComments=(await import('./comments.js')).setupComments(book,data.comments);}catch{}lastHash=location.hash;render();}catch(err){main.innerHTML=`<div class="page"><div class="empty"><h1>页面没有打开</h1><p>${e(err.message)}。请通过本地预览或静态 HTTP 服务访问构建目录。</p></div></div>`;}
+try{const response=await fetch(new URL('./data.json',document.baseURI));if(!response.ok)throw Error(tr('读取内容失败','Failed to load data'));rawData=await response.json();data=localizedData(rawData);book=bookModel(data);if(rawData.comments)try{showComments=(await import('./comments.js')).setupComments(book,rawData.comments);}catch{}lastHash=location.hash;render();}catch(err){main.innerHTML=`<div class="page"><div class="empty"><h1>${e(tr('页面没有打开','Could not open page'))}</h1><p>${e(err.message)}${e(tr('。请通过本地预览或静态 HTTP 服务访问构建目录。','. Serve the dist/ directory over HTTP.'))}</p></div></div>`;}

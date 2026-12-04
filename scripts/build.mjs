@@ -32,75 +32,105 @@ export async function build(){
   }
   files.push('README.md','LICENSE','scripts/export-algorithm-workbook.py','web/factor-worker.js');
   const codeSet=new Set(files);
-  const warnings=[];
-  const articles=[];
-  for(const report of reports){
-    const toc=[]; const slugs=new Map();
-    const md=new MarkdownIt({html:false,linkify:true,typographer:false,breaks:false});
-    const esc=md.utils.escapeHtml;
-    md.core.ruler.push('heading_ids',state=>{
-      state.tokens.forEach((token,i)=>{
-        if(token.type!=='heading_open')return;
-        const title=state.tokens[i+1]?.content||'';
-        const base=title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'section';
-        const count=(slugs.get(base)||0)+1;slugs.set(base,count);
-        const id=`s-${base}${count>1?`-${count}`:''}`;
-        token.attrSet('id',id);
-        toc.push({level:Number(token.tag.slice(1)),title,id});
+  const renderReports=async(reportList)=>{
+    const reportMap=new Map(reportList.map(r=>[r.path,r.id]));
+    const rendered=[];
+    for(const report of reportList){
+      const toc=[]; const slugs=new Map();
+      const md=new MarkdownIt({html:false,linkify:true,typographer:false,breaks:false});
+      md.core.ruler.push('heading_ids',state=>{
+        state.tokens.forEach((token,i)=>{
+          if(token.type!=='heading_open')return;
+          const title=state.tokens[i+1]?.content||'';
+          const base=title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'section';
+          const count=(slugs.get(base)||0)+1;slugs.set(base,count);
+          const id=`s-${base}${count>1?`-${count}`:''}`;
+          token.attrSet('id',id);
+          toc.push({level:Number(token.tag.slice(1)),title,id});
+        });
       });
-    });
-    const linkDefault=md.renderer.rules.link_open||((tokens,i,options,env,self)=>self.renderToken(tokens,i,options));
-    md.renderer.rules.link_open=(tokens,i,options,env,self)=>{
-      const token=tokens[i];let href=token.attrGet('href')||'';
-      if(/^https?:/i.test(href)){token.attrSet('target','_blank');token.attrSet('rel','noreferrer noopener');}
-      else if(href.startsWith('#/'))token.attrSet('href',href);
-      else if(!/^[a-z][a-z0-9+.-]*:/i.test(href)){
-        const [raw,anchor]=href.split('#');
-        let decoded;try{decoded=decodeURIComponent(raw);}catch{decoded=raw;}
-        const target=decoded?path.posix.normalize(path.posix.join(path.posix.dirname(report.path),decoded)):report.path;
-        if(reportMap.has(target)){
-          const section=anchor?`?section=${encodeURIComponent(anchor.startsWith('s-')?anchor:`s-${anchor}`)}`:'';
-          token.attrSet('href',`#/read/${reportMap.get(target)}${section}`);
-        }else if(['content/implementation-coverage.json','content/algorithm-practices.json'].includes(target))token.attrSet('href',`resources/${target}`);
-        else if({'content/sources.json':'/sources','content/algorithms.json':'/algorithms','content/competitions.json':'/competitions','content/manifest.json':'/read'}[target])token.attrSet('href',`#${{'content/sources.json':'/sources','content/algorithms.json':'/algorithms','content/competitions.json':'/competitions','content/manifest.json':'/read'}[target]}`);
-        else if(codeSet.has(target))token.attrSet('href',`#/code?path=${encodeURIComponent(target)}`);
-        else if(target.startsWith('content/data/')&&/\.(csv|json)$/.test(target))token.attrSet('href',`resources/${target}`);
-        else if(raw)throw Error(`${report.path}: unresolved relative link ${href}`);
-      }
-      return linkDefault(tokens,i,options,env,self);
-    };
-    if(report.path.startsWith('docs/book/')){
-      // Chapters of the book write formulas as $…$ (inline) and $$…$$ (one line, displayed).
-      md.inline.ruler.before('escape','math',(state,silent)=>{
-        if(state.src[state.pos]!=='$')return false;
-        const display=state.src.startsWith('$$',state.pos),open=display?2:1;
-        const end=state.src.indexOf(display?'$$':'$',state.pos+open);
-        if(end<=state.pos+open)return false;
-        if(!silent){const token=state.push(display?'math_display':'math_inline','',0);token.content=state.src.slice(state.pos+open,end);}
-        state.pos=end+open;return true;
-      });
-      md.renderer.rules.math_inline=(tokens,i)=>`<span class="math">${mathHTML(tokens[i].content)}</span>`;
-      md.renderer.rules.math_display=(tokens,i)=>`<span class="math-display">${mathHTML(tokens[i].content)}</span>`;
-      const fence=md.renderer.rules.fence;
-      md.renderer.rules.fence=(tokens,i,options,env,self)=>{
-        const figure=tokens[i].info.trim().match(/^figure ([a-z0-9-]+)$/);
-        if(!figure)return fence(tokens,i,options,env,self);
-        if(!FIGURES.includes(figure[1]))throw Error(`${report.path}: unknown figure ${figure[1]}`);
-        return `<div class="figure" data-figure="${figure[1]}"></div>`;
+      const linkDefault=md.renderer.rules.link_open||((tokens,i,options,env,self)=>self.renderToken(tokens,i,options));
+      md.renderer.rules.link_open=(tokens,i,options,env,self)=>{
+        const token=tokens[i];let href=token.attrGet('href')||'';
+        if(/^https?:/i.test(href)){token.attrSet('target','_blank');token.attrSet('rel','noreferrer noopener');}
+        else if(href.startsWith('#/'))token.attrSet('href',href);
+        else if(!/^[a-z][a-z0-9+.-]*:/i.test(href)){
+          const [raw,anchor]=href.split('#');
+          let decoded;try{decoded=decodeURIComponent(raw);}catch{decoded=raw;}
+          const baseDir=report.path.startsWith('docs/book/en/')?'docs/book':path.posix.dirname(report.path);
+          const target=decoded?path.posix.normalize(path.posix.join(baseDir,decoded)):report.path;
+          const enTarget=decoded&&report.path.startsWith('docs/book/en/')?path.posix.normalize(path.posix.join(path.posix.dirname(report.path),decoded)):target;
+          if(reportMap.has(enTarget)||reportMap.has(target)){
+            const hit=reportMap.has(enTarget)?enTarget:target;
+            const section=anchor?`?section=${encodeURIComponent(anchor.startsWith('s-')?anchor:`s-${anchor}`)}`:'';
+            token.attrSet('href',`#/read/${reportMap.get(hit)}${section}`);
+          }else if(['content/implementation-coverage.json','content/algorithm-practices.json'].includes(target))token.attrSet('href',`resources/${target}`);
+          else if({'content/sources.json':'/sources','content/algorithms.json':'/algorithms','content/competitions.json':'/competitions','content/manifest.json':'/read'}[target])token.attrSet('href',`#${{'content/sources.json':'/sources','content/algorithms.json':'/algorithms','content/competitions.json':'/competitions','content/manifest.json':'/read'}[target]}`);
+          else if(codeSet.has(target))token.attrSet('href',`#/code?path=${encodeURIComponent(target)}`);
+          else if(target.startsWith('content/data/')&&/\.(csv|json)$/.test(target))token.attrSet('href',`resources/${target}`);
+          else if(raw)throw Error(`${report.path}: unresolved relative link ${href}`);
+        }
+        return linkDefault(tokens,i,options,env,self);
       };
+      if(report.path.startsWith('docs/book/')){
+        md.inline.ruler.before('escape','math',(state,silent)=>{
+          if(state.src[state.pos]!=='$')return false;
+          const display=state.src.startsWith('$$',state.pos),open=display?2:1;
+          const end=state.src.indexOf(display?'$$':'$',state.pos+open);
+          if(end<=state.pos+open)return false;
+          if(!silent){const token=state.push(display?'math_display':'math_inline','',0);token.content=state.src.slice(state.pos+open,end);}
+          state.pos=end+open;return true;
+        });
+        md.renderer.rules.math_inline=(tokens,i)=>`<span class="math">${mathHTML(tokens[i].content)}</span>`;
+        md.renderer.rules.math_display=(tokens,i)=>`<span class="math-display">${mathHTML(tokens[i].content)}</span>`;
+        const fence=md.renderer.rules.fence;
+        md.renderer.rules.fence=(tokens,i,options,env,self)=>{
+          const figure=tokens[i].info.trim().match(/^figure ([a-z0-9-]+)$/);
+          if(!figure)return fence(tokens,i,options,env,self);
+          if(!FIGURES.includes(figure[1]))throw Error(`${report.path}: unknown figure ${figure[1]}`);
+          return `<div class="figure" data-figure="${figure[1]}"></div>`;
+        };
+      }
+      md.renderer.rules.table_open=()=>'<div class="table-scroll" tabindex="0"><table>';
+      md.renderer.rules.table_close=()=>'</table></div>';
+      const text=await fs.readFile(path.join(root,report.path),'utf8');
+      rendered.push({...report,html:md.render(text),toc,text});
     }
-    md.renderer.rules.table_open=()=>'<div class="table-scroll" tabindex="0"><table>';
-    md.renderer.rules.table_close=()=>'</table></div>';
-    const text=await fs.readFile(path.join(root,report.path),'utf8');
-    articles.push({...report,html:md.render(text),toc,text});
-  }
-  for(const article of articles){
-    for(const match of article.html.matchAll(/href="#\/read\/([^?"]+)\?section=([^"]+)"/g)){
-      const target=articles.find(x=>x.id===match[1]);
-      const section=decodeURIComponent(match[2].replace(/&amp;.*/,''));
-      if(!target?.toc.some(t=>t.id===section))throw Error(`${article.path}: unknown heading fragment ${match[1]} / ${section}`);
+    for(const article of rendered){
+      for(const match of article.html.matchAll(/href="#\/read\/([^?"]+)\?section=([^"]+)"/g)){
+        const target=rendered.find(x=>x.id===match[1]);
+        const section=decodeURIComponent(match[2].replace(/&amp;.*/,''));
+        if(!target?.toc.some(t=>t.id===section))throw Error(`${article.path}: unknown heading fragment ${match[1]} / ${section}`);
+      }
     }
-  }
+    return rendered;
+  };
+  const articles=await renderReports(reports);
+  const enManifest=await read('content/en/manifest.json');
+  const enExtraDocs=[
+    ['implementations','Implementations in This Lab','docs/implementations.md','Capabilities of the Python package, browser worker, and native server engines (in Chinese).'],
+    ['mature-tools','Mature Tools: GMP-ECM, YAFU, CADO-NFS','docs/mature-tools.md','How GMP-ECM, YAFU, and CADO-NFS are invoked at each stage (in Chinese).'],
+    ['experiment-protocol','Experiment & Verification Protocol','docs/experiment-protocol.md','Inputs, seeds, budgets, and verification requirements for reproducible runs (in Chinese).'],
+    ['source-policy','Source Recording Policy','docs/source-policy.md','How primary references and verification statuses are recorded (in Chinese).'],
+  ];
+  const enBookReports=enManifest.reports.filter(r=>r.path.startsWith('docs/book/en/'));
+  const enRenderedBook=await renderReports(enBookReports);
+  const enBookById=new Map(enRenderedBook.map(a=>[a.id,a]));
+  const enMetaById=new Map([...enManifest.reports,...enExtraDocs.map(([id,title,p,summary])=>({id,title,path:p,summary}))].map(r=>[r.id,r]));
+  const enArticles=articles.map(zhArticle=>{
+    if(enBookById.has(zhArticle.id))return enBookById.get(zhArticle.id);
+    const meta=enMetaById.get(zhArticle.id);
+    return {...zhArticle,title:meta?.title||zhArticle.title,summary:meta?.summary||zhArticle.summary,untranslated:true};
+  });
+  const en={
+    manifest:enManifest,
+    book:await read('content/en/book.json'),
+    home:await read('content/en/home.json'),
+    handbook:await read('content/en/handbook.json'),
+    primality:await read('content/en/primality.json'),
+    guides:[...await read('content/en/primality-guides.json'),...await read('content/en/algorithm-guides.json')],
+    articles:enArticles,
+  };
   const implementationCoverage=await read('content/implementation-coverage.json');
   let benchmarkComparison=null;
   if(articles.some(article=>article.id==='benchmark-2018-comparison')){
@@ -122,7 +152,8 @@ export async function build(){
   const {CHATCOMMENT_API:commentAPI,CHATCOMMENT_SITE:commentSite}=process.env;
   const comments=commentAPI||commentSite?commentConfig(commentAPI,commentSite):null;
   if((commentAPI||commentSite)&&!comments)throw Error('CHATCOMMENT_API must be an https origin and CHATCOMMENT_SITE a site id; set both or neither');
-  const data={comments,manifest,book,home,factoringRecords,handbook,guides,implementationCoverage,benchmarkComparison,practiceCatalog,problemLibrary:await read('content/problem-library.json'),workedExamples:[await read('content/data/cmsecc-2018-02.json')],primality:await read('content/primality.json'),algorithms:await read('content/algorithms.json'),competitions:await read('content/competitions.json'),sources:await read('content/sources.json'),articles,code:files};
+  const warnings=[];
+  const data={comments,manifest,book,home,factoringRecords,handbook,guides,en,implementationCoverage,benchmarkComparison,practiceCatalog,problemLibrary:await read('content/problem-library.json'),workedExamples:[await read('content/data/cmsecc-2018-02.json')],primality:await read('content/primality.json'),algorithms:await read('content/algorithms.json'),competitions:await read('content/competitions.json'),sources:await read('content/sources.json'),articles,code:files};
   await fs.rm(out,{recursive:true,force:true});
   await fs.mkdir(out,{recursive:true});
   for(const name of await fs.readdir(path.join(root,'web'))){

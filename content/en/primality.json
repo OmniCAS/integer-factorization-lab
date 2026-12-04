@@ -1,0 +1,42 @@
+[
+  {
+    "id": "aks",
+    "name": "AKS",
+    "guarantee": "Deterministic · General",
+    "mechanism": "Checks perfect power, multiplicative order, gcd, and polynomial congruences; completing all steps proves primality with no random bases.",
+    "limit": "No artificial step limit by default; naive polynomial arithmetic can be slow, with live progress and manual stop.",
+    "n": "31",
+    "budget": 100000000,
+    "source": "https://www.cse.iitk.ac.in/users/manindra/algebra/primality_v6.pdf"
+  },
+  {
+    "id": "trial-prime",
+    "name": "Trial Division Primality",
+    "guarantee": "Deterministic · Elementary",
+    "mechanism": "Tests candidate divisors up to √N; completing the range proves primality deterministically.",
+    "limit": "Best for small integers; exponential in bit-length, so large inputs may exceed budgets.",
+    "n": "91214411111",
+    "budget": 100000000,
+    "source": "https://cacr.uwaterloo.ca/hac/about/chap4.pdf"
+  },
+  {
+    "id": "primality",
+    "name": "Miller–Rabin",
+    "guarantee": "Standard · Deterministic < 2⁶⁴",
+    "mechanism": "Uses 7 proven deterministic bases for N < 2⁶⁴; for larger integers, 16 rounds report probable primality.",
+    "limit": "Much faster than AKS or trial division; fixed seed ensures reproducibility, though passing for N ≥ 2⁶⁴ is not a proof.",
+    "n": "91214411111",
+    "budget": 100000000,
+    "source": "https://miller-rabin.appspot.com/"
+  },
+  {
+    "id": "pocklington",
+    "name": "Pocklington",
+    "guarantee": "Deterministic · Certificate",
+    "mechanism": "Factors and certifies N−1, then verifies modular exponentiation and gcd conditions to prove primality beyond 2⁶⁴.",
+    "limit": "Depends on factoring N−1; runs continuously by default without guessing if incomplete.",
+    "n": "2497142311551545653175809",
+    "budget": 100000000,
+    "source": "https://cacr.uwaterloo.ca/hac/about/chap4.pdf"
+  }
+]

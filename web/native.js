@@ -1,14 +1,19 @@
 import {escapeHTML as e} from './lib.js';
+import {tr,isEn} from './i18n.js';
 
 const API='/api/native';
 const engineLabels={flint:'FLINT原生自动分解',rho:'Pollard ρ · 多进程',ecm:'GMP-ECM · 多曲线',aks:'AKS · FLINT多进程',primality:'Miller–Rabin · 原生',pocklington:'Pocklington · 证书证明'};
+const engineLabelsEn={flint:'FLINT Native Auto-Factor',rho:'Pollard ρ · Multi-Process',ecm:'GMP-ECM · Multi-Curve',aks:'AKS · FLINT Multi-Process',primality:'Miller–Rabin · Native',pocklington:'Pocklington · Certificate Proof'};
+export const nativeEngineLabel=id=>isEn()?(engineLabelsEn[id]||engineLabels[id]||id):(engineLabels[id]||id);
 const stateLabels={queued:'排队中',running:'计算中',interrupted:'运行已中断',complete:'已完成',partial:'部分完成',cancelled:'已停止',error:'运行失败'};
+const stateLabelsEn={queued:'Queued',running:'Running',interrupted:'Interrupted',complete:'Complete',partial:'Partial',cancelled:'Stopped',error:'Failed'};
+const stateLabel=s=>isEn()?(stateLabelsEn[s]||s):(stateLabels[s]||s);
 const phaseLabels={starting:'准备计算',trial:'试除',rho:'Pollard ρ搜索',ecm:'ECM曲线搜索',factorization:'原生分解',flint:'FLINT原生分解','flint-factor':'FLINT原生分解','perfect-power':'完全幂检查',order:'寻找阶参数',gcd:'gcd检查',polynomial:'多项式同余',primality:'素性检验',certificate:'验证证书','factor-n-minus-one':'分解N−1','factor-search':'搜索未分解因子',restored:'保留因子与余数','curve-budget-exhausted':'本轮曲线尝试结束','factor-discovered':'发现因子，待素性验证','primality-test':'正在验证因子素性','factor-primality-result':'因子素性验证完成',done:'已完成'};
 const reasonLabels={'time-budget':'达到本轮时间预算，已保留可验证进度','operation-budget':'达到本轮操作预算，已保留可验证进度','operations-budget':'达到本轮操作预算，已保留可验证进度','user-cancel':'手动停止',cancelled:'手动停止'};
-const number=s=>Number(s||0).toLocaleString('zh-CN');
+const number=s=>Number(s||0).toLocaleString(isEn()?'en-US':'zh-CN');
 const active=job=>job&&['queued','running'].includes(job.status);
 const incomplete=job=>job&&['interrupted','partial','cancelled','error'].includes(job.status)&&(job.result?.remaining?.length||job.result?.factors?.some(f=>f.primality!=='prime'));
-const seconds=value=>value!==null&&value!==undefined&&Number.isFinite(Number(value))&&Number(value)>=0?`${Number(value)<.001?Number(value).toPrecision(3):Number(value).toFixed(3)} 秒`:'尚未记录';
+const seconds=value=>value!==null&&value!==undefined&&Number.isFinite(Number(value))&&Number(value)>=0?`${Number(value)<.001?Number(value).toPrecision(3):Number(value).toFixed(3)} ${tr('秒','s')}`:tr('尚未记录','Not recorded');
 const proofLabels={prime:'✓ 素性验证通过',probable:'可能素数，尚未严格证明',composite:'已确认合数，需继续拆分',unknown:'等待素性验证'};
 
 export function nativeOptions(input,{workers='auto',b1='50000',curves='0',operationBudgetSupported=true}={}){
@@ -59,7 +64,7 @@ function historyDisplay(r){
 const GUEST_MAX_SECONDS=5,GUEST_MAX_OPERATIONS=500000;
 export function bindNative({form,result,title,runButton,stopButton,onEngines,onJobSelected,onPrimeCandidate}){
  const panel=document.querySelector('#native-panel');
- panel.innerHTML=`<div class="native-status" role="status">服务器端原生计算</div><div id="native-login-box"><p class="note">未登录访客可直接点击「运行实验」免费体验小预算原生计算（单次上限 ${GUEST_MAX_SECONDS} 秒、1 核、500 位以内）。如需多核与持续长任务，请点击下方登录。</p><div class="actions"><button class="button secondary" type="button" id="native-toggle-login" aria-expanded="false">登录计算账号</button></div><form id="native-login-form" hidden><label>账号<input name="username" type="text" autocomplete="username" required></label><label>密码<input name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">确认登录</button></form></div><div id="native-authorized" hidden><div class="native-controls"><label>计算核数<select id="native-workers"><option value="auto">自动使用可用逻辑核</option></select></label><button class="text-button" type="button" id="native-refresh">刷新任务</button><button class="text-button" type="button" id="native-logout">退出计算账号</button></div><div id="native-ecm-parameters" hidden><label>ECM B1<input id="native-ecm-b1" type="text" inputmode="numeric" value="50000"></label><label>曲线数<input id="native-ecm-curves" type="number" min="0" step="1" value="0"><small>0表示持续尝试不同曲线，直到找到因子或停止。</small></label></div><p class="quiet" id="native-capacity"></p><div id="native-jobs"></div></div><p class="note" id="native-message" hidden></p>`;
+ panel.innerHTML=`<div class="native-status" role="status">${e(tr('服务器端原生计算','Server Native Engine'))}</div><div id="native-login-box"><p class="note">${e(isEn()?`Guests can click “Run” directly for a free small-budget native trial (up to ${GUEST_MAX_SECONDS}s, 1 core, ≤ 500 digits). Sign in below for multi-core and long-running jobs.`:`未登录访客可直接点击「运行实验」免费体验小预算原生计算（单次上限 ${GUEST_MAX_SECONDS} 秒、1 核、500 位以内）。如需多核与持续长任务，请点击下方登录。`)}</p><div class="actions"><button class="button secondary" type="button" id="native-toggle-login" aria-expanded="false">${e(tr('登录计算账号','Sign in to compute account'))}</button></div><form id="native-login-form" hidden><label>${e(tr('账号','Username'))}<input name="username" type="text" autocomplete="username" required></label><label>${e(tr('密码','Password'))}<input name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">${e(tr('确认登录','Sign in'))}</button></form></div><div id="native-authorized" hidden><div class="native-controls"><label>${e(tr('计算核数','CPU Cores'))}<select id="native-workers"><option value="auto">${e(tr('自动使用可用逻辑核','Auto (available logical cores)'))}</option></select></label><button class="text-button" type="button" id="native-refresh">${e(tr('刷新任务','Refresh jobs'))}</button><button class="text-button" type="button" id="native-logout">${e(tr('退出计算账号','Sign out'))}</button></div><div id="native-ecm-parameters" hidden><label>ECM B1<input id="native-ecm-b1" type="text" inputmode="numeric" value="50000"></label><label>${e(tr('曲线数','Curves'))}<input id="native-ecm-curves" type="number" min="0" step="1" value="0"><small>${e(tr('0表示持续尝试不同曲线，直到找到因子或停止。','0 keeps trying curves until a factor is found or stopped.'))}</small></label></div><p class="quiet" id="native-capacity"></p><div id="native-jobs"></div></div><p class="note" id="native-message" hidden></p>`;
  const status=panel.querySelector('.native-status'),loginBox=panel.querySelector('#native-login-box'),authorized=panel.querySelector('#native-authorized'),message=panel.querySelector('#native-message');
  const state={active:false,disposed:false,authenticated:false,csrf:null,guestToken:null,currentJob:null,timer:null,cursor:0,events:[],pending:null,status:null,method:null,revision:0,busy:false,logDrained:false,renderKey:null,pollToken:null};
  const current=()=>state.active&&!state.disposed&&panel.isConnected;
@@ -134,17 +139,17 @@ export function bindNative({form,result,title,runButton,stopButton,onEngines,onJ
   }catch(error){if(current()&&revision===state.revision){if(error.status===401){state.authenticated=false;state.csrf=null;state.guestToken=null;loginBox.hidden=false;authorized.hidden=true;}showMessage(error.message);}}finally{if(state.pollToken===pollToken)state.pollToken=null;if(current()&&revision===state.revision)schedule();}
  }
  async function session(){
-  if(location.hostname!=='int-fac.lookeng.cn'){loginBox.hidden=false;authorized.hidden=true;status.textContent='服务器端原生计算部署在正式域名 int-fac.lookeng.cn；本地预览可直接切换「本机浏览器」运行。';return;}
-  const revision=state.revision;status.textContent='正在连接服务器端原生计算…';
+  if(location.hostname!=='int-fac.lookeng.cn'){loginBox.hidden=false;authorized.hidden=true;status.textContent=tr('服务器端原生计算部署在正式域名 int-fac.lookeng.cn；本地预览可直接切换「本机浏览器」运行。','Server native engines run on int-fac.lookeng.cn; in local preview, switch Execution to “Browser” to run locally.');return;}
+  const revision=state.revision;status.textContent=tr('正在连接服务器端原生计算…','Connecting to server native engine…');
   try{
    const data=await request('/auth/session');if(!current()||revision!==state.revision)return;state.authenticated=Boolean(data.authenticated);state.csrf=data.csrf_token||null;loginBox.hidden=state.authenticated;authorized.hidden=!state.authenticated;
-   if(!state.authenticated){status.textContent=`访客小预算体验已就绪（单次 ≤ ${GUEST_MAX_SECONDS} 秒、1 核）；登录可解锁多核长任务。`;return;}
-   const info=await request('/status');if(!current()||revision!==state.revision)return;state.status=info;status.textContent=`服务器端原生计算已连接 · ${info.cpu_count}个逻辑核`;
+   if(!state.authenticated){status.textContent=isEn()?`Guest trial ready (≤ ${GUEST_MAX_SECONDS}s, 1 core); sign in for multi-core jobs.`:`访客小预算体验已就绪（单次 ≤ ${GUEST_MAX_SECONDS} 秒、1 核）；登录可解锁多核长任务。`;return;}
+   const info=await request('/status');if(!current()||revision!==state.revision)return;state.status=info;status.textContent=isEn()?`Server native engine connected · ${info.cpu_count} logical cores`:`服务器端原生计算已连接 · ${info.cpu_count}个逻辑核`;
    const select=panel.querySelector('#native-workers'),selected=select.value;
-   select.innerHTML='<option value="auto">自动使用可用逻辑核</option>'+Array.from({length:info.cpu_count},(_,i)=>`<option value="${i+1}">${i+1} 核</option>`).join('');if([...select.options].some(x=>x.value===selected))select.value=selected;
-   panel.querySelector('#native-capacity').textContent='一次运行一个原生任务，其余任务排队。ρ以不同种子多进程搜索；实际CPU时间、搜索时间和素性验证时间分别记录。';
+   select.innerHTML=`<option value="auto">${e(tr('自动使用可用逻辑核','Auto (available logical cores)'))}</option>`+Array.from({length:info.cpu_count},(_,i)=>`<option value="${i+1}">${i+1} ${e(tr('核','cores'))}</option>`).join('');if([...select.options].some(x=>x.value===selected))select.value=selected;
+   panel.querySelector('#native-capacity').textContent=tr('一次运行一个原生任务，其余任务排队。ρ以不同种子多进程搜索；实际CPU时间、搜索时间和素性验证时间分别记录。','One native job runs at a time; others queue. Pollard ρ runs multi-process with distinct seeds; CPU, search, and primality timings are recorded separately.');
    onEngines?.(info.supported_engines||[]);await refreshJobs();schedule();
-  }catch(error){if(current()&&revision===state.revision){status.textContent='原生计算未能连接';showMessage(error.message);}}
+  }catch(error){if(current()&&revision===state.revision){status.textContent=tr('原生计算未能连接','Could not connect to native engine');showMessage(error.message);}}
  }
  async function submit(input){
   if(!current()||state.busy)return;state.busy=true;buttons();showMessage('');let revision=state.revision;
