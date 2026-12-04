@@ -75,6 +75,7 @@
       "title": "量子计算与前沿研究",
       "intro": "面向突破经典 L[1/3] 墙的全部前沿路线：量子求阶（Shor / Regev 与经典模拟边界）、函数域对照、2026 Cogentic 论文与 Lean 形式化核验、批量/GPU/张量/神经评估、多项式入口与 AI 辅助发现。",
       "chapters": [
+        {"kind": "article", "ref": "quantum-factoring", "title": "量子分解：从求阶到资源账本"},
         {"kind": "guide", "ref": "shor", "title": "Shor 量子分解"},
         {"kind": "guide", "ref": "regev", "title": "Regev 多维量子分解"},
         {"kind": "article", "ref": "quantum-simulation", "title": "经典模拟为什么替代不了量子"},

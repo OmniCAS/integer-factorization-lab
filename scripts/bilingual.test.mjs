@@ -12,7 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rawData = JSON.parse(await fs.readFile(path.join(root, 'dist/data.json'), 'utf8'));
 const dom = html => new JSDOM(`<!doctype html><body><main id="main">${html}</main></body>`).window.document;
 
-test('English mode: home, contents, all 35 algorithm guides, all 18 book chapters, and figures render cleanly', () => {
+test('English mode: home, contents, all algorithm guides, book chapters, and figures render cleanly', () => {
   setLang('en', {persist: false, emit: false});
   try {
     const data = localizedData(rawData, 'en');
@@ -46,9 +46,9 @@ test('English mode: home, contents, all 35 algorithm guides, all 18 book chapter
       assert.ok(doc.querySelector('#example'), `[en] ${guide.id}: example`);
     }
 
-    // All 18 translated main book chapters in EN
+    // Every current book chapter has a complete English version.
     const enBook = data.articles.filter(a => a.path.startsWith('docs/book/en/'));
-    assert.equal(enBook.length, 18);
+    assert.equal(enBook.length,rawData.articles.filter(a=>a.path.startsWith('docs/book/')).length);
     for (const article of enBook) {
       const view = articleHTML(model, data, article.id, new URLSearchParams());
       assert.ok(view, `missing EN article view: ${article.id}`);

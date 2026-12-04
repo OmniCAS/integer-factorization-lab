@@ -1,6 +1,6 @@
 # Focused Explorations: Cogentic Constant Breakdown and Lattice-Shift Sublattice Search
 
-[The previous chapter](#/read/research-frontier-and-roadmap) outlined four research directions that can be pursued immediately. This chapter presents our first batch of reproducible explorations along two of those directions: the first targets the most closely watched unconditional $L[1/3, 105]$ theorem of 2026, dissecting which exact inequality causes the constant $105$ to grow so large and how far it can be tightened while preserving the existing proof margins; the second targets the multivariate Coppersmith / Boneh–Durfee small-root lattice framework, implementing automated sublattice pruning in exact rational arithmetic to observe how it rediscovers the $1 − 1/\sqrt 2$ bound on its own and yields a unified closed-form limit covering unbalanced and multi-prime RSA.
+[The previous chapter](#/read/research-frontier-and-roadmap) lists research directions. Here we examine two reproducible models: a floating-point search under selected Cogentic parameter constraints, and an exact rational row-weight model for Coppersmith/Herrmann–May shifts. They locate candidate bottlenecks; neither replaces a full proof or actual root recovery. The audit on 2026-12-04 corrects search coverage and overstrong claims.
 
 All computations for both explorations are implemented as dependency-free Python modules ([cogentic_param_audit.py](../../algorithms/cogentic_param_audit.py) and [coppersmith_explorer.py](../../algorithms/coppersmith_explorer.py)) and included in the repository unit test suite ([test_research_explorations.py](../../tests/test_research_explorations.py)), allowing readers to re-run and verify every number directly.
 
@@ -44,7 +44,7 @@ Here the polynomial degree is $d \sim δ Υ$, the root-prime scale is $Q_0 = L_N
 
 ### 2. How Low Can the Constant Go While Preserving All Safety Margins?
 
-We encoded all six leading asymptotic constraints relied upon in Definition 2.7, Lemma 2.8(2)–(4), and Lemma 4.6 into [cogentic_param_audit.py](../../algorithms/cogentic_param_audit.py):
+We encoded six selected leading asymptotic constraints relied upon in Definition 2.7, Lemma 2.8(2)–(4), and Lemma 4.6 into [cogentic_param_audit.py](../../algorithms/cogentic_param_audit.py):
 
 - Ladder coverage: $δ g \ge 1.05 > 1$ (original value $1.50$);
 - Discrete Laplace box margin: $μ − 1 − g \ge 3.90$ (original value $4.00$);
@@ -70,11 +70,11 @@ Asking about the structural limit goes even further: suppose a future method red
 | $k = 4$ | 2.702 | 56.75 | 42.67 | Approaches dense elimination (orig. $54$ / tuned $38.2$) |
 | $k = 8$ | 2.000 | 42.00 | 31.58 | **Dense Gaussian elimination overtakes as #1 bottleneck** |
 
-**Evidence boundary caveat:** The reduction $101.8 \to 76.5$ above is an exact arithmetic optimization of the paper's asymptotic parameter-scheduling system; it identifies both the direct "lower $δ$ to drop $β$" lever and the structural source of the $4.847×$ recursion tax. Turning it into a new theorem, however, still requires re-checking every hard-coded explicit constant across §§3–5 (such as $3.80$ in Lemma 4.3, $6.9$ in Lemma 3.6, and the explicit upper bound on $(8 u_0 \ln y^*)^{u_0}$ at the end of Lemma 2.8(4)) to confirm that all remain satisfied.
+**Evidence boundary caveat:** The reduction $101.8 \to 76.5$ above is a floating-point model calculation under six selected parameter constraints; it identifies both the direct "lower $δ$ to drop $β$" lever and the structural source of the $4.847×$ recursion tax. Turning it into a new theorem, however, still requires re-checking every hard-coded explicit constant across §§3–5 (such as $3.80$ in Lemma 4.3, $6.9$ in Lemma 3.6, and the explicit upper bound on $(8 u_0 \ln y^*)^{u_0}$ at the end of Lemma 2.8(4)) to confirm that all remain satisfied.
 
 ---
 
-## Exploration 2: Automated Discovery of Optimal Coppersmith / Boneh–Durfee Sublattices via Exact Rational Arithmetic
+## Exploration 2: A Determinant Model for Coppersmith / Boneh–Durfee Shift Selection
 
 In [the small private-exponent lattice attack](#/algorithm/boneh-durfee), the key equation $e d − k φ(N) = 1$ is rewritten as the bivariate congruence $f(x, y) = x(A + y) + 1 \equiv 0 \pmod e$. Applying Herrmann–May unfolding linearization ($u = x y + 1$, setting $f = u + A x$), let $e = N^α$, $|x| < N^δ$, $|y| < N^γ$, and $U = X Y = N^{δ+γ}$.
 
@@ -82,12 +82,12 @@ Two classical bounds mark the history of this problem: Boneh and Durfee's basic 
 
 ### 1. Exact Diagonal Formula and Fixed-Point Automated Pruning
 
-Under unfolding linearization, the lattice basis matrix is naturally lower triangular. The base-$N$ logarithm of the diagonal entry of each row $r$ is an exact linear function $A_r + B_r δ$ of $δ$:
+Under unfolding linearization, the model assumes that the selected rows and columns have a triangular representation; the script does not construct or verify that coefficient matrix. The base-$N$ logarithm of the diagonal entry of each row $r$ is an exact linear function $A_r + B_r δ$ of $δ$:
 
 - **$x$-shifts** $g_{k,i} = x^i f^k e^{m−k}$ ($0 \le k \le m,\; 0 \le i \le m−k$): $A_r = (m − k) α + k γ$, $B_r = k + i$;
 - **$y$-shifts** $h_{k,j} = y^j f^k e^{m−k}$ ($1 \le k \le m,\; j \ge 1$): $A_r = (m − k) α + (k + j) γ$, $B_r = k$.
 
-The Howgrave-Graham volume condition requires the product of all diagonal entries to be less than $e^{m \cdot dim}$, which is equivalent to
+The determinant model drops finite LLL norm factors and compares the product of diagonal weights with the threshold below. This does not check all conditions of the Howgrave-Graham theorem. The modeled product is less than $e^{m \cdot dim}$, which is equivalent to
 
 $$\sum_r (A_r + B_r δ) < m α \cdot dim \quad ⇔ \quad δ < \frac{m α \cdot dim − \sum_r A_r}{\sum_r B_r}.$$
 
@@ -95,7 +95,7 @@ This immediately yields a **necessary and sufficient criterion for single-row us
 
 $$(m − k) α + (k + j) γ + k δ < m α \quad ⇔ \quad j < k \cdot \frac{α − δ − γ}{γ}.$$
 
-Starting from pure $x$-shifts and iterating "keep exactly all $y$-shift rows satisfying $A_r + B_r δ < m α$ at the current $δ$, then recompute the exact rational upper bound $δ$" until a fixed point is reached, the algorithm automatically discovers the optimal sublattice at every finite degree $m$ without any hand-specified sublattice geometry.
+Starting with the pure $x$-rows and repeating the score selection gives a fixed point in this diagonal-weight model. The program does not construct an integer polynomial lattice, certify that a projected submatrix preserves that lattice, or establish sufficient independent polynomial equations for elimination.
 
 ### 2. Exact Rational Transitions at Finite Degree $m$ (Standard RSA, $α = 1, γ = 1/2$)
 
@@ -127,7 +127,7 @@ Taking the continuum limit $m \to \infty$ of the pruning condition $0 < j \le s 
 - $x$-shift region integral: $\frac{m^3}{6}(γ + 2δ − α)$;
 - $y$-shift region integral: $-\frac{m^3}{6}\frac{(α − δ − γ)^2}{γ}$.
 
-Setting their sum to $0$ and simplifying cancels all extraneous terms, yielding a single closed-form bound covering every $(α, γ)$:
+Setting their sum to $0$ and simplifying cancels all extraneous terms, yielding the continuum model formula in the domain $0<γ≤α$:
 
 $$(α − δ)^2 = α γ \quad ⟹ \quad δ^*(α, γ) = α − \sqrt{α γ}.$$
 
@@ -141,9 +141,17 @@ Evaluating standard, small-public-exponent, unbalanced, and multi-prime RSA (for
 | Balanced 3-prime RSA ($N = p_1 p_2 p_3$) | $(1,\; 2/3)$ | 0.17708 | 0.18086 | $1 − \sqrt{2/3} \approx$ **0.18350** |
 | Balanced 4-prime RSA ($N = p_1 p_2 p_3 p_4$) | $(1,\; 3/4)$ | 0.12984 | 0.13196 | $1 − \sqrt{3}/2 \approx$ **0.13397** |
 
-This derivation also establishes a **negative yet highly informative research boundary**: within Herrmann–May's linearized monomial family, greedily retaining all rows with $\text{diag}(r) < e^m$ is already volume-optimal in a convex sense—**no amount of sublattice tweaking or evolutionary search can surpass $α − \sqrt{α γ}$ as long as one stays inside this $(u, x, y)$ monomial shift family**. Exceeding $0.2929$ for standard RSA requires introducing new algebraic constraints (such as additional CRT or partial-bit relations, or non-monomial nonlinear combinations), rather than further tuning sublattices within the same shift family.
+The calculation describes the continuum limit of the selected row-weight model. It is not an optimality theorem for all Herrmann–May sublattices or an impossibility result for attacks beyond $0.2929$. Column closure, integer-lattice preservation, LLL norm factors, and successful elimination are not checked by this script. More general shifts and root-recovery procedures require separate analysis.
 
 ---
+
+## Audit on 2026-12-04: Search Coverage and Evidence
+
+The old `rectangular_y_bound` claimed to search every integer $t≥0$ but stopped at $2m+2$. For $m=1,α=10,γ=1/100$, it chose $t=4$ with score $199/24$, whereas $t=30$ has the strictly larger score $30039/3200$. The corrected code exploits the unimodality of a concave quadratic numerator over a positive linear denominator: exact doubling brackets the peak and exact binary search locates it. Independent explicit-row enumeration checks the result and first-maximum tie handling.
+
+These are determinant-model scores, not measured attack speeds or certified root bounds. Nonpositive parameters are rejected, and an exhausted fixed-point iteration budget raises instead of returning an alleged fixed point.
+
+Linear independence of coefficient vectors also does not ensure useful algebraic relations: $h_1=x-4$ and $h_2=(x-4)^2$ have linearly independent coefficient vectors but satisfy $h_2=h_1^2$ and leave $y$ undetermined. A determinant score or a count of short LLL vectors does not close this gap. The Cogentic parameter script uses floating-point numbers, not a certified rational or interval calculation. Likewise, $101.8→76.5$ remains a candidate under six selected parameter constraints, not a new unconditional factoring theorem.
 
 ## Reproduction Commands
 

@@ -23,7 +23,7 @@
 | 日期 | 工作与出处 | 推进的边界 | 核心数学 / 工程机制 | 核验状态与遗留问题 |
 |---|---|---|---|---|
 | 2023-08 | **Regev 多维量子分解**（[arXiv:2308.06572](https://arxiv.org/abs/2308.06572)） | 量子单次电路门数从 Shor 的 $O(n^2)$ 降至 $O(n^{3/2})$ | 用 $d = O(\sqrt n)$ 个小底数做多维离散高斯量子采样，再交经典 LLL 恢复乘法关系格（[第 32 章](#/algorithm/regev)） | 原文依赖数论猜想；需 $O(\sqrt n)$ 次独立采样 |
-| 2024-04 | **Pilatte 无条件版 Regev**（[arXiv:2404.16450](https://arxiv.org/abs/2404.16450)）与 **Ragavan–Vaikuntanathan 空间优化** | 去掉 Regev 的启发式数论猜想，并将量子比特数压到 $O(n)$ | 用解析数论控制多维关系格的满秩生成，改进模乘与空间复用 | 理论已证（单次 $O(n^{3/2}\log^3 n)$ 门）；容错常数仍待与 Shor 细致对比 |
+| 2024-04 / 后续版本 | **Pilatte与Ragavan–Vaikuntanathan**（[无条件算法](https://arxiv.org/abs/2404.16450)、[空间与噪声](https://arxiv.org/abs/2310.00899v5)） | 修改后的Regev型算法可去掉原数论猜想；空间优化另有代价 | Pilatte每次调用的门数为 $O(n^{3/2}\log^3 n)$、量子比特 $O(n\log^3n)$，共 $O(\sqrt n)$ 次；RV的界和假设须分别读 | 不能把多篇工作的最好门数/空间界无条件拼成同一实现，见[量子专章](#/read/quantum-factoring) |
 | 2025-05 | **Gidney RSA-2048 量子资源估计**（[arXiv:2505.15917](https://arxiv.org/abs/2505.15917)） | RSA-2048 估计压至百万物理量子比特以内、一周以内 | 近似模幂、窗口化算术、更高效率的表面码与魔态工厂布局（[第 31 章](#/algorithm/shor)） | 依赖 $10^{−3}$ 物理错误率与 $1\ μ\text{s}$ 纠错周期假设；距当前硬件仍远 |
 | 2026-08 | **AlphaEvolve 矩阵乘法指数**（[arXiv:2608.16884](https://arxiv.org/abs/2608.16884)） | 方法论参照：$ω < 2.371177$ | 证明框架（laser method）由人给出，演化搜索优化 700 万参数并做有理数认证（[第 47 章](#/read/alphaevolve)） | 示范了“AI 在既定证明框架内压低理论常数”的可行范式，可直接迁移到分解常数优化 |
 | 2026-09 | **GPU 数域筛刷新 RSA-260 / RSA-896 纪录**（[第 42 章](#/algorithm/gpu-nfs)） | 一般整数分解公开纪录从 829 bit 推至 896 bit（270 位） | 将 CADO-NFS 的格筛、余因子分解与 Block Wiedemann 稀疏线性代数迁至高端 GPU | 因子乘积已可独立核验；算力账单（4900 GPU 日 / 约 30 GPU 年）出自完成者；不改变 $L[1/3]$ 复杂度 |
@@ -90,10 +90,14 @@
 
 - O. Regev, An efficient quantum factoring algorithm, 2023。[arXiv:2308.06572](https://arxiv.org/abs/2308.06572)
 - C. Pilatte, An unconditional quantum factoring algorithm with subquadratic gate complexity, 2024。[arXiv:2404.16450](https://arxiv.org/abs/2404.16450)
-- S. Ragavan, V. Vaikuntanathan, Optimizing space in Regev's factoring algorithm, CRYPTO 2024。[ePrint 2023/1494](https://eprint.iacr.org/2023/1494)
+- S. Ragavan, V. Vaikuntanathan, Space-Efficient and Noise-Robust Quantum Factoring, CRYPTO 2024。[arXiv:2310.00899v5](https://arxiv.org/abs/2310.00899v5)
 - Streaming Regev, 2026。[arXiv:2610.06733](https://arxiv.org/abs/2610.06733)
 - C. Gidney, How to factor 2048 bit RSA integers with less than a million noisy qubits, 2025。[arXiv:2505.15917](https://arxiv.org/abs/2505.15917)
 - A. May, New RSA vulnerabilities using lattice reduction methods (博士论文) 与 M. Herrmann, A. May, Maximizing small root bounds by linearization and applications to small secret exponent RSA, PKC 2010；A. Takayasu, N. Kunihiro, Better lattice constructions for solving multivariate linear equations modulo unknown divisors, ACISP 2014。
 - D. Coppersmith, N. Howgrave-Graham, S. V. Nagaraj, Divisors in residue classes, constructively, *Math. Comp.* 77 (2008)。
 - Google Research, `cogentic_research_papers`, [提交 3f540f4](https://github.com/google-research/google-research/tree/3f540f420bfae7e6ce48365a68d0ae003feb2f87/cogentic_research_papers)。
 - AlphaEvolve 矩阵乘法指数，2026。[arXiv:2608.16884](https://arxiv.org/abs/2608.16884)
+
+## 2026-12-04核查补充
+
+新[量子专章](#/read/quantum-factoring)逐项记录求阶后处理、调用次数及资源口径。Gidney资源估计除物理误差率、码周期等硬件假设，还须保留预处理小素数集合的Assumption 1及superposition mask重试估算的Assumption 2。格移位搜索的[审查记录](#/read/research-explorations-2026)修正固定区间漏搜，并明确候选行列式阈值不等于已证根恢复能力。

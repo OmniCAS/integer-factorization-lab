@@ -75,7 +75,7 @@ assert.ok(data.en,'missing English locale data');
 assert.deepEqual(data.en.guides.map(g=>g.id),data.guides.map(g=>g.id),'EN guide IDs must match ZH');
 assert.deepEqual(data.en.book.parts.map(p=>[p.id,p.chapters.map(c=>`${c.kind}:${c.ref}`)]),data.book.parts.map(p=>[p.id,p.chapters.map(c=>`${c.kind}:${c.ref}`)]),'EN book structure must match ZH');
 const enTranslated=data.en.articles.filter(a=>a.path.startsWith('docs/book/en/'));
-assert.equal(enTranslated.length,18,`expected 18 translated EN book chapters, got ${enTranslated.length}`);
+assert.equal(enTranslated.length,data.articles.filter(a=>a.path.startsWith('docs/book/')).length,'Every current book chapter must have its own English translation');
 for(const article of enTranslated){
  for(const match of article.html.matchAll(/href="(#\/[^"]*)"/g))assert.ok(routeExists(match[1].replaceAll('&amp;','&')),`[en] ${article.id}: no such page ${match[1]}`);
  for(const match of article.html.matchAll(/<span class="math(?:-display)?">([\s\S]*?)<\/span>/g)){

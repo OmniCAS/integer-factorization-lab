@@ -75,6 +75,7 @@
       "title": "Quantum & Research Frontier",
       "intro": "Every frontier route beyond the classical L[1/3] wall: Shor & Regev quantum algorithms, function-field contrast, 2026 Cogentic claims & Lean formalization audits, batch/GPU/tensor/neural evaluations, and AlphaEvolve.",
       "chapters": [
+        {"kind": "article", "ref": "quantum-factoring", "title": "Quantum factoring: from order finding to resources"},
         {"kind": "guide", "ref": "shor", "title": "Shor’s Quantum Algorithm"},
         {"kind": "guide", "ref": "regev", "title": "Regev’s Multi-Dimensional Quantum Algorithm"},
         {"kind": "article", "ref": "quantum-simulation", "title": "Why Classical Simulation Cannot Replace Quantum"},

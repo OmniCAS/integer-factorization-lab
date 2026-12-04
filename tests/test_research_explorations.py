@@ -52,6 +52,41 @@ class CogenticParamAuditTests(unittest.TestCase):
 
 
 class CoppersmithExplorerTests(unittest.TestCase):
+    @staticmethod
+    def direct_rectangular_score(m, alpha, gamma, t):
+        rows = [((m-k)*alpha+k*gamma, Fraction(k+i))
+                for k in range(m+1) for i in range(m-k+1)]
+        rows += [((m-k)*alpha+(k+j)*gamma, Fraction(k))
+                 for k in range(m+1) for j in range(1,t+1)]
+        return (m*alpha*len(rows)-sum(a for a,_ in rows))/sum(b for _,b in rows)
+
+    def test_rectangular_search_does_not_stop_at_old_fixed_cutoff(self):
+        m, alpha, gamma = 1, Fraction(10), Fraction(1,100)
+        result = rectangular_y_bound(m,alpha,gamma)
+        self.assertEqual(result.max_t,30)
+        self.assertEqual(result.delta_bound,Fraction(30039,3200))
+        old_best = max(self.direct_rectangular_score(m,alpha,gamma,t) for t in range(2*m+3))
+        self.assertGreater(result.delta_bound,old_best)
+
+    def test_rectangular_matches_independent_explicit_rows_and_first_tie(self):
+        for m,alpha,gamma in [(1,Fraction(1),Fraction(1,2)),(3,Fraction(1),Fraction(1,2)),
+                              (2,Fraction(2),Fraction(1,10)),(1,Fraction(10),Fraction(1,100)),
+                              (1,Fraction(5),Fraction(1))]:
+            scores=[self.direct_rectangular_score(m,alpha,gamma,t) for t in range(100)]
+            result=rectangular_y_bound(m,alpha,gamma)
+            self.assertEqual(result.delta_bound,max(scores))
+            self.assertEqual(result.max_t,scores.index(max(scores)))
+            self.assertEqual(result.dim,(m+1)*(m+2)//2+(m+1)*result.max_t)
+
+    def test_invalid_parameters_and_interrupted_fixed_point_are_not_results(self):
+        for method in [x_only_bound,rectangular_y_bound,pruned_sublattice_bound]:
+            for args in [(0,Fraction(1),Fraction(1,2)),(1,Fraction(1),Fraction(0)),
+                         (1,Fraction(0),Fraction(1,2))]:
+                with self.assertRaises(ValueError):method(*args)
+            with self.assertRaises(TypeError):method(1,1.0,Fraction(1,2))
+        with self.assertRaises(RuntimeError):pruned_sublattice_bound(3,max_iterations=1)
+        self.assertEqual(pruned_sublattice_bound(3,max_iterations=2).delta_bound,Fraction(6,23))
+
     def test_m3_exact_11_dim_sublattice(self):
         x3 = x_only_bound(3)
         r3 = rectangular_y_bound(3)
@@ -79,6 +114,8 @@ class CoppersmithExplorerTests(unittest.TestCase):
         self.assertLess(float(p40.delta_bound), pruned_lim)
 
     def test_general_alpha_gamma_limits(self):
+        for alpha,gamma in [(1,4),(0,1),(1,0),(float('nan'),1),(float('inf'),1)]:
+            with self.assertRaises(ValueError):asymptotic_pruned_limit(alpha,gamma)
         for alpha, gamma in [
             (Fraction(3, 4), Fraction(1, 2)),
             (Fraction(1), Fraction(3, 5)),

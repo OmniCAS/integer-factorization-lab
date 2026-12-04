@@ -1,14 +1,18 @@
-"""Exact rational shift-polynomial and sublattice explorer for multivariate
-Coppersmith / Boneh-Durfee / Herrmann-May modular equations.
+"""Exact rational determinant-model explorer for shift-polynomial selections.
 
 Considers the linearized equation f(x, y) = x(A + y) + 1 = u + A*x == 0 (mod e)
 with e = N^alpha, |x| < N^delta, |y| < N^gamma, U = XY = N^{delta + gamma}.
 
-All finite-m root thresholds delta*(m) are computed in exact Fraction arithmetic:
+All finite-m model thresholds delta*(m) use exact Fraction arithmetic:
   - x-only shifts:      0 <= k <= m, 0 <= i <= m - k      (asymptotic limit: (alpha - gamma)/2)
   - rectangular y:      0 <= k <= m, 1 <= j <= t          (alpha=1, gamma=1/2 -> (7 - 2*sqrt(7))/6)
-  - optimal pruned sublattice (fixed-point row selection keeping diag(r) < e^m):
-                        converges to exact closed-form limit alpha - sqrt(alpha * gamma).
+  - pruned row model (fixed-point selection keeping diag(r) < e^m):
+                        has the limit alpha - sqrt(alpha * gamma) for 0 < gamma <= alpha.
+
+This module does not construct an integer polynomial lattice, prove that a
+selected submatrix preserves it, run LLL, or prove algebraic independence of
+recovered polynomials. Its determinant scores alone are not root-recovery
+guarantees or optimality bounds for all Coppersmith attacks.
 """
 
 from __future__ import annotations
@@ -17,6 +21,17 @@ from dataclasses import dataclass
 from fractions import Fraction
 import math
 from typing import List, Tuple
+
+
+def _parameters(m: int, alpha: Fraction, gamma: Fraction) -> Tuple[Fraction, Fraction]:
+    if isinstance(m, bool) or not isinstance(m, int) or m < 1:
+        raise ValueError("m must be a positive integer")
+    if any(isinstance(x, bool) or not isinstance(x, (int, Fraction)) for x in (alpha, gamma)):
+        raise TypeError("alpha and gamma must be integers or exact Fraction values")
+    alpha, gamma = Fraction(alpha), Fraction(gamma)
+    if alpha <= 0 or gamma <= 0:
+        raise ValueError("alpha and gamma must be positive")
+    return alpha, gamma
 
 
 @dataclass(frozen=True)
@@ -46,6 +61,7 @@ def _bound_from_rows(m: int, alpha: Fraction, rows: List[Tuple[Fraction, Fractio
 
 
 def x_only_bound(m: int, alpha: Fraction = Fraction(1), gamma: Fraction = Fraction(1, 2)) -> SublatticeResult:
+    alpha, gamma = _parameters(m, alpha, gamma)
     rows = _x_shift_rows(m, alpha, gamma)
     return SublatticeResult(
         m=m,
@@ -61,41 +77,60 @@ def x_only_bound(m: int, alpha: Fraction = Fraction(1), gamma: Fraction = Fracti
 def rectangular_y_bound(
     m: int, alpha: Fraction = Fraction(1), gamma: Fraction = Fraction(1, 2)
 ) -> SublatticeResult:
-    """Best rectangular y-shift set (0 <= k <= m, 1 <= j <= t) over all integer t >= 0."""
+    """Maximize the rectangular determinant score over every integer t >= 0.
+
+    The numerator is a concave quadratic in t and the positive denominator is
+    linear. The sign of score(t+1)-score(t) decreases strictly on t >= 0, so
+    bracketing and binary search locate the first maximum exactly. No arbitrary
+    t <= 2*m+2 cutoff, floating-point optimization, or O(t) row allocation.
+    """
+    alpha, gamma = _parameters(m, alpha, gamma)
     x_rows = _x_shift_rows(m, alpha, gamma)
-    best: SublatticeResult | None = None
-    for t in range(0, 2 * m + 3):
-        y_rows = [
-            ((m - k) * alpha + (k + j) * gamma, Fraction(k))
-            for k in range(m + 1)
-            for j in range(1, t + 1)
-        ]
-        all_rows = x_rows + y_rows
-        bound = _bound_from_rows(m, alpha, all_rows)
-        cand = SublatticeResult(
-            m=m,
-            mode="rectangular",
-            delta_bound=bound,
-            dim=len(all_rows),
-            x_rows=len(x_rows),
-            y_rows=len(y_rows),
-            max_t=t,
-        )
-        if best is None or cand.delta_bound > best.delta_bound:
-            best = cand
-    assert best is not None
-    return best
+    a = m * alpha * len(x_rows) - sum(x for x, _ in x_rows)
+    b = Fraction(m + 1, 2) * (m * (alpha - gamma) - gamma)
+    c = Fraction(m + 1, 2) * gamma
+    d = sum(y for _, y in x_rows)
+    e = Fraction(m * (m + 1), 2)
+
+    def improvement(t: int) -> Fraction:
+        return (b - c) * d - e * a - 2 * c * d * t - c * e * t * (t + 1)
+
+    t = 0
+    if improvement(0) > 0:
+        lo, hi = 0, 1
+        while improvement(hi) > 0:
+            lo, hi = hi, 2 * hi
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            if improvement(mid) > 0:
+                lo = mid
+            else:
+                hi = mid
+        t = hi
+    return SublatticeResult(
+        m=m, mode="rectangular", delta_bound=(a + b * t - c * t * t) / (d + e * t),
+        dim=len(x_rows) + (m + 1) * t, x_rows=len(x_rows),
+        y_rows=(m + 1) * t, max_t=t,
+    )
 
 
 def pruned_sublattice_bound(
-    m: int, alpha: Fraction = Fraction(1), gamma: Fraction = Fraction(1, 2)
+    m: int, alpha: Fraction = Fraction(1), gamma: Fraction = Fraction(1, 2),
+    *, max_iterations: int = 40,
 ) -> SublatticeResult:
-    """Exact fixed-point greedy sublattice pruner: keep y-row (k, j) iff diag(k, j) < e^m."""
+    """Find a fixed point of the exact row-score model within a stated budget.
+
+    Raises on nonconvergence instead of presenting an interrupted iteration as
+    a certified fixed point. It does not certify an actual polynomial basis.
+    """
+    alpha, gamma = _parameters(m, alpha, gamma)
+    if isinstance(max_iterations, bool) or not isinstance(max_iterations, int) or max_iterations < 1:
+        raise ValueError("max_iterations must be a positive integer")
     x_rows = _x_shift_rows(m, alpha, gamma)
     delta = _bound_from_rows(m, alpha, x_rows)
     y_rows: List[Tuple[Fraction, Fraction]] = []
     max_j = 0
-    for _ in range(40):
+    for _ in range(max_iterations):
         y_rows = []
         max_j = 0
         for k in range(1, m + 1):
@@ -109,6 +144,8 @@ def pruned_sublattice_bound(
         if new_delta == delta:
             break
         delta = new_delta
+    else:
+        raise RuntimeError("row-score iteration did not converge within max_iterations")
     return SublatticeResult(
         m=m,
         mode="pruned",
@@ -121,7 +158,9 @@ def pruned_sublattice_bound(
 
 
 def asymptotic_pruned_limit(alpha: float, gamma: float) -> float:
-    """Closed-form limit delta*(alpha, gamma) = alpha - sqrt(alpha * gamma)."""
+    """Continuum row-model limit for 0 < gamma <= alpha, not an attack theorem."""
+    if not (math.isfinite(alpha) and math.isfinite(gamma) and 0 < gamma <= alpha):
+        raise ValueError("the continuum-limit formula requires 0 < gamma <= alpha")
     return alpha - math.sqrt(alpha * gamma)
 
 
