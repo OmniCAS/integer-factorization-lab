@@ -6,21 +6,21 @@
   "about": "这里系统梳理整数分解的数学逻辑、算法原理与代码实现：从素性判定、小因子搜索、筛法与数域，到 RSA 泄露攻击、量子算法与 2026 年理论进展。每个算法都配有原理示意图、完整伪代码、可步进演示的手算小例和已跑通的源码，方便直接对照理解与上手实验。",
   "actions": [
     {
-      "href": "#/read/problem",
-      "label": "从问题与思路开始",
+      "href": "#/contents",
+      "label": "浏览知识地图",
       "primary": true
     },
     {
       "href": "#/algorithms",
-      "label": "按条件选算法"
+      "label": "打开算法库"
     },
     {
       "href": "#/lab",
-      "label": "打开在线实验"
+      "label": "在线实验"
     },
     {
-      "href": "#/contents",
-      "label": "知识地图"
+      "href": "#/read/problem",
+      "label": "从问题开始读"
     }
   ],
   "standingTitle": "领域的公开纪录与理论边界（非本仓库实现上限）",
@@ -63,11 +63,11 @@
       ]
     },
     {
-      "href": "#/part/small-factor",
-      "title": "核心算法原理与源码",
-      "text": "ρ、p−1、p+1、ECM、二次筛与数域筛：配有原理图、伪代码、步进小例和可运行实现。",
+      "href": "#/part/classical-algorithms",
+      "title": "核心算法原理与实现",
+      "text": "素性判定、ρ、p−1、p+1、ECM、二次筛与数域筛：配有原理图、伪代码、步进小例和公开 GitHub 源码。",
       "chapters": [
-        "guide:trial-division",
+        "guide:trial-prime",
         "guide:snfs"
       ]
     },

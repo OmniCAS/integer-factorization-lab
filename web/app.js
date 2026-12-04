@@ -19,7 +19,7 @@ function applyChrome(){
  const nav=document.querySelector('#primary-nav');
  if(nav){
   nav.setAttribute('aria-label',tr('主要导航','Main navigation'));
-  const labels={contents:tr('知识地图','Map'),algorithms:tr('按条件选法','Methods'),lab:tr('在线实验','Lab'),problems:tr('题库实战','Problems')};
+  const labels={contents:tr('知识地图','Knowledge Map'),algorithms:tr('算法库','Algorithms'),lab:tr('在线实验','Lab'),problems:tr('题库实战','Challenges')};
   nav.querySelectorAll('a[data-nav]').forEach(a=>{if(labels[a.dataset.nav])a.textContent=labels[a.dataset.nav];});
  }
  const s=document.querySelector('#site-search');
@@ -31,7 +31,7 @@ function applyChrome(){
  const fb=document.querySelector('#footer-brand');if(fb)fb.textContent=tr('OmniCAS · 整数分解知识库','OmniCAS · Integer Factorization Lab');
  const fs=document.querySelector('#footer-sources');if(fs)fs.textContent=tr('文献出处','References');
  const fp=document.querySelector('#footer-policy');if(fp)fp.textContent=tr('收录规则','Source Policy');
- const fc=document.querySelector('#footer-code');if(fc)fc.textContent=tr('源码说明','Source Guide');
+ const fc=document.querySelector('#footer-code');if(fc)fc.textContent=tr('GitHub 源码 ↗','GitHub Source ↗');
  const fcr=document.querySelector('#footer-crypto');if(fcr)fcr.textContent=tr('姊妹站：密码学 ↗','Sister site: Cryptography ↗');
 }
 const url=routeURL;
@@ -74,7 +74,7 @@ function algorithms(p){
   return searchMatch({guide:g,method:a},p.get('q'))&&(!group||g.chapter===group)&&(!kind||g.kind===kind)&&(!family||a?.family===family)&&(!ev||(a?evidenceTags(a).includes(ev):ev==='decision'));
  });
  const groups=(data.handbook?.chapters||[]).filter(c=>items.some(g=>g.chapter===c.id));
- return heading(book.chapter('index','algorithms').label,tr('方法索引','Method Index'),isEn()?`All ${guides().length} methods. Filter by target task and maturity; each card opens its chapter.`:`全书 ${guides().length} 种方法。按要解决的问题和成熟程度筛选，每一项通向它所在的章。`)+
+ return heading(book.chapter('index','algorithms').label,tr('算法库','Algorithm Library'),isEn()?`All ${guides().length} primality & factoring algorithms. Filter by task or maturity, download the Excel handbook, or open any standalone algorithm page.`:`收录全部 ${guides().length} 种素性判定与整数分解算法。可按问题类型与成熟度筛选，下载 Excel 手册，或进入任意算法独立讲解页。`)+
  `<nav class="chapter-tabs" aria-label="${e(tr('方法分组','Method groups'))}">${link('#/algorithms',e(tr('全部','All')),!group?'current':'')}${(data.handbook?.chapters||[]).map(c=>link(url('/algorithms',{chapter:c.id}),e(c.title),group===c.id?'current':'')).join('')}</nav>`+
  `<form class="filters" data-filter="/algorithms">${group?`<input type="hidden" name="chapter" value="${e(group)}">`:''}<label class="search-field">${e(tr('搜索','Search'))}<input name="q" type="search" value="${e(p.get('q')||'')}" placeholder="${e(tr('如 光滑、合数见证、平方同余、小根','e.g. smooth, witness, square congruence, small roots'))}"></label><label>${e(tr('解决的问题','Task'))}<select name="kind">${options(Object.keys(guideKinds).map(k=>[k,guideKindLabel(k)]),kind)}</select></label><label>${e(tr('成熟程度','Maturity'))}<select name="evidence">${options([['decision',tr('素性检验与证书','Primality & Certificates')],...Object.keys(evidenceLabels).map(k=>[k,evidenceLabel(k)])],ev)}</select></label>${family?`<input type="hidden" name="family" value="${e(family)}">`:''}<button class="button" type="submit">${e(tr('筛选','Filter'))}</button>${link('#/algorithms',e(tr('清空','Reset')),'text-link')}${workbookLink('text-link')}</form><p class="result-count" role="status">${e(isEn()?`${items.length} methods`:`${items.length} 种方法`)}</p>`+
  (items.length?groups.map(c=>`<section class="catalog-chapter" id="chapter-${e(c.id)}"><div class="chapter-heading"><div><h2>${e(c.title)}</h2><p>${e(c.question)}</p></div></div><div class="guide-card-grid">${items.filter(g=>g.chapter===c.id).map(g=>{
@@ -288,7 +288,7 @@ function decorateArticle(id){
 }
 function page(path,params){
  if(path==='/'||path==='')return {html:homeHTML(book,data),title:'',home:true};
- if(path==='/contents')return {html:contentsHTML(book),title:tr('知识地图','Knowledge Map'),current:'contents'};
+ if(path==='/contents')return {html:contentsHTML(book),title:tr('知识地图','Knowledge Map'),current:'contents',wide:true,noToc:true};
  if(path.startsWith('/part/')){const part=book.part(path.split('/')[2]);return part?{html:partHTML(book,data,part),title:[part.label,part.title].filter(Boolean).join(' '),current:part}:null;}
  if(path.startsWith('/algorithm/')){const view=guideHTML(book,data,path.split('/')[2]);return view&&{...view,current:view.chapter};}
  if(path.startsWith('/read/')){const id=path.split('/')[2],view=articleHTML(book,data,id,params,decorateArticle(id));return view&&{...view,current:view.chapter,cls:workedExample()?.id===id?'experiment-example':''};}

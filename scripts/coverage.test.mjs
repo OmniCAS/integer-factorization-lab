@@ -143,6 +143,6 @@ test('对照数据一篇不存在时目录里不出现它，阅读不发起计�
  // In-memory DOM fixture only: never create a placeholder publication/file.
  present.articles.push({id:'benchmark-2018-comparison',title:'2018原题统一对比',path:'docs/benchmark-2018-comparison.md',summary:'隔离测试',html:'<h1>隔离测试</h1>',toc:[],text:'隔离测试'});
  for(const hash of ['#/contents','#/algorithm/ecm']){
-  const f=await browser(hash,present);try{assert.match(f.document.querySelector('.book-toc a[href="#/read/benchmark-2018-comparison"]').textContent,/统一对照/);idle(f);}finally{f.close();}
+  const f=await browser(hash,present);try{const sel=hash==='#/contents'?'.book-contents':'.book-toc';assert.match(f.document.querySelector(`${sel} a[href="#/read/benchmark-2018-comparison"]`).textContent,/统一对照/);idle(f);}finally{f.close();}
  }
 });

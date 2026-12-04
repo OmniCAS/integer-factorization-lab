@@ -4,92 +4,62 @@
   "parts": [
     {
       "id": "problem",
-      "title": "The Problem",
-      "intro": "What factoring asks, how answers are verified, what governs difficulty, and the practical order of attack when handed an unknown integer.",
+      "title": "Problem, Strategy & Case Study",
+      "intro": "Establish the big picture first: what factoring asks, what governs difficulty, the five-step practical pipeline, a complete 432-digit case study, and how factoring relates to RSA security (see sister site crypt.lookeng.cn for full cryptography).",
       "chapters": [
         {"kind": "article", "ref": "problem", "title": "The Integer Factorization Problem"},
         {"kind": "article", "ref": "difficulty", "title": "What Determines Difficulty"},
-        {"kind": "article", "ref": "strategy", "title": "First Steps for an Unknown Integer"}
+        {"kind": "article", "ref": "strategy", "title": "First Steps for an Unknown Integer"},
+        {"kind": "article", "ref": "case-2018", "title": "Factoring a 432-Digit Integer"},
+        {"kind": "article", "ref": "cryptography", "title": "Factoring and Cryptography: What This Hardness Protects"}
       ]
     },
     {
-      "id": "crypto",
-      "title": "Cryptography",
-      "intro": "Why factoring hardness matters: how public-key cryptography depends on it, the wider landscape of deployed cryptosystems and their mathematics, and one-way functions as the shared foundation.",
+      "id": "classical-algorithms",
+      "title": "Primality & General Factoring Algorithms",
+      "intro": "The complete general-purpose pipeline when given only N: primality tests and theory bridges, small-factor and smooth-order methods (trial, ρ, p±1, ECM, Fermat), sieves (QS, GNFS, SNFS), and mature software tools.",
       "chapters": [
-        {"kind": "article", "ref": "cryptography", "title": "Factoring and Cryptography: What This Hardness Protects"},
-        {"kind": "article", "ref": "public-key-landscape", "title": "Modern Cryptosystems and Their Mathematics"},
-        {"kind": "article", "ref": "one-way-functions", "title": "One-Way Functions: The Foundation of Cryptography"}
-      ]
-    },
-    {
-      "id": "primality",
-      "title": "Primality",
-      "intro": "Deciding primality is far easier than factoring and terminates every branch of a factorization. Four methods offer distinct guarantees, followed by why primality theory does or does not turn into factoring.",
-      "chapters": [
-        {"kind": "guide", "ref": "trial-prime", "title": "Trial Division Primality"},
+        {"kind": "guide", "ref": "trial-prime", "title": "Trial-Division Primality"},
         {"kind": "guide", "ref": "primality", "title": "Miller–Rabin"},
         {"kind": "guide", "ref": "pocklington", "title": "Pocklington Certificate"},
-        {"kind": "guide", "ref": "aks", "title": "AKS"},
-        {"kind": "article", "ref": "primality-to-factoring", "title": "From Primality Theory to Factoring"}
-      ]
-    },
-    {
-      "id": "small-factor",
-      "title": "Small Factors & Special Forms",
-      "intro": "Methods whose runtime depends on the hidden factor p rather than the full length of N: Pollard ρ takes ~√p steps; p−1, p+1, and ECM exploit smooth group orders; Fermat exploits close factors.",
-      "chapters": [
+        {"kind": "guide", "ref": "aks", "title": "AKS Primality Test"},
+        {"kind": "article", "ref": "primality-to-factoring", "title": "From Primality Theory to Factoring"},
         {"kind": "guide", "ref": "trial-division", "title": "Trial Division & Perfect Powers"},
         {"kind": "guide", "ref": "pollard-rho", "title": "Pollard ρ"},
         {"kind": "guide", "ref": "pollard-p-minus-1", "title": "Pollard p−1"},
         {"kind": "guide", "ref": "williams-p-plus-1", "title": "Williams p+1"},
         {"kind": "guide", "ref": "ecm", "title": "Elliptic Curve Method (ECM)"},
-        {"kind": "guide", "ref": "fermat", "title": "Fermat's Difference of Squares"}
-      ]
-    },
-    {
-      "id": "sieve",
-      "title": "Sieves",
-      "intro": "General integers without small factors fall to sieves: gather smooth relations, combine them via GF(2) linear algebra into x² ≡ y² (mod N), and take gcd. Cost depends solely on N.",
-      "chapters": [
+        {"kind": "guide", "ref": "fermat", "title": "Fermat’s Difference of Squares"},
         {"kind": "guide", "ref": "quadratic-sieve", "title": "Quadratic Sieve (QS)"},
         {"kind": "guide", "ref": "gnfs", "title": "General Number Field Sieve (GNFS)"},
-        {"kind": "guide", "ref": "snfs", "title": "Special Number Field Sieve (SNFS)"}
+        {"kind": "guide", "ref": "snfs", "title": "Special Number Field Sieve (SNFS)"},
+        {"kind": "article", "ref": "mature-tools", "title": "Mature Tools: GMP-ECM, YAFU, CADO-NFS"},
+        {"kind": "article", "ref": "implementations", "title": "Repository Implementations"}
       ]
     },
     {
       "id": "structured",
-      "title": "RSA & Side Information",
-      "intro": "Real-world RSA moduli often come with extra structure or leaks: shared primes, small private exponents, partial key bits, or CRT signing faults. Each has a targeted polynomial-time attack.",
+      "title": "RSA Side-Information & Lattice Attacks",
+      "intro": "When extra information accompanies N—shared primes, tiny private exponents, partial bit leaks, structured primes, or CRT signature faults—batch gcd, continued fractions, and Coppersmith/LLL lattices bypass general factoring.",
       "chapters": [
         {"kind": "guide", "ref": "batch-gcd", "title": "Shared Primes: Batch GCD"},
         {"kind": "guide", "ref": "wiener", "title": "Wiener: Small Private Exponent & Continued Fractions"},
         {"kind": "guide", "ref": "boneh-durfee", "title": "Boneh–Durfee: Lattice Attack on Small d"},
-        {"kind": "guide", "ref": "coppersmith", "title": "Coppersmith Small Roots"},
+        {"kind": "guide", "ref": "coppersmith", "title": "Coppersmith’s Small Roots"},
         {"kind": "guide", "ref": "coppersmith-unknown-factor", "title": "Small Roots Modulo an Unknown Factor"},
         {"kind": "guide", "ref": "partial-prime-bits", "title": "Known Bits of a Prime Factor p"},
         {"kind": "guide", "ref": "partial-private-exponent", "title": "Known Low Bits of d"},
-        {"kind": "guide", "ref": "random-private-bits", "title": "Randomly Leaked Private Bits"},
+        {"kind": "guide", "ref": "random-private-bits", "title": "Scattered Private-Key Bits"},
         {"kind": "guide", "ref": "roca", "title": "ROCA: Structured Primes"},
-        {"kind": "guide", "ref": "crt-signature-gcd", "title": "CRT Signing Fault Attack"},
+        {"kind": "guide", "ref": "crt-signature-gcd", "title": "Faulty CRT Signature GCD"},
         {"kind": "guide", "ref": "totient-reduction", "title": "Factoring N from d or φ(N)"},
         {"kind": "guide", "ref": "rsa-message-recovery", "title": "Message Recovery Without Factoring"}
       ]
     },
     {
-      "id": "quantum",
-      "title": "Quantum Algorithms",
-      "intro": "On a quantum computer, factoring reduces to order finding in polynomial gate count. Here we cover Shor, Regev, resource estimates, and why classical stochastic simulation cannot replace quantum interference.",
-      "chapters": [
-        {"kind": "guide", "ref": "shor", "title": "Shor"},
-        {"kind": "guide", "ref": "regev", "title": "Regev"},
-        {"kind": "article", "ref": "quantum-simulation", "title": "Why Classical Simulation Cannot Replace Quantum"}
-      ]
-    },
-    {
       "id": "theory-bounds",
       "title": "Mathematical Theory & Rigorous Bounds",
-      "intro": "Practical sieves rely on unproved heuristics while rigorous theorems are weaker. Start with the six-branch theory map, then inspect smooth numbers, class groups, L[1/2], deterministic N^(1/5), RH/GRH, and quadratic nonresidues.",
+      "intro": "Practical runtimes lean on heuristics while unconditional theorems lag behind. Maps how six branches of mathematics drive factoring, covering smooth numbers, class groups, rigorous L[1/2] and N^(1/5), RH, and deterministic nonresidues.",
       "chapters": [
         {"kind": "article", "ref": "math-theory-map", "title": "How Mathematical Theories Power Integer Factorization"},
         {"kind": "article", "ref": "smooth-numbers", "title": "Smooth Numbers: Which Estimates Are Theorems"},
@@ -102,18 +72,21 @@
     },
     {
       "id": "research-frontier",
-      "title": "Research Frontier & New-Algorithm Exploration",
-      "intro": "Tracking active research and exploring new directions: 2023–2026 progress log, why classical sieves stall at L[1/3], the 2026 unconditional claims and Lean audit, batch/GPU/lattice/neural proposals, and AI-assisted algorithm discovery.",
+      "title": "Quantum & Research Frontier",
+      "intro": "Every frontier route beyond the classical L[1/3] wall: Shor & Regev quantum algorithms, function-field contrast, 2026 Cogentic claims & Lean formalization audits, batch/GPU/tensor/neural evaluations, and AlphaEvolve.",
       "chapters": [
+        {"kind": "guide", "ref": "shor", "title": "Shor’s Quantum Algorithm"},
+        {"kind": "guide", "ref": "regev", "title": "Regev’s Multi-Dimensional Quantum Algorithm"},
+        {"kind": "article", "ref": "quantum-simulation", "title": "Why Classical Simulation Cannot Replace Quantum"},
         {"kind": "article", "ref": "research-frontier-and-roadmap", "title": "Research Frontier & New-Algorithm Roadmap"},
         {"kind": "article", "ref": "research-explorations-2026", "title": "Explorations: Cogentic Constant Breakdown & Coppersmith Sublattices"},
-        {"kind": "article", "ref": "l13-barrier-and-function-fields", "title": "Why Classical Algorithms Stall at L[1/3]: Barrier & Function-Field Contrast"},
+        {"kind": "article", "ref": "l13-barrier-and-function-fields", "title": "Why Classical Algorithms Stall at L[1/3]"},
         {"kind": "guide", "ref": "cogentic-randomized", "title": "Cogentic: Unconditional L[1/3]"},
         {"kind": "guide", "ref": "cogentic-deterministic", "title": "Cogentic: Deterministic Subexponential"},
         {"kind": "article", "ref": "formalization", "title": "Formalization: What Machines Checked"},
         {"kind": "guide", "ref": "fan-factories", "title": "Fan Factories: Batch Number Field Sieve"},
         {"kind": "guide", "ref": "gpu-nfs", "title": "Number Field Sieve on GPUs"},
-        {"kind": "guide", "ref": "tensor-network-sieve", "title": "Tensor Networks & Schnorr Sieving"},
+        {"kind": "guide", "ref": "tensor-network-sieve", "title": "Tensor Networks & Schnorr’s Sieve"},
         {"kind": "guide", "ref": "neural-factor-candidates", "title": "Neural Factor Prediction"},
         {"kind": "article", "ref": "polynomial-entrypoints", "title": "Possible Entry Points to Polynomial-Time Factoring"},
         {"kind": "article", "ref": "ai-discovery", "title": "AI Algorithm Discovery: Evidence & Mechanisms"},
@@ -121,48 +94,18 @@
       ]
     },
     {
-      "id": "practice",
-      "title": "Practical Computation",
-      "intro": "Which mature programs actually factor numbers in practice, what the site's own implementations cover, and an interactive lab page.",
-      "chapters": [
-        {"kind": "article", "ref": "mature-tools", "title": "Mature Tools: GMP-ECM, YAFU, CADO-NFS"},
-        {"kind": "article", "ref": "implementations", "title": "Implementations in This Lab"},
-        {"kind": "lab", "ref": "lab", "title": "Online Lab"}
-      ]
-    },
-    {
-      "id": "case",
-      "title": "A Complete Worked Case",
-      "intro": "A 432-digit competition integer from start to current residual: which methods found which factors, how long each took, and why 289 digits remain.",
-      "chapters": [
-        {"kind": "article", "ref": "case-2018", "title": "Factoring a 432-Digit Integer"}
-      ]
-    },
-    {
-      "id": "problems",
-      "title": "Problems & Competitions",
-      "intro": "Public factoring challenges and competitions: pure factoring versus side-information problems, plus verified integers ready to load in the lab.",
-      "chapters": [
-        {"kind": "problems", "ref": "competitions", "title": "Problem Library & Competitions"}
-      ]
-    },
-    {
-      "id": "appendix-reference",
-      "title": "Appendix: Index & References",
+      "id": "appendix",
+      "title": "Appendix: Tools, Benchmark Records & Archival Notes",
       "appendix": true,
-      "intro": "Filterable algorithm index, full bibliography, and repository source files.",
+      "intro": "Tool references, 432-digit 60-second benchmark records, worked runs, sister-site cryptography background chapters, and archival 2026-11-26 survey notes.",
       "chapters": [
-        {"kind": "index", "ref": "algorithms", "title": "Method Index"},
+        {"kind": "index", "ref": "algorithms", "title": "Algorithms"},
         {"kind": "sources", "ref": "sources", "title": "References"},
-        {"kind": "code", "ref": "code", "title": "Source Code"}
-      ]
-    },
-    {
-      "id": "appendix-records",
-      "title": "Appendix: Logs & Benchmark Data",
-      "appendix": true,
-      "intro": "Raw experimental logs backing the 432-digit case study: step-by-step traces, 60-second comparative benchmarks, per-method worked runs, and timing protocols.",
-      "chapters": [
+        {"kind": "code", "ref": "code", "title": "Source & Repository"},
+        {"kind": "lab", "ref": "lab", "title": "Online Lab"},
+        {"kind": "problems", "ref": "competitions", "title": "Challenges"},
+        {"kind": "article", "ref": "public-key-landscape", "title": "Sister Site: Modern Cryptosystems & Their Mathematics"},
+        {"kind": "article", "ref": "one-way-functions", "title": "Sister Site: One-Way Functions"},
         {"kind": "article", "ref": "cmsecc-2018-02", "title": "432-Digit Integer: Step-by-Step Log"},
         {"kind": "article", "ref": "benchmark-2018-comparison", "title": "432-Digit Integer: 60s Comparison Data"},
         {"kind": "article", "ref": "algorithm-practices", "title": "Per-Method Worked Runs"},
@@ -170,21 +113,13 @@
         {"kind": "article", "ref": "benchmark-protocol", "title": "Benchmark Timing Protocol"},
         {"kind": "article", "ref": "practice-protocol", "title": "Worked-Run Execution & Schema"},
         {"kind": "article", "ref": "experiment-protocol", "title": "Experiment & Verification Protocol"},
-        {"kind": "article", "ref": "mature-backend-adapters", "title": "External Tool Builds & Adapters"}
-      ]
-    },
-    {
-      "id": "appendix-notes",
-      "title": "Appendix: Archival Research Notes",
-      "appendix": true,
-      "intro": "Archival research notes preserved as of 2026-11-26: algorithm surveys, competition audits, AI-and-number-theory proposals, and source recording rules.",
-      "chapters": [
-        {"kind": "article", "ref": "algorithms", "title": "Factoring Algorithms & Frontier Survey"},
-        {"kind": "article", "ref": "mechanisms", "title": "Mainstream Mechanisms & Costs"},
-        {"kind": "article", "ref": "competitions", "title": "Competitions & Challenges Survey"},
-        {"kind": "article", "ref": "source-readiness", "title": "Problem Source Readiness"},
-        {"kind": "article", "ref": "ai-roadmap", "title": "AI & Number Theory Experiment Proposals"},
-        {"kind": "article", "ref": "certificate-checks", "title": "Two Independent Certificate Checks"},
+        {"kind": "article", "ref": "mature-backend-adapters", "title": "External Tool Builds & Adapters"},
+        {"kind": "article", "ref": "algorithms", "title": "Archival Note: Algorithms & Frontier Survey"},
+        {"kind": "article", "ref": "mechanisms", "title": "Archival Note: Mainstream Mechanisms & Costs"},
+        {"kind": "article", "ref": "competitions", "title": "Archival Note: Competitions Survey"},
+        {"kind": "article", "ref": "source-readiness", "title": "Archival Note: Problem Source Readiness"},
+        {"kind": "article", "ref": "ai-roadmap", "title": "Archival Note: AI & Number Theory Proposals"},
+        {"kind": "article", "ref": "certificate-checks", "title": "Archival Note: Two Certificate Checks"},
         {"kind": "article", "ref": "source-policy", "title": "Source Recording Policy"}
       ]
     }

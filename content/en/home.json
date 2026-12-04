@@ -6,21 +6,21 @@
   "about": "This site maps out the mathematics, algorithms, and verified implementations of integer factorization: from primality testing, small-factor search, sieves, and number fields to RSA side-information attacks, quantum algorithms, and 2026 theoretical developments. Every algorithm page includes a diagram, full pseudocode, an interactive step-by-step worked example, and tested code.",
   "actions": [
     {
-      "href": "#/read/problem",
-      "label": "Start with the Problem",
+      "href": "#/contents",
+      "label": "Knowledge Map",
       "primary": true
     },
     {
       "href": "#/algorithms",
-      "label": "Browse by Condition"
+      "label": "Algorithm Library"
     },
     {
       "href": "#/lab",
-      "label": "Open Online Lab"
+      "label": "Online Lab"
     },
     {
-      "href": "#/contents",
-      "label": "Knowledge Map"
+      "href": "#/read/problem",
+      "label": "Start Reading"
     }
   ],
   "standingTitle": "Public Field Records & Theoretical Boundaries (Not Local Repo Limits)",
@@ -63,11 +63,11 @@
       ]
     },
     {
-      "href": "#/part/small-factor",
+      "href": "#/part/classical-algorithms",
       "title": "Core Algorithms & Implementations",
-      "text": "ρ, p−1, p+1, ECM, Quadratic Sieve, and Number Field Sieve: diagrams, pseudocode, interactive worked examples, and runnable code.",
+      "text": "Primality tests, ρ, p−1, p+1, ECM, Quadratic Sieve, and Number Field Sieve: diagrams, pseudocode, interactive worked examples, and public GitHub code.",
       "chapters": [
-        "guide:trial-division",
+        "guide:trial-prime",
         "guide:snfs"
       ]
     },

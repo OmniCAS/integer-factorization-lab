@@ -82,9 +82,15 @@ test('目录列出全部章节，正文各章连续编号，附录用字母',asy
   const numbered=model.chapters.filter(c=>!c.appendix).map(c=>c.number);
   assert.deepEqual(numbered,numbered.map((_,i)=>String(i+1)));
   assert.deepEqual(model.chapters.filter(c=>c.appendix).map(c=>c.number).slice(0,3),['A','B','C']);
-  for(const chapter of model.chapters)assert.ok(main.querySelector(`.book-toc a[href="${chapter.href}"]`),chapter.href);
-  assert.ok(main.querySelector('.book-toc a.current[href="#/contents"]'));
+  assert.equal(main.querySelectorAll('.kmap-track').length,4);
+  assert.equal(main.querySelectorAll('.kmap-engine').length,5);
+  assert.equal(main.querySelector('.book-toc'),null,'knowledge map is full-width without duplicate left TOC');
+  for(const chapter of model.chapters)assert.ok(body.querySelector(`a[href="${chapter.href}"]`),chapter.href);
  }finally{f.close();}
+ const reading=await browser('#/read/problem');try{
+  const model=bookModule.bookModel(data);
+  for(const chapter of model.chapters)assert.ok(reading.document.querySelector(`.book-toc a[href="${chapter.href}"]`),chapter.href);
+ }finally{reading.close();}
  const index=await browser('#/algorithms');try{
   assert.ok(index.document.querySelector('#main a[download][href="resources/algorithm-handbook.xlsx"]'));
   assert.ok((await fs.stat(path.join(root,'dist/resources/algorithm-handbook.xlsx'))).size>10000);
@@ -139,8 +145,8 @@ test('首页是单栏短页：陈述、现状、入口、五步、按部分的�
   assert.equal(home.querySelectorAll('.home-facts > div').length,data.home.standing.length);
   assert.equal(home.querySelectorAll('.home-door').length,data.home.doors.length);
   assert.equal(home.querySelectorAll('.home-step').length,5);
-  assert.equal(home.querySelectorAll('.home-part').length,data.book.parts.length);
-  const model=bookModule.bookModel(data),known=new Set([...model.chapters.map(c=>c.href),...model.parts.map(p=>p.href),'#/contents','#/lab','#/algorithms','#/search','#/sources']);
+  assert.equal(home.querySelectorAll('.home-part').length,data.book.parts.filter(p=>!p.appendix).length);
+  const model=bookModule.bookModel(data),known=new Set([...model.chapters.map(c=>c.href),...model.parts.map(p=>p.href),'#/contents','#/lab','#/algorithms','#/competitions','#/search','#/sources']);
   for(const anchor of home.querySelectorAll('a[href^="#/"]'))assert.ok(known.has(anchor.getAttribute('href').split('?')[0]),anchor.getAttribute('href'));
   assert.doesNotMatch(home.textContent,/原理页面|题源记录|来源登记/,'no counts of pages on the home page');
  }finally{f.close();}

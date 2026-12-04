@@ -139,7 +139,8 @@ export function homeHTML(model, data) {
     const chapter = model.chapter('guide', step.ref);
     return `<li class="home-step"><span class="home-step-num">${index + 1}</span><div class="home-step-body"><h3>${inlineHTML(step.title)}</h3><div class="home-step-text">${inlineHTML(step.text)}</div><p class="home-step-meta">${chapter ? `<a href="${e(chapter.href)}">${e(chapter.label)} · ${e(chapter.title)}</a>` : ''}<span>${e(step.meta)}</span></p></div></li>`;
   }).join('');
-  const parts = model.parts.map(part => `<a class="home-part" href="${e(part.href)}"><span class="home-part-range">${e(part.range)}</span><span class="home-part-body"><strong>${e(part.title)}</strong><span class="home-part-text">${e(part.intro)}</span></span></a>`).join('');
+  const mainParts = model.parts.filter(part => !part.appendix);
+  const parts = mainParts.map(part => `<a class="home-part" href="${e(part.href)}"><span class="home-part-range">${e(part.range)}</span><span class="home-part-body"><strong>${e(part.title)}</strong><span class="home-part-text">${e(part.intro)}</span></span></a>`).join('');
   return `<div class="page home">
     <section class="home-hero">
       <p class="home-kicker">${e(home.kicker)}</p>
@@ -149,28 +150,216 @@ export function homeHTML(model, data) {
       <div class="actions">${home.actions.map(action => `<a class="button${action.primary ? ' primary' : ''}" href="${e(action.href)}">${e(action.label)}</a>`).join('')}</div>
     </section>
     <section class="home-standing"><h2>${e(home.standingTitle)}</h2><dl class="home-facts">${home.standing.map(fact => `<div><dt>${inlineHTML(fact.figure)}</dt><dd>${inlineHTML(fact.text)}</dd></div>`).join('')}</dl></section>
-    ${home.background ? `<section class="home-background"><h2 class="home-title">${e(home.background.title)}</h2><div class="home-about">${home.background.paragraphs.map(text => `<p>${inlineHTML(text)}</p>`).join('')}</div><div class="figure" data-figure="rsa-records"></div>${home.background.link ? `<p class="home-more"><a href="${e(home.background.link.href)}">${e(home.background.link.label)}${chapterAt(model, home.background.link.href) ? (isEn() ? ` (${e(chapterAt(model, home.background.link.href).label)})` : `（${e(chapterAt(model, home.background.link.href).label)}）`) : ''} →</a></p>` : ''}</section>` : ''}
+    ${home.background ? `<section class="home-background"><h2 class="home-title">${e(home.background.title)}</h2><div class="home-about">${home.background.paragraphs.map(text => `<p>${inlineHTML(text)}</p>`).join('')}</div><div class="figure" data-figure="rsa-records"></div>${home.background.link ? `<p class="home-more"><a href="${e(home.background.link.href)}">${e(home.background.link.label)}${chapterAt(model, home.background.link.href) ? (isEn() ? ` (${e(chapterAt(model, home.background.link.href).label)})` : `（${e(chapterAt(model, home.background.link.href).label)}）`) : ''} →</a> · <a href="https://crypt.lookeng.cn/" target="_blank" rel="noopener noreferrer">${e(tr('完整密码学体系见姊妹站 crypt.lookeng.cn ↗', 'Full cryptography site: crypt.lookeng.cn ↗'))}</a></p>` : ''}</section>` : ''}
     <section><h2 class="home-title">${e(home.doorsTitle)}</h2><div class="home-doors">${doors}</div></section>
     <section><h2 class="home-title">${e(home.stepsTitle)}</h2><ol class="home-steps">${steps}</ol></section>
-    <section><h2 class="home-title">${e(home.contentsTitle)}</h2><div class="home-parts">${parts}</div><p class="home-more"><a href="#/contents">${e(tr('完整目录', 'Full Contents'))}</a> · <a href="#/algorithms">${e(tr('按条件查找方法', 'Browse by Condition'))}</a> · <a href="#/search">${e(tr('搜索', 'Search'))}</a></p></section>
+    <section><h2 class="home-title">${e(home.contentsTitle)}</h2><div class="home-parts">${parts}</div><p class="home-more"><a href="#/contents">${e(tr('进入完整知识地图', 'Open Knowledge Map'))}</a> · <a href="#/algorithms">${e(tr('算法库', 'Algorithm Library'))}</a> · <a href="#/lab">${e(tr('在线实验', 'Online Lab'))}</a> · <a href="#/competitions">${e(tr('题库实战', 'Challenges'))}</a></p></section>
     <section><h2 class="home-title">${e(home.sourcesTitle)}</h2><ul class="home-sources">${home.sources.map(line => `<li>${inlineHTML(line)}</li>`).join('')}</ul></section>
   </div>`;
 }
 
-/* ---------------------------------------------------------------- contents, parts */
+/* ---------------------------------------------------------------- knowledge map (contents), parts */
+
+function knowledgeMapBlocks() {
+  const en = isEn();
+  const gateChips = [
+    ['#/algorithm/primality', 'Miller–Rabin'],
+    ['#/algorithm/pocklington', tr('Pocklington 证书', 'Pocklington Cert')],
+    ['#/algorithm/aks', 'AKS'],
+    ['#/algorithm/trial-division', tr('完全幂与试除', 'Perfect Power & Trial')],
+    ['#/read/primality-to-factoring', tr('判素理论→分解', 'Primality → Factoring')],
+  ];
+  const tracks = en ? [
+    {
+      badge: 'Route 1 · Cost depends on factor p',
+      cls: 'kmap-t1',
+      title: 'Small Factors & Smooth Group Orders',
+      desc: 'Strip smaller prime factors first regardless of how many digits N has.',
+      partHref: '#/part/classical-algorithms',
+      links: [['#/algorithm/trial-division', 'Trial'], ['#/algorithm/pollard-rho', 'Pollard ρ (√p)'], ['#/algorithm/pollard-p-minus-1', 'p−1'], ['#/algorithm/williams-p-plus-1', 'p+1'], ['#/algorithm/ecm', 'ECM (L_p[1/2])']],
+    },
+    {
+      badge: 'Route 2 · Cost depends on size of N',
+      cls: 'kmap-t2',
+      title: 'General Composites & Sieve Family',
+      desc: 'When no small factor exists, gather smooth relations and solve over GF(2) to build x² ≡ y² (mod N).',
+      partHref: '#/part/classical-algorithms',
+      links: [['#/algorithm/fermat', 'Fermat'], ['#/algorithm/quadratic-sieve', 'QS (L_N[1/2])'], ['#/algorithm/gnfs', 'GNFS (L_N[1/3])'], ['#/algorithm/snfs', 'SNFS'], ['#/read/mature-tools', 'GMP-ECM / YAFU / CADO']],
+    },
+    {
+      badge: 'Route 3 · Polynomial when extra info exists',
+      cls: 'kmap-t3',
+      title: 'RSA Side-Information & Lattice Attacks',
+      desc: 'Shared primes, tiny d, partial bit leaks, structured primes, or CRT faults bypass general factoring.',
+      partHref: '#/part/structured',
+      links: [['#/algorithm/batch-gcd', 'Batch GCD'], ['#/algorithm/wiener', 'Wiener'], ['#/algorithm/boneh-durfee', 'Boneh–Durfee'], ['#/algorithm/coppersmith', 'Coppersmith'], ['#/algorithm/partial-prime-bits', 'Known p bits'], ['#/algorithm/roca', 'ROCA'], ['#/algorithm/crt-signature-gcd', 'CRT Fault']],
+    },
+    {
+      badge: 'Route 4 · Breaking the classical L[1/3] wall',
+      cls: 'kmap-t4',
+      title: 'Quantum, Rigorous Bounds & Frontier',
+      desc: 'Quantum order finding (polynomial), unconditional bounds, function-field contrast, and 2026 Lean audits.',
+      partHref: '#/part/research-frontier',
+      links: [['#/algorithm/shor', 'Shor'], ['#/algorithm/regev', 'Regev'], ['#/algorithm/lenstra-pomerance', 'Rigorous L[1/2]'], ['#/algorithm/harvey-hittmeir', 'Det. N^(1/5)'], ['#/read/l13-barrier-and-function-fields', 'L[1/3] Wall'], ['#/algorithm/cogentic-randomized', 'Cogentic 2026']],
+    },
+  ] : [
+    {
+      badge: '路线 ① · 耗时只取决于目标素因子 p',
+      cls: 'kmap-t1',
+      title: '小因子与光滑群阶',
+      desc: '不管 N 总共有多少位，只要含有较小因子或 p±1 / 曲线群阶光滑，就先靠这一路拆开。',
+      partHref: '#/part/classical-algorithms',
+      links: [['#/algorithm/trial-division', '试除'], ['#/algorithm/pollard-rho', 'Pollard ρ (√p)'], ['#/algorithm/pollard-p-minus-1', 'p−1'], ['#/algorithm/williams-p-plus-1', 'p+1'], ['#/algorithm/ecm', 'ECM (L_p[1/2])']],
+    },
+    {
+      badge: '路线 ② · 耗时取决于 N 的总位数',
+      cls: 'kmap-t2',
+      title: '一般大合数与筛法族',
+      desc: '当小因子扫完仍剩平衡合数，改用筛法收集光滑关系，在 GF(2) 上消元拼出平方同余 x² ≡ y² (mod N)。',
+      partHref: '#/part/classical-algorithms',
+      links: [['#/algorithm/fermat', 'Fermat'], ['#/algorithm/quadratic-sieve', '二次筛 QS (L_N[1/2])'], ['#/algorithm/gnfs', '数域筛 GNFS (L_N[1/3])'], ['#/algorithm/snfs', '特殊数域筛 SNFS'], ['#/read/mature-tools', '工程工具']],
+    },
+    {
+      badge: '路线 ③ · 具备额外信息时多项式击破',
+      cls: 'kmap-t3',
+      title: 'RSA 额外信息与格攻击',
+      desc: '多模数共享素数、私钥过小、部分比特泄露、结构化素数或签名故障，均可在多项式时间内直接破解。',
+      partHref: '#/part/structured',
+      links: [['#/algorithm/batch-gcd', '批量 GCD'], ['#/algorithm/wiener', 'Wiener'], ['#/algorithm/boneh-durfee', 'Boneh–Durfee'], ['#/algorithm/coppersmith', 'Coppersmith'], ['#/algorithm/partial-prime-bits', '已知 p 比特'], ['#/algorithm/roca', 'ROCA'], ['#/algorithm/crt-signature-gcd', 'CRT 故障签名']],
+    },
+    {
+      badge: '路线 ④ · 突破经典 L[1/3] 理论墙',
+      cls: 'kmap-t4',
+      title: '量子计算、严格界与研究前沿',
+      desc: '从量子求阶、无条件严格上界到函数域对照、2026 Cogentic 论文常数审计与 Lean 形式化边界。',
+      partHref: '#/part/research-frontier',
+      links: [['#/algorithm/shor', 'Shor'], ['#/algorithm/regev', 'Regev'], ['#/algorithm/lenstra-pomerance', '严格 L[1/2]'], ['#/algorithm/harvey-hittmeir', '确定性 N^(1/5)'], ['#/read/l13-barrier-and-function-fields', 'L[1/3] 障碍'], ['#/algorithm/cogentic-randomized', 'Cogentic 2026']],
+    },
+  ];
+
+  const engines = en ? [
+    {
+      name: '1. Smooth Numbers & Dickman ρ',
+      idea: 'Every subexponential factoring algorithm trades factor-base size against the probability of hitting B-smooth values.',
+      drives: [['#/algorithm/pollard-p-minus-1', 'p−1'], ['#/algorithm/ecm', 'ECM'], ['#/algorithm/quadratic-sieve', 'QS'], ['#/algorithm/gnfs', 'GNFS']],
+      theory: [['#/read/smooth-numbers', 'Smooth Numbers: Theorems vs. Heuristics'], ['#/read/l13-barrier-and-function-fields', 'Why Classical Sieves Stall at L[1/3]']],
+    },
+    {
+      name: '2. Square Congruence x² ≡ y² (mod N)',
+      idea: 'Combining smooth relations over GF(2) (or ambiguous class-group forms) produces a nontrivial square root of 1 and splits N via gcd(x−y, N).',
+      drives: [['#/algorithm/fermat', 'Fermat'], ['#/algorithm/quadratic-sieve', 'QS'], ['#/algorithm/gnfs', 'GNFS'], ['#/algorithm/lenstra-pomerance', 'Class Groups'], ['#/algorithm/shor', 'Shor post-proc']],
+      theory: [['#/read/math-theory-map', 'How Math Theories Power Factoring'], ['#/read/class-group-methods', 'Class Groups & Removing GRH']],
+    },
+    {
+      name: '3. Implicit CRT & Group-Order Collisions',
+      idea: 'Arithmetic mod N runs in parallel mod p and mod q; when one component hits the identity or collides first, gcd reveals p.',
+      drives: [['#/algorithm/primality', 'Miller–Rabin'], ['#/algorithm/pollard-rho', 'Pollard ρ'], ['#/algorithm/pollard-p-minus-1', 'p−1'], ['#/algorithm/williams-p-plus-1', 'p+1'], ['#/algorithm/ecm', 'ECM']],
+      theory: [['#/read/primality-to-factoring', 'From Primality Theory to Factoring'], ['#/read/case-2018', '432-Digit Worked Case']],
+    },
+    {
+      name: '4. Lattice Reduction (LLL) & Small Roots',
+      idea: 'Short vectors in shift-polynomial lattices lift modular congruences into exact integer equations over ℤ, recovering small roots or leaked bits.',
+      drives: [['#/algorithm/coppersmith', 'Coppersmith'], ['#/algorithm/boneh-durfee', 'Boneh–Durfee'], ['#/algorithm/partial-prime-bits', 'Bit Leaks'], ['#/algorithm/roca', 'ROCA'], ['#/algorithm/regev', 'Regev LLL']],
+      theory: [['#/read/research-explorations-2026', 'Coppersmith Sublattice Explorer']],
+    },
+    {
+      name: '5. Analytic Zeros, Derandomization & Lean',
+      idea: 'Removing GRH and randomness runs straight into Siegel zeros, least quadratic nonresidues, and machine-audited formal proofs.',
+      drives: [['#/algorithm/aks', 'AKS'], ['#/algorithm/harvey-hittmeir', 'Harvey–Hittmeir'], ['#/algorithm/cogentic-randomized', 'Cogentic 2026']],
+      theory: [['#/read/rh-and-factoring', 'Role of the Riemann Hypothesis'], ['#/read/least-nonresidue', 'Deterministic Nonresidues'], ['#/read/formalization', 'Lean 4 Formalization Audit']],
+    },
+  ] : [
+    {
+      name: '1. 光滑数与 Dickman ρ 分布',
+      idea: '所有经典亚指数算法都在平衡“因子基大小”与“撞中 B-光滑数的概率”；短区间光滑分布更是 ECM 严格化的核心猜想。',
+      drives: [['#/algorithm/pollard-p-minus-1', 'p−1'], ['#/algorithm/ecm', 'ECM'], ['#/algorithm/quadratic-sieve', '二次筛 QS'], ['#/algorithm/gnfs', '数域筛 GNFS']],
+      theory: [['#/read/smooth-numbers', '光滑数：哪些估计是定理'], ['#/read/l13-barrier-and-function-fields', '为什么经典算法卡在 L[1/3]']],
+    },
+    {
+      name: '2. 平方同余 x² ≡ y² (mod N) 与 GF(2) 消元',
+      idea: '把指数向量拼成全偶数（或在二次型类群中找歧型），就能得到模 N 的非平凡平方根，再经 gcd(x−y, N) 拆出因子。',
+      drives: [['#/algorithm/fermat', 'Fermat'], ['#/algorithm/quadratic-sieve', 'QS'], ['#/algorithm/gnfs', 'GNFS'], ['#/algorithm/lenstra-pomerance', '类群方法'], ['#/algorithm/shor', 'Shor 后处理']],
+      theory: [['#/read/math-theory-map', '数学理论怎样作用在整数分解上'], ['#/read/class-group-methods', '类群方法：GRH 怎样进来又去掉']],
+    },
+    {
+      name: '3. 隐式中国剩余定理与群阶碰撞',
+      idea: '模 N 运算在未知的模 p 与模 q 分量上同步推进；只要某一侧先回到单位元或发生碰撞，gcd 立刻把 p 与 q 分离。',
+      drives: [['#/algorithm/primality', 'Miller–Rabin'], ['#/algorithm/pollard-rho', 'Pollard ρ'], ['#/algorithm/pollard-p-minus-1', 'p−1'], ['#/algorithm/williams-p-plus-1', 'p+1'], ['#/algorithm/ecm', 'ECM']],
+      theory: [['#/read/primality-to-factoring', '从判素理论到分解方法'], ['#/read/case-2018', '432 位整数实战拆解']],
+    },
+    {
+      name: '4. 格基约化（LLL）与小根提升',
+      idea: '用 LLL 在移位多项式格中找极短向量，把模同余方程直接升级为整数环 ℤ 上的精确零点方程，一口气恢复小根或泄露比特。',
+      drives: [['#/algorithm/coppersmith', 'Coppersmith'], ['#/algorithm/boneh-durfee', 'Boneh–Durfee'], ['#/algorithm/partial-prime-bits', '部分比特泄露'], ['#/algorithm/roca', 'ROCA'], ['#/algorithm/regev', 'Regev 后处理']],
+      theory: [['#/read/research-explorations-2026', '格移位子格搜索探索']],
+    },
+    {
+      name: '5. 解析零点、去随机化与 Lean 形式化',
+      idea: '想把启发式算法变成无条件严格定理、或彻底去掉随机性，就会直面 Siegel 零点、最小二次非剩余与机器核验边界。',
+      drives: [['#/algorithm/aks', 'AKS'], ['#/algorithm/harvey-hittmeir', 'Harvey–Hittmeir'], ['#/algorithm/cogentic-randomized', 'Cogentic 2026']],
+      theory: [['#/read/rh-and-factoring', '黎曼猜想在分解里起什么作用'], ['#/read/least-nonresidue', '确定地找二次非剩余'], ['#/read/formalization', '形式化：机器检查了什么']],
+    },
+  ];
+
+  const chips = arr => arr.map(([href, label]) => `<a class="kmap-chip" href="${e(href)}">${e(label)}</a>`).join('');
+
+  return `<section class="kmap-section" aria-label="${e(tr('分解路线宏观分工', 'Macro Factoring Routes'))}">
+      <h2 class="kmap-heading">${e(tr('一、拿到一个整数 N：四条分解路线如何分工', '1. Given an Integer N: How the Four Factoring Routes Divide the Work'))}</h2>
+      <div class="kmap-gate">
+        <div class="kmap-gate-head"><strong>${e(tr('起点闸门 · 先判素与完全幂', 'Entry Gate · Primality & Perfect Powers'))}</strong><span>${e(tr('在进入分解前先排除素数和 N = aᵏ；已分解出的每个余数也要回到这里验素。', 'Rule out primes and perfect powers before factoring; every cofactor returns here.'))}</span></div>
+        <div class="kmap-chips">${chips(gateChips)}<a class="kmap-chip kmap-chip-accent" href="#/lab">${e(tr('在实验台试跑 →', 'Try in Lab →'))}</a></div>
+      </div>
+      <div class="kmap-tracks">${tracks.map(t => `<article class="kmap-track ${t.cls}">
+        <span class="kmap-badge">${e(t.badge)}</span>
+        <h3><a href="${e(t.partHref)}">${e(t.title)}</a></h3>
+        <p>${e(t.desc)}</p>
+        <div class="kmap-chips">${chips(t.links)}</div>
+      </article>`).join('')}</div>
+    </section>
+    <section class="kmap-section" aria-label="${e(tr('核心数学概念关联', 'Core Mathematical Engines'))}">
+      <h2 class="kmap-heading">${e(tr('二、五大核心数学引擎：概念之间怎样串起全部算法', '2. Five Core Mathematical Engines Linking Concepts to Algorithms'))}</h2>
+      <p class="quiet kmap-sub">${e(tr('几十种分解算法背后其实只有五套反复出现的数学机制；点击任意标签可直接跳到对应算法或理论深度章。', 'Dozens of methods reuse just five recurring mathematical engines. Click any chip to jump to its algorithm or theory chapter.'))}</p>
+      <div class="kmap-engines">${engines.map(eng => `<article class="kmap-engine">
+        <h3>${e(eng.name)}</h3>
+        <p>${e(eng.idea)}</p>
+        <div class="kmap-rel"><span>${e(tr('驱动算法', 'Drives'))}</span><div class="kmap-chips">${chips(eng.drives)}</div></div>
+        <div class="kmap-rel"><span>${e(tr('理论深读', 'Theory'))}</span><div class="kmap-theory-links">${eng.theory.map(([href, lbl]) => `<a href="${e(href)}">${e(lbl)} →</a>`).join('')}</div></div>
+      </article>`).join('')}</div>
+    </section>`;
+}
 
 export function contentsHTML(model) {
+  const mainParts = model.parts.filter(part => !part.appendix);
+  const appendixParts = model.parts.filter(part => part.appendix);
   const chCount = model.chapters.filter(chapter => !chapter.appendix).length;
-  const partCount = model.parts.filter(part => !part.appendix).length;
   const lead = isEn()
-    ? `${chCount} main chapters across ${partCount} parts, followed by appendices. Part I sets the roadmap; all other chapters can be read independently.`
-    : `正文 ${chCount} 章，分 ${partCount} 个部分；之后是附录。第一部分是全书的线索，其余各章可以单独读。`;
-  return `<header class="chapter-head"><h1>${e(tr('目录', 'Contents'))}</h1><p class="chapter-lead">${e(lead)}</p></header>
-  <div class="book-contents">${model.parts.map(part => `<section id="part-${e(part.id)}">
+    ? `Macro map of ${chCount} main chapters organized into ${mainParts.length} core domains: start from the 4 decision routes or 5 mathematical engines, then jump directly into any chapter or tool.`
+    : `全站 ${chCount} 篇正文整合为 ${mainParts.length} 大知识模块。先通过下方「四条分工路线」与「五大数学引擎」建立宏观认知，再按需切入具体章节、算法库或在线实验。`;
+
+  const partSection = part => `<section id="part-${e(part.id)}" class="kmap-part-card">
     <h2><a href="${e(part.href)}">${e([part.label, part.title].filter(Boolean).join(' '))}</a></h2>
     <p class="part-intro">${e(part.intro)}</p>
     <ol>${part.chapters.map(chapter => `<li><a href="${e(chapter.href)}">${numbered(chapter)}</a></li>`).join('')}</ol>
-  </section>`).join('')}</div>`;
+  </section>`;
+
+  return `<header class="chapter-head">
+      <h1>${e(tr('整数分解知识地图', 'Integer Factorization Knowledge Map'))}</h1>
+      <p class="chapter-lead">${e(lead)}</p>
+      <div class="actions">
+        <a class="button primary" href="#/algorithms">${e(tr('打开算法库（35 种方法）', 'Algorithm Library (35)'))}</a>
+        <a class="button secondary" href="#/lab">${e(tr('在线实验台', 'Online Lab'))}</a>
+        <a class="button secondary" href="#/competitions">${e(tr('题库实战', 'Challenges'))}</a>
+        <a class="text-link" href="https://crypt.lookeng.cn/" target="_blank" rel="noopener noreferrer">${e(tr('姊妹站：密码学知识库 ↗', 'Sister site: Cryptography Lab ↗'))}</a>
+      </div>
+    </header>
+    ${knowledgeMapBlocks()}
+    <section class="kmap-section">
+      <h2 class="kmap-heading">${e(tr('三、五大知识模块章节总览', '3. Five Core Domains: Complete Chapter Index'))}</h2>
+      <div class="book-contents">
+        ${mainParts.map(partSection).join('')}
+        ${appendixParts.length ? `<details class="kmap-appendix"><summary>${e(tr('展开附录：实测原始数据、出处与历史调研归档笔记', 'Expand Appendix: Benchmark Records, References & Archival Notes'))}</summary>${appendixParts.map(partSection).join('')}</details>` : ''}
+      </div>
+    </section>`;
 }
 
 function chapterSummary(data, chapter) {

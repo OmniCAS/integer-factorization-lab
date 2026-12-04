@@ -54,4 +54,4 @@ $$(41 · 43)^2 ≡ 80^2 (mod 1649)$$
 
 ## 这本书怎样读
 
-[第 2 章](#/read/difficulty)说明难度由什么决定，[第 3 章](#/read/strategy)给出拿到一个数之后的次序；读完这两章就能看懂后面任何一章处在流程的哪一步。紧接着的[密码学](#/part/crypto)部分讲这个难度保护着什么：从[分解与密码](#/read/cryptography)开始。随后的[素性](#/part/primality)、[小因子与特殊形状](#/part/small-factor)、[筛法](#/part/sieve)与[RSA 与额外信息](#/part/structured)四部分每章讲一种方法，可以单独读，结构统一：想法、数学推导、伪代码与步骤、数值演示、正确性与代价、常见误区。之后依次是[量子算法](#/part/quantum)、[数学理论与严格上界](#/part/theory-bounds)，以及专门面向研究的[前沿追踪与新算法研究](#/part/research-frontier)。再往后是[实际计算](#/part/practice)用的程序、可以直接输入整数的[实验页](#/lab)，以及[第 46 章](#/read/case-2018)对一个 432 位整数的完整拆解。
+[第 2 章](#/read/difficulty)说明难度由什么决定，[第 3 章](#/read/strategy)给出拿到一个数之后的次序，[第 4 章](#/read/case-2018)用一个 432 位整数做完整实战，[第 5 章](#/read/cryptography)说明这个难度保护着什么。随后的[素性判定与通用分解算法](#/part/classical-algorithms)和[RSA 额外信息与格攻击](#/part/structured)每章讲一种方法，可以单独读，结构统一：想法、数学推导、伪代码与步骤、数值演示、正确性与代价、常见误区。之后是[数学理论与严格上界](#/part/theory-bounds)，以及涵盖量子算法与 2026 前沿的[量子计算与前沿研究](#/part/research-frontier)。也可以直接打开[实验页](#/lab)输入整数试算，或在[算法库](#/algorithms)按条件筛选全部方法。

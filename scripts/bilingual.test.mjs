@@ -27,9 +27,11 @@ test('English mode: home, contents, all 35 algorithm guides, all 18 book chapter
     renderFigures(homeDoc, data);
     assert.ok(homeDoc.querySelector('svg'), 'home rsa-records figure renders in EN');
 
-    // Contents
-    const tocDoc = dom(frame(model, 'contents', contentsHTML(model)));
-    assert.equal(tocDoc.querySelector('h1').textContent, 'Contents');
+    // Contents (Macro Knowledge Map)
+    const tocDoc = dom(frame(model, 'contents', contentsHTML(model), {wide: true, noToc: true}));
+    assert.equal(tocDoc.querySelector('h1').textContent, 'Integer Factorization Knowledge Map');
+    assert.equal(tocDoc.querySelectorAll('.kmap-track').length, 4);
+    assert.equal(tocDoc.querySelectorAll('.kmap-engine').length, 5);
     assert.equal(tocDoc.querySelectorAll('.book-contents section').length, model.parts.length);
 
     // All 35 algorithm guides in EN
