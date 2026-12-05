@@ -41,6 +41,10 @@ python3 -m unittest discover -s tests -v
 
 完整分解必须检查精确乘积，并严格确认每个终结因子的素性。大数 Miller–Rabin 通过仍只是可能素数，不能据此标为已证明。FLINT 的二次筛路径不是 GNFS；当前原生模式未接入 YAFU 或 CADO-NFS，较大输入的算法选择和边界仍见 [成熟工具](docs/mature-tools.md) 与 [实现说明](docs/implementations.md)。
 
+## 2026-12-05：P、BQP 与 OpenAI 复杂性研究
+
+[P：经典多项式时间](docs/book/complexity-p.md)与[BQP：有界错误量子多项式时间](docs/book/complexity-bqp.md)分别解释计算模型、输入位长、已知包含和未知关系，以及判定到因子构造的区别。[OpenAI 近期研究核查](docs/book/openai-complexity-progress.md)记录原文与公开状态，区分亚指数计数、精确量子分解、代数复杂性与 P=BQP 消息；均有对应英文页。
+
 ## 2026-12-04：量子独立章与研究审查
 
 [量子整数分解](docs/book/quantum-factoring.md)展开Shor的态链、QFT、连分数与gcd，含N=21/Q=512例子、失败条件、Regev后续工作和容错资源假设；中英版本同步。参数探索器修正了矩形搜索截断和未收敛状态，并明确模型分数不等于已证攻击界，见[专题审查](docs/book/research-explorations-2026.md)。Anthropic四格论文及密码分析精读在姊妹[密码学仓库](https://github.com/OmniCAS/cryptography-lab)维护。

@@ -45,6 +45,16 @@
   "doorsTitle": "从不同视角切入",
   "doors": [
     {
+      "href": "#/read/complexity-p",
+      "title": "P、BQP 与复杂性进展",
+      "text": "分别理解经典与量子多项式时间，核查 OpenAI 最新消息与研究。",
+      "chapters": [
+        "article:complexity-p",
+        "article:complexity-bqp",
+        "article:openai-complexity-progress"
+      ]
+    },
+    {
       "href": "#/read/math-theory-map",
       "title": "数学理论地图与作用机制",
       "text": "六大数学分支如何把整数变成群、数域、曲线与格，以及各自的严格上界与理论之墙。",

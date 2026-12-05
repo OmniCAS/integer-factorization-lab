@@ -43,7 +43,7 @@
       "number": "06",
       "title": "Quantum Order Finding & Lattice Post-Processing",
       "question": "What structural information does quantum interference extract?",
-      "description": "Shor's and Regev's mathematical pipelines, resource models, and why classical simulation cannot match them."
+      "description": "Shor's and Regev's mathematical pipelines, resource models, and the costs and open limits of classical simulation."
     },
     {
       "id": "frontier",

@@ -5,7 +5,7 @@ Almost every security theorem in cryptography is conditional: "if a certain func
 The conclusions up front:
 
 - **One-way functions are the minimal assumption of modern cryptography.** Pseudorandom generators, symmetric encryption, message authentication, digital signatures, and commitments can each be constructed from any one-way function; conversely, the existence of any one of them implies that one-way functions exist.
-- **The assumption is stronger than P ≠ NP.** The existence of one-way functions implies P ≠ NP, whereas the converse is unknown. P ≠ NP says only that every algorithm fails on *some* instances; a one-way function requires randomly generated instances to be hard almost everywhere, while the party generating an instance also knows its solution.
+- **The assumption is stronger than P ≠ NP.** The existence of one-way functions implies P ≠ NP, whereas the converse is unknown. P ≠ NP asserts that some NP language has no deterministic polynomial-time decider correct on all inputs; a one-way function requires randomly generated instances to be hard almost everywhere, while the party generating an instance also knows its solution.
 - **Public-key encryption and key exchange require more.** Treating a one-way function purely as a black box cannot yield key exchange (Impagliazzo–Rudich) or collision-resistant hashing (Simon). Practical public-key cryptography relies on concrete mathematical structures with trapdoors: factoring (RSA, Rabin), discrete logarithms (Diffie–Hellman), and lattices (ML-KEM).
 - **Factoring supplies two things.** The product of two random primes is a candidate one-way function, and RSA and Rabin are candidate trapdoors. Yet this remains purely an average-case assumption: "randomly generated $N$ is hard to factor" has not been reduced to "the hardest $N$ is hard to factor," whereas lattice problems do admit such reductions.
 
@@ -69,7 +69,7 @@ Inverting a function is an NP search problem: once a preimage is given, anyone c
 
 Three barriers separate P ≠ NP from one-way functions.
 
-1. **Worst-case versus average-case.** P ≠ NP states only that every polynomial-time algorithm fails on *some* instances; cryptography requires failure on almost all randomly generated instances. Many NP-complete problems are easy on natural random distributions—for example, Hamiltonian cycles in random graphs can almost always be found in polynomial time (Angluin–Valiant).
+1. **Worst-case versus average-case.** P ≠ NP asserts that some NP language has no deterministic polynomial-time decider correct on all inputs; cryptography requires failure on almost all randomly generated instances. Many NP-complete problems are easy on natural random distributions—for example, Hamiltonian cycles in random graphs can almost always be found in polynomial time (Angluin–Valiant).
 2. **Solved instances.** Even if some NP problem is hard on average under a particular distribution, cryptography also requires an efficient way to sample an instance *together with its solution*: the user first picks $x$ and then publishes $f(x)$. A world with average-case hard NP problems but no way to generate hard solved instances is conceivable (Pessiland, below).
 3. **Known barriers.** The natural route from NP-hardness to one-way functions is a reduction: a polynomial-time algorithm that calls an inverter to solve SAT. Bogdanov and Trevisan proved that if such a reduction is non-adaptive (its queries are fixed in advance), the polynomial hierarchy collapses; Akavia, Goldreich, Goldwasser, and Moshkovitz proved that a non-adaptive reduction from NP to inverting any function implies NP ⊆ coAM. Thus any proof along these lines must use adaptive or non-black-box techniques.
 
@@ -293,7 +293,7 @@ $f_{p,g}(x) = g^x mod p$ is a candidate one-way function family parameterized by
 
 Discrete logarithms enjoy a property that factoring lacks: **random self-reducibility within a fixed group**. Suppose $A$ computes discrete logarithms on an $ε$ fraction of elements in a group $⟨g⟩$ of order $m$. Given any target $y$, pick a random $r$; then $y' = y g^r$ is uniform in the group. If $A$ returns the discrete log $x'$ of $y'$, then $x = x' − r mod m$ is the discrete log of $y$, verifiable via $g^x = y$; repeating roughly $1/ε$ times suffices. Within a fixed group, average-case hardness and worst-case hardness coincide. RSA for fixed $N$ and $e$ has the same property, replacing $y$ by $y r^e$.
 
-Factoring has no such reduction: given an arbitrary $N$, we do not know how to transform it into a random modulus while preserving knowledge of its original factors. Consequently, "random $N$ is hard to factor" and "the hardest $N$ is hard to factor" are distinct assumptions; cryptography needs the former, which is strictly stronger.
+Factoring has no such reduction: given an arbitrary $N$, we do not know how to transform it into a random modulus while preserving knowledge of its original factors. Consequently, "random $N$ is hard to factor" and "the hardest $N$ is hard to factor" are distinct assumptions; cryptography needs the former; the converse implication from worst-case hardness is not known.
 
 ### Lattices: SIS and LWE
 

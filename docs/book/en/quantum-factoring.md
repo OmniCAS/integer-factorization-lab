@@ -1,5 +1,7 @@
 # Quantum Factoring: From a Period to a Factor
 
+> Added 2026-12-05: see the separate definitions of [P](#/read/complexity-p) and [BQP](#/read/complexity-bqp), and the [recent research review](#/read/openai-complexity-progress) for OpenAI’s new fixed-gate exact quantum factoring manuscript and formalization scope. The Shor exposition and small examples below retain their original verification scope.
+
 Shor's algorithm replaces a hard-to-find integer factor with a period that a quantum computer can extract efficiently. Continued fractions, modular exponentiation, and gcd computations must still turn the measurement into a factor. One measurement does not reveal every function value, and the circuit does not write the factors directly into individual qubits.
 
 This chapter develops that mathematical chain, its circuit, two complete examples, failure conditions, and resource accounting, before examining Regev's algorithm and subsequent work. Input size always means $n=⌊log₂N⌋+1$, not the numerical value of $N$. The primary sources listed here were rechecked on **2026-12-04**; earlier surveys elsewhere retain their own research snapshots.

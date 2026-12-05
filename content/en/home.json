@@ -45,6 +45,16 @@
   "doorsTitle": "Entry Points",
   "doors": [
     {
+      "href": "#/read/complexity-p",
+      "title": "P, BQP and Complexity Research",
+      "text": "Understand classical and quantum polynomial time, then inspect recent OpenAI claims and research.",
+      "chapters": [
+        "article:complexity-p",
+        "article:complexity-bqp",
+        "article:openai-complexity-progress"
+      ]
+    },
+    {
       "href": "#/read/math-theory-map",
       "title": "Mathematical Theory Map & Mechanisms",
       "text": "How six branches of mathematics transform integers into groups, number fields, curves, and lattices — and where each hits its theoretical wall.",

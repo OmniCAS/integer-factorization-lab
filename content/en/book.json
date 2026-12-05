@@ -61,6 +61,7 @@
       "title": "Mathematical Theory & Rigorous Bounds",
       "intro": "Practical runtimes lean on heuristics while unconditional theorems lag behind. Maps how six branches of mathematics drive factoring, covering smooth numbers, class groups, rigorous L[1/2] and N^(1/5), RH, and deterministic nonresidues.",
       "chapters": [
+        {"kind": "article", "ref": "complexity-p", "title": "P: Classical Polynomial Time"},
         {"kind": "article", "ref": "math-theory-map", "title": "How Mathematical Theories Power Integer Factorization"},
         {"kind": "article", "ref": "smooth-numbers", "title": "Smooth Numbers: Which Estimates Are Theorems"},
         {"kind": "article", "ref": "class-group-methods", "title": "Class Group Methods: How GRH Enters and Is Removed"},
@@ -75,10 +76,12 @@
       "title": "Quantum & Research Frontier",
       "intro": "Every frontier route beyond the classical L[1/3] wall: Shor & Regev quantum algorithms, function-field contrast, 2026 Cogentic claims & Lean formalization audits, batch/GPU/tensor/neural evaluations, and AlphaEvolve.",
       "chapters": [
+        {"kind": "article", "ref": "complexity-bqp", "title": "BQP: Bounded-Error Quantum Polynomial Time"},
+        {"kind": "article", "ref": "openai-complexity-progress", "title": "OpenAI Complexity Research and the P=BQP Claim"},
         {"kind": "article", "ref": "quantum-factoring", "title": "Quantum factoring: from order finding to resources"},
         {"kind": "guide", "ref": "shor", "title": "Shor’s Quantum Algorithm"},
         {"kind": "guide", "ref": "regev", "title": "Regev’s Multi-Dimensional Quantum Algorithm"},
-        {"kind": "article", "ref": "quantum-simulation", "title": "Why Classical Simulation Cannot Replace Quantum"},
+        {"kind": "article", "ref": "quantum-simulation", "title": "Classical Simulation: Costs and Open Limits"},
         {"kind": "article", "ref": "research-frontier-and-roadmap", "title": "Research Frontier & New-Algorithm Roadmap"},
         {"kind": "article", "ref": "research-explorations-2026", "title": "Explorations: Cogentic Constant Breakdown & Coppersmith Sublattices"},
         {"kind": "article", "ref": "l13-barrier-and-function-fields", "title": "Why Classical Algorithms Stall at L[1/3]"},

@@ -236,6 +236,27 @@
       "path": "docs/book/quantum-factoring.md",
       "summary": "从模幂求阶到QFT、连分数与gcd，完整Q=512小例、失败条件、Regev后续方法及量子资源估计的前提。",
       "reviewedAt": "2026-12-04"
+    },
+    {
+      "id": "complexity-p",
+      "title": "P：经典多项式时间",
+      "path": "docs/book/complexity-p.md",
+      "summary": "确定性、输入位长、判定与搜索，以及 P 与 BPP、NP、BQP 的关系。",
+      "reviewedAt": "2026-12-05"
+    },
+    {
+      "id": "complexity-bqp",
+      "title": "BQP：有界错误量子多项式时间",
+      "path": "docs/book/complexity-bqp.md",
+      "summary": "均匀量子电路、错误放大、类包含、模拟与整数分解；区分开放问题和预言机分离。",
+      "reviewedAt": "2026-12-05"
+    },
+    {
+      "id": "openai-complexity-progress",
+      "title": "OpenAI 近期复杂性研究与 P=BQP 消息核查",
+      "path": "docs/book/openai-complexity-progress.md",
+      "summary": "核查 P=BQP 消息、ETH 与精确计数、VP/VNP、量子模拟及公开证据范围。",
+      "reviewedAt": "2026-12-05"
     }
   ],
   "counts": {

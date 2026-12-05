@@ -61,6 +61,7 @@
       "title": "数学理论与严格上界",
       "intro": "实用算法的复杂度大多依赖启发式假设，而无条件定理弱得多。这里给出六大数学分支如何作用于分解的全景，拆解光滑数、二次型类群与去 GRH、严格的 L[1/2] 与确定性 N^(1/5) 上界、黎曼猜想边界及确定找二次非剩余。",
       "chapters": [
+        {"kind": "article", "ref": "complexity-p", "title": "P：经典多项式时间"},
         {"kind": "article", "ref": "math-theory-map", "title": "数学理论怎样作用在整数分解上"},
         {"kind": "article", "ref": "smooth-numbers", "title": "光滑数：哪些估计是定理"},
         {"kind": "article", "ref": "class-group-methods", "title": "类群方法：GRH 怎样进来，又怎样被去掉"},
@@ -75,10 +76,12 @@
       "title": "量子计算与前沿研究",
       "intro": "面向突破经典 L[1/3] 墙的全部前沿路线：量子求阶（Shor / Regev 与经典模拟边界）、函数域对照、2026 Cogentic 论文与 Lean 形式化核验、批量/GPU/张量/神经评估、多项式入口与 AI 辅助发现。",
       "chapters": [
+        {"kind": "article", "ref": "complexity-bqp", "title": "BQP：有界错误量子多项式时间"},
+        {"kind": "article", "ref": "openai-complexity-progress", "title": "OpenAI 近期复杂性研究与 P=BQP 消息核查"},
         {"kind": "article", "ref": "quantum-factoring", "title": "量子分解：从求阶到资源账本"},
         {"kind": "guide", "ref": "shor", "title": "Shor 量子分解"},
         {"kind": "guide", "ref": "regev", "title": "Regev 多维量子分解"},
-        {"kind": "article", "ref": "quantum-simulation", "title": "经典模拟为什么替代不了量子"},
+        {"kind": "article", "ref": "quantum-simulation", "title": "经典模拟的成本与开放边界"},
         {"kind": "article", "ref": "research-frontier-and-roadmap", "title": "前沿追踪与新算法研究路线"},
         {"kind": "article", "ref": "research-explorations-2026", "title": "专题探索：Cogentic 常数拆解与格移位子格搜索"},
         {"kind": "article", "ref": "l13-barrier-and-function-fields", "title": "为什么经典算法卡在 L[1/3]：障碍剖析与函数域对照"},
