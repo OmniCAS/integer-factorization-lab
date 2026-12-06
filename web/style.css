@@ -991,6 +991,75 @@ button.button[type="submit"] { background: var(--accent); border-color: var(--ac
 .algo-diagram .dg-node { fill: var(--accent); }
 .algo-diagram .dg-node-2 { fill: var(--accent-2); }
 
+/* ---------- algorithm animations (web/anim/engine.js) ---------- */
+.anim-input { margin: 0 0 10px; font-family: var(--mono); font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+.anim-input span { margin-right: 10px; font-family: var(--sans); font-size: 12px; color: var(--muted); }
+.anim-caption { min-height: 3.2em; margin: 10px 0 8px; color: var(--text); font-size: 14px; line-height: 1.6; }
+.anim-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.anim-seek { flex: 1 1 140px; min-width: 120px; accent-color: var(--accent); }
+.anim-steps { margin-top: 10px; color: var(--muted); font-size: 13px; }
+.anim-steps summary { cursor: pointer; }
+.anim-steps ol { margin: 8px 0 0; padding-left: 22px; line-height: 1.7; }
+.anim-steps li { cursor: pointer; }
+.anim-steps li.current { color: var(--text); font-weight: 600; }
+
+.algo-anim svg { color: var(--edge); }
+.algo-anim svg [data-a], .algo-anim svg [data-z] { opacity: 0; transition: opacity 0.4s ease; }
+.algo-anim svg .an-on { opacity: 1; }
+.algo-anim svg [data-m], .algo-anim svg [data-rot] { transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease; }
+.algo-anim .an-t { fill: var(--text); font-family: var(--sans); font-size: 13px; font-weight: 600; }
+.algo-anim .an-s { fill: var(--muted); font-family: var(--sans); font-size: 11px; }
+.algo-anim .an-xs { fill: var(--muted); font-family: var(--sans); font-size: 10px; }
+.algo-anim .an-l { fill: var(--accent); font-family: var(--sans); font-size: 11px; font-weight: 600; }
+.algo-anim .an-m { fill: var(--text); font-family: var(--mono); font-size: 12px; }
+.algo-anim .an-b { fill: var(--text); font-family: var(--sans); font-size: 15px; font-weight: 700; }
+.algo-anim .an-ok { fill: var(--accent); font-family: var(--sans); font-size: 15px; font-weight: 700; }
+.algo-anim .an-no { fill: var(--accent-2); font-family: var(--sans); font-size: 15px; font-weight: 700; }
+.algo-anim text.an-hi { fill: var(--accent-2); }
+.algo-anim .an-box, .algo-anim .an-g > rect, .algo-anim .an-g > circle {
+  fill: var(--surface-2); stroke: var(--edge); stroke-width: 1.3;
+  transition: fill 0.3s ease, stroke 0.3s ease, stroke-width 0.3s ease, opacity 0.4s ease;
+}
+.algo-anim .an-g { transition: opacity 0.4s ease; }
+.algo-anim .an-box.accent, .algo-anim .an-g.accent > rect, .algo-anim .an-g.accent > circle { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.algo-anim .an-box.warn, .algo-anim .an-g.warn > rect, .algo-anim .an-g.warn > circle { fill: var(--accent-2-soft); stroke: var(--accent-2); stroke-width: 1.5; }
+.algo-anim .an-box.ghost, .algo-anim .an-g.ghost > rect, .algo-anim .an-g.ghost > circle { fill: none; stroke-dasharray: 4 3; }
+.algo-anim .an-box.band { fill: var(--accent-soft); stroke: none; }
+.algo-anim .an-g.st-hit > rect, .algo-anim .an-g.st-hit > circle { fill: var(--accent-2-soft); stroke: var(--accent-2); stroke-width: 1.6; }
+.algo-anim .an-g.st-ok > rect, .algo-anim .an-g.st-ok > circle { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.8; }
+.algo-anim .an-g.st-act > rect, .algo-anim .an-g.st-act > circle { stroke: var(--accent); stroke-width: 2; }
+.algo-anim .an-on.st-no, .algo-anim .st-no:not([data-a]):not([data-z]) { opacity: 0.35; }
+.algo-anim .an-g.an-hi > rect, .algo-anim .an-g.an-hi > circle { stroke: var(--accent-2); stroke-width: 2.4; }
+.algo-anim .an-line { stroke: var(--edge); stroke-width: 1.5; fill: none; }
+.algo-anim .an-line.accent { stroke: var(--accent); stroke-width: 2; }
+.algo-anim .an-line.warn { stroke: var(--accent-2); stroke-width: 1.6; }
+.algo-anim .an-line.dash { stroke-dasharray: 5 4; }
+.algo-anim .an-rule { stroke: var(--line); stroke-width: 1; }
+.algo-anim .an-arrow.accent { color: var(--accent); }
+.algo-anim .an-arrow.accent > .an-line { stroke: var(--accent); }
+.algo-anim .an-draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.7s ease, opacity 0.2s ease; }
+.algo-anim .an-draw.an-on { stroke-dashoffset: 0; }
+.algo-anim .an-dot { fill: var(--accent); }
+.algo-anim .an-dot.warn { fill: var(--accent-2); }
+.algo-anim .an-dot.ghost { fill: var(--surface); stroke: var(--edge); stroke-width: 1.3; }
+.algo-anim .an-node > circle { fill: var(--surface); stroke-width: 1.5; }
+.algo-anim .an-mover .an-ring { fill: none; stroke: var(--accent); stroke-width: 2.4; }
+.algo-anim .an-mover.warn .an-ring { stroke: var(--accent-2); }
+.algo-anim .an-mover .an-tip { fill: var(--accent); }
+.algo-anim .an-hand > .an-line { stroke: var(--accent); stroke-width: 2; }
+.algo-anim .an-hand > circle { fill: var(--accent); }
+.algo-anim .an-hand.warn > .an-line { stroke: var(--accent-2); }
+.algo-anim .an-hand.warn > circle { fill: var(--accent-2); }
+.algo-anim .an-row > rect { fill: transparent; transition: fill 0.3s ease; }
+.algo-anim .an-row.an-hi > rect, .algo-anim .an-row.st-ok > rect { fill: var(--accent-soft); }
+.algo-anim .an-row.st-hit > rect { fill: var(--accent-2-soft); }
+.algo-anim .an-bar { fill: var(--fig-5); transition: fill 0.3s ease, opacity 0.4s ease; }
+.algo-anim .an-bar.st-ok, .algo-anim .an-bar.accent { fill: var(--accent); }
+.algo-anim .an-bar.st-hit, .algo-anim .an-bar.warn { fill: var(--accent-2); }
+@media (prefers-reduced-motion: reduce) {
+  .algo-anim svg * { transition: none !important; }
+}
+
 /* ---------- pseudocode block ---------- */
 .pseudocode-card {
   margin: 12px 0;

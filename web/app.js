@@ -4,7 +4,7 @@ import {lifecycleLabels,taskModelLabels,runLabels,problemInstances,filterProblem
 import {renderExperimentRecord,bindExperimentRecord} from './experiment-record.js';
 import {bindNative,nativeEngineLabels,nativeEngineLabel,challenge2018} from './native.js';
 import {escapeHTML as e,routeURL,parseRoute,searchMatch,relationship,relationshipLabels,evidenceTags,evidenceLabels,sourceState,sourceStateLabels,filterCompetitions,filterSources,verifiedSplit} from './lib.js';
-import {bookModel,frame,homeHTML,contentsHTML,partHTML,guideHTML,articleHTML,renderFigures,guideKinds,guideKindLabel,evidenceLabel,renumberLinks} from './book.js';
+import {bookModel,frame,homeHTML,contentsHTML,partHTML,guideHTML,articleHTML,renderFigures,bindAnimations,guideKinds,guideKindLabel,evidenceLabel,renumberLinks} from './book.js';
 import {isEn,tr,applyLang,setLang,localizedData} from './i18n.js';
 const main=document.querySelector('#main');
 let rawData,data,book,showComments=()=>{},activeWorker,lastHash,pendingFilterTimer,labClock,labRunStarted,lastProgress,activeNativeView;
@@ -367,6 +367,7 @@ async function render({preserveScroll=false}={}){
  document.querySelector('#primary-nav').classList.remove('is-open');document.querySelector('#menu-toggle').setAttribute('aria-expanded','false');
  const box=document.querySelector('#site-search');if(box&&document.activeElement!==box)box.value=path==='/search'?params.get('q')||'':'';
  renderFigures(main,data);
+ bindAnimations(main);
  bindAlgorithmEnhancements();
  void showComments(location.hash,main);
  bindFilters();bindLab();bindCode(params);bindExperimentRecord(main,workedExample());

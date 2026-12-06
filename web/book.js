@@ -3,6 +3,10 @@
 // Everything here is a pure function of the site data; app.js owns routing and the interactive pages.
 import {escapeHTML as e, routeURL as url, inlineHTML, mathHTML, evidenceTags, evidenceLabels} from './lib.js';
 import {tr, isEn} from './i18n.js';
+import {animationHTML, bindAnimations} from './anim/index.js';
+
+// app.js binds the animation player after each render; it reaches it through this module.
+export {bindAnimations};
 
 const ORDINALS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五'];
 const ROMANS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
@@ -702,10 +706,12 @@ export function guideHTML(model, data, id) {
   const pseudoSection = guide.pseudocode
     ? section('pseudocode', tr('算法伪代码', 'Pseudocode'), `<div class="pseudocode-card"><div class="pseudocode-head"><span>${e(tr('伪代码', 'Pseudocode'))}</span><button type="button" class="text-button" data-copy-pseudo>${e(tr('复制伪代码', 'Copy'))}</button></div><pre class="pseudocode-pre"><code>${e(guide.pseudocode)}</code></pre></div>`)
     : '';
+  const animation = animationHTML(id);
   const stepLen = guide.example.walkthrough.length;
   const exampleBody = `<div class="ch-example" data-stepper><p class="given">${e(guide.example.input)}</p><div class="stepper-bar"><button type="button" class="button secondary stepper-btn" data-step-prev>← ${e(tr('上一步', 'Prev'))}</button><button type="button" class="button secondary stepper-btn" data-step-next>${e(tr('下一步', 'Next'))} →</button><button type="button" class="button secondary stepper-btn" data-step-play>▶ ${e(tr('自动演示', 'Auto-play'))}</button><button type="button" class="text-button" data-step-all>${e(tr('全部高亮', 'Show all'))}</button><span class="stepper-status" data-step-status>${e(isEn() ? `${stepLen} steps` : `共 ${stepLen} 步`)}</span></div><ol class="stepper-list">${guide.example.walkthrough.map((line, idx) => `<li data-step-item="${idx}">${e(line)}</li>`).join('')}</ol><p class="result">${e(guide.example.result)}</p><p class="check">${e(tr('核对：', 'Check: '))}${e(guide.example.verification)}</p></div>`;
   const body = chapterHead(chapter, {lead: guide.intuition, badges})
     + section('diagram', tr('原理示意图', 'Diagram'), algorithmDiagramSVG(guide))
+    + (animation ? section('animation', tr('动画演示', 'Animation'), animation) : '')
     + section('math', tr('核心数学推导', 'Core Mathematics'), guide.math.map(item => `<div class="formula-card"><h3>${e(item.label)}</h3><div class="formula math" tabindex="0">${mathHTML(item.formula)}</div><p>${e(item.explanation)}</p></div>`).join(''))
     + pseudoSection
     + section('steps', tr('执行步骤', 'Steps'), `<ol class="ch-steps">${guide.steps.map(step => `<li><div><h3>${e(step.title)}</h3><p>${e(step.body)}</p></div></li>`).join('')}</ol>`)
