@@ -79,6 +79,7 @@
         {"kind": "article", "ref": "complexity-bqp", "title": "BQP：有界错误量子多项式时间"},
         {"kind": "article", "ref": "openai-complexity-progress", "title": "OpenAI 近期复杂性研究与 P=BQP 消息核查"},
         {"kind": "article", "ref": "quantum-factoring", "title": "量子分解：从求阶到资源账本"},
+        {"kind": "article", "ref": "quantum-algorithms", "title": "量子算法全景：QFT、隐藏子群与加速边界"},
         {"kind": "guide", "ref": "shor", "title": "Shor 量子分解"},
         {"kind": "guide", "ref": "regev", "title": "Regev 多维量子分解"},
         {"kind": "article", "ref": "quantum-simulation", "title": "经典模拟的成本与开放边界"},

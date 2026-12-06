@@ -67,10 +67,10 @@ export function verifiedSplit(value,divisor){
 // in the serif face; single Latin letters are italic. No TeX engine is involved.
 // A fraction's numerator or denominator gets parentheses unless it is a single symbol or a root.
 const wrap=part=>/^[\p{L}\p{N}.|]+$/u.test(part)||/^√(?:\([^()]*\)|[\p{L}\p{N}]+)$/u.test(part)?part:`(${part})`;
-const MACROS=[[/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,(match,top,bottom)=>`${wrap(top)}/${wrap(bottom)}`],[/\\(?:quad|qquad)\b/g,'  '],[/\\(?:left|right|big|Big|bigg|Bigg)(?![A-Za-z])/g,''],[/\\bmod\b/g,' mod '],[/\\lfloor/g,'⌊'],[/\\rfloor/g,'⌋'],[/\\lceil/g,'⌈'],[/\\rceil/g,'⌉'],[/\\square/g,'□'],[/\\operatorname\s*\{([^{}]*)\}/g,'$1'],[/\\(?:mathrm|text)\s*\{([^{}]*)\}/g,'$1'],[/\\mathbb\s*Z/g,'ℤ'],[/\\mathbb\s*Q/g,'ℚ'],[/\\mathbb\s*R/g,'ℝ'],[/\\mathbb\s*C/g,'ℂ'],[/\\mathbb\s*F/g,'𝔽'],[/\\mathbb\s*N/g,'ℕ'],
+const MACROS=[[/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,(match,top,bottom)=>`${wrap(top)}/${wrap(bottom)}`],[/\\(?:quad|qquad)(?![A-Za-z])/g,'  '],[/\\(?:left|right|big|Big|bigg|Bigg)(?![A-Za-z])/g,''],[/\\bmod(?![A-Za-z])/g,' mod '],[/\\lfloor/g,'⌊'],[/\\rfloor/g,'⌋'],[/\\lceil/g,'⌈'],[/\\rceil/g,'⌉'],[/\\square/g,'□'],[/\\operatorname\s*\{([^{}]*)\}/g,'$1'],[/\\(?:mathrm|text)\s*\{([^{}]*)\}/g,'$1'],[/\\mathbb\s*Z/g,'ℤ'],[/\\mathbb\s*Q/g,'ℚ'],[/\\mathbb\s*R/g,'ℝ'],[/\\mathbb\s*C/g,'ℂ'],[/\\mathbb\s*F/g,'𝔽'],[/\\mathbb\s*N/g,'ℕ'],
  [/\s*\\pmod\s*\{([^{}]*)\}/g,' (mod $1)'],[/\s*\\pmod\s+(\S+)/g,' (mod $1)'],[/\\sqrt\s*\{([^{}]{2,})\}/g,'√($1)'],[/\\sqrt\s*\{([^{}])\}/g,'√$1'],[/\\sqrt\s*(\S)/g,'√$1'],
- [/\\tilde\s*O/g,'Õ'],[/\\sum/g,'∑'],[/\\prod/g,'∏'],[/\\(gcd|lcm|ln|log|exp|deg|ord|mod)\b/g,'$1'],[/\\sim/g,'∼'],[/\\mid/g,'∣'],[/\\nmid/g,'∤'],
- [/\\le(?:q)?\b/g,'≤'],[/\\ge(?:q)?\b/g,'≥'],[/\\ne(?:q)?\b/g,'≠'],[/\\cdot/g,'·'],[/\\times/g,'×'],[/\\to\b/g,'→'],[/\\in\b/g,'∈'],[/\\infty/g,'∞'],
+ [/\\tilde\s*O/g,'Õ'],[/\\sum/g,'∑'],[/\\prod/g,'∏'],[/\\(gcd|lcm|ln|log|exp|deg|ord|mod|sin|cos|arcsin)(?![A-Za-z])/g,'$1'],[/\\sim/g,'∼'],[/\\mid/g,'∣'],[/\\nmid/g,'∤'],
+ [/\\le(?:q)?(?![A-Za-z])/g,'≤'],[/\\ge(?:q)?(?![A-Za-z])/g,'≥'],[/\\ne(?:q)?(?![A-Za-z])/g,'≠'],[/\\cdot/g,'·'],[/\\times/g,'×'],[/\\to(?![A-Za-z])/g,'→'],[/\\in(?![A-Za-z])/g,'∈'],[/\\infty/g,'∞'],
  [/\\equiv/g,'≡'],[/\\approx/g,'≈'],[/\\ll/g,'≪'],[/\\gg/g,'≫'],[/\\[,;! ]/g,' '],[/\\\{/g,'{'],[/\\\}/g,'}']];
 const MATH_NAMES=new Set(['ln','log','exp','mod','gcd','lcm','deg','ord','sin','cos','tan','det','max','min','lim','sup','inf','poly','rank','pmod','and','or','if','for','sgn','tr','li','dim','ker','im','id','bit','bits']);
 export function mathHTML(source){

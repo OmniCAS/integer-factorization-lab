@@ -45,6 +45,17 @@
   "doorsTitle": "Entry Points",
   "doors": [
     {
+      "href": "#/read/quantum-algorithms",
+      "title": "Quantum Algorithms: QFT, Hidden Subgroups & Factoring",
+      "text": "From BQP, exact QFT interference spectra, Shor/Regev, and Hallgren class groups to low-qubit quantum NFS and fault-tolerant resource ledgers.",
+      "chapters": [
+        "article:complexity-bqp",
+        "article:quantum-algorithms",
+        "guide:shor",
+        "guide:regev"
+      ]
+    },
+    {
       "href": "#/read/complexity-p",
       "title": "P, BQP and Complexity Research",
       "text": "Understand classical and quantum polynomial time, then inspect recent OpenAI claims and research.",

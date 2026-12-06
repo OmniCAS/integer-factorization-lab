@@ -73,6 +73,11 @@ Then $U_a|u_s⟩=e^{2πis/r}|u_s⟩$, and the initial target $|1⟩$ is an equal
 
 This is a mathematical decomposition of the same initial state. The circuit neither computes $r$ first nor separately prepares eigenstates whose definitions depend on it.
 
+The interactive spectrum below compares exact-divisor interference ($r ∣ Q$, e.g. $N=15, a=2, r=4$) against non-dividing near-peaks and side lobes ($r ∤ Q$, e.g. $N=21, a=2, r=6$), together with the continued-fraction denominators recovered from top peaks:
+
+```figure qft-interference-spectrum
+```
+
 Apply the inverse quantum Fourier transform to the controls:
 
 $$F_Q^{−1}|x⟩=Q^{−1/2}∑_{c=0}^{Q−1}e^{−2πixc/Q}|c⟩.$$

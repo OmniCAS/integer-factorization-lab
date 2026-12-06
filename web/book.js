@@ -200,7 +200,7 @@ function knowledgeMapBlocks() {
       title: 'Quantum, Rigorous Bounds & Frontier',
       desc: 'Quantum order finding (polynomial), unconditional bounds, function-field contrast, and 2026 Lean audits.',
       partHref: '#/part/research-frontier',
-      links: [['#/algorithm/shor', 'Shor'], ['#/algorithm/regev', 'Regev'], ['#/algorithm/lenstra-pomerance', 'Rigorous L[1/2]'], ['#/algorithm/harvey-hittmeir', 'Det. N^(1/5)'], ['#/read/l13-barrier-and-function-fields', 'L[1/3] Wall'], ['#/algorithm/cogentic-randomized', 'Cogentic 2026']],
+      links: [['#/read/quantum-algorithms', 'Quantum Panorama'], ['#/read/quantum-factoring', 'Quantum Factoring'], ['#/algorithm/shor', 'Shor'], ['#/algorithm/regev', 'Regev'], ['#/read/complexity-bqp', 'BQP'], ['#/algorithm/cogentic-randomized', 'Cogentic 2026']],
     },
   ] : [
     {
@@ -233,7 +233,7 @@ function knowledgeMapBlocks() {
       title: '量子计算、严格界与研究前沿',
       desc: '从量子求阶、无条件严格上界到函数域对照、2026 Cogentic 论文常数审计与 Lean 形式化边界。',
       partHref: '#/part/research-frontier',
-      links: [['#/algorithm/shor', 'Shor'], ['#/algorithm/regev', 'Regev'], ['#/algorithm/lenstra-pomerance', '严格 L[1/2]'], ['#/algorithm/harvey-hittmeir', '确定性 N^(1/5)'], ['#/read/l13-barrier-and-function-fields', 'L[1/3] 障碍'], ['#/algorithm/cogentic-randomized', 'Cogentic 2026']],
+      links: [['#/read/quantum-algorithms', '量子算法全景'], ['#/read/quantum-factoring', '量子分解专章'], ['#/algorithm/shor', 'Shor'], ['#/algorithm/regev', 'Regev'], ['#/read/complexity-bqp', 'BQP'], ['#/algorithm/cogentic-randomized', 'Cogentic 2026']],
     },
   ];
 
@@ -268,6 +268,12 @@ function knowledgeMapBlocks() {
       drives: [['#/algorithm/aks', 'AKS'], ['#/algorithm/harvey-hittmeir', 'Harvey–Hittmeir'], ['#/algorithm/cogentic-randomized', 'Cogentic 2026']],
       theory: [['#/read/rh-and-factoring', 'Role of the Riemann Hypothesis'], ['#/read/least-nonresidue', 'Deterministic Nonresidues'], ['#/read/formalization', 'Lean 4 Formalization Audit']],
     },
+    {
+      name: '6. Quantum Phase Interference, QFT & Hidden Subgroups',
+      idea: 'Reversible modular arithmetic plus Quantum Fourier Transform converts hidden multiplicative periods or lattices into constructive interference peaks.',
+      drives: [['#/algorithm/shor', 'Shor'], ['#/algorithm/regev', 'Regev'], ['#/read/complexity-bqp', 'BQP']],
+      theory: [['#/read/quantum-algorithms', 'Quantum Algorithms Panorama'], ['#/read/quantum-factoring', 'Quantum Factoring & Resources'], ['#/read/quantum-simulation', 'Classical Simulation Limits']],
+    },
   ] : [
     {
       name: '1. 光滑数与 Dickman ρ 分布',
@@ -299,6 +305,12 @@ function knowledgeMapBlocks() {
       drives: [['#/algorithm/aks', 'AKS'], ['#/algorithm/harvey-hittmeir', 'Harvey–Hittmeir'], ['#/algorithm/cogentic-randomized', 'Cogentic 2026']],
       theory: [['#/read/rh-and-factoring', '黎曼猜想在分解里起什么作用'], ['#/read/least-nonresidue', '确定地找二次非剩余'], ['#/read/formalization', '形式化：机器检查了什么']],
     },
+    {
+      name: '6. 量子相位干涉、QFT 与隐藏子群',
+      idea: '可逆模幂与量子傅里叶变换把未知的乘法周期或多维关系格转化为频谱相长干涉峰，在多项式门内绕过经典 L[1/3] 墙。',
+      drives: [['#/algorithm/shor', 'Shor'], ['#/algorithm/regev', 'Regev'], ['#/read/complexity-bqp', 'BQP']],
+      theory: [['#/read/quantum-algorithms', '量子算法全景：QFT 与隐藏子群'], ['#/read/quantum-factoring', '量子分解：从求阶到资源账本'], ['#/read/quantum-simulation', '经典模拟的成本与开放边界']],
+    },
   ];
 
   const chips = arr => arr.map(([href, label]) => `<a class="kmap-chip" href="${e(href)}">${e(label)}</a>`).join('');
@@ -317,8 +329,8 @@ function knowledgeMapBlocks() {
       </article>`).join('')}</div>
     </section>
     <section class="kmap-section" aria-label="${e(tr('核心数学概念关联', 'Core Mathematical Engines'))}">
-      <h2 class="kmap-heading">${e(tr('二、五大核心数学引擎：概念之间怎样串起全部算法', '2. Five Core Mathematical Engines Linking Concepts to Algorithms'))}</h2>
-      <p class="quiet kmap-sub">${e(tr('几十种分解算法背后其实只有五套反复出现的数学机制；点击任意标签可直接跳到对应算法或理论深度章。', 'Dozens of methods reuse just five recurring mathematical engines. Click any chip to jump to its algorithm or theory chapter.'))}</p>
+      <h2 class="kmap-heading">${e(tr('二、六大核心数学引擎：概念之间怎样串起全部算法', '2. Six Core Mathematical Engines Linking Concepts to Algorithms'))}</h2>
+      <p class="quiet kmap-sub">${e(tr('几十种经典与量子分解算法背后其实只有六套反复出现的数学机制；点击任意标签可直接跳到对应算法或理论深度章。', 'Dozens of classical and quantum factoring methods reuse just six recurring mathematical engines. Click any chip to jump to its algorithm or theory chapter.'))}</p>
       <div class="kmap-engines">${engines.map(eng => `<article class="kmap-engine">
         <h3>${e(eng.name)}</h3>
         <p>${e(eng.idea)}</p>
@@ -333,8 +345,8 @@ export function contentsHTML(model) {
   const appendixParts = model.parts.filter(part => part.appendix);
   const chCount = model.chapters.filter(chapter => !chapter.appendix).length;
   const lead = isEn()
-    ? `Macro map of ${chCount} main chapters organized into ${mainParts.length} core domains: start from the 4 decision routes or 5 mathematical engines, then jump directly into any chapter or tool.`
-    : `全站 ${chCount} 篇正文整合为 ${mainParts.length} 大知识模块。先通过下方「四条分工路线」与「五大数学引擎」建立宏观认知，再按需切入具体章节、算法库或在线实验。`;
+    ? `Macro map of ${chCount} main chapters organized into ${mainParts.length} core domains: start from the 4 decision routes or 6 mathematical engines, then jump directly into any chapter or tool.`
+    : `全站 ${chCount} 篇正文整合为 ${mainParts.length} 大知识模块。先通过下方「四条分工路线」与「六大数学引擎」建立宏观认知，再按需切入具体章节、算法库或在线实验。`;
 
   const partSection = part => `<section id="part-${e(part.id)}" class="kmap-part-card">
     <h2><a href="${e(part.href)}">${e([part.label, part.title].filter(Boolean).join(' '))}</a></h2>
@@ -408,8 +420,8 @@ const alsoRead = {
   'cogentic-randomized': ['formalization', 'research-explorations-2026', 'research-frontier-and-roadmap'],
   'cogentic-deterministic': ['formalization', 'research-frontier-and-roadmap'],
   'fan-factories': ['l13-barrier-and-function-fields', 'formalization'],
-  shor: ['quantum-simulation', 'math-theory-map'],
-  regev: ['quantum-simulation', 'research-frontier-and-roadmap'],
+  shor: ['quantum-factoring', 'quantum-algorithms', 'quantum-simulation', 'complexity-bqp'],
+  regev: ['quantum-factoring', 'quantum-algorithms', 'quantum-simulation', 'research-frontier-and-roadmap'],
   ecm: ['math-theory-map', 'case-2018', 'mature-tools'],
   'pollard-p-minus-1': ['primality-to-factoring', 'case-2018'],
   'pollard-rho': ['case-2018'],
@@ -1092,6 +1104,144 @@ function coppersmithSublatticeFigure() {
   <p class="figure-note">${e(tr('由 algorithms/coppersmith_explorer.py 用精确有理数 Fraction 算得：m = 3 时剪枝子格自动选出 11 维格给出 6/23 ≈ 0.2609，而矩形移位要到 m = 5（27 维）才首次超过 0.25。', 'Computed in exact Fraction arithmetic by algorithms/coppersmith_explorer.py: at m = 3 the pruned sublattice finds an 11-dimensional lattice achieving 6/23 ≈ 0.2609, whereas rectangular shifts need m = 5 (dim 27) to pass 0.25.'))}</p>`;
 }
 
+const QFT_PRESETS = [
+  {id: 'n15', n: 15, a: 2, r: 4, q: 64, labelZh: 'N=15, a=2 (r=4 ∣ 64)', labelEn: 'N=15, a=2 (r=4 | 64)'},
+  {id: 'n21', n: 21, a: 2, r: 6, q: 64, labelZh: 'N=21, a=2 (r=6 ∤ 64)', labelEn: 'N=21, a=2 (r=6 ∤ 64)'},
+  {id: 'n33', n: 33, a: 2, r: 10, q: 64, labelZh: 'N=33, a=2 (r=10 ∤ 64)', labelEn: 'N=33, a=2 (r=10 ∤ 64)'},
+  {id: 'n35', n: 35, a: 2, r: 12, q: 64, labelZh: 'N=35, a=2 (r=12 ∤ 64)', labelEn: 'N=35, a=2 (r=12 ∤ 64)'},
+];
+
+function qftExactDistribution(r, Q) {
+  // Exact marginal distribution P(c) = (1 / Q^2) * sum_{k=0}^{r-1} |sum_{j=0}^{L_k-1} exp(-2πi(k+jr)c/Q)|^2
+  const probs = new Float64Array(Q);
+  const invQ2 = 1 / (Q * Q);
+  for (let c = 0; c < Q; c++) {
+    let total = 0;
+    for (let k = 0; k < r; k++) {
+      const Lk = Math.floor((Q - 1 - k) / r) + 1;
+      let re = 0, im = 0;
+      for (let j = 0; j < Lk; j++) {
+        const ang = (-2 * Math.PI * ((k + j * r) * c % Q)) / Q;
+        re += Math.cos(ang);
+        im += Math.sin(ang);
+      }
+      total += re * re + im * im;
+    }
+    probs[c] = total * invQ2;
+  }
+  return probs;
+}
+
+function continuedFractionDenoms(num, den, bound) {
+  let p0 = 0, p1 = 1, q0 = 1, q1 = 0, a = num, b = den;
+  const out = [];
+  while (b) {
+    const quot = Math.floor(a / b), rem = a % b;
+    const p2 = quot * p1 + p0, q2 = quot * q1 + q0;
+    p0 = p1; p1 = p2; q0 = q1; q1 = q2;
+    if (q1 > bound) break;
+    if (q1 >= 2) out.push(q1);
+    a = b; b = rem;
+  }
+  return out;
+}
+
+function renderQftSpectrumInner(preset) {
+  const probs = qftExactDistribution(preset.r, preset.q);
+  const maxP = Math.max(...probs, 0.25);
+  const W = 720, H = 224, L = 48, R = 16, T = 18, B = 38;
+  const step = (W - L - R) / preset.q, bw = Math.max(4.5, step * 0.72);
+  const exact = preset.q % preset.r === 0;
+  const bars = [];
+  for (let c = 0; c < preset.q; c++) {
+    const p = probs[c], bh = Math.max(0.8, (p / maxP) * (H - T - B));
+    const cx = L + (c + 0.5) * step, y = H - B - bh;
+    const isPeak = p >= 0.04;
+    bars.push(`<rect x="${(cx - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="1.8" fill="${isPeak ? 'var(--fig-1)' : 'var(--fig-5)'}" opacity="${isPeak ? '0.94' : '0.45'}"><title>c=${c}, c/Q=${c}/${preset.q}, P=${(p * 100).toFixed(2)}%</title></rect>`);
+  }
+  const ticks = [0, 8, 16, 24, 32, 40, 48, 56, 63].map(c => {
+    const cx = L + (c + 0.5) * step;
+    return `<path class="axis" d="M${cx.toFixed(1)} ${H - B}v4"/><text x="${cx.toFixed(1)}" y="${H - B + 17}" text-anchor="middle">${c}</text>`;
+  }).join('');
+  const yTicks = [0, maxP / 2, maxP].map(v => {
+    const yy = H - B - (v / maxP) * (H - T - B);
+    return `<path class="grid" d="M${L} ${yy.toFixed(1)}H${W - R}"/><text x="${L - 7}" y="${(yy + 4).toFixed(1)}" text-anchor="end">${(v * 100).toFixed(0)}%</text>`;
+  }).join('');
+  const top = [...probs].map((p, c) => ({c, p})).filter(x => x.c > 0).sort((a, b) => b.p - a.p).slice(0, 4);
+  const topText = top.map(({c, p}) => {
+    const dens = continuedFractionDenoms(c, preset.q, preset.n);
+    return `c=${c} (${(p * 100).toFixed(1)}%, CF→${dens.length ? dens.join('/') : '—'})`;
+  }).join(' · ');
+  const explain = exact
+    ? tr(`r = ${preset.r} 整除 Q = ${preset.q}：所有振幅精确集中在 ${preset.r} 个等高锐峰（各 ${(100 / preset.r).toFixed(1)}%），旁瓣完全抵消为零。`,
+         `r = ${preset.r} divides Q = ${preset.q}: all probability concentrates into ${preset.r} sharp peaks (${(100 / preset.r).toFixed(1)}% each) with zero side-lobe leakage.`)
+    : tr(`r = ${preset.r} 不整除 Q = ${preset.q}：等差数列被截断，主峰落在最接近 s·Q/r 的整数处，周围出现对称旁瓣；连分数仍能从近峰恢复 r = ${preset.r} 的因子或本身。`,
+         `r = ${preset.r} does not divide Q = ${preset.q}: truncating the arithmetic progression leaks side lobes around the nearest integers to s·Q/r, yet continued fractions still extract denominators dividing r = ${preset.r}.`);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(tr(`Q=${preset.q}、r=${preset.r} 的精确 QFT 测量概率谱`, `Exact QFT probability spectrum for Q=${preset.q}, r=${preset.r}`))}">
+    ${yTicks}<path class="axis" d="M${L} ${T}V${H - B}H${W - R}"/>${ticks}${bars}
+    <text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${e(tr(`测量输出 c ∈ [0, ${preset.q - 1}]（频率估计 c / ${preset.q} ≈ s / ${preset.r}）`, `Measured output c ∈ [0, ${preset.q - 1}] (phase estimate c / ${preset.q} ≈ s / ${preset.r})`))}</text>
+  </svg>
+  <p class="qft-summary"><strong>${e(tr('主要非零峰与连分数分母：', 'Top nonzero peaks & CF denominators: '))}</strong><code>${e(topText)}</code></p>
+  <p class="figure-note">${e(explain)}</p>`;
+}
+
+function qftSpectrumFigure() {
+  const first = QFT_PRESETS[1]; // Default to N=21 (r=6 ∤ 64) so readers immediately see near-peaks + side lobes!
+  return `<p class="figure-title">${e(tr('精确 QFT 测量概率谱（Q = 64）：点击切换整数对照“整除锐峰”与“非整除旁瓣”', 'Exact QFT Measurement Probability Spectrum (Q = 64): Compare Exact Peaks vs. Side-Lobe Leakage'))}</p>
+  <div class="qft-controls" role="group" aria-label="${e(tr('切换 QFT 频谱预设', 'Switch QFT spectrum preset'))}">
+    ${QFT_PRESETS.map(p => `<button type="button" class="qft-btn${p.id === first.id ? ' active' : ''}" data-qft-preset="${p.id}">${e(isEn() ? p.labelEn : p.labelZh)}</button>`).join('')}
+  </div>
+  <div data-qft-body>${renderQftSpectrumInner(first)}</div>`;
+}
+
+function bindQftSpectrum(root) {
+  const buttons = [...root.querySelectorAll('[data-qft-preset]')];
+  const body = root.querySelector('[data-qft-body]');
+  if (!buttons.length || !body) return;
+  buttons.forEach(btn => btn.addEventListener('click', () => {
+    const preset = QFT_PRESETS.find(p => p.id === btn.dataset.qftPreset);
+    if (!preset) return;
+    buttons.forEach(b => b.classList.toggle('active', b === btn));
+    body.innerHTML = renderQftSpectrumInner(preset);
+  }));
+}
+
+function quantumTradeoffsFigure() {
+  const rows = isEn() ? [
+    {label: 'Gidney–Ekerå (2019/2021)', qubits: 20_000_000, text: '~20M phys. qubits · ~8 hours', sub: 'Surface code, 10⁻³ gate error, 1 μs cycle', color: 'var(--fig-5)'},
+    {label: 'Gidney (2025)', qubits: 950_000, text: '<1M phys. qubits · <1 week', sub: 'Yoked surface code + magic state cultivation + RNS approx.', color: 'var(--fig-1)'},
+    {label: 'Pinnacle qLDPC (2026)', qubits: 100_000, text: '<100k–120k phys. qubits · ~1 month', sub: 'qLDPC code (deg-8 connectivity), 10⁻³ gate error', color: 'var(--fig-3)'},
+    {label: 'Alice & Bob Cat (2026)', qubits: 45_000, text: '~22.6k–45k cat qubits · ~3.14 days', sub: 'Biased-noise cat qubits (phase-flip 5×10⁻⁴ assumption)', color: 'var(--fig-4)'},
+    {label: 'Reconfigurable Atoms (2026)', qubits: 26_000, text: '~10k–26k+ atoms · weeks–months', sub: 'Neutral atoms w/ nonlocal shuttling (longer runtime tradeoff)', color: 'var(--fig-2)'},
+  ] : [
+    {label: 'Gidney–Ekerå（2019/2021）', qubits: 20_000_000, text: '约 2,000 万物理比特 · 约 8 小时', sub: '表面码，10⁻³ 门错误率，1 μs 周期', color: 'var(--fig-5)'},
+    {label: 'Gidney（2025）', qubits: 950_000, text: '不到 100 万物理比特 · 不到 1 周', sub: 'yoked 表面码 + 魔态培育 + 近似剩余算术', color: 'var(--fig-1)'},
+    {label: 'Pinnacle qLDPC（2026）', qubits: 100_000, text: '约 10 万–12 万物理比特 · 约 1 个月', sub: '高码率 qLDPC 码（需非近邻 8 度连接）', color: 'var(--fig-3)'},
+    {label: 'Alice & Bob 猫态（2026）', qubits: 45_000, text: '约 2.3 万–4.5 万物理比特 · 约 3.14 天', sub: '偏置噪声猫态量子比特（强抑制比特翻转假设）', color: 'var(--fig-4)'},
+    {label: '可重排中性原子（2026）', qubits: 26_000, text: '约 1 万–数万原子 · 数周至数月', sub: '中性原子非局域搬运（以更长运行时间换取更少比特）', color: 'var(--fig-2)'},
+  ];
+  const W = 720, L = 196, R = 16, top = 16, rowH = 44, H = top + rows.length * rowH + 34;
+  const minLog = 4, maxLog = 7.6; // 10^4 to ~4×10^7
+  const scale = q => ((Math.log10(q) - minLog) / (maxLog - minLog)) * (W - L - R - 180);
+  const grid = [4, 5, 6, 7].map(exp => {
+    const x = L + ((exp - minLog) / (maxLog - minLog)) * (W - L - R - 180);
+    const lbl = exp === 4 ? '10⁴' : exp === 5 ? '10⁵' : exp === 6 ? '10⁶' : '10⁷';
+    return `<path class="grid" d="M${x.toFixed(1)} ${top - 4}V${H - 28}"/><text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle">${lbl}</text>`;
+  }).join('');
+  const bars = rows.map((row, i) => {
+    const y = top + i * rowH, bw = Math.max(12, scale(row.qubits));
+    return `<text x="${L - 10}" y="${y + 15}" text-anchor="end" class="dg-t">${e(row.label)}</text>`
+      + `<rect x="${L}" y="${y + 3}" width="${bw.toFixed(1)}" height="15" rx="3.5" fill="${row.color}" opacity="0.9"/>`
+      + `<text x="${(L + bw + 7).toFixed(1)}" y="${y + 15}" class="dg-t">${e(row.text)}</text>`
+      + `<text x="${L}" y="${y + 33}" class="dg-s">${e(row.sub)}</text>`;
+  }).join('');
+  return `<p class="figure-title">${e(tr('RSA-2048 容错量子分解设计估算演化（对数横轴：物理量子比特数，含硬件假设）', 'Evolution of RSA-2048 Fault-Tolerant Quantum Resource Estimates (log₁₀ physical qubits)'))}</p>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(tr('对数横轴条形图比较 2019 至 2026 年五份 RSA-2048 容错量子资源设计估算，并标明纠错码、连接度与运行时间前提', 'Log-scale bar chart comparing five RSA-2048 fault-tolerant resource estimates from 2019 to 2026'))}">
+    ${grid}<path class="axis" d="M${L} ${top - 4}V${H - 28}H${W - R}"/>${bars}
+  </svg>
+  <p class="figure-note">${e(tr('横轴为物理量子比特的对数刻度。各估算依赖截然不同的纠错码、连接拓扑与物理错误假设，均属架构论文估算而非建成硬件。2026 年公开纠错硬件仍处于几十个逻辑比特量级。', 'Log₁₀ scale of physical qubits. Each estimate assumes different QEC codes, connectivity, noise models, and runtimes; none is a hardware demonstration. Publicly demonstrated fault-tolerant machines in 2026 remain at the tens-of-logical-qubits scale.'))}</p>`;
+}
+
 const figures = {
   'factorization-experiment-map': () => `<a class="experiment-map-link" href="assets/factorization-experiment-map.svg" target="_blank" rel="noopener noreferrer">
     <img src="assets/factorization-experiment-map.svg" alt="${e(tr('六条整数分解实验方向，按研究对象、已有结果和待验证问题排列。下表逐项说明并链接到相关章节。', 'Six integer-factorization experimental directions organized by target, verified results, and open questions.'))}">
@@ -1105,8 +1255,10 @@ const figures = {
   'factoring-math-map': factoringMathMapFigure,
   'cogentic-constant-breakdown': cogenticBreakdownFigure,
   'coppersmith-sublattice-curve': coppersmithSublatticeFigure,
+  'qft-interference-spectrum': qftSpectrumFigure,
+  'quantum-factoring-tradeoffs': quantumTradeoffsFigure,
 };
-const figureBehaviour = {'crypto-map': bindCryptoMap, 'factoring-math-map': bindCryptoMap};
+const figureBehaviour = {'crypto-map': bindCryptoMap, 'factoring-math-map': bindCryptoMap, 'qft-interference-spectrum': bindQftSpectrum};
 
 /** Draw the figures a chapter refers to (```figure <id>``` in its Markdown). */
 export function renderFigures(root, data) {

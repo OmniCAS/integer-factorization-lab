@@ -701,6 +701,24 @@ button.button[type="submit"] { background: var(--accent); border-color: var(--ac
 .figure svg .record-step { stroke: var(--fig-1); stroke-width: 2; fill: none; }
 .figure svg .record-dot { fill: var(--fig-1); stroke: var(--surface); stroke-width: 1.5; }
 .figure svg .record-label { fill: var(--text); font-size: 11.5px; }
+.qft-controls { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.qft-btn {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12.5px;
+  font-family: var(--mono);
+  cursor: pointer;
+}
+.qft-btn:hover { border-color: var(--accent); color: var(--accent); }
+.qft-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.qft-summary { margin: 8px 0 0; font-size: 13px; color: var(--text); line-height: 1.55; }
 /* The cryptography map keeps a readable size and scrolls sideways on narrow screens. */
 .map-scroll { overflow-x: auto; }
 .map-scroll svg.crypto-map { min-width: 800px; }

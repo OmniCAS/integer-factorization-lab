@@ -83,7 +83,7 @@ test('目录列出全部章节，正文各章连续编号，附录用字母',asy
   assert.deepEqual(numbered,numbered.map((_,i)=>String(i+1)));
   assert.deepEqual(model.chapters.filter(c=>c.appendix).map(c=>c.number).slice(0,3),['A','B','C']);
   assert.equal(main.querySelectorAll('.kmap-track').length,4);
-  assert.equal(main.querySelectorAll('.kmap-engine').length,5);
+  assert.equal(main.querySelectorAll('.kmap-engine').length,6);
   assert.equal(main.querySelector('.book-toc'),null,'knowledge map is full-width without duplicate left TOC');
   for(const chapter of model.chapters)assert.ok(body.querySelector(`a[href="${chapter.href}"]`),chapter.href);
  }finally{f.close();}

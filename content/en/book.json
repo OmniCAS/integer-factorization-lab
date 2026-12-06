@@ -79,6 +79,7 @@
         {"kind": "article", "ref": "complexity-bqp", "title": "BQP: Bounded-Error Quantum Polynomial Time"},
         {"kind": "article", "ref": "openai-complexity-progress", "title": "OpenAI Complexity Research and the P=BQP Claim"},
         {"kind": "article", "ref": "quantum-factoring", "title": "Quantum factoring: from order finding to resources"},
+        {"kind": "article", "ref": "quantum-algorithms", "title": "Quantum Algorithms Panorama: QFT, Hidden Subgroups & Limits"},
         {"kind": "guide", "ref": "shor", "title": "Shor’s Quantum Algorithm"},
         {"kind": "guide", "ref": "regev", "title": "Regev’s Multi-Dimensional Quantum Algorithm"},
         {"kind": "article", "ref": "quantum-simulation", "title": "Classical Simulation: Costs and Open Limits"},

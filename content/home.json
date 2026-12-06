@@ -45,6 +45,17 @@
   "doorsTitle": "从不同视角切入",
   "doors": [
     {
+      "href": "#/read/quantum-algorithms",
+      "title": "量子算法专题：QFT、隐藏子群与分解",
+      "text": "从 BQP、QFT 干涉频谱、Shor/Regev 与 Hallgren 类群到低比特量子数域筛和容错资源账本。",
+      "chapters": [
+        "article:complexity-bqp",
+        "article:quantum-algorithms",
+        "guide:shor",
+        "guide:regev"
+      ]
+    },
+    {
       "href": "#/read/complexity-p",
       "title": "P、BQP 与复杂性进展",
       "text": "分别理解经典与量子多项式时间，核查 OpenAI 最新消息与研究。",

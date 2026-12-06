@@ -238,6 +238,13 @@
       "reviewedAt": "2026-12-04"
     },
     {
+      "id": "quantum-algorithms",
+      "title": "量子算法全景：QFT、隐藏子群与分解中的量子加速边界",
+      "path": "docs/book/quantum-algorithms.md",
+      "summary": "统一梳理半经典 QFT、交换群隐藏子群（Shor / 离散对数 / Hallgren Pell 方程 / Regev）、Grover 与低比特量子数域筛（BBM17）、容错资源演化与 NISQ/QAOA 边界。",
+      "reviewedAt": "2026-12-06"
+    },
+    {
       "id": "complexity-p",
       "title": "P：经典多项式时间",
       "path": "docs/book/complexity-p.md",
