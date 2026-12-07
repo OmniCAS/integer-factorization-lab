@@ -225,3 +225,23 @@ test('切换到不同整数的历史作业后不保留原题库样例的身份�
   assert.ok(!f.document.querySelector('#lab-problem-context').textContent.includes(sample.title));assertIdle(f);
  }finally{f.close();}
 });
+
+test('随机出题视图即时生成题目，载入实验页时带完整的N，不创建作业或Worker',async()=>{
+ const page=await browser('#/competitions?view=random&k=2&min=10&max=10&count=3&seed=wired');let href,n;
+ try{
+  await until(()=>page.document.querySelectorAll('.gen-problem').length===3);
+  assert.deepEqual([...page.document.querySelectorAll('.problem-views a')].map(a=>a.classList.contains('selected')),[false,false,true]);
+  assert.equal(page.document.querySelector('h1').textContent,'随机出题');assert.equal(page.document.querySelector('form[data-filter]'),null);
+  const card=page.document.querySelector('.gen-problem');n=card.dataset.n;href=card.querySelector('a[href^="#/lab"]').getAttribute('href');
+  const factors=[...card.querySelectorAll('.gen-answer li code')].map(x=>BigInt(x.textContent));
+  assert.equal(factors.length,2);assert.ok(factors.every(p=>String(p).length===10));assert.equal(String(factors[0]*factors[1]),n);
+  assert.equal(lib.parseRoute(href).params.get('n'),n);assertIdle(page);
+ }finally{page.close();}
+ const lab=await browser(href);
+ try{assert.equal(lab.document.querySelector('#lab-n').value,n);assertIdle(lab);}finally{lab.close();}
+ const catalog=await browser('#/competitions');
+ try{
+  const tabs=[...catalog.document.querySelectorAll('.problem-views a')];assert.equal(tabs.length,3);
+  assert.equal(tabs[2].getAttribute('href'),'#/competitions?view=random');assert.equal(catalog.document.querySelector('[data-gen]'),null);assertIdle(catalog);
+ }finally{catalog.close();}
+});

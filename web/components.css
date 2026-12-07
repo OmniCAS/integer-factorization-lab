@@ -487,6 +487,27 @@ input[type=search]{width:100%;min-width:200px}
 .problem-views{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 18px}
 .problem-views a{padding:12px 18px;border:1px solid var(--line);font-size:14px}
 .problem-views .selected{color:var(--white);background:var(--green);border-color:var(--green)}
+/* Random problems (#/competitions?view=random): problem-gen.js */
+.gen-form input[type=number]{width:108px}
+.gen-form .gen-seed input{width:150px;font-family:var(--mono)}
+.gen-note{max-width:86ch;margin:4px 0 6px;line-height:1.75}
+.gen-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.gen-toolbar .result-count{margin:14px 0}
+.gen-toolbar .text-button,.gen-actions .text-button{font-size:13px;font-weight:600;cursor:pointer}
+.gen-list{display:grid;gap:14px}
+.gen-problem{padding:18px 22px;border:1px solid var(--line);border-radius:10px;background:var(--white);min-width:0}
+.gen-problem header{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.gen-problem h3{margin:0;font-size:15px}
+.gen-n{margin:14px 0 8px;font-family:var(--mono);font-size:14px;line-height:1.7;overflow-wrap:anywhere;word-break:break-all}
+.gen-n code,.gen-answer code{font-family:inherit;font-size:inherit;background:none;border:0;padding:0;color:var(--ink);overflow-wrap:anywhere}
+.gen-n-label{color:var(--muted)}
+.gen-actions{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap}
+.gen-actions .text-button{padding:4px 0}
+.gen-answer{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.gen-answer summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--green)}
+.gen-answer ol{margin:10px 0 6px;padding-left:24px;font-family:var(--mono);font-size:13px;line-height:1.7;word-break:break-all}
+.gen-answer li .quiet{font-family:var(--sans,inherit);margin-left:8px;white-space:nowrap}
+.gen-answer p,.gen-unknown{margin:10px 0 0}
 .numeric-problems{margin:25px 0}
 .numeric-problem-list{display:grid;gap:18px}
 .problem-instance{padding:24px;border:1px solid var(--line);background:var(--white);min-width:0}

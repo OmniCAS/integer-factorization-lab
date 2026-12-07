@@ -1,5 +1,7 @@
 import {escapeHTML as e,routeURL,filterCompetitions,searchMatch} from './lib.js';
 import {tr,isEn} from './i18n.js';
+// The random view of the problem bank; passed on so that app.js has one door to the library.
+export {randomProblemsHTML,bindRandomProblems} from './problem-gen.js';
 
 export const lifecycleLabels={active:'官方标示进行中',upcoming:'尚未开始',ended:'本届已结束',standing:'常设练习／挑战',research:'科研协作',archived:'历史赛题',unverified:'状态待确认'};
 export const taskModelLabels={general:'单个整数分解',structured:'结构／附加条件',primality:'素性验证'};

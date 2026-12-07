@@ -21,6 +21,8 @@
 
 `#/` 首页，`#/contents` 目录，`#/part/<id>` 部分，`#/algorithm/<id>` 算法章，`#/read/<id>` 文章章，`#/lab` 实验，`#/competitions` 与 `#/competition/<id>` 题库，`#/algorithms` 方法索引，`#/sources` 出处，`#/code` 源码，`#/search` 搜索。筛选条件写在网址里：输入时 replaceState，提交时 pushState。已经分享出去的 `#/algorithm/…`、`#/read/…`、`#/lab?…` 链接保持有效。
 
+题库的随机出题视图是 `#/competitions?view=random`（`web/problem-gen.js`）：出题方式、素因子个数、大小范围、题数和种子都在网址里，同一个网址总是得到同一批题；没有种子的网址会被补上一个。题目由浏览器即时生成，不进 `content/problem-library.json`。
+
 ## 视觉
 
 设计变量在 `web/style.css` 开头，与 OmniCAS 其他书式站点一致：暖纸色底、墨色正文、深青绿的强调色、铜色只用于提示；标题用衬线体，正文用系统无衬线体；有浅色与深色两套。`web/components.css` 是实验页、题库、实验记录等组件的样式，颜色全部取自这些变量。
