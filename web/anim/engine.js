@@ -120,9 +120,10 @@ export class Scene {
   /** Index of the frame being built. */
   get k() { return this.caps.length - 1; }
   add(...parts) { this.parts.push(...parts.flat(Infinity).filter(Boolean)); return this; }
-  /** `input`: one line naming the demo's input, shown above the picture. */
-  done({input = ''} = {}) {
-    return {w: this.w, h: this.h, svg: this.parts.join(''), captions: this.caps, input};
+  /** `input`: one line naming the demo's input, shown above the picture. `title` and `lead`
+   *  (a string or a list of paragraphs) introduce the scene when a page has several. */
+  done({input = '', title = '', lead = ''} = {}) {
+    return {w: this.w, h: this.h, svg: this.parts.join(''), captions: this.caps, input, title, lead: [].concat(lead).filter(Boolean)};
   }
 }
 
@@ -131,7 +132,9 @@ export class Scene {
 export function figureHTML(id, scene) {
   const n = scene.captions.length;
   const button = (key, label, title) => `<button type="button" class="button secondary stepper-btn" data-anim-${key} title="${esc(title)}" aria-label="${esc(title)}">${label}</button>`;
-  return `<figure class="algo-diagram algo-anim" data-anim="${esc(id)}" data-frame="0">`
+  return (scene.title ? `<h3 class="anim-title">${esc(scene.title)}</h3>` : '')
+    + (scene.lead || []).map(paragraph => `<p class="anim-lead">${esc(paragraph)}</p>`).join('')
+    + `<figure class="algo-diagram algo-anim" data-anim="${esc(id)}" data-frame="0">`
     + (scene.input ? `<p class="anim-input"><span>${esc(T('演示输入', 'Demo input'))}</span>${esc(scene.input)}</p>` : '')
     + `<svg viewBox="0 0 ${scene.w} ${scene.h}" role="img" aria-label="${esc(T('算法动画', 'Algorithm animation'))}"><defs><marker id="an-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="currentColor"/></marker></defs>${scene.svg}</svg>`
     + `<p class="anim-caption" data-anim-caption aria-live="polite">${esc(scene.captions[0] || '')}</p>`

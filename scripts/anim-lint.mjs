@@ -37,7 +37,7 @@ export function lintScene(scene) {
   const issues = [], n = scene.captions.length;
   if (n < 4) issues.push(`only ${n} frames`);
   scene.captions.forEach((caption, k) => { if (!String(caption).trim()) issues.push(`frame ${k}: empty caption`); });
-  const all = scene.svg + scene.captions.join('\n') + scene.input;
+  const all = scene.svg + scene.captions.join('\n') + scene.input + (scene.title || '') + (scene.lead || []).join('\n');
   for (const bad of ['undefined', 'NaN', '[object', 'null']) if (all.includes(bad)) issues.push(`output contains "${bad}"`);
   let doc;
   try {
@@ -96,18 +96,20 @@ export function lintScene(scene) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const {animationIds, buildAnimation} = await import('../web/anim/index.js');
+  const {animationIds, buildAnimations} = await import('../web/anim/index.js');
   const {setLang} = await import('../web/i18n.js');
   const wanted = process.argv.slice(2), ids = wanted.length ? wanted : animationIds();
   let failed = 0;
   for (const lang of ['zh', 'en']) {
     setLang(lang, {persist: false, emit: false});
     for (const id of ids) {
-      const scene = buildAnimation(id);
-      if (!scene) { console.log(`${id}: no animation registered`); failed++; continue; }
-      const issues = lintScene(scene);
-      console.log(`${id} [${lang}] ${scene.captions.length} frames${issues.length ? '' : ' ok'}`);
-      for (const issue of issues) { console.log(`  - ${issue}`); failed++; }
+      const scenes = buildAnimations(id);
+      if (!scenes.length) { console.log(`${id}: no animation registered`); failed++; continue; }
+      scenes.forEach((scene, i) => {
+        const issues = lintScene(scene);
+        console.log(`${id}${scenes.length > 1 ? `#${i + 1}` : ''} [${lang}] ${scene.captions.length} frames${issues.length ? '' : ' ok'}`);
+        for (const issue of issues) { console.log(`  - ${issue}`); failed++; }
+      });
     }
   }
   process.exitCode = failed ? 1 : 0;

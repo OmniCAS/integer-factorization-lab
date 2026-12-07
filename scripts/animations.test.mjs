@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {JSDOM} from 'jsdom';
-import {animationIds, buildAnimation, animationHTML, bindAnimations} from '../web/anim/index.js';
+import {animationIds, buildAnimations, animationHTML, bindAnimations} from '../web/anim/index.js';
 import {lll, modpow, isqrt, iroot, order} from '../web/anim/math.js';
 import {setLang} from '../web/i18n.js';
 import {bookModel, guideHTML} from '../web/book.js';
@@ -23,7 +23,7 @@ for (const lang of ['zh', 'en']) {
   test(`animations build and pass the layout checks (${lang})`, () => {
     setLang(lang, {persist: false, emit: false});
     try {
-      for (const id of animationIds()) assert.deepEqual(lintScene(buildAnimation(id)), [], `${id} [${lang}]`);
+      for (const id of animationIds()) buildAnimations(id).forEach((scene, i) => assert.deepEqual(lintScene(scene), [], `${id}#${i + 1} [${lang}]`));
     } finally {
       setLang('zh', {persist: false, emit: false});
     }

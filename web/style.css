@@ -992,6 +992,9 @@ button.button[type="submit"] { background: var(--accent); border-color: var(--ac
 .algo-diagram .dg-node-2 { fill: var(--accent-2); }
 
 /* ---------- algorithm animations (web/anim/engine.js) ---------- */
+.anim-title { margin: 26px 0 6px; font-size: 16px; }
+.anim-title:first-child { margin-top: 0; }
+.anim-lead { margin: 0 0 10px; color: var(--text); font-size: 14.5px; line-height: 1.7; }
 .anim-input { margin: 0 0 10px; font-family: var(--mono); font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
 .anim-input span { margin-right: 10px; font-family: var(--sans); font-size: 12px; color: var(--muted); }
 .anim-caption { min-height: 3.2em; margin: 10px 0 8px; color: var(--text); font-size: 14px; line-height: 1.6; }
@@ -1053,9 +1056,18 @@ button.button[type="submit"] { background: var(--accent); border-color: var(--ac
 .algo-anim .an-row > rect { fill: transparent; transition: fill 0.3s ease; }
 .algo-anim .an-row.an-hi > rect, .algo-anim .an-row.st-ok > rect { fill: var(--accent-soft); }
 .algo-anim .an-row.st-hit > rect { fill: var(--accent-2-soft); }
+.algo-anim .an-g-cell { fill: var(--surface-2); stroke: var(--edge); stroke-width: 1; transition: fill 0.3s ease, stroke 0.3s ease, opacity 0.3s ease; }
+.algo-anim .an-g-cell.st-void { fill: none; stroke-dasharray: 3 3; opacity: 0.5; }
+.algo-anim .an-g-cell.st-r { fill: var(--accent-2-soft); stroke: var(--accent-2); }
+.algo-anim .an-g-cell.st-both { fill: var(--accent); stroke: var(--accent); }
+.algo-anim .an-g-cell.st-out { opacity: 0.3; }
+.algo-anim .an-tip { fill: var(--accent); }
 .algo-anim .an-bar { fill: var(--fig-5); transition: fill 0.3s ease, opacity 0.4s ease; }
 .algo-anim .an-bar.st-ok, .algo-anim .an-bar.accent { fill: var(--accent); }
 .algo-anim .an-bar.st-hit, .algo-anim .an-bar.warn { fill: var(--accent-2); }
+.algo-anim .an-heat { fill: var(--accent); stroke: none; transition: opacity 0.4s ease; }
+.algo-anim .an-heat.zero { fill: none; stroke: var(--line); stroke-width: 1; }
+.algo-anim .an-heat.warn { fill: var(--accent-2); }
 @media (prefers-reduced-motion: reduce) {
   .algo-anim svg * { transition: none !important; }
 }
