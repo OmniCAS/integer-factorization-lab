@@ -72,7 +72,7 @@ for (const lang of ['zh', 'en']) {
       assert.ok(section, `${id}: section`);
       assert.equal(section.querySelectorAll('h3').length, guide.explain.length, `${id}: block titles`);
       assert.equal(section.querySelectorAll('figure.guide-figure svg').length, figuresOf(guide).length, `${id}: figures`);
-      assert.doesNotMatch(section.textContent, /\$|\^\(|\*\*/, `${id}: markup left in the text`);
+      assert.doesNotMatch(section.textContent, /\$|\^|\*\*|_[A-Za-z{]/, `${id}: markup left in the text`);
       for (const link of section.querySelectorAll('a[href^="#/"]')) {
         const [, head, ref] = link.getAttribute('href').split('?')[0].split('/');
         assert.ok(model.chapter(head === 'algorithm' ? 'guide' : 'article', ref), `${id}: link ${link.getAttribute('href')}`);
