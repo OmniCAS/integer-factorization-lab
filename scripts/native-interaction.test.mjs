@@ -9,7 +9,7 @@ const engines=['rho','flint','primality','aks','ecm','pocklington'].map(id=>({id
 function job(status='running'){
  return {id:'same-job',n:'51',algorithm:'rho',workers:1,seed:'3',status,attempt:0,limits:{seconds:2,operations:0},algorithm_params:{},created_at:'2026-11-28T00:00:00Z',result:{kind:'factorization',status:'partial',n:'51',factors:[{value:'3',exponent:1,primality:'unknown',discovery_wall_seconds:.7,primality_wall_seconds:null}],remaining:['17'],verified_product:true,factorization_complete:false}};
 }
-function fixture(t,{authenticated=true,initialJob=null,onRequest=()=>{}}={}){
+function fixture(t,{authenticated=true,initialJob=null,onRequest=()=>{},onSession}={}){
  const dom=new JSDOM('<form id="lab-form"><input name="n" value="51"><select name="method"><option value="rho">rho</option><option value="flint">flint</option></select><select name="mode"><option value="continuous">continuous</option><option value="bounded">bounded</option></select><input name="budget" value="0"><input name="seconds" value="0"><input name="seed" value="3"></form><div id="native-panel"></div><h2 id="title"></h2><div id="result"></div><button id="run"></button><button id="stop"></button>',{url:'https://int-fac.lookeng.cn/#/lab'});
  const previous=new Map();for(const [key,value] of Object.entries({document:dom.window.document,FormData:dom.window.FormData,location:dom.window.location})){previous.set(key,Object.getOwnPropertyDescriptor(globalThis,key));Object.defineProperty(globalThis,key,{value,writable:true,configurable:true});}
  const calls=[];let model=initialJob,loggedIn=authenticated;
@@ -18,7 +18,6 @@ function fixture(t,{authenticated=true,initialJob=null,onRequest=()=>{}}={}){
   const path=String(url).replace('/api/native',''),method=options.method||'GET',body=options.body?JSON.parse(options.body):undefined;
   calls.push({path,method,body});const custom=onRequest({path,method,body,calls});if(custom!==undefined)return await custom;
   if(path==='/auth/session')return response({authenticated:loggedIn,csrf_token:loggedIn?'fake-test-csrf':null});
-  if(path==='/auth/login'){loggedIn=true;return response({authenticated:true});}
   if(path==='/status')return response({cpu_count:2,supported_engines:engines});
   if(path==='/jobs'&&method==='GET')return response({jobs:model?[model]:[]});
   if(path==='/jobs'&&method==='POST'){model={...job('queued'),...body,result:{n:body.n,kind:'factorization',status:'partial',factors:[],remaining:[body.n],verified_product:true,factorization_complete:false}};return response({job:model});}
@@ -29,31 +28,41 @@ function fixture(t,{authenticated=true,initialJob=null,onRequest=()=>{}}={}){
   throw Error(`Unexpected test request ${method} ${path}`);
  };
  const document=dom.window.document,form=document.querySelector('#lab-form');
- const controller=bindNative({form,result:document.querySelector('#result'),title:document.querySelector('#title'),runButton:document.querySelector('#run'),stopButton:document.querySelector('#stop'),onJobSelected:chosen=>{form.elements.n.value=chosen.n;form.elements.method.value=chosen.algorithm;form.elements.seed.value=chosen.seed;form.elements.mode.value='bounded';form.elements.seconds.value=chosen.limits.seconds;form.elements.budget.value=chosen.limits.operations;}});
+ const controller=bindNative({form,onSession,result:document.querySelector('#result'),title:document.querySelector('#title'),runButton:document.querySelector('#run'),stopButton:document.querySelector('#stop'),onJobSelected:chosen=>{form.elements.n.value=chosen.n;form.elements.method.value=chosen.algorithm;form.elements.seed.value=chosen.seed;form.elements.mode.value='bounded';form.elements.seconds.value=chosen.limits.seconds;form.elements.budget.value=chosen.limits.operations;}});
  t.after(()=>{controller.dispose();dom.window.close();for(const [key,descriptor]of previous){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}});
  controller.activate();return {dom,document,form,controller,calls};
 }
 
-test('未登录时提交走访客小预算试算，双击只建一个；登录后提交建自己的长任务',async t=>{
+test('未登录时提交走访客试算，双击只建一个；面板里没有登录表单，只有去登录页的链接',async t=>{
  const guest=({path,method,body})=>{
   if(path==='/guest/jobs'&&method==='POST')return response({job:{...job('queued'),id:'guest-job',n:body.n,workers:body.workers,limits:body.limits},guest_token:'test-guest-token',guest_limits:{seconds:5,workers:1,max_digits:500}});
   if(path==='/guest/jobs/guest-job')return response({job:{...job('partial'),id:'guest-job'}});
   if(path.startsWith('/guest/jobs/guest-job/events'))return response({events:[],next_cursor:0});
  };
- const f=fixture(t,{authenticated:false,onRequest:guest});
+ const sessions=[],f=fixture(t,{authenticated:false,onRequest:guest,onSession:x=>sessions.push(x)});
  await until(()=>/访客/.test(f.document.querySelector('.native-status').textContent));
+ assert.deepEqual(sessions.at(-1),{available:true,authenticated:false,name:null});
  const input={n:'8051',method:'rho',mode:'continuous'};await Promise.all([f.controller.submit(input),f.controller.submit(input)]);
  const trials=f.calls.filter(x=>x.method==='POST'&&x.path==='/guest/jobs');
  assert.equal(trials.length,1);assert.equal(trials[0].body.n,'8051');assert.equal(trials[0].body.workers,1);assert.ok(trials[0].body.limits.seconds>0&&trials[0].body.limits.seconds<=5);
  assert.equal(f.calls.filter(x=>x.method==='POST'&&x.path==='/jobs').length,0);
- const login=f.document.querySelector('#native-login-form');assert.ok(login.hidden);
- f.document.querySelector('#native-toggle-login').dispatchEvent(new f.dom.window.Event('click',{bubbles:true}));assert.ok(!login.hidden);
- login.elements.username.value='test-account';login.elements.password.value='test-only-password';
- login.dispatchEvent(new f.dom.window.Event('submit',{bubbles:true,cancelable:true}));
+ const panel=f.document.querySelector('#native-panel');
+ assert.equal(panel.querySelector('form'),null);assert.equal(panel.querySelector('input[type=password]'),null);assert.equal(panel.querySelector('#native-logout'),null);
+ const link=panel.querySelector('#native-login-link');assert.ok(link);assert.ok(!panel.querySelector('#native-login-box').hidden);assert.ok(panel.querySelector('#native-authorized').hidden);
+ // The link takes the lab's current inputs along, so that signing in comes back to the same experiment.
+ link.dispatchEvent(new f.dom.window.Event('click',{bubbles:true,cancelable:true}));
+ const target=new URLSearchParams(link.getAttribute('href').split('?')[1]);
+ assert.ok(link.getAttribute('href').startsWith('#/login?'));assert.equal(target.get('next'),'#/lab?n=51&method=rho&mode=continuous&budget=0&seconds=0&seed=3');
+ assert.equal(f.calls.filter(x=>x.path.startsWith('/auth/')&&x.method!=='GET').length,0);
+});
+test('已登录时提交建自己的长任务，退出入口不在实验页',async t=>{
+ const sessions=[],f=fixture(t,{onSession:x=>sessions.push(x)});
  await until(()=>!f.document.querySelector('#native-authorized').hidden);await until(()=>!f.document.querySelector('#run').disabled);
- assert.equal(login.elements.password.value,'');
- await f.controller.submit(input);
+ assert.equal(sessions.at(-1).authenticated,true);assert.ok(f.document.querySelector('#native-login-box').hidden);
+ assert.equal(f.document.querySelector('#native-logout'),null);assert.ok(f.document.querySelector('#native-account-link').getAttribute('href').startsWith('#/login'));
+ await f.controller.submit({n:'8051',method:'rho',mode:'continuous'});
  const created=f.calls.filter(x=>x.method==='POST'&&x.path==='/jobs');assert.equal(created.length,1);assert.equal(created[0].body.n,'8051');assert.deepEqual(created[0].body.limits,{seconds:0,operations:0});
+ assert.equal(f.calls.filter(x=>x.path==='/guest/jobs').length,0);
 });
 test('修改算法和预算先停止原作业，再带覆盖参数继续同一个原N',async t=>{
  const f=fixture(t,{initialJob:job()});await until(()=>f.document.querySelector('[data-job]'));f.document.querySelector('[data-job]').click();await until(()=>f.document.querySelector('#native-continue'));

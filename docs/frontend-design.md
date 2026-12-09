@@ -19,11 +19,17 @@
 
 ## 网址
 
-`#/` 首页，`#/contents` 目录，`#/part/<id>` 部分，`#/algorithm/<id>` 算法章，`#/read/<id>` 文章章，`#/lab` 实验，`#/competitions` 与 `#/competition/<id>` 题库，`#/algorithms` 方法索引，`#/sources` 出处，`#/code` 源码，`#/search` 搜索。筛选条件写在网址里：输入时 replaceState，提交时 pushState。已经分享出去的 `#/algorithm/…`、`#/read/…`、`#/lab?…` 链接保持有效。
+`#/` 首页，`#/contents` 目录，`#/part/<id>` 部分，`#/algorithm/<id>` 算法章，`#/read/<id>` 文章章，`#/lab` 实验，`#/competitions` 与 `#/competition/<id>` 题库，`#/algorithms` 方法索引，`#/sources` 出处，`#/code` 源码，`#/search` 搜索，`#/login` 登录计算账号。筛选条件写在网址里：输入时 replaceState，提交时 pushState。已经分享出去的 `#/algorithm/…`、`#/read/…`、`#/lab?…` 链接保持有效。
 
 题库的随机出题视图是 `#/competitions?view=random`（`web/problem-gen.js`）：出题方式、素因子个数、大小范围、题数和种子都在网址里，同一个网址总是得到同一批题；没有种子的网址会被补上一个。题目由浏览器即时生成，不进 `content/problem-library.json`。
 
+只有在线实验需要账号，所以账号入口放在实验页标题右侧，不进全站顶栏。登录本身是独立的 `#/login` 页（`web/account.js`，导航上归在「在线实验」名下），入口带上回程地址 `next`（只接受本站 `#/…` 地址）。实验页不放登录表单。读页面不向计算服务发请求：入口只显示上次登录或退出留在本机的标记，真实会话由登录页和实验页去问。
+
 ## 视觉
+
+实验页自上而下只有一列：一张输入卡片，下面是整宽的结果。卡片内依次是整数（无边框的等宽大字，下方一行读数：位数与比特数）、填数的入口（题库下拉，选中即载入；2018 题目、余数、随机出题三个小标签）、运行一行（执行位置的两段开关、算法、运行与停止）、所选方法的一两句说明、折叠的计算设置、服务器状态一行。执行位置的开关背后仍是 `select#lab-execution`（表单和脚本都读它），只是不显示；`#lab-load-instance` 按钮同理保留作脚本入口。载入题库条目后的说明是卡片上方的一条窄提示。「怎样读结果」折叠在页尾。Ctrl/⌘+Enter 在整数框里直接运行。
+
+交互页（实验、题库筛选、登录）的表单控件、按钮、卡片在 `web/ui.css`，最后加载；`web/components.css` 是第一版留下的规则，同名规则以 `ui.css` 为准。带 `hidden` 属性的块如果另设了 `display`，要同时写 `[hidden]{display:none}`，否则隐藏不生效。
 
 设计变量在 `web/style.css` 开头，与 OmniCAS 其他书式站点一致：暖纸色底、墨色正文、深青绿的强调色、铜色只用于提示；标题用衬线体，正文用系统无衬线体；有浅色与深色两套。`web/components.css` 是实验页、题库、实验记录等组件的样式，颜色全部取自这些变量。
 

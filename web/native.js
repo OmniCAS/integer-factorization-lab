@@ -1,5 +1,8 @@
-import {escapeHTML as e} from './lib.js';
+import {escapeHTML as e,routeURL} from './lib.js';
 import {tr,isEn} from './i18n.js';
+import {loginURL} from './account.js';
+// The account page and the header entry; passed on so that app.js has one door to the server side.
+export {loginHTML,bindLogin,accountLinkHTML,loginURL,rememberAccount,recalledAccount} from './account.js';
 
 const API='/api/native';
 const engineLabels={flint:'FLINT原生自动分解',rho:'Pollard ρ · 多进程',ecm:'GMP-ECM · 多曲线',aks:'AKS · FLINT多进程',primality:'Miller–Rabin · 原生',pocklington:'Pocklington · 证书证明'};
@@ -62,14 +65,13 @@ function historyDisplay(r){
  return `<details class="native-factor-history"><summary>逐因子发现与验证记录（${r.factor_history.length}条）</summary><ol>${r.factor_history.map(f=>`<li><code>${e(f.value??f.candidate??'')}</code><small>${e(proofLabels[f.primality||f.candidate_primality]||f.type||'发现记录')}</small>${factorTiming(f)}</li>`).join('')}</ol></details>`;
 }
 const GUEST_MAX_SECONDS=5,GUEST_MAX_OPERATIONS=500000;
-export function bindNative({form,result,title,runButton,stopButton,onEngines,onJobSelected,onPrimeCandidate}){
+export function bindNative({form,result,title,runButton,stopButton,onEngines,onJobSelected,onPrimeCandidate,onSession}){
  const panel=document.querySelector('#native-panel');
- panel.innerHTML=`<div class="native-status" role="status">${e(tr('服务器端原生计算','Server Native Engine'))}</div><div id="native-login-box"><p class="note">${e(isEn()?`Guests can click “Run” directly for a free small-budget native trial (up to ${GUEST_MAX_SECONDS}s, 1 core, ≤ 500 digits). Sign in below for multi-core and long-running jobs.`:`未登录访客可直接点击「运行实验」免费体验小预算原生计算（单次上限 ${GUEST_MAX_SECONDS} 秒、1 核、500 位以内）。如需多核与持续长任务，请点击下方登录。`)}</p><div class="actions"><button class="button secondary" type="button" id="native-toggle-login" aria-expanded="false">${e(tr('登录计算账号','Sign in to compute account'))}</button></div><form id="native-login-form" hidden><label>${e(tr('账号','Username'))}<input name="username" type="text" autocomplete="username" required></label><label>${e(tr('密码','Password'))}<input name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">${e(tr('确认登录','Sign in'))}</button></form></div><div id="native-authorized" hidden><div class="native-controls"><label>${e(tr('计算核数','CPU Cores'))}<select id="native-workers"><option value="auto">${e(tr('自动使用可用逻辑核','Auto (available logical cores)'))}</option></select></label><button class="text-button" type="button" id="native-refresh">${e(tr('刷新任务','Refresh jobs'))}</button><button class="text-button" type="button" id="native-logout">${e(tr('退出计算账号','Sign out'))}</button></div><div id="native-ecm-parameters" hidden><label>ECM B1<input id="native-ecm-b1" type="text" inputmode="numeric" value="50000"></label><label>${e(tr('曲线数','Curves'))}<input id="native-ecm-curves" type="number" min="0" step="1" value="0"><small>${e(tr('0表示持续尝试不同曲线，直到找到因子或停止。','0 keeps trying curves until a factor is found or stopped.'))}</small></label></div><p class="quiet" id="native-capacity"></p><div id="native-jobs"></div></div><p class="note" id="native-message" hidden></p>`;
+ panel.innerHTML=`<div class="native-status" role="status">${e(tr('服务器端原生计算','Server Native Engine'))}</div><div id="native-login-box" class="native-guest"><a class="text-link" id="native-login-link" href="${e(loginURL('#/lab'))}">${e(tr('登录以使用多核与长任务 →','Sign in for multi-core and long jobs →'))}</a></div><div id="native-authorized" hidden><div class="native-controls"><label>${e(tr('计算核数','CPU Cores'))}<select id="native-workers"><option value="auto">${e(tr('自动使用可用逻辑核','Auto (available logical cores)'))}</option></select></label><button class="text-button" type="button" id="native-refresh">${e(tr('刷新任务','Refresh jobs'))}</button><a class="text-link" id="native-account-link" href="${e(loginURL('#/lab'))}">${e(tr('账号','Account'))}</a></div><div id="native-ecm-parameters" hidden><label>ECM B1<input id="native-ecm-b1" type="text" inputmode="numeric" value="50000"></label><label>${e(tr('曲线数','Curves'))}<input id="native-ecm-curves" type="number" min="0" step="1" value="0"><small>${e(tr('0表示持续尝试不同曲线，直到找到因子或停止。','0 keeps trying curves until a factor is found or stopped.'))}</small></label></div><p class="quiet" id="native-capacity"></p><div id="native-jobs"></div></div><p class="note" id="native-message" hidden></p>`;
  const status=panel.querySelector('.native-status'),loginBox=panel.querySelector('#native-login-box'),authorized=panel.querySelector('#native-authorized'),message=panel.querySelector('#native-message');
- const state={active:false,disposed:false,authenticated:false,csrf:null,guestToken:null,currentJob:null,timer:null,cursor:0,events:[],pending:null,status:null,method:null,revision:0,busy:false,logDrained:false,renderKey:null,pollToken:null};
+ const state={active:false,disposed:false,authenticated:false,csrf:null,guestToken:null,currentJob:null,timer:null,cursor:0,events:[],status:null,method:null,revision:0,busy:false,logDrained:false,renderKey:null,pollToken:null};
  const current=()=>state.active&&!state.disposed&&panel.isConnected;
  const showMessage=text=>{if(current()){message.textContent=text;message.hidden=!text;}};
- const invalidate=()=>{state.pending=null;};form.addEventListener('input',invalidate);panel.addEventListener('input',event=>{if(!event.target.closest('#native-login-form'))invalidate();});
  const inputs=()=>Object.fromEntries(new FormData(form));
  function options(input=inputs()){
   const registry=state.status?.supported_engines?.find(x=>x.id===input.method);
@@ -136,14 +138,14 @@ export function bindNative({form,result,title,runButton,stopButton,onEngines,onJ
     if(!current()||revision!==state.revision||encodeURIComponent(state.currentJob?.id)!==id)return;
     state.logDrained=(events.events||[]).length<200;state.cursor=events.next_cursor??state.cursor;state.events.push(...(events.events||[]));if(state.events.length>100)state.events=state.events.slice(-100);renderJob(detail.job);if(!active(detail.job)&&state.authenticated)await refreshJobs();
    }else if(state.authenticated)await refreshJobs();
-  }catch(error){if(current()&&revision===state.revision){if(error.status===401){state.authenticated=false;state.csrf=null;state.guestToken=null;loginBox.hidden=false;authorized.hidden=true;}showMessage(error.message);}}finally{if(state.pollToken===pollToken)state.pollToken=null;if(current()&&revision===state.revision)schedule();}
+  }catch(error){if(current()&&revision===state.revision){if(error.status===401){state.authenticated=false;state.csrf=null;state.guestToken=null;loginBox.hidden=false;authorized.hidden=true;onSession?.({available:true,authenticated:false});}showMessage(error.message);}}finally{if(state.pollToken===pollToken)state.pollToken=null;if(current()&&revision===state.revision)schedule();}
  }
  async function session(){
-  if(location.hostname!=='int-fac.lookeng.cn'){loginBox.hidden=false;authorized.hidden=true;status.textContent=tr('服务器端原生计算部署在正式域名 int-fac.lookeng.cn；本地预览可直接切换「本机浏览器」运行。','Server native engines run on int-fac.lookeng.cn; in local preview, switch Execution to “Browser” to run locally.');return;}
+  if(location.hostname!=='int-fac.lookeng.cn'){loginBox.hidden=true;authorized.hidden=true;status.textContent=tr('服务器端原生计算部署在正式域名 int-fac.lookeng.cn；本地预览可直接切换「本机浏览器」运行。','Server native engines run on int-fac.lookeng.cn; in local preview, switch Execution to “Browser” to run locally.');return;}
   const revision=state.revision;status.textContent=tr('正在连接服务器端原生计算…','Connecting to server native engine…');
   try{
-   const data=await request('/auth/session');if(!current()||revision!==state.revision)return;state.authenticated=Boolean(data.authenticated);state.csrf=data.csrf_token||null;loginBox.hidden=state.authenticated;authorized.hidden=!state.authenticated;
-   if(!state.authenticated){status.textContent=isEn()?`Guest trial ready (≤ ${GUEST_MAX_SECONDS}s, 1 core); sign in for multi-core jobs.`:`访客小预算体验已就绪（单次 ≤ ${GUEST_MAX_SECONDS} 秒、1 核）；登录可解锁多核长任务。`;return;}
+   const data=await request('/auth/session');if(!current()||revision!==state.revision)return;state.authenticated=Boolean(data.authenticated);state.csrf=data.csrf_token||null;loginBox.hidden=state.authenticated;authorized.hidden=!state.authenticated;onSession?.({available:true,authenticated:state.authenticated,name:data.username??data.user?.username??(typeof data.user==='string'?data.user:null)});
+   if(!state.authenticated){status.textContent=isEn()?`Guest trial ready: up to ${GUEST_MAX_SECONDS} s per run, 1 core, 500 digits.`:`访客试算已就绪：单次 ≤ ${GUEST_MAX_SECONDS} 秒、1 核、500 位以内。`;return;}
    const info=await request('/status');if(!current()||revision!==state.revision)return;state.status=info;status.textContent=isEn()?`Server native engine connected · ${info.cpu_count} logical cores`:`服务器端原生计算已连接 · ${info.cpu_count}个逻辑核`;
    const select=panel.querySelector('#native-workers'),selected=select.value;
    select.innerHTML=`<option value="auto">${e(tr('自动使用可用逻辑核','Auto (available logical cores)'))}</option>`+Array.from({length:info.cpu_count},(_,i)=>`<option value="${i+1}">${i+1} ${e(tr('核','cores'))}</option>`).join('');if([...select.options].some(x=>x.value===selected))select.value=selected;
@@ -165,15 +167,15 @@ export function bindNative({form,result,title,runButton,stopButton,onEngines,onJ
       const response=await request('/guest/jobs',{method:'POST',body:JSON.stringify(raw)});
       if(!current()||revision!==state.revision)return;
       state.guestToken=response.guest_token||null;acceptJob(response.job);
-      showMessage(`已按访客小预算（≤ ${GUEST_MAX_SECONDS} 秒、1 核）启动；登录后可解锁多核长任务。`);
+      showMessage(isEn()?`Started as a guest trial (up to ${GUEST_MAX_SECONDS} s, 1 core).`:`已按访客试算启动（≤ ${GUEST_MAX_SECONDS} 秒、1 核）。`);
       return;
      }catch(err){
-      if(err.status===404){state.pending=input;const lf=panel.querySelector('#native-login-form');if(lf)lf.hidden=false;title.textContent='请登录或切换浏览器模式';result.textContent='服务器尚未启用访客接口；你可以在左侧点击「登录计算账号」登录，或将执行位置切到「本机浏览器」直接运行。';showMessage('请登录计算账号，或切换本机浏览器模式。');return;}
+      if(err.status===404){title.textContent=tr('请登录，或换到本机浏览器','Sign in, or switch to the browser');result.textContent=tr('服务器没有开放访客试算。请先登录，或把执行位置切到「本机浏览器」直接运行。','The server does not offer guest trials. Sign in first, or switch Execution to “Browser” and run locally.');showMessage(tr('这次没有运行。','Nothing was run.'));return;}
       throw err;
      }
     }
    }
-   state.pending=null;state.guestToken=null;const payload=options(input);revision=++state.revision;stopPolling();
+   state.guestToken=null;const payload=options(input);revision=++state.revision;stopPolling();
    const response=await request('/jobs',{method:'POST',body:JSON.stringify(payload)});if(!current()||revision!==state.revision)return;acceptJob(response.job);await refreshJobs();
   }catch(error){if(current()&&revision===state.revision)showMessage(error.message);}finally{state.busy=false;buttons();schedule();}
  }
@@ -194,23 +196,13 @@ export function bindNative({form,result,title,runButton,stopButton,onEngines,onJ
    const response=await request(`/jobs/${encodeURIComponent(job.id)}/resume`,{method:'POST',body:JSON.stringify(payload)});if(!current()||revision!==state.revision)return;acceptJob(response.job);await refreshJobs();
   }catch(error){if(current()&&revision===state.revision)showMessage(error.message);}finally{state.busy=false;buttons();schedule();}
  }
- panel.querySelector('#native-toggle-login')?.addEventListener('click',ev=>{const lf=panel.querySelector('#native-login-form');if(!lf)return;lf.hidden=!lf.hidden;ev.currentTarget.setAttribute('aria-expanded',String(!lf.hidden));if(!lf.hidden)lf.querySelector('input')?.focus();});
- panel.querySelector('#native-login-form').addEventListener('submit',async event=>{
-  event.preventDefault();if(state.busy)return;const login=event.currentTarget;state.busy=true;buttons();showMessage('');const revision=state.revision;
-  try{await request('/auth/login',{method:'POST',body:JSON.stringify({username:login.elements.username.value,password:login.elements.password.value,next:'/'})});login.elements.password.value='';if(!current()||revision!==state.revision)return;await session();}
-  catch(error){if(current()&&revision===state.revision)showMessage(error.message);}finally{login.elements.password.value='';state.busy=false;buttons();schedule();}
-  if(current()&&revision===state.revision&&state.authenticated&&state.pending){const input=state.pending;state.pending=null;await submit(input);}
- });
+ // The login link carries the lab's current inputs, so signing in returns to the same experiment.
+ panel.addEventListener('click',event=>{const a=event.target.closest?.('#native-login-link,#native-account-link');if(a)a.setAttribute('href',loginURL(routeURL('/lab',inputs())));});
  panel.querySelector('#native-refresh').addEventListener('click',()=>refreshJobs().catch(error=>showMessage(error.message)));
- panel.querySelector('#native-logout').addEventListener('click',async()=>{
-  if(state.busy)return;state.busy=true;const revision=++state.revision;stopPolling();buttons();
-  try{await request('/auth/logout',{method:'POST',body:'{}'});if(!current()||revision!==state.revision)return;state.authenticated=false;state.csrf=null;state.pending=null;state.currentJob=null;await session();}
-  catch(error){if(current()&&revision===state.revision)showMessage(error.message);}finally{state.busy=false;buttons();schedule();}
- });
  return {
   activate(){state.revision++;state.active=true;panel.hidden=false;session();},
-  deactivate(){state.revision++;state.pending=null;state.active=false;panel.hidden=true;stopPolling();},
-  methodChanged(method){if(state.method!==method)state.pending=null;state.method=method;panel.querySelector('#native-ecm-parameters').hidden=method!=='ecm';},
+  deactivate(){state.revision++;state.active=false;panel.hidden=true;stopPolling();},
+  methodChanged(method){state.method=method;panel.querySelector('#native-ecm-parameters').hidden=method!=='ecm';},
   submit,cancel,
   dispose(){state.revision++;state.disposed=true;state.active=false;stopPolling();}
  };

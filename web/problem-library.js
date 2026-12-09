@@ -78,7 +78,7 @@ export function renderProblemResources(library,id){
 }
 
 export function renderLabInstancePicker(library,selected=''){
- return `<div class="lab-instance-picker"><label>${e(tr('从题库选择实例','Select a problem instance'))}<select id="lab-problem-instance" aria-label="${e(tr('从题库选择实例','Select a problem instance'))}"><option value="">${e(tr('选择一个已核对的数学输入','Choose a verified integer input'))}</option>${(library?.instances||[]).map(x=>`<option value="${e(x.id)}"${x.id===selected?' selected':''}>${e(instanceTitle(x))} · ${e(x.decimalDigits)}${isEn()?' digits':'位'}</option>`).join('')}</select></label><button class="button secondary" type="button" id="lab-load-instance">${e(tr('载入所选整数','Load selected integer'))}</button><small>${e(tr('只更新整数与题目说明，保留当前算法和计算设置，不自动运行。','Updates N and notes only without auto-running.'))}${a('#/competitions?view=inputs',tr('浏览可载入题库 →','Browse problem library →'),'text-link')}</small></div>`;
+ return `<div class="lab-instance-picker"><select id="lab-problem-instance" aria-label="${e(tr('从题库载入','Load from the problem bank'))}"><option value="">${e(tr('从题库载入…','Load from the problem bank…'))}</option>${(library?.instances||[]).map(x=>`<option value="${e(x.id)}"${x.id===selected?' selected':''}>${e(instanceTitle(x))} · ${e(x.decimalDigits)}${isEn()?' digits':'位'}</option>`).join('')}</select><button class="button secondary" type="button" id="lab-load-instance">${e(tr('载入','Load'))}</button></div>`;
 }
 
 export function renderProblemStatus(library,id){

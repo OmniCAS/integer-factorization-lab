@@ -1,0 +1,472 @@
+/* The interactive pages: form controls, cards, the lab, the account page.
+   Loaded last. components.css still carries the first version's rules for these pages; this
+   file is the current look, so a rule here wins over one there. Colours come from the tokens
+   at the top of style.css and follow the light and dark themes. */
+
+/* ---------- form controls ---------- */
+:is(.filters, .lab-input, .auth-card) label {
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+:is(.filters, .lab-input, .auth-card) small {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--muted);
+}
+:is(.filters, .lab-input, .auth-card) :is(input, select, textarea) {
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 400;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+:is(.filters, .lab-input, .auth-card) :is(input, select, textarea):hover { border-color: var(--edge); }
+:is(.filters, .lab-input, .auth-card) :is(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+:is(.filters, .lab-input, .auth-card) :is(input, select, textarea):disabled {
+  background-color: var(--surface-2);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+:is(.filters, .lab-input) select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%238f8572' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  text-overflow: ellipsis;
+}
+
+/* ---------- buttons ---------- */
+:is(.filters, .lab-input, .auth-card, .lab-output) .button {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  justify-content: center;
+  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+:is(.filters, .lab-input, .auth-card) button.button[type="submit"],
+:is(.filters, .lab-input, .auth-card) .button.auth-submit {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+  box-shadow: 0 1px 2px rgba(13, 107, 99, 0.25);
+}
+:is(.filters, .lab-input, .auth-card) button.button[type="submit"]:hover,
+:is(.filters, .lab-input, .auth-card) .button.auth-submit:hover {
+  background: color-mix(in srgb, var(--accent) 88%, #000);
+  color: var(--surface);
+}
+.button:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+/* ---------- filter bars and view tabs ---------- */
+.filters {
+  gap: 12px 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.problem-views {
+  display: inline-flex;
+  gap: 4px;
+  margin: 18px 0 14px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.problem-views a {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.problem-views a:hover { color: var(--text); text-decoration: none; }
+.problem-views .selected { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+
+/* ---------- the lab's account entry ---------- */
+.lab-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.lab-head .page-heading { flex: 1; min-width: 0; }
+.lab-head .account-link { flex: none; height: 36px; margin-top: 22px; padding: 0 14px; border-radius: 10px; }
+.account-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+.account-link:hover { background: var(--surface-2); text-decoration: none; }
+.account-link.is-signed { color: var(--accent); }
+.account-link[aria-current="page"] { border-color: var(--accent); background: var(--accent-soft); }
+.account-label { max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.account-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+/* ---------- the account page ---------- */
+.auth { display: grid; justify-items: center; padding: 36px 0 72px; }
+.auth-card {
+  width: min(420px, 100%);
+  padding: 32px 32px 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(27, 35, 43, 0.05), 0 18px 44px rgba(27, 35, 43, 0.08);
+}
+.auth-kicker a { color: inherit; }
+.auth-kicker {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.auth-card h1 { margin: 0 0 8px; font-size: 26px; }
+.auth-lead { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.auth-status {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.auth-form, .auth-signed { display: grid; gap: 14px; }
+.auth-form[hidden], .auth-signed[hidden], .auth-status[hidden], .auth-error[hidden], .auth-foot a[hidden] { display: none; }
+.auth-form input { width: 100%; min-height: 44px; }
+.auth-card .button { width: 100%; min-height: 44px; }
+.auth-error {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--accent-2-soft);
+  color: var(--accent-2);
+  font-size: 13px;
+}
+.auth-facts {
+  display: grid;
+  gap: 8px;
+  margin: 24px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.auth-facts li { position: relative; padding-left: 16px; }
+.auth-facts li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--edge);
+}
+.auth-foot { margin: 18px 0 0; font-size: 13px; text-align: center; }
+.auth-foot:has(a[hidden]) { display: none; }
+
+/* ---------- the lab ----------
+   One column, read top to bottom: a single composer card (the number, where to run it, which
+   method, Run), then the result across the full width. */
+.lab-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  max-width: 1040px;
+  padding: 6px 0 0;
+  border: 0;
+}
+.lab-composer {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s;
+}
+.lab-composer:has(#lab-n:focus) { border-color: var(--accent); }
+.lab-input form { gap: 0; }
+
+/* the number */
+.lab-number { padding: 18px 22px 16px; }
+.lab-number > label { gap: 4px; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; }
+.lab-input textarea#lab-n {
+  min-height: 60px;
+  padding: 4px 0 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: 500 19px/1.55 var(--mono);
+  letter-spacing: 0.01em;
+  resize: none;
+  box-shadow: none;
+}
+.lab-input textarea#lab-n:focus { box-shadow: none; }
+.lab-number-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.lab-number-meta small { min-width: 0; }
+.lab-size {
+  flex: none;
+  color: var(--accent);
+  font: 600 12px/1.6 var(--mono);
+  white-space: nowrap;
+}
+.lab-size:empty { display: none; }
+
+/* ways to fill the number in */
+.lab-load { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.lab-instance-picker { display: block; flex: 0 1 240px; min-width: 0; margin: 0; padding: 0; background: none; }
+.lab-input .lab-instance-picker select {
+  width: 100%;
+  min-height: 30px;
+  padding: 0 30px 0 12px;
+  border-radius: 999px;
+  background-position: right 11px center;
+  font-size: 12.5px;
+}
+/* choosing an entry loads it, so the button is only the script's hook */
+#lab-load-instance { display: none; }
+.lab-challenge { display: contents; }
+.lab-challenge .text-link { margin-left: 4px; font-size: 12.5px; }
+
+/* where and how to run */
+.lab-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 16px;
+  padding: 14px 22px 16px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-2) 45%, var(--surface));
+}
+.lab-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.lab-input label.lab-field { color: var(--muted); font-size: 12px; }
+.lab-exec { flex: none; }
+.lab-method { flex: 1 1 240px; }
+.lab-method select { width: 100%; }
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.segmented button {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.segmented button:hover { color: var(--text); }
+.segmented button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+/* the real control behind the switch: kept for the form and the scripts, not shown */
+.lab-input select.lab-exec-select {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.lab-exec { position: relative; }
+.lab-actions { flex: none; gap: 8px; margin: 0 0 0 auto; }
+.lab-actions .button { min-height: 42px; font-size: 14.5px; }
+.lab-actions #run-factor { min-width: 132px; }
+
+/* what the chosen method does, and the optional limits */
+.lab-hints { padding: 12px 22px 0; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+.lab-hints p { margin: 0; }
+.lab-hints p + p { margin-top: 4px; }
+.lab-hints p:empty { display: none; }
+.lab-hints:not(:has(p:not(:empty))) { display: none; }
+.lab-settings { margin: 0; padding: 10px 22px 16px; border: 0; }
+.lab-settings summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.lab-settings summary::-webkit-details-marker { display: none; }
+.lab-settings summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.15s;
+}
+.lab-settings[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+.lab-settings-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px 16px;
+  align-items: start;
+  margin-top: 12px;
+}
+/* the limit fields sit in the same row as the mode and the seed */
+.lab-settings .lab-limit-fields:not([hidden]) { display: contents; }
+.lab-settings :is(input, select) { width: 100%; }
+
+/* the server line, part of the same card */
+#native-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 12px 22px 14px;
+  border-top: 1px solid var(--line);
+}
+#native-panel[hidden] { display: none; }
+.native-status {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.native-status::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateY(-1px);
+}
+.native-guest { flex: none; }
+.native-guest[hidden], #native-authorized[hidden] { display: none; }
+.native-guest .text-link { font-size: 13px; }
+#native-authorized, #native-message { flex: 1 1 100%; }
+#native-message { margin: 0; border-radius: 0 10px 10px 0; }
+
+/* the result */
+.lab-output {
+  min-height: 150px;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.lab-output .eyebrow { margin-bottom: 8px; }
+.lab-output h2 { margin: 0 0 10px; font-size: 22px; }
+/* the loaded problem: one slim strip above the card */
+.lab-problem-notice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 16px;
+  align-items: baseline;
+  max-width: 1040px;
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border-radius: 0 12px 12px 0;
+}
+.lab-problem-notice b { font-size: 14px; }
+.lab-problem-notice p { grid-column: 1; margin: 0; font-size: 13px; line-height: 1.7; }
+.lab-problem-notice .quiet { font-size: 12px; }
+.lab-problem-notice .text-link { grid-column: 2; grid-row: 1; font-size: 12.5px; white-space: nowrap; }
+
+/* how to read a result: folded away until wanted */
+.lab-reading { max-width: 1040px; margin: 20px 0 0; }
+.lab-reading > summary { color: var(--muted); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.lab-reading > summary:hover { color: var(--text); }
+.lab-reading[open] > summary { margin-bottom: 14px; color: var(--text); }
+.lab-reading .explain-grid { gap: 14px; margin-bottom: 14px; }
+.lab-reading .explain-grid > div {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.lab-reading .explain-grid p { margin: 6px 0 0; line-height: 1.7; }
+
+@media (max-width: 720px) {
+  .problem-views { display: flex; }
+  .problem-views a { flex: 1; padding: 8px 6px; text-align: center; font-size: 12.5px; }
+  .auth { padding-top: 16px; }
+  .auth-card { padding: 24px 20px 20px; border-radius: 14px; }
+  .lab-number { padding: 16px 16px 14px; }
+  .lab-input textarea#lab-n { font-size: 17px; }
+  .lab-number-meta { flex-direction: column-reverse; gap: 2px; }
+  .lab-run { padding: 14px 16px; }
+  .lab-exec, .lab-method, .lab-actions { flex: 1 1 100%; }
+  .segmented { display: flex; }
+  .segmented button { flex: 1; }
+  .lab-actions { margin-left: 0; }
+  .lab-actions #run-factor { flex: 1; }
+  .lab-hints { padding: 12px 16px 0; }
+  .lab-settings { padding: 10px 16px 14px; }
+  .lab-settings-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #native-panel { padding: 12px 16px; }
+  .lab-output { padding: 18px 16px; }
+  .lab-head .account-link { margin-top: 14px; }
+  .lab-problem-notice { grid-template-columns: minmax(0, 1fr); }
+  .lab-problem-notice .text-link { grid-column: 1; grid-row: auto; margin-top: 4px; }
+}

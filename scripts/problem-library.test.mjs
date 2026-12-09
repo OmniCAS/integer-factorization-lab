@@ -178,6 +178,26 @@ test('题库页面链接刷新完整还原大整数，不自动创建作业或�
  }
 });
 
+test('实验页输入卡片：选中题库条目即载入，执行位置开关与位数读数随输入更新，不创建作业或Worker',async()=>{
+ const f=await browser('#/lab?execution=browser&method=rho');
+ try{
+  const d=f.document,w=f.window||d.defaultView,form=d.querySelector('#lab-form'),picker=d.querySelector('#lab-problem-instance'),size=d.querySelector('#lab-size');
+  assert.equal(size.textContent,'4 位 · 13 比特','the default 8051 is read as 4 digits, 13 bits');
+  const sample=[...library.instances].sort((a,b)=>b.decimalDigits-a.decimalDigits)[0];
+  picker.value=sample.id;picker.dispatchEvent(new w.Event('change',{bubbles:true}));
+  assert.equal(form.elements.n.value,sample.n,'choosing an entry loads it without a second click');
+  assert.equal(size.textContent,`${sample.decimalDigits} 位 · ${sample.bitLength} 比特`);
+  const [local,server]=d.querySelectorAll('[data-segmented="lab-execution"] button');
+  assert.equal(local.getAttribute('aria-pressed'),'true');assert.equal(server.getAttribute('aria-pressed'),'false');
+  server.click();
+  assert.equal(form.elements.execution.value,'recall');assert.equal(server.getAttribute('aria-pressed'),'true');assert.equal(local.getAttribute('aria-pressed'),'false');
+  local.click();assert.equal(form.elements.execution.value,'browser');
+  assert.ok(d.querySelector('.lab-run #run-factor'),'Run sits in the same row as the execution switch and the method');
+  assert.equal(d.querySelector('#lab-form input[type=password]'),null,'no credential field on the lab page');
+  assertIdle(f);
+ }finally{f.close();}
+});
+
 test('同页picker载入只改变N及题意上下文，自定义N不冒充已核原实例',async()=>{
  const f=await browser('#/lab?execution=browser&method=rho&mode=bounded&seconds=9&budget=31&seed=4');
  try{
