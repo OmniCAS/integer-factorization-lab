@@ -4,6 +4,7 @@
 import {escapeHTML as e, routeURL as url, inlineHTML, mathHTML, evidenceTags, evidenceLabels} from './lib.js';
 import {tr, isEn} from './i18n.js';
 import {animationHTML, bindAnimations} from './anim/index.js';
+import {guideFigureHTML} from './guide-figures.js';
 
 // app.js binds the animation player after each render; it reaches it through this module.
 export {bindAnimations};
@@ -678,6 +679,10 @@ function runItems(data, guide, algorithm, prime) {
   return {items, localPaths};
 }
 
+// The "In Depth" section of a guide: blocks of {title, body}, where a body item is a paragraph
+// (inline formulas, links and **strong** allowed) or {figure: id} for a figure of guide-figures.js.
+const explainHTML = blocks => `<div class="ch-explain">${blocks.map(block => `<h3>${inlineHTML(block.title)}</h3>${block.body.map(item => (typeof item === 'string' ? `<p>${inlineHTML(item)}</p>` : guideFigureHTML(item.figure))).join('')}`).join('')}</div>`;
+
 export function guideHTML(model, data, id) {
   const primalityOutputEn = {
     'trial-prime': 'Prime or composite (deterministic)',
@@ -712,6 +717,7 @@ export function guideHTML(model, data, id) {
   const body = chapterHead(chapter, {lead: guide.intuition, badges})
     + section('diagram', tr('原理示意图', 'Diagram'), algorithmDiagramSVG(guide))
     + (animation ? section('animation', tr('动画演示', 'Animation'), animation) : '')
+    + (guide.explain?.length ? section('explain', tr('原理详解', 'In Depth'), explainHTML(guide.explain)) : '')
     + section('math', tr('核心数学推导', 'Core Mathematics'), guide.math.map(item => `<div class="formula-card"><h3>${e(item.label)}</h3><div class="formula math" tabindex="0">${mathHTML(item.formula)}</div><p>${e(item.explanation)}</p></div>`).join(''))
     + pseudoSection
     + section('steps', tr('执行步骤', 'Steps'), `<ol class="ch-steps">${guide.steps.map(step => `<li><div><h3>${e(step.title)}</h3><p>${e(step.body)}</p></div></li>`).join('')}</ol>`)

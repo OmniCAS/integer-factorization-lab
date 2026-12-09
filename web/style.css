@@ -991,6 +991,53 @@ button.button[type="submit"] { background: var(--accent); border-color: var(--ac
 .algo-diagram .dg-node { fill: var(--accent); }
 .algo-diagram .dg-node-2 { fill: var(--accent-2); }
 
+/* ---------- "In Depth" sections and their figures (web/guide-figures.js) ---------- */
+.ch-explain h3 { margin: 26px 0 4px; font-size: 17px; }
+.ch-explain h3:first-child { margin-top: 6px; }
+.guide-figure {
+  margin: 16px 0 18px;
+  padding: 16px 18px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.guide-figure .gf-title { margin: 0 0 10px; font-family: var(--sans); font-size: 13.5px; font-weight: 600; line-height: 1.5; color: var(--text); }
+.guide-figure svg { display: block; width: 100%; height: auto; }
+.guide-figure figcaption { margin-top: 10px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+.guide-figure text { font-family: var(--sans); font-size: 11.5px; fill: var(--muted); }
+.guide-figure .gf-xs { font-size: 10.5px; }
+.guide-figure .gf-t { fill: var(--text); font-size: 12px; }
+.guide-figure .gf-b { fill: var(--text); font-size: 13px; font-weight: 600; }
+.guide-figure .gf-m { fill: var(--text); font-family: var(--mono); font-size: 12px; }
+.guide-figure .gf-ok { fill: var(--accent); font-size: 12px; font-weight: 600; }
+.guide-figure .gf-hit { fill: var(--accent-2); font-size: 12px; font-weight: 600; }
+.guide-figure .gf-rot { writing-mode: vertical-rl; text-anchor: middle; }
+.guide-figure .gf-axis { stroke: var(--edge); stroke-width: 1.2; fill: none; }
+.guide-figure .gf-grid { stroke: var(--line); stroke-width: 1; fill: none; }
+.guide-figure .gf-mark { stroke: var(--accent-2); stroke-width: 1.3; stroke-dasharray: 5 4; fill: none; }
+.guide-figure .gf-mark.ok { stroke: var(--accent); }
+.guide-figure .gf-bar { fill: var(--fig-5); opacity: 0.55; }
+.guide-figure .gf-bar.ok { fill: var(--accent); opacity: 1; }
+.guide-figure .gf-bar.hit { fill: var(--accent-2); opacity: 1; }
+.guide-figure .gf-line { fill: none; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.guide-figure .gf-line.thick { stroke-width: 2.6; }
+.guide-figure .gf-line.c1 { stroke: var(--accent); }
+.guide-figure .gf-line.c2 { stroke: var(--accent-2); }
+.guide-figure .gf-line.c3 { stroke: var(--fig-5); }
+.guide-figure .gf-line.dash { stroke-dasharray: 6 4; }
+.guide-figure .gf-dot { fill: var(--fig-5); stroke: var(--surface); stroke-width: 1.5; }
+.guide-figure .gf-dot.ok { fill: var(--accent); }
+.guide-figure .gf-dot.hit { fill: var(--accent-2); }
+.guide-figure .gf-cell { fill: var(--surface-2); stroke: var(--edge); stroke-width: 1; }
+.guide-figure .gf-cell.ok { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+.guide-figure .gf-cell.hit { fill: var(--accent-2-soft); stroke: var(--accent-2); stroke-width: 1.4; }
+.guide-figure .gf-arrow { stroke: var(--edge); stroke-width: 1.4; fill: none; }
+.guide-figure .gf-head { fill: var(--edge); }
+.guide-figure .gf-dot.ok2 { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+.guide-figure .gf-g { fill: var(--surface-2); }
+.guide-figure .gf-g.hit { fill: var(--accent-2); }
+.guide-figure .gf-ring { fill: none; stroke: var(--accent); stroke-width: 2; }
+
 /* ---------- algorithm animations (web/anim/engine.js) ---------- */
 .anim-title { margin: 26px 0 6px; font-size: 16px; }
 .anim-title:first-child { margin-top: 0; }

@@ -63,6 +63,39 @@
     "chapter": "small-factor",
     "kind": "factoring",
     "intuition": "Iterate a polynomial x ← (x² + c) mod N in the ring modulo N. Even though a prime factor p is unknown, the sequence projected modulo p has only p possible states; by the birthday paradox, after roughly √p steps it enters a cycle and collides modulo p before colliding modulo N, so gcd(|x_i − x_j|, N) reveals p.",
+    "explain": [
+      {
+        "title": "A sequence that must repeat modulo p",
+        "body": [
+          "The method iterates one fixed map, x ← f(x) = x² + c, modulo N. Taking a polynomial is what makes it work. A polynomial respects reduction modulo p: if two terms agree modulo p, their successors agree modulo p as well. So the sequence reduced modulo the unknown prime p is itself the iteration of f on the residues modulo p. There are only p of those, so the reduced sequence must come back to a value it has already had, and from then on it runs around a cycle.",
+          "The algorithm never sees the reduced sequence. It sees numbers modulo N, among which nothing repeats for a long time. But when two terms xᵢ and xⱼ agree modulo p, their difference is divisible by p, and gcd(xᵢ − xⱼ, N) is a multiple of p. Unless the two terms also agree modulo every other prime factor of N, this gcd is a proper factor.",
+          "How long does it take until two terms agree modulo p? If the values behaved like independent random draws from p possibilities, a repeat would be expected after about √p draws, not p: among k values there are about k²/2 pairs, and each pair coincides with probability 1/p.",
+          {
+            "figure": "rho-birthday"
+          },
+          "That x² + c behaves like a random map is an assumption. It agrees with experiment for c other than 0 and −2 and has not been proved; for those two constants the map has special algebraic structure and its orbits are not typical."
+        ]
+      },
+      {
+        "title": "Finding the repeat without storing the sequence",
+        "body": [
+          "Comparing each new term with all earlier ones would need storage for √p numbers and a growing number of gcds per step. Cycle finding avoids both. Floyd's method runs two pointers along the same sequence, one moving a single step at a time and one moving two, and tests gcd(xᵢ − x₂ᵢ, N) after each step. Once both pointers are on the cycle modulo p, the distance between them grows by one per step, so within one turn it becomes a multiple of the cycle length and the two residues coincide. The number of steps is at most the tail length plus the cycle length, again of order √p.",
+          "Brent's variant saves the term at each index that is a power of two and compares the following terms with the saved one. It evaluates f once per step instead of three times, and finds the repeat after a comparable number of steps.",
+          "A gcd costs far more than a multiplication modulo N. So the differences of many consecutive steps are multiplied together modulo N, and one gcd is taken per batch. If a batch returns N, more than one prime factor was caught inside it; the batch is then replayed one step at a time."
+        ]
+      },
+      {
+        "title": "What the cost depends on",
+        "body": [
+          "The step count is a property of the sequence modulo p. The other prime factors of N only influence how long one multiplication takes.",
+          {
+            "figure": "rho-same-steps"
+          },
+          "The method therefore finds the smallest prime factor first, after about √p steps. This is the square root of the cost of trial division, which needs about p divisions to reach p. For a product of two primes of similar size, p ≈ √N and the cost is about $N^{1/4}$, still exponential in the length of N.",
+          "In a factoring run the method comes right after trial division and removes the factors of up to about a dozen digits. Beyond that the [elliptic curve method](#/algorithm/ecm) takes over, because its cost grows more slowly with p; the order of the steps is laid out in [First Steps for an Unknown Integer](#/read/strategy)."
+        ]
+      }
+    ],
     "math": [
       {
         "label": "Orbit and collision",
@@ -121,6 +154,58 @@
     "chapter": "small-factor",
     "kind": "factoring",
     "intuition": "Pollard's p − 1 method depends on a single fixed group order p − 1. Lenstra's elliptic curve method replaces the multiplicative group with random elliptic curves E(𝔽_p), whose group orders vary across the Hasse interval [p + 1 − 2√p, p + 1 + 2√p]. Each new curve draws a fresh group order; once a curve hits a smooth order, computing the scalar multiple [M]P modulo N reaches the point at infinity modulo p first, revealing p via a gcd.",
+    "explain": [
+      {
+        "title": "A group for every curve",
+        "body": [
+          "The p − 1 method, the p + 1 method and the elliptic curve method are one idea applied to three groups. Attach to the unknown prime p a finite group G in which one can compute using only arithmetic modulo N. Take an element g and an exponent M with many small prime-power factors. If the order of g in G divides M, then the M-th multiple of g is the identity of G, while modulo another prime factor q of N the same computation usually does not reach the identity. Written in coordinates modulo N, some number is then divisible by p and not by q, and its gcd with N is p.",
+          "For the [p − 1 method](#/algorithm/pollard-p-minus-1) the group is (ℤ/pℤ)*, of order p − 1. That number belongs to p and cannot be changed: if p − 1 has a large prime factor, no choice of base helps. The elliptic curve method uses the group E(𝔽ₚ) of points of a curve y² = x³ + ax + b modulo p. Each pair (a, b) gives a different group. By Hasse's theorem its order lies in the interval [p + 1 − 2√p, p + 1 + 2√p], and every integer of that interval is the order of some curve. Choosing a new curve draws a new order.",
+          {
+            "figure": "ecm-orders"
+          },
+          "The question therefore changes from “is p − 1 smooth?”, which has one fixed answer, to “how often is an integer near p smooth?”, which is a probability. A curve that fails says little about p; the next curve is a fresh attempt."
+        ]
+      },
+      {
+        "title": "What one curve computes",
+        "body": [
+          "Nothing is ever computed modulo p. The curve, the point P and all coordinates are taken modulo N. Stage 1 computes Q = [M]P for M = lcm(1, …, B₁), one prime power at a time: Q ← [qᵉ]Q for each prime q ≤ B₁, where qᵉ is the largest power of q not exceeding B₁. Multiplying a point by k takes about log₂ k doublings and additions, so the whole stage is about log₂ M ≈ 1.44·B₁ ladder steps, each a fixed number of multiplications modulo N.",
+          "By the Chinese remainder theorem this one computation is the same computation carried out on E(𝔽ₚ) and on E(𝔽_q) at once. If the order of P on E(𝔽ₚ) divides M, the result modulo p is the point at infinity O. With the affine formulas of the animation, reaching O shows up as a slope whose denominator is divisible by p: the division fails, and the gcd of the denominator with N is the factor. Implementations avoid divisions altogether by using projective coordinates (X : Z) on a Montgomery curve. There the point at infinity modulo p is the condition p | Z, and a single gcd(Z, N) at the end of the stage extracts the factor.",
+          "The gcd has three possible outcomes. If it is 1, the order of P does not divide M modulo any prime factor, and the curve is discarded. If it lies strictly between 1 and N, it is a factor. If it is N, the computation reached O modulo every prime factor within the same stage; this is rare, and one repeats the curve with a smaller bound or takes another curve."
+        ]
+      },
+      {
+        "title": "The price of a curve against its chance",
+        "body": [
+          "Two effects pull against each other. Raising B₁ makes each curve more expensive, in proportion to B₁. It also makes each curve more likely to succeed, because more integers near p are built from prime powers up to B₁. The expected work is the product of the two: steps per curve times the expected number of curves.",
+          {
+            "figure": "ecm-tradeoff"
+          },
+          "The minimum is flat, so B₁ need not be tuned finely. A bound far too small is costly, however: the chance per curve collapses faster than the curves get cheaper. Since p is unknown, one works upward, with a batch of curves at a small B₁, then a batch at a larger one, as described in [First Steps for an Unknown Integer](#/read/strategy).",
+          "Carrying out the same balance for a general p, with the density of smooth integers given by Dickman's function, puts the best bound at $B₁ = L_p[1/2, 1/√2]$ and the total at $L_p[1/2, √2] = exp((√2 + o(1))·√(ln p · ln ln p))$ group operations. Both depend on p alone. N enters only through the cost of one multiplication modulo N."
+        ]
+      },
+      {
+        "title": "Stage 2: one large prime",
+        "body": [
+          "Stage 1 needs every prime power of the order to be at most B₁. Most orders that nearly qualify fail because of a single prime. Stage 2 accepts those: the order may contain one further prime ℓ with B₁ < ℓ ≤ B₂, to the first power. After stage 1 the point Q = [M]P then has order ℓ on E(𝔽ₚ), so [ℓ]Q is the point at infinity modulo p for exactly one prime ℓ of that range.",
+          "Testing all primes ℓ in (B₁, B₂] is much cheaper than extending stage 1 to B₂. Consecutive primes differ by small even numbers, so [ℓ]Q is obtained from the previous multiple by adding a small precomputed multiple of Q. The coordinates that vanish modulo p when [ℓ]Q = O are multiplied together, and one gcd at the end tests them all. Stage 1 pays about log₂ q steps for each prime q it covers; stage 2 pays about one addition.",
+          {
+            "figure": "ecm-stage2"
+          }
+        ]
+      },
+      {
+        "title": "Where the method stands",
+        "body": [
+          "For trial division, the ρ method and the elliptic curve method, the running time is governed by the size of the factor found, not by the size of N. Among the three, the elliptic curve method grows slowest.",
+          {
+            "figure": "ecm-cost-by-size"
+          },
+          "This decides when to use it. For removing prime factors of moderate size from a number far too large for a sieve it is the standard tool, and every factor removed shortens the number that is left. Against a product of two primes of similar size it is the wrong tool: with p ≈ √N the cost $L_p[1/2, √2]$ equals $L_N[1/2, 1]$, the class of the quadratic sieve, and lies above the number field sieve. A long run of curves that finds nothing still carries information, because it makes small factors unlikely; it never proves their absence."
+        ]
+      }
+    ],
     "math": [
       {
         "label": "Group order and smoothness",
@@ -179,6 +264,47 @@
     "chapter": "sieve",
     "kind": "factoring",
     "intuition": "The Quadratic Sieve aims to construct a nontrivial congruence of squares X² ≡ Y² (mod N). Examining Q(x) = x² − N near √N, it exploits the periodicity 'p | Q(x) ⇒ p | Q(x + kp)' to accumulate approximate logarithms across a sieve array, quickly identifying smooth values that factor completely over a factor base, then solves a GF(2) linear system over exponent vectors to combine relations into even powers.",
+    "explain": [
+      {
+        "title": "The target: two squares that agree modulo N",
+        "body": [
+          "Every method of this family ends in the same way, with two integers X and Y such that X² ≡ Y² (mod N). Then N divides (X − Y)(X + Y). If N divides neither bracket, each prime factor of N lies in one of them, and gcd(X − Y, N) is a proper factor.",
+          {
+            "figure": "qs-square-roots"
+          },
+          "Fermat's method looks for such a pair directly, by hoping that x² − N is a perfect square; this almost never happens. The quadratic sieve manufactures the square instead. It collects many x for which Q(x) = x² − N is merely a product of small primes, and then multiplies a subset whose product is a square."
+        ]
+      },
+      {
+        "title": "Relations, and why a dependency must exist",
+        "body": [
+          "Fix a factor base: the primes up to a bound B. Only primes modulo which N is a square can divide x² − N, so the others are left out. A relation is an x for which Q(x) factors completely over the base. Its exponent vector has one coordinate per prime of the base, plus one for the sign. Multiplying relations adds their vectors, and a product is a square exactly when every coordinate of the sum is even. Only the vectors modulo 2 matter.",
+          "With more relations than coordinates, the vectors modulo 2 are linearly dependent over GF(2): some subset adds up to zero. For that subset, X is the product of the x, and Y is the square root of the product of the Q(x), read off by halving the summed exponents. Every dependency gives a congruence of squares, and each has at least an even chance of splitting N, so a few relations beyond the minimum make failure negligible."
+        ]
+      },
+      {
+        "title": "Finding relations by sieving",
+        "body": [
+          "Trial-dividing each Q(x) over the base would spend nearly all its time on values that are not smooth. The sieve turns the question around. Instead of asking which primes divide a given Q(x), it asks for which x a given prime p divides Q(x). The answer is two residue classes modulo p, the two square roots of N modulo p. So p is handled by walking through the array of x in strides of p and adding log p at every stop.",
+          {
+            "figure": "qs-log-sieve"
+          },
+          "When all primes of the base have been processed, the positions whose sum is close to log Q(x) are the candidates, and only those are factored exactly. The work per position is the sum of 2/p over the base, roughly ln ln B additions, almost independent of the size of the base. This is the whole advantage over trial division."
+        ]
+      },
+      {
+        "title": "Choosing B, and the cost",
+        "body": [
+          "A larger base makes relations more frequent, because more values are smooth, but more relations are required, one for each prime of the base. The number of values that must be sieved has a minimum in between.",
+          {
+            "figure": "qs-tradeoff"
+          },
+          "The values Q(x) for x near √N have size about 2·|x − √N|·√N, somewhat above √N. The chance that a number of this size is B-smooth is about $u^{−u}$ with u = ln √N / ln B. Balancing this against the size of the base gives $B = L_N[1/2, 1/2]$ and a total running time $L_N[1/2, 1] = exp((1 + o(1))·√(ln N · ln ln N))$, on the assumption that the values Q(x) are as likely to be smooth as random integers of the same size.",
+          "Two refinements matter in practice. The values Q(x) grow as x moves away from √N, so the multiple-polynomial variants switch to a new polynomial as soon as the interval gets long, which keeps the values small. And the large-prime variation keeps relations that are smooth except for one larger prime; two such relations with the same large prime combine into a full one.",
+          "The cost depends on N alone. Unlike ρ and the elliptic curve method, the sieve gains nothing from a small prime factor, so small factors are removed first. For numbers of up to roughly a hundred digits without small factors it is the method of choice; beyond that, values near √N are too rarely smooth, and the [number field sieve](#/algorithm/gnfs) replaces them by much smaller ones."
+        ]
+      }
+    ],
     "math": [
       {
         "label": "Smooth relations",
@@ -237,6 +363,50 @@
     "chapter": "sieve",
     "kind": "factoring",
     "intuition": "In the Quadratic Sieve, sieved values have size around √N, so smoothness probabilities collapse past roughly 100 decimal digits. GNFS chooses a low-degree polynomial f(x) and common modular root m with f(m) ≡ 0 (mod N) and moves relation collection into the number field ℚ(α): for small coprime pairs (a, b), it requires both the rational value a − bm and the homogeneous algebraic norm b^d f(a/b) to be smooth. Both are of scale L_N[2/3]—far smaller than √N—and the ring homomorphism φ(α) = m maps squares from both sides together modulo N.",
+    "explain": [
+      {
+        "title": "Why leave the integers",
+        "body": [
+          "The quadratic sieve needs values of size about √N to be smooth, and that size is forced: x² − N with x near √N cannot be smaller. To do better, the numbers that must be smooth have to be far smaller than √N, and this requires a different source of congruences of squares.",
+          "The number field sieve takes it from a second ring. Choose a polynomial f of small degree d and an integer m with f(m) ≡ 0 (mod N), for instance by writing N in base m. Let α be a root of f. Sending α to m defines a ring homomorphism φ from ℤ[α] to ℤ/Nℤ, precisely because f(m) vanishes modulo N. The element a − bα of that ring and the integer a − bm are then two descriptions of the same residue modulo N.",
+          {
+            "figure": "nfs-square"
+          },
+          "Suppose a set of pairs (a, b) is found for which the product of the integers a − bm is a square Y² in ℤ, and the product of the elements a − bα is a square β² in ℤ[α]. Applying φ to the second equation gives φ(β)² ≡ Y² (mod N). This is a congruence of squares, and no number of size √N had to be smooth to obtain it."
+        ]
+      },
+      {
+        "title": "What has to be smooth",
+        "body": [
+          "A product of integers is a square when all prime exponents are even. For elements of ℤ[α] the same bookkeeping is done with prime ideals, and the size of an element is measured by its norm, the integer $F(a, b) = b^d·f(a/b)$. The norm of a − bα factors into small primes exactly when a − bα is composed of prime ideals of small norm. A pair (a, b) is therefore a relation when two integers are smooth at once: a − bm and F(a, b).",
+          "A prime p divides a − bm when a ≡ bm (mod p). It divides F(a, b) when a ≡ br (mod p) for a root r of f modulo p; each such pair (p, r) is one prime ideal and one coordinate of the exponent vector. In both cases the condition cuts out a lattice of pairs (a, b), so both sides are sieved by strides.",
+          {
+            "figure": "nfs-lattice"
+          },
+          "Even exponents on both sides are necessary for the algebraic product to be a square, but not quite sufficient: ℤ[α] need not be the full ring of integers of the field, factorization into elements need not be unique, and units have no exponent vector. The remedy is a small number of extra coordinates, quadratic characters, which every true square satisfies. With them, a dependency over GF(2) gives an actual square with overwhelming probability, and multiplying by f′(α)² places its square root inside ℤ[α]."
+        ]
+      },
+      {
+        "title": "The degree, and where the exponent 1/3 comes from",
+        "body": [
+          "With $m ≈ N^{1/d}$ and pairs bounded by A, the rational value is about $A·N^{1/d}$ and the norm about $A^d·N^{1/d}$. A larger degree shrinks $N^{1/d}$ but inflates $A^d$.",
+          {
+            "figure": "nfs-degree"
+          },
+          "Let the degree grow slowly with N, $d ≈ (3 ln N / ln ln N)^{1/3}$, and take both the smoothness bound and A of size $L_N[1/3]$. Then the numbers that must be smooth have size $L_N[2/3]$: their number of digits is of order $(ln N)^{2/3}$, against (ln N)/2 for the quadratic sieve. This is the entire source of the speed-up. Balancing the probability of smoothness against the number of relations needed, as for the quadratic sieve, gives the heuristic running time $L_N[1/3, (64/9)^{1/3}]$, where $(64/9)^{1/3} ≈ 1.923$."
+        ]
+      },
+      {
+        "title": "The five stages",
+        "body": [
+          "Polynomial selection searches for f and m whose values are unusually small and unusually often divisible by small primes. A better pair reduces all the work that follows, so real effort goes into it.",
+          "Sieving collects the relations. It is usually the largest part of the computation, and it splits into independent ranges of (a, b), so it can be spread over as many machines as are available.",
+          "Filtering removes duplicates and relations containing a prime that occurs nowhere else, and merges relations to make the matrix smaller. Linear algebra then finds dependencies of a very large sparse matrix over GF(2) with the block Lanczos or block Wiedemann method; this stage is much harder to distribute than sieving.",
+          "The square root stage computes φ(β) and Y for a dependency and takes the gcd. As in the quadratic sieve, a dependency may give a trivial result, and then the next one is tried.",
+          "The cost depends on N alone, not on the size of its factors. When N has a special form, such as bᵏ ± 1, a polynomial with very small coefficients exists, and the [special number field sieve](#/algorithm/snfs) is considerably faster."
+        ]
+      }
+    ],
     "math": [
       {
         "label": "Common modular root and algebraic norm",
@@ -471,6 +641,37 @@
     "chapter": "small-factor",
     "kind": "factoring",
     "intuition": "By Fermat's Little Theorem, for any unknown prime factor p | N, whenever an exponent M is a multiple of p − 1 we have a^M ≡ 1 (mod p), so p divides a^M − 1. By building M as the product of all prime powers up to B₁, if p − 1 happens to be B₁-smooth, a single gcd(a^M − 1, N) strips p directly out of N.",
+    "explain": [
+      {
+        "title": "One exponent that tests many primes at once",
+        "body": [
+          "For a prime p and any a not divisible by p, Fermat's little theorem says $a^{p − 1} ≡ 1 (mod p)$. So whenever an exponent M is a multiple of p − 1, the number $a^M − 1$ is divisible by p. The method builds a single exponent that is a multiple of p − 1 for every prime p whose p − 1 has only small prime-power factors, namely M = lcm(1, …, B₁), and computes $a^M$ modulo N. No prime is guessed. All primes p with (p − 1) | M are tested together by one modular exponentiation and one gcd.",
+          "Modulo a prime factor p with (p − 1) | M the result is 1. Modulo a prime factor q for which q − 1 does not divide M it is usually some other residue. The gcd of $a^M − 1$ with N collects exactly the prime factors of the first kind.",
+          "The condition concerns prime powers, not just primes. If p − 1 = 2⁵·3, the exponent must contain 2⁵, which is why M takes every prime to the largest power not exceeding B₁. To be exact, what must divide M is the order of a modulo p, a divisor of p − 1; for most bases it contains the largest prime factor of p − 1."
+        ]
+      },
+      {
+        "title": "Whether it works is decided by p",
+        "body": [
+          "There is nothing to retry with. Changing the base only moves the order among the divisors of p − 1. A prime is within reach of the bound or it is not.",
+          {
+            "figure": "pm1-primes"
+          },
+          "Stage 2 extends the reach by one prime. If p − 1 has a single prime factor ℓ above B₁, then $b = a^M$ has order ℓ modulo p. The powers $b^{ℓ}$ for the primes ℓ in (B₁, B₂] are obtained one from the next by multiplying with a precomputed power of b, since consecutive primes differ by small even numbers; the numbers $b^{ℓ} − 1$ are multiplied together modulo N, and one gcd tests them all.",
+          {
+            "figure": "pm1-fraction"
+          },
+          "The curve shows both the strength and the limit. A small bound already removes a fair share of the primes at negligible cost, and now and then it produces a very large prime whose p − 1 happens to be smooth. But no affordable bound reaches all primes of a given size, and a prime that is missed stays missed. The [elliptic curve method](#/algorithm/ecm) is the same method with (ℤ/pℤ)* replaced by a group whose order can be drawn again."
+        ]
+      },
+      {
+        "title": "The cost, and the case gcd = N",
+        "body": [
+          "Stage 1 costs about log₂ M ≈ 1.44·B₁ squarings and multiplications modulo N. The size of p does not enter, and N enters only through the cost of one multiplication.",
+          "The gcd can also come out as N. Then every prime factor of N was within reach of the bound, and $a^M ≡ 1$ modulo all of them. The factors are separated by lowering the bound, or by taking the gcd at intervals during the exponentiation rather than once at the end: the orders modulo different primes are completed at different moments, so an intermediate gcd catches one prime before the others."
+        ]
+      }
+    ],
     "math": [
       {
         "label": "Stage 1 exponent",
