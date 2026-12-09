@@ -48,7 +48,7 @@ Below are the largest publicly reported instances as of November 2026.
 
 The factors in the last three entries can be multiplied back to verify them; the resource figures come from the authors and have not been independently reproduced. See [Chapter 38](#/algorithm/gpu-nfs) for details.
 
-Widely deployed RSA-2048 has 617 decimal digits. By the leading term of the number field sieve cost formula, it is roughly $10^{10}$ times harder than RSA-896, with no feasible method on classical computers. For quantum resource estimates, see [Chapter 29](#/algorithm/shor): under a set of assumptions on error correction and gate speeds, a 2025 estimate calls for fewer than one million physical qubits running for less than a week; no hardware is anywhere near that scale yet.
+Widely deployed RSA-2048 has 617 decimal digits. By the leading term of the number field sieve cost formula, it is roughly $3×10^{10}$ times harder than RSA-896, with no feasible method on classical computers. For quantum resource estimates, see [Chapter 29](#/algorithm/shor): under a set of assumptions on error correction and gate speeds, a 2025 estimate calls for fewer than one million physical qubits running for less than a week; no hardware is anywhere near that scale yet.
 
 ## Estimates and Proofs
 

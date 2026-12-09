@@ -35,11 +35,11 @@
     },
     {
       "figure": "617 digits",
-      "text": "Decimal length of RSA-2048. Under GNFS scaling it is roughly $10^{10}×$ harder than RSA-896, far out of classical reach."
+      "text": "Decimal length of RSA-2048. Under GNFS scaling it is roughly $3×10^{10}$ times harder than RSA-896, far out of classical reach."
     },
     {
       "figure": "$L[1/3]$",
-      "text": "Heuristic complexity of practical sieves. Two Nov. 2026 papers claim unconditional proofs at this scale, [pending independent verification](#/read/formalization)."
+      "text": "Heuristic complexity of practical sieves. A Nov. 2026 paper claims an unconditional proof at this scale, [pending independent verification](#/read/formalization)."
     }
   ],
   "doorsTitle": "Entry Points",
@@ -142,7 +142,7 @@
     "title": "Why Factoring Matters: The Base of Public-Key Cryptography",
     "paragraphs": [
       "RSA security rests on the difficulty of factoring large integers, protecting HTTPS certificates, code signing, DNSSEC, and smart cards. Factoring the modulus immediately yields the private key.",
-      "Over 35 years, public factoring records grew from 330 bits to 896 bits (RSA-896), still roughly $10^{10}×$ easier than 2048-bit RSA under GNFS. The long-term threat is fault-tolerant quantum computing: 2025 resource estimates indicate fewer than one million physical qubits running under a week could factor RSA-2048.",
+      "Over 35 years, public factoring records grew from 330 bits to 896 bits (RSA-896), still roughly $3×10^{10}$ times easier than 2048-bit RSA under GNFS. The long-term threat is fault-tolerant quantum computing: 2025 resource estimates indicate fewer than one million physical qubits running under a week could factor RSA-2048.",
       "Cryptography is therefore migrating to post-quantum standards independent of factoring: NIST's transition plan deprecates RSA and classical ECC after 2030 and disallows them after 2035, and major browsers already deploy hybrid key exchange."
     ],
     "link": {

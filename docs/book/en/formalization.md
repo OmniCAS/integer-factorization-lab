@@ -156,7 +156,7 @@ Theorem 1.2(a) and Theorem 1.3 themselves: the first part, §4–§6 (enumeratio
 
 These theorems do not change any practical computation. $L_N[1/3, 105]$ shares the same exponent as the Number Field Sieve, with constant 105 versus 1.923; comparing leading terms alone, it does not beat the $L_N[1/2, 1]$ bound proved in 1992 until $N$ reaches roughly $10^{13}$ digits. The deterministic bound $exp(3 (ln N)^{3/4})$ does not beat the previous best $N^{1/5}$ until $N$ exceeds twenty thousand digits. None of the programs in this book implement either algorithm, nor does any step rely on them.
 
-What they change is the boundary of what can be *proved*: for more than thirty years, the claim that "general integers can be factored in $L[1/3]$ time" rested strictly on heuristic arguments. If these two papers hold up, that claim becomes a theorem. Whether they do hold up awaits the release of the authors' formalizations, independent verification, or peer review.
+What they change is the boundary of what can be *proved*: for more than thirty years, the claim that "general integers can be factored in $L[1/3]$ time" rested strictly on heuristic arguments. If the randomized paper holds up, that claim becomes a theorem. Whether the two papers hold up awaits the release of the authors' formalizations, independent verification, or peer review.
 
 ## Sources Checked
 
