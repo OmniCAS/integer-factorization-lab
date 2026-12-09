@@ -33,6 +33,22 @@ function fixture(t,{authenticated=true,initialJob=null,onRequest=()=>{},onSessio
  controller.activate();return {dom,document,form,controller,calls};
 }
 
+test('访客用不计操作数的引擎（FLINT）也能试算：只带时间上限，不带操作预算',async t=>{
+ const guest=({path,method,body})=>{
+  if(path==='/guest/jobs'&&method==='POST')return response({job:{...job('queued'),id:'guest-job',n:body.n,algorithm:body.algorithm,workers:body.workers,limits:body.limits},guest_token:'test-guest-token',guest_limits:{seconds:5,workers:1,max_digits:500}});
+  if(path==='/guest/jobs/guest-job')return response({job:{...job('partial'),id:'guest-job'}});
+  if(path.startsWith('/guest/jobs/guest-job/events'))return response({events:[],next_cursor:0});
+ };
+ const f=fixture(t,{authenticated:false,onRequest:guest});
+ await until(()=>/访客/.test(f.document.querySelector('.native-status').textContent));
+ await f.controller.submit({n:'8051',method:'flint',mode:'continuous',budget:'100000000',seconds:'60'});
+ const trials=f.calls.filter(x=>x.method==='POST'&&x.path==='/guest/jobs');
+ assert.equal(trials.length,1,'the default engine must reach the guest endpoint');
+ assert.equal(trials[0].body.algorithm,'flint');assert.equal(trials[0].body.limits.operations,0);
+ assert.ok(trials[0].body.limits.seconds>0&&trials[0].body.limits.seconds<=5);
+ assert.doesNotMatch(f.document.querySelector('#native-message').textContent,/操作预算/);
+});
+
 test('未登录时提交走访客试算，双击只建一个；面板里没有登录表单，只有去登录页的链接',async t=>{
  const guest=({path,method,body})=>{
   if(path==='/guest/jobs'&&method==='POST')return response({job:{...job('queued'),id:'guest-job',n:body.n,workers:body.workers,limits:body.limits},guest_token:'test-guest-token',guest_limits:{seconds:5,workers:1,max_digits:500}});

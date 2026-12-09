@@ -73,9 +73,13 @@ export function bindNative({form,result,title,runButton,stopButton,onEngines,onJ
  const current=()=>state.active&&!state.disposed&&panel.isConnected;
  const showMessage=text=>{if(current()){message.textContent=text;message.hidden=!text;}};
  const inputs=()=>Object.fromEntries(new FormData(form));
+ // Whether the engine counts operations at all: FLINT, ECM and Pocklington only take a time limit.
+ function countsOperations(method){
+  const registry=state.status?.supported_engines?.find(x=>x.id===method);
+  return registry?.operationBudgetSupported??registry?.operations_supported??['rho','aks','primality'].includes(method);
+ }
  function options(input=inputs()){
-  const registry=state.status?.supported_engines?.find(x=>x.id===input.method);
-  return nativeOptions(input,{workers:panel.querySelector('#native-workers').value,b1:panel.querySelector('#native-ecm-b1').value,curves:panel.querySelector('#native-ecm-curves').value,operationBudgetSupported:registry?.operationBudgetSupported??registry?.operations_supported??['rho','aks','primality'].includes(input.method)});
+  return nativeOptions(input,{workers:panel.querySelector('#native-workers').value,b1:panel.querySelector('#native-ecm-b1').value,curves:panel.querySelector('#native-ecm-curves').value,operationBudgetSupported:countsOperations(input.method)});
  }
  async function request(path,opts={}){
   const headers={...(opts.body?{'Content-Type':'application/json'}:{}),...(opts.method&&opts.method!=='GET'&&state.csrf?{'X-CSRF-Token':state.csrf}:{}),...(opts.headers||{})};
@@ -159,7 +163,7 @@ export function bindNative({form,result,title,runButton,stopButton,onEngines,onJ
    if(!state.authenticated){
     await session();if(!current()||revision!==state.revision)return;
     if(!state.authenticated){
-     const raw=options({...input,mode:'bounded',seconds:String(Math.min(Number(input.seconds)||GUEST_MAX_SECONDS,GUEST_MAX_SECONDS)),budget:String(Math.min(Number(input.budget)||GUEST_MAX_OPERATIONS,GUEST_MAX_OPERATIONS))});
+     const raw=options({...input,mode:'bounded',seconds:String(Math.min(Number(input.seconds)||GUEST_MAX_SECONDS,GUEST_MAX_SECONDS)),budget:countsOperations(input.method)?String(Math.min(Number(input.budget)||GUEST_MAX_OPERATIONS,GUEST_MAX_OPERATIONS)):'0'});
      raw.workers=1;raw.limits.seconds=Math.min(raw.limits.seconds||GUEST_MAX_SECONDS,GUEST_MAX_SECONDS);
      if(raw.limits.operations)raw.limits.operations=Math.min(raw.limits.operations,GUEST_MAX_OPERATIONS);
      revision=++state.revision;stopPolling();
@@ -177,7 +181,7 @@ export function bindNative({form,result,title,runButton,stopButton,onEngines,onJ
    }
    state.guestToken=null;const payload=options(input);revision=++state.revision;stopPolling();
    const response=await request('/jobs',{method:'POST',body:JSON.stringify(payload)});if(!current()||revision!==state.revision)return;acceptJob(response.job);await refreshJobs();
-  }catch(error){if(current()&&revision===state.revision)showMessage(error.message);}finally{state.busy=false;buttons();schedule();}
+  }catch(error){if(current()&&revision===state.revision){showMessage(error.message);if(!state.currentJob||!active(state.currentJob))title.textContent=tr('没有开始运行','The run did not start');}}finally{state.busy=false;buttons();schedule();}
  }
  async function cancel(){
   if(!state.currentJob||state.busy)return;state.busy=true;const revision=++state.revision;stopPolling();buttons();
